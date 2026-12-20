@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:masjid_app/components/hudhud_ui.dart';
 import 'package:masjid_app/core/theme/hudhud_theme.dart';
@@ -362,7 +361,7 @@ class _QuranVerseSearchSheetState extends ConsumerState<QuranVerseSearchSheet> {
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.right,
                       style: TextStyle(
-                        fontFamily: GoogleFonts.amiriQuran().fontFamily,
+                        fontFamily: 'LPMQ',
                         fontSize: 18,
                         color: t.charcoal,
                       ),

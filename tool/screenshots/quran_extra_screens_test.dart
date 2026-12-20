@@ -37,6 +37,7 @@ Future<void> _loadFonts() async {
   ]);
   await family('Roboto', ['assets/fonts/Roboto-Regular.ttf']);
   await family('Amiri', ['assets/fonts/HudhudArabic-Amiri.ttf']);
+  await family('LPMQ', ['assets/fonts/LPMQ-IsepMisbah.ttf']);
   final sdk = File(Platform.resolvedExecutable).parent.parent.parent.parent;
   final icons =
       File('${sdk.path}/artifacts/material_fonts/MaterialIcons-Regular.otf');

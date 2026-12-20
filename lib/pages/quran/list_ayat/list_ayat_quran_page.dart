@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:masjid_app/models/bookmark_data.dart';
@@ -626,7 +625,7 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
                           trailing: Text(
                             _getSurahArab(s),
                             style: TextStyle(
-                              fontFamily: GoogleFonts.amiriQuran().fontFamily,
+                              fontFamily: 'LPMQ',
                               fontSize: 17,
                               color: const Color(0xFFD06A4C),
                             ),
@@ -1171,8 +1170,7 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
                                             "(${_getSurahArab(activeSurah)})",
                                             style: TextStyle(
                                               fontFamily:
-                                                  GoogleFonts.amiriQuran()
-                                                      .fontFamily,
+                                                  'LPMQ',
                                               fontSize: 14,
                                               color: const Color(0xFFD06A4C),
                                             ),
@@ -1584,8 +1582,7 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
                                               overflow: TextOverflow.ellipsis,
                                               style: TextStyle(
                                                 fontFamily:
-                                                    GoogleFonts.amiriQuran()
-                                                        .fontFamily,
+                                                    'LPMQ',
                                                 fontSize: 15,
                                                 color: const Color(0xFFD06A4C),
                                               ),
@@ -2010,7 +2007,7 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
                     textAlign: TextAlign.right,
                     textDirection: TextDirection.rtl,
                     style: TextStyle(
-                      fontFamily: GoogleFonts.amiriQuran().fontFamily,
+                      fontFamily: 'LPMQ',
                       fontSize: uiSettings.arabicFontSize,
                       fontWeight: FontWeight.bold,
                       height: 2.0,

@@ -33,6 +33,7 @@ Future<void> _loadFonts() async {
     for (final w in [400, 500, 600, 700, 800]) 'assets/fonts/NunitoSans-$w.ttf'
   ]);
   await family('Roboto', ['assets/fonts/Roboto-Regular.ttf']);
+  await family('LPMQ', ['assets/fonts/LPMQ-IsepMisbah.ttf']);
   final sdk = File(Platform.resolvedExecutable).parent.parent.parent.parent;
   final icons =
       File('${sdk.path}/artifacts/material_fonts/MaterialIcons-Regular.otf');

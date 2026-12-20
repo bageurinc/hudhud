@@ -10,7 +10,6 @@ import 'package:masjid_app/models/doa_harian_data.dart';
 import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
 import 'package:masjid_app/pages/liga/liga_widgets.dart';
 import 'package:masjid_app/pages/quran/baca/baca_surah_page.dart';
-import 'package:masjid_app/pages/quran/mushaf/mushaf_page.dart';
 import 'package:masjid_app/pages/quran/new_quran/alquran_page.dart';
 import 'package:masjid_app/pages/quran/new_quran/quran_play_widgets.dart';
 import 'package:masjid_app/pages/quran/tafsir/tafsir_page.dart';
@@ -474,7 +473,7 @@ class _AyatSavedCard extends ConsumerWidget {
                               child: CircularProgressIndicator(
                                   color: HudhudPlay.primary)))
                     else ...[
-                      Text(cleanArabic(v.arab),
+                      Text(v.arab.trim(),
                           textDirection: TextDirection.rtl,
                           textAlign: TextAlign.right,
                           maxLines: 2,

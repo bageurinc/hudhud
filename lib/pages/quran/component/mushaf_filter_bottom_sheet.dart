@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:masjid_app/models/quran_models.dart';
 import 'package:masjid_app/providers/quran_ayat_providers.dart';
 
@@ -796,7 +795,7 @@ class _MushafFilterBottomSheetState
                     trailing: Text(
                       (s['arab'] ?? '').toString(),
                       style: TextStyle(
-                        fontFamily: GoogleFonts.amiriQuran().fontFamily,
+                        fontFamily: 'LPMQ',
                         fontSize: 17,
                         color: const Color(0xFFD06A4C),
                       ),

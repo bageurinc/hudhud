@@ -10,7 +10,8 @@ class QuranColors {
   QuranColors._();
 
   static const surfaceHighest = Color(0xFFECE0DD);
-  static const arabicFont = 'Amiri';
+  /// Font resmi LPMQ (Mushaf Standar Indonesia) untuk teks ayat.
+  static const arabicFont = 'LPMQ';
 }
 
 TextStyle quranLabel(double size, Color color,

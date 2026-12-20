@@ -1,7 +1,6 @@
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:masjid_app/core/theme/hudhud_theme.dart';
 import 'package:masjid_app/providers/quran_settings_providers.dart';
@@ -152,7 +151,7 @@ class AlquranPengaturanPage extends ConsumerWidget {
                                 textAlign: TextAlign.right,
                                 textDirection: TextDirection.rtl,
                                 style: TextStyle(
-                                  fontFamily: GoogleFonts.amiriQuran().fontFamily,
+                                  fontFamily: 'LPMQ',
                                   fontSize: uiSettings.arabicFontSize,
                                   fontWeight: FontWeight.bold,
                                   color: t.charcoal,

@@ -48,6 +48,10 @@ fvm flutter build apk --release  # needs android/key.properties
 - `preferences_service.dart`: `shared_preferences` facade for auth token, onboarding status, and general preferences.
 - `bookmark_storage.dart`: Quran bookmark and last-read persistence across Ayat and Mushaf readers (Indonesia, Madinah, Tajwid).
 
+### Teks Al-Qur'an
+- Ayat text comes from `/quran/surah/:id` (imported from equran.id v2, Mushaf Standar Indonesia, Hafs). Never edit, strip or normalize it: every mark (incl. ruku' sign U+08D6) must render.
+- All ayat text uses the official LPMQ font `LPMQ` (`assets/fonts/LPMQ-IsepMisbah.ttf`, see `LPMQ-README.txt`) via `QuranColors.arabicFont` / `arabicStyle()`. Amiri stays for doa/dzikir only.
+
 ### UI & Theme (Hudhud Palette)
 - **Theme Concept**: Eurasian Hoopoe (Burung Hudhud) color system:
   - `AppColors.appPrimary` / `kTileAccent`: `#D06A4C` (Hudhud Warm Terracotta / Cinnamon)

@@ -29,11 +29,6 @@ const _frameLine = BerandaColors.tertiaryFixedDim;
 const _ink = Color(0xFF2B1A14);
 
 /// "12" -> "١٢".
-/// Buang tanda waqaf kecil (U+08D0–U+08FF) yang tidak ada di font Amiri
-/// sehingga tidak muncul sebagai kotak kosong.
-String cleanArabic(String s) =>
-    s.replaceAll(RegExp(r'[\u08D0-\u08FF]'), '').trim();
-
 String arabicDigits(int n) => n
     .toString()
     .split('')
@@ -414,7 +409,7 @@ class _MushafSheetState extends ConsumerState<_MushafSheet> {
           _recognizers.add(r);
           final bg = on ? BerandaColors.tertiaryFixed : null;
           spans.add(TextSpan(
-            text: '${cleanArabic(v.arab)} ',
+            text: '${v.arab.trim()} ',
             recognizer: r,
             style: TextStyle(backgroundColor: bg),
           ));
