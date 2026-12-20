@@ -50,6 +50,9 @@ Future<void> _loadFonts() async {
 
 final _now = DateTime(2026, 12, 18, 9);
 
+final _mushafImage = MemoryImage(
+    File('tool/screenshots/fixtures/mushaf_294.png').readAsBytesSync());
+
 Map<String, dynamic> _fixture(String name) =>
     jsonDecode(File('tool/screenshots/fixtures/$name.json').readAsStringSync())
         as Map<String, dynamic>;
@@ -86,6 +89,9 @@ Future<void> _shot(WidgetTester tester, String name, Widget page,
     final ctx = tester.element(find.byType(Scaffold).first);
     await precacheImage(
         const AssetImage('assets/img/hudhud/mascot_avatar.png'), ctx);
+    if (name == 'mushaf') {
+      await precacheImage(_mushafImage, ctx);
+    }
   });
   for (var i = 0; i < 6; i++) {
     await tester.pump(const Duration(milliseconds: 100));
@@ -117,7 +123,14 @@ void main() {
   });
 
   testWidgets('mushaf', (tester) async {
-    await _shot(tester, 'mushaf', const MushafPage(initialPage: 294),
+    // Gambar halaman Mushaf Standar Indonesia 294 dari server gambar produksi.
+    mushafImageProvider = (_) => _mushafImage;
+    await _shot(
+        tester,
+        'mushaf',
+        const MushafPage(initialPage: 294, images: {
+          294: 'https://nos.wjv-1.neo.id/marbot/quran/indonesia/294.webp'
+        }),
         height: 1351);
   });
 

@@ -33,7 +33,7 @@ import 'package:masjid_app/pages/notifikasi/notifikasi_page.dart';
 import 'package:masjid_app/pages/onboarding/onboard_page.dart';
 import 'package:masjid_app/pages/quran/baca/baca_surah_page.dart';
 import 'package:masjid_app/pages/quran/baca/tilawah_selesai_page.dart';
-import 'package:masjid_app/pages/quran/halaman/halaman_quran_page.dart';
+import 'package:masjid_app/pages/quran/mushaf/mushaf_page.dart';
 import 'package:masjid_app/pages/quran/list_ayat/detail/detail_quran_page.dart';
 import 'package:masjid_app/pages/quran/list_ayat/list_ayat_quran_page.dart';
 import 'package:masjid_app/pages/quran/new_quran/alquran_page.dart';
@@ -185,17 +185,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.quranPageMadinah,
-        // Hanya satu mushaf: gambar Standar Indonesia.
-        redirect: (context, state) => AppRoutes.quranPage,
+        // Hanya satu mushaf: gambar Standar Indonesia di /quran/mushaf.
+        redirect: (context, state) => AppRoutes.quranMushaf,
       ),
       GoRoute(
         path: AppRoutes.quranPageTajwid,
-        // Hanya satu mushaf: gambar Standar Indonesia.
-        redirect: (context, state) => AppRoutes.quranPage,
+        // Hanya satu mushaf: gambar Standar Indonesia di /quran/mushaf.
+        redirect: (context, state) => AppRoutes.quranMushaf,
       ),
       GoRoute(
         path: AppRoutes.quranPage,
-        builder: (context, state) => const HalamanQuranPage(),
+        redirect: (context, state) => AppRoutes.quranMushaf,
       ),
       GoRoute(
         path: AppRoutes.quranPengaturan,
@@ -315,9 +315,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.quranMushaf,
-        // Mushaf teks disimpan dulu; satu-satunya mushaf adalah gambar
-        // Standar Indonesia.
-        redirect: (context, state) => AppRoutes.quranPage,
+        // Satu-satunya mushaf: gambar Mushaf Standar Indonesia, tampilan Stitch.
+        builder: (context, state) => MushafStandarPage(
+            initialPage: int.tryParse(state.uri.queryParameters['hal'] ?? '')),
       ),
       GoRoute(
         path: AppRoutes.quranTafsir,

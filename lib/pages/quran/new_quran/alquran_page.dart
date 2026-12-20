@@ -4,7 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:masjid_app/components/hudhud_play.dart';
 import 'package:masjid_app/core/quran/mushaf.dart';
 import 'package:masjid_app/core/router/app_router.dart';
-import 'package:masjid_app/core/storage/bookmark_storage.dart';
+import 'package:masjid_app/core/storage/preferences_service.dart';
+import 'package:masjid_app/pages/quran/mushaf/mushaf_page.dart';
 import 'package:masjid_app/core/storage/quran_reading_progress_storage.dart';
 import 'package:masjid_app/models/quran_models.dart';
 import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
@@ -235,20 +236,18 @@ class _AlquranPageState extends ConsumerState<AlquranPage> {
   /// Satu mushaf saja: gambar Mushaf Standar Indonesia (Kemenag), yang paling
   /// banyak dipakai di Indonesia.
   Widget _mushafList() {
-    final saved = BookmarkStorage('indonesia_saved').getBookmark();
+    final lastPage = PreferencesService.getInt(kMushafLastPage);
     return _gap([
       SurahTile(
         number: 1,
         name: 'Mushaf Standar Indonesia',
-        subtitle: saved.index > 0
-            ? 'Lanjut halaman ${saved.index} • ${saved.namaSurat}'
-            : 'Mushaf Kemenag, 15 baris',
+        subtitle: lastPage != null
+            ? 'Lanjut halaman $lastPage • audio & tafsir'
+            : 'Mushaf Kemenag 604 halaman, audio & tafsir',
         arabic: '',
         style: SurahTileStyle.current,
         trailingIcon: Icons.chevron_right_rounded,
-        onTap: () => _open(saved.index > 0
-            ? '${AppRoutes.quranPage}?page=${saved.index}'
-            : AppRoutes.quranPage),
+        onTap: () => _open(mushafRoute(lastPage)),
       ),
     ]);
   }

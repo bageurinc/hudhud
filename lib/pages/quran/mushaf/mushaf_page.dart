@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -16,6 +17,7 @@ import 'package:masjid_app/pages/quran/baca/baca_surah_page.dart';
 import 'package:masjid_app/pages/quran/new_quran/alquran_page.dart';
 import 'package:masjid_app/pages/quran/new_quran/quran_play_widgets.dart';
 import 'package:masjid_app/pages/quran/tafsir/tafsir_page.dart';
+import 'package:masjid_app/providers/quran_page_providers.dart';
 import 'package:masjid_app/providers/tilawah_provider.dart';
 
 /// Halaman terakhir yang dibuka di pembaca mushaf.
@@ -35,12 +37,48 @@ String arabicDigits(int n) => n
     .map((c) => String.fromCharCode(0x0660 + int.parse(c)))
     .join();
 
-/// Pembaca mushaf per halaman (Stitch "Hudhud - Mushaf"): teks Utsmani
-/// 604 halaman, geser untuk pindah halaman, pilih ayat untuk tafsir/audio.
-class MushafPage extends ConsumerStatefulWidget {
-  const MushafPage({super.key, this.initialPage});
+/// Mushaf Standar Indonesia (gambar halaman) dalam tampilan Stitch
+/// "Hudhud - Mushaf". Gambar dari `/mushaf/indonesia/pages`; pembagian
+/// halamannya sejalan dengan [Mushaf] (surah tiap halaman cocok untuk 604
+/// halaman), jadi audio, tafsir, dan tanda ayat memakai pemetaan yang sama.
+class MushafStandarPage extends ConsumerWidget {
+  const MushafStandarPage({super.key, this.initialPage});
 
   final int? initialPage;
+
+  static const _asset = 'assets/img/quran/quran-page.json';
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final pages = ref.watch(quranPageListProvider(_asset)).valueOrNull;
+    if (pages == null) {
+      return const Scaffold(
+        backgroundColor: HudhudPlay.background,
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+    // Daftar berisi 620 entri; beberapa halaman akhir terulang. Ambil satu
+    // gambar per nomor halaman.
+    final images = <int, String>{};
+    for (final p in pages) {
+      final hal = int.tryParse('${p['hal']}');
+      final file = '${p['file'] ?? ''}';
+      if (hal != null && file.isNotEmpty) images.putIfAbsent(hal, () => file);
+    }
+    return MushafPage(initialPage: initialPage, images: images);
+  }
+}
+
+/// Pembaca mushaf per halaman (Stitch "Hudhud - Mushaf"): 604 halaman, geser
+/// untuk pindah halaman. Tanpa [images]: teks Utsmani, pilih ayat untuk
+/// tafsir/audio. Dengan [images]: gambar halaman mushaf.
+class MushafPage extends ConsumerStatefulWidget {
+  const MushafPage({super.key, this.initialPage, this.images});
+
+  final int? initialPage;
+
+  /// Nomor halaman -> URL gambar halaman.
+  final Map<int, String>? images;
 
   @override
   ConsumerState<MushafPage> createState() => _MushafPageState();
@@ -275,11 +313,13 @@ class _MushafPageState extends ConsumerState<MushafPage> {
                     reverse: true,
                     itemCount: Mushaf.totalPages,
                     onPageChanged: _onPageChanged,
-                    itemBuilder: (_, i) => _MushafSheet(
-                      page: i + 1,
-                      selected: _selected,
-                      onSelect: _select,
-                    ),
+                    itemBuilder: (_, i) => widget.images != null
+                        ? _ImageSheet(url: widget.images![i + 1])
+                        : _MushafSheet(
+                            page: i + 1,
+                            selected: _selected,
+                            onSelect: _select,
+                          ),
                   ),
                 ),
               ],
@@ -299,7 +339,6 @@ class _MushafPageState extends ConsumerState<MushafPage> {
                 },
                 onPlay: _togglePlay,
                 onTafsir: () => context.push(tafsirRoute(target.$1, target.$2)),
-                onMode: (route) => context.push(route),
               ),
             ),
           ],
@@ -307,6 +346,73 @@ class _MushafPageState extends ConsumerState<MushafPage> {
       ),
     );
   }
+}
+
+/// Sumber gambar halaman; tes screenshot menggantinya dengan berkas lokal.
+@visibleForTesting
+ImageProvider Function(String url) mushafImageProvider =
+    (url) => CachedNetworkImageProvider(url);
+
+/// Satu gambar halaman mushaf dalam bingkai, bisa diperbesar.
+class _ImageSheet extends StatelessWidget {
+  const _ImageSheet({required this.url});
+
+  final String? url;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 200),
+        child: Container(
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            color: _frame,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: HudhudPlay.outline, width: 2),
+          ),
+          child: Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: _frameLine, width: 2),
+            ),
+            child: url == null
+                ? const _ImageMessage('Halaman belum tersedia.')
+                : InteractiveViewer(
+                    minScale: 1,
+                    maxScale: 3,
+                    child: Image(
+                      image: mushafImageProvider(url!),
+                      fit: BoxFit.fitWidth,
+                      width: double.infinity,
+                      loadingBuilder: (_, child, progress) => progress == null
+                          ? child
+                          : const AspectRatio(
+                              aspectRatio: 0.62,
+                              child: Center(child: CircularProgressIndicator()),
+                            ),
+                      errorBuilder: (_, __, ___) => const _ImageMessage(
+                          'Gambar halaman gagal dimuat. Periksa koneksi.'),
+                    ),
+                  ),
+          ),
+        ),
+      );
+}
+
+class _ImageMessage extends StatelessWidget {
+  const _ImageMessage(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => AspectRatio(
+        aspectRatio: 0.66,
+        child: Center(
+          child: Text(text,
+              textAlign: TextAlign.center,
+              style: ligaLabel(14, HudhudPlay.inkMuted)),
+        ),
+      );
 }
 
 /// Satu halaman mushaf dalam bingkai.
@@ -530,7 +636,6 @@ class _Controls extends StatelessWidget {
     required this.onSlideEnd,
     required this.onPlay,
     required this.onTafsir,
-    required this.onMode,
   });
 
   final int page;
@@ -540,40 +645,9 @@ class _Controls extends StatelessWidget {
   final ValueChanged<double> onSlideEnd;
   final VoidCallback onPlay;
   final VoidCallback onTafsir;
-  final ValueChanged<String> onMode;
 
   @override
   Widget build(BuildContext context) {
-    Widget mode(String label, String? route) {
-      final selected = route == null;
-      return Expanded(
-        child: GestureDetector(
-          onTap: selected ? null : () => onMode(route),
-          child: Container(
-            padding: EdgeInsets.only(bottom: selected ? 3 : 0),
-            decoration: BoxDecoration(
-              color: selected ? const Color(0xFF6E2A15) : Colors.transparent,
-              borderRadius: BorderRadius.circular(999),
-            ),
-            child: Container(
-              height: selected ? 33 : 36,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: selected ? BerandaColors.primary : Colors.white,
-                borderRadius: BorderRadius.circular(999),
-                border: selected
-                    ? null
-                    : Border.all(color: HudhudPlay.outline, width: 2),
-              ),
-              child: Text(label,
-                  style: ligaLabel(14, selected ? Colors.white : HudhudPlay.ink,
-                      weight: FontWeight.w700)),
-            ),
-          ),
-        ),
-      );
-    }
-
     return Container(
       padding: const EdgeInsets.fromLTRB(10, 10, 10, 12),
       decoration: BoxDecoration(
@@ -588,15 +662,6 @@ class _Controls extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            children: [
-              mode('Madinah', null),
-              const SizedBox(width: 6),
-              mode('Indonesia', AppRoutes.quranPage),
-              const SizedBox(width: 6),
-              mode('Tajwid', AppRoutes.quranPageTajwid),
-            ],
-          ),
           Row(
             children: [
               Expanded(
