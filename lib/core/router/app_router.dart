@@ -100,9 +100,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         return isOnboarding ? null : AppRoutes.onboarding;
       }
 
-      // 3. Jika sudah menyelesaikan onboarding tapi mencoba buka /onboard
+      // 3. Onboarding sudah selesai: tetap boleh dibuka lagi dari tombol
+      //    kembali di halaman Masuk/Daftar, kecuali sudah login.
       if (isOnboarding) {
-        return isAuthenticated ? AppRoutes.home : AppRoutes.auth;
+        return isAuthenticated ? AppRoutes.home : null;
       }
 
       // 4. Jika belum login dan bukan halaman auth
@@ -124,7 +125,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.auth,
-        builder: (context, state) => const AuthPage(),
+        builder: (context, state) => AuthPage(
+          initialMode: state.uri.queryParameters['mode'] == 'daftar'
+              ? AuthMode.daftar
+              : AuthMode.masuk,
+        ),
       ),
       GoRoute(
         path: AppRoutes.home,
@@ -233,7 +238,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.onboarding,
-        builder: (context, state) => OnboardPage(),
+        builder: (context, state) => const OnboardPage(),
       ),
       GoRoute(
         path: AppRoutes.jadwalImsakiah,

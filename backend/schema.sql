@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS users (
     name TEXT NOT NULL,
     email TEXT NOT NULL UNIQUE,
     photo TEXT,
+    password_hash TEXT,
     total_sedekah INTEGER DEFAULT 0,
     role TEXT DEFAULT 'jamaah',
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,

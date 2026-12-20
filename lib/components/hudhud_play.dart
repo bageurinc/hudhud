@@ -1,0 +1,274 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+/// Token warna & tipografi dari design system Stitch "Hudhud" (gamified):
+/// kartu putih berbingkai 2px, tombol pil 3D dengan tepi bawah 4px,
+/// dan Nunito Sans di semua level.
+class HudhudPlay {
+  HudhudPlay._();
+
+  static const String font = 'NunitoSans';
+
+  static const Color background = Color(0xFFFFF8F6);
+  static const Color card = Colors.white;
+  static const Color outline = Color(0xFFDDC0B9);
+  static const Color ink = Color(0xFF201A18);
+  static const Color inkMuted = Color(0xFF56423D);
+  static const Color hint = Color(0xFF8A726B);
+
+  static const Color primary = Color(0xFFBD5537);
+  static const Color primaryEdge = Color(0xFF9D3E21);
+  static const Color primarySoft = Color(0xFFFFF1ED);
+  static const Color primaryFixed = Color(0xFFFFDBD1);
+  static const Color focus = Color(0xFFE0704F);
+
+  static const Color teal = Color(0xFF006B5E);
+  static const Color tealSoft = Color(0xFF8DF1DE);
+  static const Color gold = Color(0xFF785600);
+  static const Color goldSoft = Color(0xFFFFDEA6);
+  static const Color goldInk = Color(0xFF271900);
+  static const Color danger = Color(0xFFBA1A1A);
+  static const Color dangerSoft = Color(0xFFFFDAD6);
+
+  static const double radiusCard = 16;
+  static const double radiusInput = 16;
+  static const double radiusOption = 12;
+
+  static TextStyle text(
+    double size, {
+    FontWeight weight = FontWeight.w500,
+    Color color = ink,
+    double? height,
+    double letterSpacing = 0,
+    TextDecoration? decoration,
+  }) =>
+      TextStyle(
+        fontFamily: font,
+        fontSize: size,
+        fontWeight: weight,
+        color: color,
+        height: height,
+        letterSpacing: letterSpacing,
+        decoration: decoration,
+        decorationColor: color,
+      );
+}
+
+/// Kartu putih dengan bingkai 2px.
+class PlayCard extends StatelessWidget {
+  const PlayCard({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(16),
+    this.color = HudhudPlay.card,
+    this.borderColor = HudhudPlay.outline,
+    this.radius = HudhudPlay.radiusCard,
+  });
+
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final Color color;
+  final Color borderColor;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: padding,
+        decoration: BoxDecoration(
+          color: color,
+          border: Border.all(color: borderColor, width: 2),
+          borderRadius: BorderRadius.circular(radius),
+        ),
+        child: child,
+      );
+}
+
+enum PlayButtonVariant { primary, secondary }
+
+/// Tombol pil "3D": tepi bawah 4px yang mengempis saat ditekan.
+class PlayButton extends StatefulWidget {
+  const PlayButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.variant = PlayButtonVariant.primary,
+    this.leading,
+    this.height = 42,
+    this.loading = false,
+    this.uppercase = true,
+    this.outlinedPrimary = false,
+    this.circle = false,
+    this.semanticLabel,
+    this.labelSize = 16,
+    this.labelWeight = FontWeight.w800,
+  });
+
+  /// Tombol bulat (mis. tombol kembali) berisi [leading].
+  const PlayButton.circle({
+    super.key,
+    required Widget icon,
+    required this.onPressed,
+    this.height = 44,
+    required String this.semanticLabel,
+  })  : label = '',
+        leading = icon,
+        variant = PlayButtonVariant.secondary,
+        loading = false,
+        uppercase = false,
+        outlinedPrimary = false,
+        labelSize = 16,
+        labelWeight = FontWeight.w800,
+        circle = true;
+
+  final String label;
+  final VoidCallback? onPressed;
+  final PlayButtonVariant variant;
+  final Widget? leading;
+
+  /// Tinggi total termasuk tepi bawah.
+  final double height;
+  final bool loading;
+  final bool uppercase;
+
+  /// Primary dengan bingkai 2px warna tepi (dipakai di kartu masuk).
+  final bool outlinedPrimary;
+  final bool circle;
+  final String? semanticLabel;
+  final double labelSize;
+  final FontWeight labelWeight;
+
+  @override
+  State<PlayButton> createState() => _PlayButtonState();
+}
+
+class _PlayButtonState extends State<PlayButton> {
+  static const double _edge = 4;
+  bool _pressed = false;
+
+  bool get _enabled => widget.onPressed != null && !widget.loading;
+
+  void _setPressed(bool v) {
+    if (_pressed != v) setState(() => _pressed = v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final primary = widget.variant == PlayButtonVariant.primary;
+    final fill = primary ? HudhudPlay.primary : HudhudPlay.card;
+    final edgeColor = primary ? HudhudPlay.primaryEdge : HudhudPlay.outline;
+    final border = primary
+        ? (widget.outlinedPrimary
+            ? Border.all(color: HudhudPlay.primaryEdge, width: 2)
+            : null)
+        : Border.all(color: HudhudPlay.outline, width: 2);
+    final fg = primary ? Colors.white : HudhudPlay.ink;
+    final edge = _pressed ? 0.0 : _edge;
+    final shape = widget.circle ? BoxShape.circle : BoxShape.rectangle;
+    final radius = widget.circle ? null : BorderRadius.circular(widget.height);
+
+    final content = widget.loading
+        ? SizedBox(
+            width: 20,
+            height: 20,
+            child: CircularProgressIndicator(strokeWidth: 2.4, color: fg))
+        : Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (widget.leading != null) widget.leading!,
+              if (widget.leading != null && widget.label.isNotEmpty)
+                const SizedBox(width: 12),
+              if (widget.label.isNotEmpty)
+                Flexible(
+                  child: Text(
+                    widget.uppercase
+                        ? widget.label.toUpperCase()
+                        : widget.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: HudhudPlay.text(widget.labelSize,
+                        weight: widget.labelWeight,
+                        color: fg,
+                        height: 1.25,
+                        letterSpacing: widget.uppercase ? 0.4 : 0),
+                  ),
+                ),
+            ],
+          );
+
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 70);
+
+    return Semantics(
+      button: true,
+      enabled: _enabled,
+      label: widget.semanticLabel,
+      excludeSemantics: widget.semanticLabel != null,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: _enabled ? (_) => _setPressed(true) : null,
+        onTapUp: _enabled ? (_) => _setPressed(false) : null,
+        onTapCancel: _enabled ? () => _setPressed(false) : null,
+        onTap: _enabled
+            ? () {
+                HapticFeedback.lightImpact();
+                widget.onPressed!();
+              }
+            : null,
+        child: Opacity(
+          opacity: widget.onPressed == null ? 0.55 : 1,
+          child: SizedBox(
+            height: widget.height,
+            width: widget.circle ? widget.height : null,
+            child: AnimatedPadding(
+              duration: duration,
+              padding: EdgeInsets.only(top: _edge - edge),
+              child: AnimatedContainer(
+                duration: duration,
+                padding: EdgeInsets.only(bottom: edge),
+                decoration: BoxDecoration(
+                    color: edgeColor, shape: shape, borderRadius: radius),
+                child: Container(
+                  alignment: Alignment.center,
+                  padding:
+                      EdgeInsets.symmetric(horizontal: widget.circle ? 0 : 20),
+                  decoration: BoxDecoration(
+                    color: fill,
+                    shape: shape,
+                    borderRadius: radius,
+                    border: border,
+                  ),
+                  child: content,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Kotak ikon berwarna 40x40 (mis. daftar fitur onboarding).
+class PlayIconTile extends StatelessWidget {
+  const PlayIconTile(
+      {super.key,
+      required this.icon,
+      required this.background,
+      required this.color,
+      this.size = 40});
+
+  final IconData icon;
+  final Color background;
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+            color: background, borderRadius: BorderRadius.circular(8)),
+        child: Icon(icon, color: color, size: 22),
+      );
+}

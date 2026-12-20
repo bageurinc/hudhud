@@ -57,4 +57,4 @@ dist/
 # Environment & Local Secrets
 .env
 .env.*
-!.env.example
+!.env.exampletool/screenshots/out/
