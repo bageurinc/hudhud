@@ -11,6 +11,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'shot_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
 import 'package:masjid_app/core/theme/hudhud_theme.dart';
@@ -91,6 +92,7 @@ Future<void> _shoot(WidgetTester tester, String name, Size size, Widget page,
       theme: ThemeData(
           fontFamily: 'NunitoSans',
           useMaterial3: true,
+          brightness: shotBrightness,
           extensions: const [HudhudTheme.light]),
       home: RepaintBoundary(key: const ValueKey('shot'), child: page),
     ),
@@ -118,8 +120,9 @@ void main() {
     surahs = (jsonDecode(File('tool/screenshots/fixtures/surah_list.json')
             .readAsStringSync()) as List)
         .cast<Map<String, dynamic>>();
-    kahf = jsonDecode(File('tool/screenshots/fixtures/surah_18.json')
-        .readAsStringSync()) as Map<String, dynamic>;
+    kahf = jsonDecode(
+            File('tool/screenshots/fixtures/surah_18.json').readAsStringSync())
+        as Map<String, dynamic>;
   });
 
   testWidgets('alquran', (tester) async {
@@ -158,8 +161,7 @@ void main() {
       'tilawah_selesai',
       const Size(390, 928),
       const TilawahSelesaiPage(
-          args: TilawahSelesaiArgs(
-              pages: 5, newBadges: {QuranBadge.tilawah7})),
+          args: TilawahSelesaiArgs(pages: 5, newBadges: {QuranBadge.tilawah7})),
     );
   });
 }

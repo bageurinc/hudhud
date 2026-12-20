@@ -2,13 +2,20 @@ import 'dart:convert';
 
 import 'package:masjid_app/core/storage/preferences_service.dart';
 import 'package:masjid_app/providers/daily_progress_provider.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 /// Bacaan tasbih yang bisa dipilih di layar Tasbih.
 class TasbihPhrase {
-  const TasbihPhrase(this.label, this.arab, this.arti);
+  const TasbihPhrase(this.label, this.arab, this._arti);
   final String label;
   final String arab;
-  final String arti;
+  final String _arti;
+
+  /// Makna sesuai bahasa aktif (`amalan.tasbih_meaning.<index>`).
+  String get arti {
+    final i = all.indexOf(this);
+    return tOr('amalan.tasbih_meaning.$i', _arti);
+  }
 
   static const all = <TasbihPhrase>[
     TasbihPhrase('Subhanallah', 'سُبْحَانَ اللّٰهِ', 'Maha Suci Allah'),

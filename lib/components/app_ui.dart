@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:masjid_app/components/button/buttonvariant.dart';
 import 'package:masjid_app/theme.dart';
 import 'package:masjid_app/fonts.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 class AppUi {
   static SizedBox loading({
@@ -25,7 +26,7 @@ class AppUi {
               ),
             if (title.isNotEmpty)
               Text(
-                noConnection ? 'Tidak ada koneksi' : title,
+                noConnection ? i18n('lainnya.tidak_ada_koneksi') : title,
                 textAlign: TextAlign.center,
                 style: FontListV2.subtitle(context: context),
               ),
@@ -37,7 +38,7 @@ class AppUi {
                 border: 0,
                 height: 40,
                 radius: 10,
-                label: 'Muat Ulang',
+                label: i18n('lainnya.muat_ulang'),
                 textStyle: FontListV2.subtitle(context: context),
               ),
           ],

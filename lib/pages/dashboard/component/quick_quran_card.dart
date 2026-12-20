@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:masjid_app/core/router/app_router.dart';
 import 'package:masjid_app/models/bookmark_data.dart';
 import 'package:masjid_app/core/storage/bookmark_storage.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:masjid_app/components/hudhud_play.dart';
 
 class QuickQuranCard extends StatefulWidget {
   const QuickQuranCard({super.key});
@@ -42,8 +44,8 @@ class _QuickQuranCardState extends State<QuickQuranCard> {
         _madinahBookmark.index > 0 ||
         _tajwidBookmark.index > 0;
 
-    String surahName = 'Al-Fatihah';
-    String detailText = 'Ayat 1 • Mulai Tilawah';
+    String surahName = i18n('quran.al_fatihah');
+    String detailText = i18n('quran.ayat_1_mulai_tilawah');
     VoidCallback onContinue = () async {
       await context.push(AppRoutes.quranPerAyat);
       if (mounted) setState(_loadBookmarks);
@@ -52,8 +54,9 @@ class _QuickQuranCardState extends State<QuickQuranCard> {
     if (hasAyat) {
       surahName = _ayatBookmark.namaSurat.isNotEmpty
           ? _ayatBookmark.namaSurat
-          : 'Surah ${_ayatBookmark.surat}';
-      detailText = 'Ayat ${_ayatBookmark.ayat} • Terakhir Dibaca';
+          : i18n('quran.surah', args: {'surat': '${_ayatBookmark.surat}'});
+      detailText = i18n('quran.ayat_terakhir_dibaca',
+          args: {'ayat': '${_ayatBookmark.ayat}'});
       onContinue = () async {
         await context.push(
           '${AppRoutes.quranPerAyat}?surah=${_ayatBookmark.surat}&ayat=${_ayatBookmark.ayat}',
@@ -64,8 +67,9 @@ class _QuickQuranCardState extends State<QuickQuranCard> {
       if (_indonesiaBookmark.index > 0) {
         surahName = _indonesiaBookmark.namaSurat.isNotEmpty
             ? _indonesiaBookmark.namaSurat
-            : 'Mushaf Standar';
-        detailText = 'Hal. ${_indonesiaBookmark.index} • Terakhir Dibaca';
+            : i18n('quran.mushaf_standar');
+        detailText = i18n('quran.hal_terakhir_dibaca',
+            args: {'index': '${_indonesiaBookmark.index}'});
         onContinue = () async {
           await context.push('${AppRoutes.quranPage}?bookmarks=true');
           if (mounted) setState(_loadBookmarks);
@@ -73,8 +77,9 @@ class _QuickQuranCardState extends State<QuickQuranCard> {
       } else if (_madinahBookmark.index > 0) {
         surahName = _madinahBookmark.namaSurat.isNotEmpty
             ? _madinahBookmark.namaSurat
-            : 'Mushaf Madinah';
-        detailText = 'Hal. ${_madinahBookmark.index} • Terakhir Dibaca';
+            : i18n('quran.mushaf_madinah');
+        detailText = i18n('quran.hal_terakhir_dibaca',
+            args: {'index': '${_madinahBookmark.index}'});
         onContinue = () async {
           await context.push('${AppRoutes.quranPageMadinah}?bookmarks=true');
           if (mounted) setState(_loadBookmarks);
@@ -82,8 +87,9 @@ class _QuickQuranCardState extends State<QuickQuranCard> {
       } else {
         surahName = _tajwidBookmark.namaSurat.isNotEmpty
             ? _tajwidBookmark.namaSurat
-            : 'Mushaf Tajwid';
-        detailText = 'Hal. ${_tajwidBookmark.index} • Terakhir Dibaca';
+            : i18n('quran.mushaf_tajwid');
+        detailText = i18n('quran.hal_terakhir_dibaca',
+            args: {'index': '${_tajwidBookmark.index}'});
         onContinue = () async {
           await context.push('${AppRoutes.quranPageTajwid}?bookmarks=true');
           if (mounted) setState(_loadBookmarks);
@@ -94,7 +100,7 @@ class _QuickQuranCardState extends State<QuickQuranCard> {
     return Container(
       margin: const EdgeInsets.only(top: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: HudhudPlay.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: const Color(0xFFEFE7DE),
@@ -169,8 +175,8 @@ class _QuickQuranCardState extends State<QuickQuranCard> {
                               color: const Color(0xFFF7EBE4),
                               borderRadius: BorderRadius.circular(6),
                             ),
-                            child: const Text(
-                              'Tilawah',
+                            child: Text(
+                              i18n('quran.tilawah'),
                               style: TextStyle(
                                 color: Color(0xFFD06A4C),
                                 fontSize: 9.5,
@@ -213,11 +219,11 @@ class _QuickQuranCardState extends State<QuickQuranCard> {
                       ),
                     ],
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        'Lanjut',
+                        i18n('quran.lanjut'),
                         style: TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,

@@ -17,6 +17,7 @@ import 'package:masjid_app/providers/hadits_providers.dart';
 import 'package:masjid_app/providers/tilawah_provider.dart';
 import 'package:masjid_app/storage/hadits_bookmark_storage.dart';
 import 'package:masjid_app/storage/quran_storage.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 /// Kunci doa tersimpan (sama dengan layar Doa Harian).
 const kDoaBookmarkKey = 'hh_doa_bookmark';
@@ -43,8 +44,8 @@ class TersimpanPage extends ConsumerStatefulWidget {
 }
 
 class _TersimpanPageState extends ConsumerState<TersimpanPage> {
-  late _Tab _tab = _Tab.values.firstWhere((t) => t.name == widget.initialTab,
-      orElse: () => _Tab.ayat);
+  late _Tab _tab = _Tab.values
+      .firstWhere((t) => t.name == widget.initialTab, orElse: () => _Tab.ayat);
   AyatTag? _tag;
   bool _newestFirst = true;
   bool _searching = false;
@@ -64,9 +65,9 @@ class _TersimpanPageState extends ConsumerState<TersimpanPage> {
                 child: Row(
                   children: [
                     IconButton(
-                      tooltip: 'Kembali',
+                      tooltip: i18n('quran.kembali'),
                       onPressed: () => context.pop(),
-                      icon: const Icon(Icons.arrow_back, color: HudhudPlay.ink),
+                      icon: Icon(Icons.arrow_back, color: HudhudPlay.ink),
                     ),
                     Expanded(
                       child: _searching
@@ -75,19 +76,22 @@ class _TersimpanPageState extends ConsumerState<TersimpanPage> {
                               onChanged: (v) => setState(() => _query = v),
                               style: HudhudPlay.text(16),
                               decoration: InputDecoration(
-                                hintText: 'Cari surah, doa, atau hadits',
+                                hintText:
+                                    i18n('quran.cari_surah_doa_atau_hadits'),
                                 hintStyle:
                                     HudhudPlay.text(16, color: HudhudPlay.hint),
                                 border: InputBorder.none,
                               ),
                             )
-                          : Text('Tersimpan',
+                          : Text(i18n('quran.tersimpan'),
                               textAlign: TextAlign.center,
                               style: HudhudPlay.text(22,
                                   weight: FontWeight.w800, height: 28 / 22)),
                     ),
                     IconButton(
-                      tooltip: _searching ? 'Tutup pencarian' : 'Cari',
+                      tooltip: _searching
+                          ? i18n('quran.tutup_pencarian')
+                          : i18n('quran.cari'),
                       onPressed: () => setState(() {
                         _searching = !_searching;
                         _query = '';
@@ -97,8 +101,8 @@ class _TersimpanPageState extends ConsumerState<TersimpanPage> {
                     ),
                     IconButton(
                       tooltip: _newestFirst
-                          ? 'Urutkan: terlama dulu'
-                          : 'Urutkan: terbaru dulu',
+                          ? i18n('quran.urutkan_terlama_dulu')
+                          : i18n('quran.urutkan_terbaru_dulu'),
                       onPressed: () =>
                           setState(() => _newestFirst = !_newestFirst),
                       icon: Icon(
@@ -152,10 +156,10 @@ class _Segmented extends StatelessWidget {
         ),
         child: Row(
           children: [
-            for (final (t, label) in const [
-              (_Tab.ayat, 'Ayat'),
-              (_Tab.doa, 'Doa'),
-              (_Tab.hadits, 'Hadits'),
+            for (final (t, label) in [
+              (_Tab.ayat, i18n('quran.ayat_10')),
+              (_Tab.doa, i18n('quran.doa')),
+              (_Tab.hadits, i18n('quran.hadits')),
             ])
               Expanded(
                 child: Semantics(
@@ -207,7 +211,7 @@ class _Segmented extends StatelessWidget {
         ),
       AyatTag.hafalan => (
           bg: BerandaColors.tertiaryFixed,
-          fg: const Color(0xFF5D4200),
+          fg: BerandaColors.onTertiaryFixed,
           dot: BerandaColors.tertiaryFixedDim
         ),
       AyatTag.renungan => (
@@ -264,7 +268,8 @@ class _AyatTab extends ConsumerWidget {
             clipBehavior: Clip.none,
             children: [
               _FilterChip(
-                label: 'Semua (${keys.length})',
+                label:
+                    i18n('quran.semua', args: {'keysCount': '${keys.length}'}),
                 selected: tag == null,
                 dark: true,
                 onTap: () => onTag(null),
@@ -294,9 +299,9 @@ class _AyatTab extends ConsumerWidget {
           const SizedBox(height: 16),
         ],
         if (keys.isEmpty)
-          const _EmptyState(
+          _EmptyState(
             icon: Icons.bookmark_border_rounded,
-            text: 'Belum ada ayat tersimpan.',
+            text: i18n('quran.belum_ada_ayat_tersimpan'),
           ),
         for (final k in shown)
           _AyatSavedCard(
@@ -306,7 +311,7 @@ class _AyatTab extends ConsumerWidget {
             query: q,
           ),
         const SizedBox(height: 4),
-        const _HintCard(text: 'Tekan lama ayat untuk menyimpan'),
+        _HintCard(text: i18n('quran.tekan_lama_ayat_untuk_menyimpan')),
       ],
     );
   }
@@ -329,12 +334,14 @@ class _LastReadCard extends StatelessWidget {
 
   String get _ago {
     final t = at;
-    if (t == null) return 'Lanjutkan bacaanmu';
+    if (t == null) return i18n('quran.lanjutkan_bacaanmu');
     final d = now.difference(t);
-    if (d.inMinutes < 1) return 'Baru saja';
-    if (d.inHours < 1) return '${d.inMinutes} menit lalu';
-    if (d.inDays < 1) return '${d.inHours} jam lalu';
-    return '${d.inDays} hari lalu';
+    if (d.inMinutes < 1) return i18n('quran.baru_saja');
+    if (d.inHours < 1)
+      return i18n('quran.menit_lalu', args: {'inMinutes': '${d.inMinutes}'});
+    if (d.inDays < 1)
+      return i18n('quran.jam_lalu', args: {'inHours': '${d.inHours}'});
+    return i18n('quran.hari_lalu', args: {'inDays': '${d.inDays}'});
   }
 
   @override
@@ -351,7 +358,7 @@ class _LastReadCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Terakhir dibaca',
+                  Text(i18n('quran.terakhir_dibaca_2'),
                       style:
                           ligaLabel(12, BerandaColors.onPrimaryFixedVariant)),
                   const SizedBox(height: 2),
@@ -368,7 +375,7 @@ class _LastReadCard extends StatelessWidget {
               ),
             ),
             PlayButton(
-              label: 'Lanjut',
+              label: i18n('quran.lanjut'),
               height: 48,
               padding: 22,
               trailing: const Icon(Icons.play_arrow_outlined,
@@ -400,7 +407,7 @@ class _AyatSavedCard extends ConsumerWidget {
     final d = ref.watch(surahReadingProvider(surah)).valueOrNull;
     final v =
         (d != null && ayat <= d.verses.length) ? d.verses[ayat - 1] : null;
-    final name = d?.name ?? 'Surah $surah';
+    final name = d?.name ?? i18n('quran.surah_2', args: {'surah': '$surah'});
     if (query.isNotEmpty &&
         !'$name $ayat ${v?.arti ?? ''} ${meta.note}'
             .toLowerCase()
@@ -438,8 +445,8 @@ class _AyatSavedCard extends ConsumerWidget {
                     ),
                   ),
                   PopupMenuButton<String>(
-                    tooltip: 'Pilihan',
-                    icon: const Icon(Icons.more_vert, color: HudhudPlay.ink),
+                    tooltip: i18n('quran.pilihan'),
+                    icon: Icon(Icons.more_vert, color: HudhudPlay.ink),
                     onSelected: (v) {
                       switch (v) {
                         case 'label':
@@ -454,12 +461,15 @@ class _AyatSavedCard extends ConsumerWidget {
                               keyId, const AyatBookmarkMeta());
                       }
                     },
-                    itemBuilder: (_) => const [
+                    itemBuilder: (_) => [
                       PopupMenuItem(
-                          value: 'label', child: Text('Ubah label & catatan')),
+                          value: 'label',
+                          child: Text(i18n('quran.ubah_label_catatan'))),
                       PopupMenuItem(
-                          value: 'tafsir', child: Text('Buka tafsir')),
-                      PopupMenuItem(value: 'hapus', child: Text('Hapus')),
+                          value: 'tafsir',
+                          child: Text(i18n('quran.buka_tafsir'))),
+                      PopupMenuItem(
+                          value: 'hapus', child: Text(i18n('quran.hapus'))),
                     ],
                   ),
                 ],
@@ -471,7 +481,7 @@ class _AyatSavedCard extends ConsumerWidget {
                   children: [
                     const SizedBox(height: 8),
                     if (v == null)
-                      const SizedBox(
+                      SizedBox(
                           height: 48,
                           child: Center(
                               child: CircularProgressIndicator(
@@ -503,7 +513,7 @@ class _AyatSavedCard extends ConsumerWidget {
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.edit_outlined,
+                            Icon(Icons.edit_outlined,
                                 size: 16, color: BerandaColors.primary),
                             const SizedBox(width: 10),
                             Expanded(
@@ -538,7 +548,7 @@ Future<void> showAyatSaveSheet(
   final saved = await showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: Colors.white,
+    backgroundColor: HudhudPlay.surface,
     shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
     builder: (context) => StatefulBuilder(
@@ -549,7 +559,7 @@ Future<void> showAyatSaveSheet(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Simpan ayat $ayat',
+            Text(i18n('quran.simpan_ayat', args: {'ayat': '$ayat'}),
                 style: HudhudPlay.text(18, weight: FontWeight.w800)),
             const SizedBox(height: 12),
             Wrap(
@@ -569,14 +579,14 @@ Future<void> showAyatSaveSheet(
               controller: note,
               maxLength: 120,
               decoration: InputDecoration(
-                hintText: 'Catatan (opsional), mis. "Ayat penguat saat ujian"',
+                hintText: i18n('quran.catatan_opsional_mis_ayat_penguat'),
                 border:
                     OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               ),
             ),
             const SizedBox(height: 8),
             PlayButton(
-              label: 'Simpan',
+              label: i18n('quran.simpan'),
               onPressed: () => Navigator.of(context).pop(true),
             ),
           ],
@@ -620,10 +630,9 @@ class _DoaTab extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
       children: [
         if (list.isEmpty)
-          const _EmptyState(
+          _EmptyState(
             icon: Icons.volunteer_activism_outlined,
-            text: 'Belum ada doa tersimpan. Ketuk ikon simpan di layar '
-                'Doa Harian.',
+            text: i18n('quran.belum_ada_doa_tersimpan_ketuk'),
           ),
         for (final d in list)
           Padding(
@@ -688,10 +697,9 @@ class _HaditsTab extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
       children: [
         if (list.isEmpty)
-          const _EmptyState(
+          _EmptyState(
             icon: Icons.chrome_reader_mode_outlined,
-            text: 'Belum ada hadits tersimpan. Ketuk ikon simpan saat '
-                'membaca hadits.',
+            text: i18n('quran.belum_ada_hadits_tersimpan_ketuk'),
           ),
         for (final h in list)
           Padding(
@@ -705,7 +713,11 @@ class _HaditsTab extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text('${h.longNama} No. ${h.noHdt}',
+                    Text(
+                        i18n('quran.no', args: {
+                          'longNama': '${h.longNama}',
+                          'noHdt': '${h.noHdt}'
+                        }),
                         style: HudhudPlay.text(18,
                             weight: FontWeight.w800, height: 24 / 18)),
                     if ((h.babIndonesia ?? '').isNotEmpty) ...[
@@ -813,7 +825,7 @@ class _HintCard extends StatelessWidget {
                 width: 64,
                 height: 64,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: HudhudPlay.surface,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: HudhudPlay.outline, width: 2),
                 ),

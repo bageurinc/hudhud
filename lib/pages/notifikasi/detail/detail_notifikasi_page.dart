@@ -8,11 +8,14 @@ import 'package:masjid_app/components/layout/app_bar_ws.dart';
 import 'package:masjid_app/core/router/app_router.dart';
 import 'package:masjid_app/providers/auth_provider.dart';
 import 'package:masjid_app/providers/notifikasi_provider.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:masjid_app/components/hudhud_play.dart';
 
 class DetailNotifikasiPage extends ConsumerWidget {
   const DetailNotifikasiPage({super.key});
 
-  SafeArea layout(BuildContext context, Map<String, dynamic> list, String userName) {
+  SafeArea layout(
+      BuildContext context, Map<String, dynamic> list, String userName) {
     final screenWidth = MediaQuery.of(context).size.width;
 
     return SafeArea(
@@ -40,11 +43,14 @@ class DetailNotifikasiPage extends ConsumerWidget {
                         ),
                         Align(
                           alignment: Alignment.center,
-                          child: Text("Jazakallah Khairon",
-                              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                  fontWeight: FontWeight.normal,
-                                  fontFamily: "DMSerifDisplay",
-                                  color: Theme.of(context).primaryColor)
+                          child: Text(i18n('lainnya.jazakallah_khairon'),
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleLarge
+                                  ?.copyWith(
+                                      fontWeight: FontWeight.normal,
+                                      fontFamily: "DMSerifDisplay",
+                                      color: Theme.of(context).primaryColor)
                               // TextStyle(
                               //     fontFamily: "DMSerifDisplay",
                               //     color: Color(0xFFD06A4C),
@@ -54,9 +60,12 @@ class DetailNotifikasiPage extends ConsumerWidget {
                         Align(
                           alignment: Alignment.center,
                           child: Text(userName,
-                              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                  fontWeight: FontWeight.normal,
-                                  color: Colors.black)
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleLarge
+                                  ?.copyWith(
+                                      fontWeight: FontWeight.normal,
+                                      color: Colors.black)
                               // TextStyle(
                               //     fontFamily: "DMSerifDisplay",
                               //     color: Color(0xFFD06A4C),
@@ -86,21 +95,34 @@ class DetailNotifikasiPage extends ConsumerWidget {
                                               CrossAxisAlignment.start,
                                           children: [
                                             AutoSizeText(
-                                                "ID Transaksi : ${list['data']['transaksi']['invoice'] ?? '-'}",
+                                                i18n('lainnya.id_transaksi',
+                                                    args: {
+                                                      'invoice':
+                                                          '${list['data']['transaksi']['invoice'] ?? '-'}'
+                                                    }),
                                                 maxLines: 1,
-                                                style: Theme.of(context).textTheme.bodyMedium
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .bodyMedium
                                                     ?.copyWith(
-                                                  fontWeight: FontWeight.bold,
-                                                  color: Colors.black,
-                                                )),
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                      color: Colors.black,
+                                                    )),
                                             AutoSizeText(
-                                                "Tanggal : ${DateFormat('dd MMMM yyyy, HH:mm').format(DateTime.parse(list['createdAt']))}",
+                                                i18n('lainnya.tanggal', args: {
+                                                  'createdAt':
+                                                      '${DateFormat('dd MMMM yyyy, HH:mm').format(DateTime.parse(list['createdAt']))}'
+                                                }),
                                                 maxLines: 1,
-                                                style: Theme.of(context).textTheme.bodyMedium
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .bodyMedium
                                                     ?.copyWith(
-                                                  fontWeight: FontWeight.bold,
-                                                  color: Colors.black,
-                                                ))
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                      color: Colors.black,
+                                                    ))
                                           ],
                                         ),
                                       )),
@@ -108,7 +130,7 @@ class DetailNotifikasiPage extends ConsumerWidget {
                                     height: 250,
                                     width: screenWidth,
                                     decoration: BoxDecoration(
-                                      color: Colors.white,
+                                      color: HudhudPlay.surface,
                                       borderRadius: BorderRadius.only(
                                         bottomLeft: const Radius.circular(10),
                                         bottomRight: const Radius.circular(10),
@@ -144,35 +166,44 @@ class DetailNotifikasiPage extends ConsumerWidget {
                                                 CrossAxisAlignment.start,
                                             children: [
                                               AutoSizeText(
-                                                "Donasi Anda sudah Kami terima, Semoga Allah SWT membalas segala kebaikan dan membalas kelimpahan yang berlipat ganda serta keberkahan.",
-                                                style: Theme.of(context).textTheme.bodySmall
+                                                i18n(
+                                                    'lainnya.donasi_anda_sudah_kami_terima'),
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .bodySmall
                                                     ?.copyWith(
-                                                  fontWeight: FontWeight.w300,
-                                                  color: Colors.black,
-                                                ),
+                                                      fontWeight:
+                                                          FontWeight.w300,
+                                                      color: Colors.black,
+                                                    ),
                                                 maxLines: 5,
                                               ),
                                               SizedBox(
                                                 height: 20,
                                               ),
                                               AutoSizeText(
-                                                "Salam, ",
-                                                style: Theme.of(context).textTheme.bodySmall
+                                                i18n('lainnya.salam'),
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .bodySmall
                                                     ?.copyWith(
-                                                  fontWeight: FontWeight.w300,
-                                                  color: Colors.black,
-                                                ),
+                                                      fontWeight:
+                                                          FontWeight.w300,
+                                                      color: Colors.black,
+                                                    ),
                                                 maxLines: 1,
                                               )
                                             ],
                                           ),
                                           AutoSizeText(
-                                            "Tim Hudhud",
-                                            style: Theme.of(context).textTheme.bodySmall
+                                            i18n('lainnya.tim_hudhud'),
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodySmall
                                                 ?.copyWith(
-                                              fontWeight: FontWeight.bold,
-                                              color: Colors.black,
-                                            ),
+                                                  fontWeight: FontWeight.bold,
+                                                  color: Colors.black,
+                                                ),
                                             maxLines: 1,
                                           )
                                         ],
@@ -188,8 +219,8 @@ class DetailNotifikasiPage extends ConsumerWidget {
                                 child: Container(
                                   height: 30,
                                   width: 30,
-                                  decoration: const BoxDecoration(
-                                      color: Colors.white,
+                                  decoration: BoxDecoration(
+                                      color: HudhudPlay.surface,
                                       shape: BoxShape.circle),
                                 )),
                             Positioned(
@@ -198,8 +229,8 @@ class DetailNotifikasiPage extends ConsumerWidget {
                                 child: Container(
                                   height: 30,
                                   width: 30,
-                                  decoration: const BoxDecoration(
-                                      color: Colors.white,
+                                  decoration: BoxDecoration(
+                                      color: HudhudPlay.surface,
                                       shape: BoxShape.circle),
                                 )),
                             Positioned(
@@ -242,8 +273,9 @@ class DetailNotifikasiPage extends ConsumerWidget {
         body: detailAsync.when(
           data: (list) => layout(context, list, userName),
           loading: () => Center(child: CircularProgressIndicator()),
-          error: (err, _) =>
-              Center(child: Text('Gagal memuat notifikasi: $err')),
+          error: (err, _) => Center(
+              child: Text(i18n('lainnya.gagal_memuat_notifikasi',
+                  args: {'err': '$err'}))),
         ),
         persistentFooterButtons: [
           Padding(
@@ -251,7 +283,7 @@ class DetailNotifikasiPage extends ConsumerWidget {
             child: SizedBox(
               width: MediaQuery.of(context).size.width,
               child: ButtonElevated(
-                title: 'Kembali Ke Beranda',
+                title: i18n('lainnya.kembali_ke_beranda'),
                 width: MediaQuery.of(context).size.width,
                 bgcolor: Theme.of(context).primaryColor,
                 height: 45,

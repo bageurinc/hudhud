@@ -13,9 +13,11 @@ import 'package:masjid_app/core/i18n/i18n.dart';
 import 'package:masjid_app/core/notifications/adzan_scheduler.dart';
 import 'package:masjid_app/core/router/app_router.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
+import 'package:masjid_app/core/theme/hudhud_theme_scope.dart';
 import 'package:masjid_app/providers/app_settings_provider.dart';
 import 'package:masjid_app/providers/jadwal_shalat_provider.dart';
 import 'package:masjid_app/providers/location_provider.dart';
+import 'package:masjid_app/providers/theme_mode_provider.dart';
 import 'package:masjid_app/theme.dart';
 
 Future<void> main() async {
@@ -46,7 +48,7 @@ Future<void> main() async {
           try {
             await InAppUpdate.performImmediateUpdate();
             HudhudToast.showToast(
-                msg: "Silahkah buka ulang aplikasi ...",
+                msg: i18n('lainnya.silahkah_buka_ulang_aplikasi'),
                 toastLength: Toast.LENGTH_LONG,
                 gravity: ToastGravity.CENTER);
           } catch (e) {
@@ -107,7 +109,9 @@ class MyApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: lightTheme(context),
       darkTheme: darkTheme(context),
-      themeMode: ThemeMode.light,
+      themeMode: ref.watch(themeModeProvider),
+      builder: (context, child) =>
+          HudhudThemeScope(child: I18nRebuilder(child: child!)),
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:masjid_app/core/network/api_client.dart';
 import 'package:masjid_app/core/network/api_endpoints.dart';
 import 'package:masjid_app/models/kisah_model.dart';
 import 'package:masjid_app/providers/api_providers.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 class KisahRepository {
   const KisahRepository(this.api);
@@ -41,7 +42,8 @@ class KisahRepository {
       fromJson: (json) =>
           KisahModel.fromJson(Map<String, dynamic>.from(json as Map)),
     );
-    if (result.data == null) throw StateError('Kisah tidak ditemukan');
+    if (result.data == null)
+      throw StateError(i18n('hadits.kisah_tidak_ditemukan'));
     return result.data!;
   }
 }

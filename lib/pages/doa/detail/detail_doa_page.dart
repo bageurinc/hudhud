@@ -9,6 +9,7 @@ import 'package:masjid_app/core/theme/hudhud_theme.dart';
 import 'package:masjid_app/models/doa_models.dart';
 import 'package:masjid_app/providers/doa_providers.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 class DetailDoaPage extends ConsumerStatefulWidget {
   const DetailDoaPage({super.key});
@@ -53,9 +54,9 @@ class _DetailDoaPageState extends ConsumerState<DetailDoaPage> {
     6,
     (i) => DoaItemModel(
       id: i + 1,
-      judul: 'Contoh Judul Doa Lengkap',
+      judul: i18n('amalan.contoh_judul_doa_lengkap'),
       arab: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ',
-      arti: 'Ya Allah, sesungguhnya aku memohon ampunan dan keselamatan.',
+      arti: i18n('amalan.ya_allah_sesungguhnya_aku_memohon'),
     ),
   );
 
@@ -67,18 +68,19 @@ class _DetailDoaPageState extends ConsumerState<DetailDoaPage> {
     final extra = routeState.extra;
     final categoryName = extra is Map && extra.containsKey('categoryName')
         ? extra['categoryName'].toString()
-        : "Kumpulan Do'a";
+        : i18n('amalan.kumpulan_do_a');
 
     final params = DoaListParams(categoryId: categoryId, query: _query);
     final state = ref.watch(doaInfiniteProvider(params));
 
     return WorshipReaderScaffold(
       title: categoryName,
-      subtitle: 'Daftar doa pilihan',
+      subtitle: i18n('amalan.daftar_doa_pilihan'),
       body: Column(
         children: [
           Padding(
-            padding: EdgeInsets.fromLTRB(t.spaceLg, t.spaceSm, t.spaceLg, t.spaceMd),
+            padding:
+                EdgeInsets.fromLTRB(t.spaceLg, t.spaceSm, t.spaceLg, t.spaceMd),
             child: _buildSearchBar(t),
           ),
           Expanded(
@@ -99,7 +101,7 @@ class _DetailDoaPageState extends ConsumerState<DetailDoaPage> {
 
                 if (state.errorMessage != null && state.items.isEmpty) {
                   return WorshipErrorView(
-                    title: "Gagal Memuat Daftar Do'a",
+                    title: i18n('amalan.gagal_memuat_daftar_do_a'),
                     message: state.errorMessage!,
                     onRetry: () => ref
                         .read(doaInfiniteProvider(params).notifier)
@@ -109,12 +111,15 @@ class _DetailDoaPageState extends ConsumerState<DetailDoaPage> {
 
                 if (state.items.isEmpty) {
                   return WorshipEmptyView(
-                    title: "Do'a Tidak Ditemukan",
+                    title: i18n('amalan.do_a_tidak_ditemukan'),
                     message: _query.isNotEmpty
-                        ? 'Tidak ada doa yang cocok dengan "$_query".'
-                        : 'Belum ada doa pada kategori ini.',
+                        ? i18n('amalan.tidak_ada_doa_yang_cocok',
+                            args: {'_query': '$_query'})
+                        : i18n('amalan.belum_ada_doa_pada_kategori'),
                     icon: LucideIcons.fileQuestion,
-                    actionLabel: _query.isNotEmpty ? 'Hapus Pencarian' : null,
+                    actionLabel: _query.isNotEmpty
+                        ? i18n('amalan.hapus_pencarian')
+                        : null,
                     onAction: _query.isNotEmpty
                         ? () {
                             _searchController.clear();
@@ -158,7 +163,7 @@ class _DetailDoaPageState extends ConsumerState<DetailDoaPage> {
           color: t.charcoal,
         ),
         decoration: InputDecoration(
-          hintText: 'Cari judul doa...',
+          hintText: i18n('amalan.cari_judul_doa'),
           hintStyle: TextStyle(
             fontFamily: 'Roboto',
             fontSize: 13,
@@ -167,7 +172,8 @@ class _DetailDoaPageState extends ConsumerState<DetailDoaPage> {
           prefixIcon: Icon(LucideIcons.search, size: 18, color: t.muted),
           suffixIcon: _query.isNotEmpty
               ? IconButton(
-                  constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                  constraints:
+                      const BoxConstraints(minWidth: 48, minHeight: 48),
                   icon: Icon(LucideIcons.x, size: 16, color: t.muted),
                   onPressed: () {
                     _searchController.clear();
@@ -178,7 +184,8 @@ class _DetailDoaPageState extends ConsumerState<DetailDoaPage> {
           border: InputBorder.none,
           enabledBorder: InputBorder.none,
           focusedBorder: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         ),
         onSubmitted: (val) => setState(() => _query = val.trim()),
         textInputAction: TextInputAction.search,
@@ -223,7 +230,8 @@ class _DetailDoaPageState extends ConsumerState<DetailDoaPage> {
           }
 
           final item = items[index];
-          return _buildItemTile(context, categoryId, categoryName, item, index + 1);
+          return _buildItemTile(
+              context, categoryId, categoryName, item, index + 1);
         },
       ),
     );

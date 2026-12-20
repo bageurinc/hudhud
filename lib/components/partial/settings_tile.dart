@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:masjid_app/components/hudhud_play.dart';
 
 /// Palet & kartu bersama untuk halaman bergaya pengaturan (Hudhud, Profil,
 /// Pengaturan Umum) bernuansa Burung Hudhud.
@@ -119,7 +120,7 @@ class SettingsHeaderButton extends StatelessWidget {
           height: 36,
           width: 36,
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.16),
+            color: HudhudPlay.surface.withValues(alpha: 0.16),
             shape: BoxShape.circle,
           ),
           child: Icon(icon, size: 20, color: Colors.white),
@@ -158,7 +159,7 @@ class SettingsCard extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         margin: const EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: HudhudPlay.surface,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: kTileBorder),
           boxShadow: [

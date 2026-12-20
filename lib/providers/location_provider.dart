@@ -9,6 +9,7 @@ import 'package:masjid_app/core/storage/preferences_service.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 /// Default lokasi saat user belum mengaktifkan GPS.
 const String kDefaultLocationName = 'Jakarta';
@@ -106,7 +107,7 @@ class LocationNotifier extends StateNotifier<SavedLocation> {
     state = state.copyWith(loading: true);
     try {
       if (!await Geolocator.isLocationServiceEnabled()) {
-        return 'GPS mati — nyalakan lokasi di HP dulu';
+        return i18n('amalan.gps_mati_nyalakan_lokasi_di');
       }
 
       var permission = await Geolocator.checkPermission();
@@ -117,16 +118,15 @@ class LocationNotifier extends StateNotifier<SavedLocation> {
         // Dialog izin tidak bisa muncul lagi, jadi user langsung diarahkan ke
         // layar pengaturan aplikasi.
         if (openSettings) await openAppSettings();
-        return 'Izin lokasi diblokir — aktifkan lewat pengaturan sistem';
+        return i18n('amalan.izin_lokasi_diblokir_aktifkan_lewat');
       }
       if (permission == LocationPermission.denied) {
-        return 'Izin lokasi dibutuhkan untuk menyesuaikan waktu sholat';
+        return i18n('amalan.izin_lokasi_dibutuhkan_untuk_menyesuaikan');
       }
 
       final position = await _resolvePosition();
       if (position == null) {
-        return 'Tidak dapat sinyal GPS — di emulator, set lokasi lewat '
-            'Extended Controls; di HP, coba di tempat terbuka';
+        return i18n('amalan.tidak_dapat_sinyal_gps_di');
       }
 
       final name = placeNameOrCoords(
@@ -144,7 +144,7 @@ class LocationNotifier extends StateNotifier<SavedLocation> {
       return null;
     } catch (e) {
       if (kDebugMode) debugPrint('Gagal ambil lokasi: $e');
-      return 'Gagal mengambil lokasi';
+      return i18n('amalan.gagal_mengambil_lokasi');
     } finally {
       if (mounted) state = state.copyWith(loading: false);
     }
@@ -203,8 +203,10 @@ class LocationNotifier extends StateNotifier<SavedLocation> {
     } on TimeoutException {
       final last = await Geolocator.getLastKnownPosition();
       if (last != null && kDebugMode) {
-        debugPrint(
-            'Pakai posisi terakhir: ${last.latitude}, ${last.longitude}');
+        debugPrint(i18n('amalan.pakai_posisi_terakhir', args: {
+          'latitude': '${last.latitude}',
+          'longitude': '${last.longitude}'
+        }));
       }
       return last;
     }
@@ -234,7 +236,8 @@ class LocationNotifier extends StateNotifier<SavedLocation> {
           tz.getLocation(zone);
           return zone;
         } on tz.LocationNotFoundException {
-          if (kDebugMode) debugPrint('Zona waktu perangkat tidak dikenal: $zone');
+          if (kDebugMode)
+            debugPrint('Zona waktu perangkat tidak dikenal: $zone');
         }
       }
     } on MissingPluginException {
@@ -275,7 +278,6 @@ class LocationNotifier extends StateNotifier<SavedLocation> {
     await PreferencesService.setString(_keyTimeZone, timeZoneId);
     await PreferencesService.setBool(_keySourceDevice, isDeviceLocation);
   }
-
 }
 
 final locationProvider = StateNotifierProvider<LocationNotifier, SavedLocation>(

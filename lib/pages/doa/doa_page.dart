@@ -9,6 +9,7 @@ import 'package:masjid_app/core/theme/hudhud_theme.dart';
 import 'package:masjid_app/models/doa_models.dart';
 import 'package:masjid_app/providers/doa_providers.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 class DoaPage extends ConsumerStatefulWidget {
   const DoaPage({super.key});
@@ -31,7 +32,7 @@ class _DoaPageState extends ConsumerState<DoaPage> {
     8,
     (i) => DoaCategoryModel(
       id: i + 1,
-      nama: 'Kategori Doa Pilihan',
+      nama: i18n('amalan.kategori_doa_pilihan'),
       icon: '',
     ),
   );
@@ -42,21 +43,24 @@ class _DoaPageState extends ConsumerState<DoaPage> {
     final doaAsync = ref.watch(doaCategoriesProvider);
 
     return WorshipReaderScaffold(
-      title: "Kumpulan Do'a",
-      subtitle: 'Doa harian, ibadah, & kemaslahatan',
+      title: i18n('amalan.kumpulan_do_a'),
+      subtitle: i18n('amalan.doa_harian_ibadah_kemaslahatan'),
       body: Column(
         children: [
           Padding(
-            padding: EdgeInsets.fromLTRB(t.spaceLg, t.spaceSm, t.spaceLg, t.spaceMd),
+            padding:
+                EdgeInsets.fromLTRB(t.spaceLg, t.spaceSm, t.spaceLg, t.spaceMd),
             child: _buildSearchBar(t),
           ),
           Expanded(
             child: doaAsync.when(
-              data: (categories) => _buildCategoryList(context, categories, isLoading: false),
-              loading: () => _buildCategoryList(context, _dummyCategories, isLoading: true),
+              data: (categories) =>
+                  _buildCategoryList(context, categories, isLoading: false),
+              loading: () => _buildCategoryList(context, _dummyCategories,
+                  isLoading: true),
               error: (err, stack) => WorshipErrorView(
-                title: "Gagal Memuat Kategori Do'a",
-                message: 'Silakan periksa koneksi dan coba lagi.',
+                title: i18n('amalan.gagal_memuat_kategori_do_a'),
+                message: i18n('amalan.silakan_periksa_koneksi_dan_coba'),
                 onRetry: () => ref.invalidate(doaCategoriesProvider),
               ),
             ),
@@ -82,7 +86,7 @@ class _DoaPageState extends ConsumerState<DoaPage> {
           color: t.charcoal,
         ),
         decoration: InputDecoration(
-          hintText: 'Cari kategori doa...',
+          hintText: i18n('amalan.cari_kategori_doa'),
           hintStyle: TextStyle(
             fontFamily: 'Roboto',
             fontSize: 13,
@@ -91,7 +95,8 @@ class _DoaPageState extends ConsumerState<DoaPage> {
           prefixIcon: Icon(LucideIcons.search, size: 18, color: t.muted),
           suffixIcon: _searchQuery.isNotEmpty
               ? IconButton(
-                  constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                  constraints:
+                      const BoxConstraints(minWidth: 48, minHeight: 48),
                   icon: Icon(LucideIcons.x, size: 16, color: t.muted),
                   onPressed: () {
                     _searchController.clear();
@@ -102,7 +107,8 @@ class _DoaPageState extends ConsumerState<DoaPage> {
           border: InputBorder.none,
           enabledBorder: InputBorder.none,
           focusedBorder: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         ),
         onChanged: (val) => setState(() => _searchQuery = val.trim()),
       ),
@@ -122,10 +128,11 @@ class _DoaPageState extends ConsumerState<DoaPage> {
 
     if (!isLoading && filtered.isEmpty) {
       return WorshipEmptyView(
-        title: "Kategori Do'a Tidak Ditemukan",
-        message: 'Tidak ada kategori yang cocok dengan "$_searchQuery".',
+        title: i18n('amalan.kategori_do_a_tidak_ditemukan'),
+        message: i18n('amalan.tidak_ada_kategori_yang_cocok',
+            args: {'_searchQuery': '$_searchQuery'}),
         icon: LucideIcons.searchX,
-        actionLabel: 'Hapus Pencarian',
+        actionLabel: i18n('amalan.hapus_pencarian'),
         onAction: () {
           _searchController.clear();
           setState(() => _searchQuery = '');
@@ -147,7 +154,8 @@ class _DoaPageState extends ConsumerState<DoaPage> {
     );
   }
 
-  Widget _buildCategoryTile(BuildContext context, DoaCategoryModel cat, int index) {
+  Widget _buildCategoryTile(
+      BuildContext context, DoaCategoryModel cat, int index) {
     final t = context.hudhud;
 
     return Material(
@@ -162,7 +170,8 @@ class _DoaPageState extends ConsumerState<DoaPage> {
         },
         child: Container(
           constraints: BoxConstraints(minHeight: t.controlHeight),
-          padding: EdgeInsets.symmetric(horizontal: t.spaceMd, vertical: t.spaceMd),
+          padding:
+              EdgeInsets.symmetric(horizontal: t.spaceMd, vertical: t.spaceMd),
           decoration: BoxDecoration(
             color: t.surface,
             borderRadius: BorderRadius.circular(t.radiusMd),

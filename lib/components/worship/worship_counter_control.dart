@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:masjid_app/core/theme/hudhud_theme.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 class WorshipCounterControl extends StatelessWidget {
   const WorshipCounterControl({
@@ -24,8 +25,10 @@ class WorshipCounterControl extends StatelessWidget {
     return Semantics(
       button: true,
       label: isCompleted
-          ? 'Selesai $count dari $target kali. Ketuk untuk mengulang.'
-          : 'Hitung dzikir $count dari $target kali.',
+          ? i18n('amalan.selesai_dari_kali_ketuk_untuk',
+              args: {'count': '$count', 'target': '$target'})
+          : i18n('amalan.hitung_dzikir_dari_kali',
+              args: {'count': '$count', 'target': '$target'}),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -48,7 +51,8 @@ class WorshipCounterControl extends StatelessWidget {
             ),
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             decoration: BoxDecoration(
-              color: isCompleted ? t.success.withValues(alpha: 0.12) : t.surface,
+              color:
+                  isCompleted ? t.success.withValues(alpha: 0.12) : t.surface,
               borderRadius: BorderRadius.circular(t.radiusMd),
               border: Border.all(
                 color: isCompleted ? t.success : t.outline,
@@ -63,7 +67,8 @@ class WorshipCounterControl extends StatelessWidget {
                   Icon(LucideIcons.circleCheck, size: 20, color: t.success),
                   const SizedBox(width: 8),
                   Text(
-                    'Selesai ($count/$target)',
+                    i18n('amalan.selesai',
+                        args: {'count': '$count', 'target': '$target'}),
                     style: TextStyle(
                       fontFamily: 'Roboto',
                       fontSize: 14,

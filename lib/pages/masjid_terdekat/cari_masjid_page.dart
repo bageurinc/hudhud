@@ -12,6 +12,7 @@ import 'package:masjid_app/providers/daily_progress_provider.dart';
 import 'package:masjid_app/providers/jadwal_shalat_provider.dart';
 import 'package:masjid_app/providers/location_provider.dart';
 import 'package:masjid_app/providers/nearby_masjid_provider.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 /// Masjid Terdekat (Stitch "Hudhud - Masjid Terdekat"): peta dengan pin
 /// masjid, chip radius, lembar daftar dengan kartu masjid terpilih.
@@ -66,8 +67,10 @@ class _CariMasjidPageState extends ConsumerState<CariMasjidPage> {
 
   void _checkIn(NearbyMasjid m) {
     if (m.distanceInMeters > _checkInRadius) {
-      showIbadahToast(context,
-          'Check-in bisa dilakukan saat kamu di masjid (≤ ${_checkInRadius.round()} m).');
+      showIbadahToast(
+          context,
+          i18n('amalan.check_in_bisa_dilakukan_saat',
+              args: {'_checkInRadius': '${_checkInRadius.round()}'}));
       return;
     }
     final ok = ref
@@ -77,8 +80,9 @@ class _CariMasjidPageState extends ConsumerState<CariMasjidPage> {
     showIbadahToast(
         context,
         ok
-            ? 'Check-in di ${m.name}. +$_checkInXp XP'
-            : 'Kamu sudah check-in di sini hari ini.');
+            ? i18n('amalan.check_in_di_xp',
+                args: {'m': '${m.name}', '_checkInXp': '$_checkInXp'})
+            : i18n('amalan.kamu_sudah_check_in_di'));
   }
 
   @override
@@ -120,11 +124,11 @@ class _CariMasjidPageState extends ConsumerState<CariMasjidPage> {
                   child: Row(
                     children: [
                       PlayButton.circle(
-                        icon: const Icon(Icons.arrow_back,
+                        icon: Icon(Icons.arrow_back,
                             color: HudhudPlay.ink, size: 24),
                         onPressed: () => Navigator.of(context).maybePop(),
                         height: 48,
-                        semanticLabel: 'Kembali',
+                        semanticLabel: i18n('amalan.kembali'),
                       ),
                       const SizedBox(width: 12),
                       Expanded(child: _searchField()),
@@ -140,10 +144,10 @@ class _CariMasjidPageState extends ConsumerState<CariMasjidPage> {
                   ? const SizedBox.square(
                       dimension: 20,
                       child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.my_location, color: HC.primary, size: 26),
+                  : Icon(Icons.my_location, color: HC.primary, size: 26),
               onPressed: location.loading ? null : _locate,
               height: 48,
-              semanticLabel: 'Pakai lokasi saya',
+              semanticLabel: i18n('amalan.pakai_lokasi_saya'),
             ),
           ),
           Positioned(
@@ -156,14 +160,16 @@ class _CariMasjidPageState extends ConsumerState<CariMasjidPage> {
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 children: [
-                  _chip('Terdekat', radius == 3000 && q.isEmpty, () {
+                  _chip(i18n('amalan.terdekat'), radius == 3000 && q.isEmpty,
+                      () {
                     _search.clear();
                     ref.read(searchRadiusProvider.notifier).state = 3000;
                     setState(() => _selectedId = null);
                   }),
                   for (final (r, label) in _radii)
                     if (r != 3000)
-                      _chip('Radius $label', radius == r, () {
+                      _chip(i18n('amalan.radius', args: {'label': '$label'}),
+                          radius == r, () {
                         ref.read(searchRadiusProvider.notifier).state = r;
                         setState(() => _selectedId = null);
                       }),
@@ -183,17 +189,17 @@ class _CariMasjidPageState extends ConsumerState<CariMasjidPage> {
   Widget _searchField() => Container(
         height: 44,
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: HudhudPlay.surface,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(color: HudhudPlay.outline, width: 2),
-          boxShadow: const [
+          boxShadow: [
             BoxShadow(color: HudhudPlay.outline, offset: Offset(0, 3))
           ],
         ),
         child: Row(
           children: [
             const SizedBox(width: 16),
-            const Icon(Icons.search, size: 22, color: HudhudPlay.ink),
+            Icon(Icons.search, size: 22, color: HudhudPlay.ink),
             const SizedBox(width: 10),
             Expanded(
               child: TextField(
@@ -203,7 +209,7 @@ class _CariMasjidPageState extends ConsumerState<CariMasjidPage> {
                 decoration: InputDecoration(
                   isCollapsed: true,
                   border: InputBorder.none,
-                  hintText: 'Cari masjid atau mushola...',
+                  hintText: i18n('amalan.cari_masjid_atau_mushola'),
                   hintStyle: hBody(14, color: HudhudPlay.inkMuted),
                 ),
               ),
@@ -230,7 +236,7 @@ class _CariMasjidPageState extends ConsumerState<CariMasjidPage> {
               padding: const EdgeInsets.symmetric(horizontal: 18),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: on ? HC.primaryContainer : Colors.white,
+                color: on ? HC.primaryContainer : HudhudPlay.surface,
                 borderRadius: BorderRadius.circular(999),
                 border: Border.all(
                     color: on ? HC.primaryContainer : HudhudPlay.outline,
@@ -250,8 +256,7 @@ class _CariMasjidPageState extends ConsumerState<CariMasjidPage> {
       width: size,
       height: size,
       padding: const EdgeInsets.only(bottom: 3),
-      decoration:
-          const BoxDecoration(color: HC.primary, shape: BoxShape.circle),
+      decoration: BoxDecoration(color: HC.primaryStrong, shape: BoxShape.circle),
       child: Container(
         decoration: BoxDecoration(
           color: HC.primaryContainer,
@@ -302,7 +307,7 @@ class _CariMasjidPageState extends ConsumerState<CariMasjidPage> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: HudhudPlay.surface,
                       borderRadius: BorderRadius.circular(999),
                       border: Border.all(color: HC.primary, width: 2),
                     ),
@@ -312,8 +317,8 @@ class _CariMasjidPageState extends ConsumerState<CariMasjidPage> {
                         Container(
                           width: 8,
                           height: 8,
-                          decoration: const BoxDecoration(
-                              color: HC.primary, shape: BoxShape.circle),
+                          decoration: BoxDecoration(
+                              color: HC.primaryStrong, shape: BoxShape.circle),
                         ),
                         const SizedBox(width: 6),
                         Flexible(
@@ -335,14 +340,14 @@ class _CariMasjidPageState extends ConsumerState<CariMasjidPage> {
             width: 40,
             height: 40,
             child: Container(
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                   color: HC.secondaryFixedDim, shape: BoxShape.circle),
               alignment: Alignment.center,
               child: Container(
                 width: 22,
                 height: 22,
                 decoration: BoxDecoration(
-                  color: HC.secondary,
+                  color: HC.secondaryStrong,
                   shape: BoxShape.circle,
                   border: Border.all(color: Colors.white, width: 3),
                 ),
@@ -359,7 +364,7 @@ class _CariMasjidPageState extends ConsumerState<CariMasjidPage> {
     final next = ref.watch(prayerCountdownProvider).valueOrNull;
     final radiusLabel = radius >= 1000 ? '${radius ~/ 1000} km' : '$radius m';
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: HudhudPlay.background,
         borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
         border: Border.fromBorderSide(
@@ -383,12 +388,17 @@ class _CariMasjidPageState extends ConsumerState<CariMasjidPage> {
               Expanded(
                 child: Text(
                     async.isLoading
-                        ? 'Mencari masjid…'
-                        : '${list.length} masjid dalam $radiusLabel',
+                        ? i18n('amalan.mencari_masjid')
+                        : i18n('amalan.masjid_dalam', args: {
+                            'listCount': '${list.length}',
+                            'radiusLabel': '$radiusLabel'
+                          }),
                     style: hHeadline(18)),
               ),
               HPill(
-                text: async.isLoading ? 'Memuat' : 'Aktif',
+                text: async.isLoading
+                    ? i18n('amalan.memuat')
+                    : i18n('amalan.aktif'),
                 bg: HC.secondaryContainer,
                 fg: HC.onSecondaryFixedVariant,
                 size: 14,
@@ -404,9 +414,9 @@ class _CariMasjidPageState extends ConsumerState<CariMasjidPage> {
               child: Center(child: CircularProgressIndicator()),
             )
           else if (async.hasError)
-            _empty('Gagal memuat masjid. Periksa koneksi lalu coba lagi.')
+            _empty(i18n('amalan.gagal_memuat_masjid_periksa_koneksi'))
           else if (list.isEmpty)
-            _empty('Belum ada masjid di radius ini. Coba perbesar radius.')
+            _empty(i18n('amalan.belum_ada_masjid_di_radius'))
           else ...[
             _selectedCard(selected!, next),
             const SizedBox(height: 16),
@@ -429,7 +439,7 @@ class _CariMasjidPageState extends ConsumerState<CariMasjidPage> {
             Text(text, textAlign: TextAlign.center, style: hBody(16)),
             const SizedBox(height: 16),
             PlayButton(
-              label: 'Coba lagi',
+              label: i18n('amalan.coba_lagi_2'),
               height: 48,
               onPressed: () => ref.invalidate(nearbyMasjidsProvider),
             ),
@@ -471,7 +481,11 @@ class _CariMasjidPageState extends ConsumerState<CariMasjidPage> {
                         overflow: TextOverflow.ellipsis,
                         style: hHeadline(18)),
                     const SizedBox(height: 2),
-                    Text('${m.formattedDistance} • $walk menit jalan kaki',
+                    Text(
+                        i18n('amalan.menit_jalan_kaki', args: {
+                          'formattedDistance': '${m.formattedDistance}',
+                          'walk': '$walk'
+                        }),
                         style: hBody(14)),
                   ],
                 ),
@@ -501,7 +515,7 @@ class _CariMasjidPageState extends ConsumerState<CariMasjidPage> {
             children: [
               Expanded(
                 child: PlayButton(
-                  label: 'Rute',
+                  label: i18n('amalan.rute'),
                   height: 48,
                   labelSize: 14,
                   padding: 10,
@@ -518,14 +532,15 @@ class _CariMasjidPageState extends ConsumerState<CariMasjidPage> {
               const SizedBox(width: 12),
               Expanded(
                 child: PlayButton(
-                  label: 'Check-in +$_checkInXp XP',
+                  label: i18n('amalan.check_in_xp',
+                      args: {'_checkInXp': '$_checkInXp'}),
                   uppercase: false,
                   variant: PlayButtonVariant.secondary,
                   height: 48,
                   labelSize: 14,
                   padding: 10,
                   gap: 6,
-                  edgeColor: HC.secondary,
+                  edgeColor: HC.secondaryStrong,
                   foregroundColor: HC.secondary,
                   onPressed: () => _checkIn(m),
                 ),
@@ -552,8 +567,7 @@ class _CariMasjidPageState extends ConsumerState<CariMasjidPage> {
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: HudhudPlay.outline, width: 2),
               ),
-              child: const Icon(Icons.mosque_outlined,
-                  color: HC.primary, size: 24),
+              child: Icon(Icons.mosque_outlined, color: HC.primary, size: 24),
             ),
             const SizedBox(width: 16),
             Expanded(

@@ -13,6 +13,7 @@ import 'package:masjid_app/pages/artikel/component/artikel_card.dart';
 import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
 import 'package:masjid_app/providers/artikel_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 class DetailArtikelPage extends ConsumerWidget {
   const DetailArtikelPage({super.key, this.id});
@@ -36,15 +37,14 @@ class DetailArtikelPage extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: IbadahTopBar(
-                title: 'Artikel',
+                title: i18n('lainnya.artikel'),
                 centerTitle: false,
                 actions: [
                   if (result != null && result.detail.judul.isNotEmpty)
                     IconButton(
-                      tooltip: 'Bagikan artikel',
+                      tooltip: i18n('lainnya.bagikan_artikel'),
                       onPressed: () => _shareDetail(result),
-                      icon: const Icon(Icons.share_outlined,
-                          color: HudhudPlay.ink),
+                      icon: Icon(Icons.share_outlined, color: HudhudPlay.ink),
                     ),
                 ],
               ),
@@ -54,7 +54,7 @@ class DetailArtikelPage extends ConsumerWidget {
                 data: (result) => result.detail.judul.isEmpty
                     ? _missing(context)
                     : _body(context, result),
-                loading: () => const Center(
+                loading: () => Center(
                   child: CircularProgressIndicator(color: HudhudPlay.primary),
                 ),
                 error: (_, __) => _missing(context),
@@ -68,8 +68,8 @@ class DetailArtikelPage extends ConsumerWidget {
 
   Widget _missing(BuildContext context) => HudhudStateView(
         icon: LucideIcons.newspaper,
-        title: 'Artikel tidak ditemukan',
-        message: 'Artikel mungkin sudah tidak tersedia.',
+        title: i18n('lainnya.artikel_tidak_ditemukan'),
+        message: i18n('lainnya.artikel_mungkin_sudah_tidak_tersedia'),
       );
 
   Widget _body(BuildContext context, ArtikelDetailResult result) {
@@ -127,14 +127,15 @@ class DetailArtikelPage extends ConsumerWidget {
                 icon: Icons.calendar_today_outlined,
                 bg: HC.surfaceHigh,
                 fg: HudhudPlay.inkMuted,
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               ),
             ],
           ),
           const SizedBox(height: 12),
           Text(cleanArtikelText(detail.judul),
-              style: hHeadline(22).copyWith(
-                  fontWeight: FontWeight.w800, height: 1.3)),
+              style: hHeadline(22)
+                  .copyWith(fontWeight: FontWeight.w800, height: 1.3)),
           const SizedBox(height: 16),
           PlayCard(
             padding: const EdgeInsets.fromLTRB(18, 18, 18, 10),
@@ -163,7 +164,7 @@ class DetailArtikelPage extends ConsumerWidget {
           ),
           const SizedBox(height: 20),
           PlayButton(
-            label: 'Bagikan Artikel',
+            label: i18n('lainnya.bagikan_artikel_2'),
             height: 52,
             leading:
                 const Icon(Icons.share_outlined, color: Colors.white, size: 20),
@@ -171,7 +172,7 @@ class DetailArtikelPage extends ConsumerWidget {
           ),
           if (result.lainnya.isNotEmpty) ...[
             const SizedBox(height: 28),
-            Text('Artikel Lainnya', style: hHeadline(18)),
+            Text(i18n('lainnya.artikel_lainnya'), style: hHeadline(18)),
             const SizedBox(height: 12),
             ...result.lainnya.map(
               (item) => ArtikelCard(
@@ -199,7 +200,7 @@ class DetailArtikelPage extends ConsumerWidget {
           files: [XFile(file)], text: result.share, subject: detail.judul),
     );
     if (shared.status == ShareResultStatus.success) {
-      HudhudToast.showToast(msg: 'Berhasil dishare');
+      HudhudToast.showToast(msg: i18n('lainnya.berhasil_dishare'));
     }
   }
 }

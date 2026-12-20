@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:masjid_app/providers/jadwal_shalat_provider.dart';
+import 'package:masjid_app/components/hudhud_play.dart';
 
 class RamadhanMenuWidget extends ConsumerWidget {
   const RamadhanMenuWidget({super.key});
@@ -18,7 +19,7 @@ class RamadhanMenuWidget extends ConsumerWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: HudhudPlay.surface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
           color: const Color(0xFFE2EBE8),

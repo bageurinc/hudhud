@@ -2,6 +2,7 @@ import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:masjid_app/components/hudhud_play.dart';
 
 class ListAyatWidget extends StatefulWidget {
   const ListAyatWidget({
@@ -163,7 +164,7 @@ class _ListAyatWidgetState extends State<ListAyatWidget> {
               Expanded(
                   child: Container(
                 padding: const EdgeInsets.all(15),
-                color: Colors.white,
+                color: HudhudPlay.surface,
                 child: Column(
                   mainAxisSize: MainAxisSize.max,
                   mainAxisAlignment: MainAxisAlignment.start,

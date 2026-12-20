@@ -180,3 +180,50 @@ String tOr(String key, String fallback, {Map<String, String>? args}) =>
 /// Nama sholat sesuai bahasa: `Subuh` -> `Fajr` di bahasa Inggris.
 String prayerName(String label) =>
     tOr('common.prayer.${label.toLowerCase()}', label);
+
+/// Bangun ulang seluruh halaman setelah bahasa berganti, termasuk widget yang
+/// memakai `t()` tanpa `context`. Dipasang di `MaterialApp.builder`.
+class I18nRebuilder extends StatefulWidget {
+  const I18nRebuilder({super.key, required this.child});
+  final Widget child;
+
+  @override
+  State<I18nRebuilder> createState() => _I18nRebuilderState();
+}
+
+class _I18nRebuilderState extends State<I18nRebuilder> {
+  Locale? _locale;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final locale = Localizations.maybeLocaleOf(context);
+    if (_locale != null && locale != _locale) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        void mark(Element e) {
+          e.markNeedsBuild();
+          e.visitChildren(mark);
+        }
+
+        (context as Element).visitChildren(mark);
+      });
+    }
+    _locale = locale;
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+/// Sama dengan [t]; nama yang tidak bertabrakan dengan variabel lokal `t`.
+String i18n(String key, {Map<String, String>? args}) => t(key, args: args);
+
+/// Nama bulan singkat (1 = Januari) sesuai bahasa aktif.
+String monthShort(int month) => t('common.month_short.$month');
+
+/// Nama hari singkat (1 = Senin, 7 = Minggu) sesuai bahasa aktif.
+String weekdayShort(int weekday) => t('common.weekday_short.$weekday');
+
+/// Nama hari lengkap (1 = Senin, 7 = Minggu) sesuai bahasa aktif.
+String weekdayLong(int weekday) => t('common.weekday_long.$weekday');

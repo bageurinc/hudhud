@@ -11,6 +11,7 @@ import 'package:masjid_app/pages/artikel/component/artikel_card.dart';
 import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
 import 'package:masjid_app/providers/artikel_provider.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 /// Daftar artikel dengan infinite loading.
 class ArtikelPage extends ConsumerStatefulWidget {
@@ -27,7 +28,7 @@ class _ArtikelPageState extends ConsumerState<ArtikelPage> {
     4,
     (i) => ArtikelData(
       id: i + 1,
-      judul: 'Judul artikel sedang dimuat...',
+      judul: i18n('lainnya.judul_artikel_sedang_dimuat'),
       image: '',
       updatedAt: '',
       publishDate: '',
@@ -68,14 +69,15 @@ class _ArtikelPageState extends ConsumerState<ArtikelPage> {
       body: SafeArea(
         child: Column(
           children: [
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(horizontal: 8),
-              child: IbadahTopBar(title: 'Artikel', centerTitle: false),
+              child: IbadahTopBar(
+                  title: i18n('lainnya.artikel'), centerTitle: false),
             ),
             Expanded(
               child: RefreshIndicator(
                 color: HudhudPlay.primary,
-                backgroundColor: Colors.white,
+                backgroundColor: HudhudPlay.surface,
                 onRefresh: () =>
                     ref.read(artikelInfiniteProvider.notifier).refresh(),
                 child: _buildContent(context, state),
@@ -87,12 +89,15 @@ class _ArtikelPageState extends ConsumerState<ArtikelPage> {
     );
   }
 
-  Widget _buildContent(BuildContext context, PaginationState<ArtikelData> state) {
+  Widget _buildContent(
+      BuildContext context, PaginationState<ArtikelData> state) {
     if (state.isLoading && state.items.isEmpty) {
-      return _buildScrollView(context, items: _dummyItems, isLoading: true, state: state);
+      return _buildScrollView(context,
+          items: _dummyItems, isLoading: true, state: state);
     }
     if (state.errorMessage != null && state.items.isEmpty) return _buildError();
-    return _buildScrollView(context, items: state.items, isLoading: false, state: state);
+    return _buildScrollView(context,
+        items: state.items, isLoading: false, state: state);
   }
 
   Widget _buildScrollView(
@@ -105,7 +110,8 @@ class _ArtikelPageState extends ConsumerState<ArtikelPage> {
       enabled: isLoading,
       child: CustomScrollView(
         controller: _scrollController,
-        physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+        physics: const AlwaysScrollableScrollPhysics(
+            parent: BouncingScrollPhysics()),
         slivers: [
           if (!isLoading && items.isEmpty)
             SliverFillRemaining(hasScrollBody: false, child: _buildEmpty())
@@ -120,7 +126,9 @@ class _ArtikelPageState extends ConsumerState<ArtikelPage> {
                       judul: item.judul,
                       image: item.image,
                       dateLabel: formatArtikelDate(
-                        item.publishDate.isNotEmpty ? item.publishDate : item.updatedAt,
+                        item.publishDate.isNotEmpty
+                            ? item.publishDate
+                            : item.updatedAt,
                       ),
                       featured: i == 0,
                       onTap: () => _openDetail(context, item),
@@ -134,7 +142,7 @@ class _ArtikelPageState extends ConsumerState<ArtikelPage> {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.all(20),
-                child: const Center(
+                child: Center(
                   child: SizedBox(
                     width: 24,
                     height: 24,
@@ -149,7 +157,7 @@ class _ArtikelPageState extends ConsumerState<ArtikelPage> {
               child: Padding(
                 padding: const EdgeInsets.only(bottom: 32, top: 4),
                 child: Center(
-                  child: Text('Semua artikel telah dimuat',
+                  child: Text(i18n('lainnya.semua_artikel_telah_dimuat'),
                       style: hBody(13, color: HudhudPlay.hint)),
                 ),
               ),
@@ -161,15 +169,16 @@ class _ArtikelPageState extends ConsumerState<ArtikelPage> {
 
   Widget _buildEmpty() => HudhudStateView(
         icon: LucideIcons.newspaper,
-        title: 'Belum ada artikel',
-        message: 'Artikel dan informasi akan tampil di sini.',
+        title: i18n('lainnya.belum_ada_artikel'),
+        message: i18n('lainnya.artikel_dan_informasi_akan_tampil'),
       );
 
   Widget _buildError() => HudhudStateView(
         icon: LucideIcons.wifiOff,
-        title: 'Gagal memuat artikel',
-        message: 'Periksa koneksi lalu coba kembali.',
-        actionLabel: 'Coba lagi',
-        onAction: () => ref.read(artikelInfiniteProvider.notifier).loadFirstPage(),
+        title: i18n('lainnya.gagal_memuat_artikel'),
+        message: i18n('lainnya.periksa_koneksi_lalu_coba_kembali'),
+        actionLabel: i18n('lainnya.coba_lagi'),
+        onAction: () =>
+            ref.read(artikelInfiniteProvider.notifier).loadFirstPage(),
       );
 }

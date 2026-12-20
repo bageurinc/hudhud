@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:masjid_app/core/theme/hudhud_theme.dart';
 import 'package:masjid_app/models/hadist_data.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 /// Bottom sheet dua tab: lompat ke nomor hadits, atau pindah kitab.
 Future<void> showHaditsJumpSheet({
@@ -87,9 +88,11 @@ class _HaditsJumpSheetState extends State<_HaditsJumpSheet> {
     final t = context.hudhud;
 
     return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      padding:
+          EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: Padding(
-        padding: EdgeInsets.fromLTRB(t.spaceLg, t.spaceMd, t.spaceLg, t.spaceLg),
+        padding:
+            EdgeInsets.fromLTRB(t.spaceLg, t.spaceMd, t.spaceLg, t.spaceLg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -121,7 +124,8 @@ class _HaditsJumpSheetState extends State<_HaditsJumpSheet> {
                   ),
                 ),
                 IconButton(
-                  constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                  constraints:
+                      const BoxConstraints(minWidth: 48, minHeight: 48),
                   icon: Icon(LucideIcons.x, size: 18, color: t.muted),
                   onPressed: () => Navigator.of(context).pop(),
                 ),
@@ -148,8 +152,8 @@ class _HaditsJumpSheetState extends State<_HaditsJumpSheet> {
       ),
       child: Row(
         children: [
-          _tabButton(t, 0, 'Lompat Hadits', LucideIcons.hash),
-          _tabButton(t, 1, 'Ganti Kitab', LucideIcons.bookOpen),
+          _tabButton(t, 0, i18n('hadits.lompat_hadits'), LucideIcons.hash),
+          _tabButton(t, 1, i18n('hadits.ganti_kitab'), LucideIcons.bookOpen),
         ],
       ),
     );
@@ -228,7 +232,9 @@ class _HaditsJumpSheetState extends State<_HaditsJumpSheet> {
             color: t.charcoal,
           ),
           decoration: InputDecoration(
-            hintText: total > 0 ? 'Nomor 1–$total' : 'Nomor hadits',
+            hintText: total > 0
+                ? i18n('hadits.nomor_1', args: {'total': '$total'})
+                : i18n('hadits.nomor_hadits'),
             hintStyle: TextStyle(
               fontFamily: 'Roboto',
               fontSize: 13,
@@ -236,7 +242,8 @@ class _HaditsJumpSheetState extends State<_HaditsJumpSheet> {
             ),
             prefixIcon: Icon(LucideIcons.search, size: 18, color: t.muted),
             border: InputBorder.none,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
           ),
         ),
       ),
@@ -252,7 +259,11 @@ class _HaditsJumpSheetState extends State<_HaditsJumpSheet> {
               ),
               backgroundColor: t.sand,
               label: Text(
-                no == 1 ? 'Awal' : (no == total ? 'Akhir' : 'Tengah'),
+                no == 1
+                    ? i18n('hadits.awal')
+                    : (no == total
+                        ? i18n('hadits.akhir')
+                        : i18n('hadits.tengah')),
                 style: TextStyle(
                   fontFamily: 'Roboto',
                   fontSize: 11,
@@ -276,7 +287,7 @@ class _HaditsJumpSheetState extends State<_HaditsJumpSheet> {
             borderRadius: BorderRadius.circular(t.radiusMd),
           ),
         ),
-        child: const Text('Buka Hadits'),
+        child: Text(i18n('hadits.buka_hadits')),
       ),
     ];
   }
@@ -287,8 +298,9 @@ class _HaditsJumpSheetState extends State<_HaditsJumpSheet> {
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 20),
           child: Text(
-            'Daftar kitab tidak tersedia',
-            style: TextStyle(fontFamily: 'Roboto', fontSize: 13, color: t.muted),
+            i18n('hadits.daftar_kitab_tidak_tersedia'),
+            style:
+                TextStyle(fontFamily: 'Roboto', fontSize: 13, color: t.muted),
           ),
         ),
       ];
@@ -317,11 +329,13 @@ class _HaditsJumpSheetState extends State<_HaditsJumpSheet> {
                       },
                 child: Container(
                   constraints: BoxConstraints(minHeight: t.controlHeight),
-                  padding: EdgeInsets.symmetric(horizontal: t.spaceMd, vertical: t.spaceSm),
+                  padding: EdgeInsets.symmetric(
+                      horizontal: t.spaceMd, vertical: t.spaceSm),
                   decoration: BoxDecoration(
                     color: active ? t.sand : t.surface,
                     borderRadius: BorderRadius.circular(t.radiusMd),
-                    border: Border.all(color: active ? t.terracotta : t.outline),
+                    border:
+                        Border.all(color: active ? t.terracotta : t.outline),
                   ),
                   child: Row(
                     children: [
@@ -340,13 +354,17 @@ class _HaditsJumpSheetState extends State<_HaditsJumpSheet> {
                               style: TextStyle(
                                 fontFamily: 'Roboto',
                                 fontSize: 13,
-                                fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                                fontWeight:
+                                    active ? FontWeight.w700 : FontWeight.w500,
                                 color: active ? t.terracotta : t.charcoal,
                               ),
                             ),
                             Text(
                               book.babCount > 0
-                                  ? '${book.hadits} hadits · ${book.babCount} bab'
+                                  ? i18n('hadits.hadits_bab', args: {
+                                      'hadits': '${book.hadits}',
+                                      'babCount': '${book.babCount}'
+                                    })
                                   : '${book.hadits} hadits',
                               style: TextStyle(
                                 fontFamily: 'Roboto',

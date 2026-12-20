@@ -12,6 +12,7 @@ import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
 import 'package:masjid_app/pages/kiblat/kiblat_compass.dart';
 import 'package:masjid_app/pages/kiblat/kiblat_math.dart';
 import 'package:masjid_app/providers/location_provider.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 /// Arah Kiblat (Stitch "Hudhud - Kiblat"): kompas dengan maskot di tengah,
 /// jarum ke Ka'bah, info jarak, dan mode peta.
@@ -104,23 +105,39 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
 
   (String, Color, Color) get _accuracyPill {
     if (_compassMissing) {
-      return ('Kompas tidak tersedia', HC.tertiaryFixed, HC.onTertiaryFixed);
+      return (
+        i18n('amalan.kompas_tidak_tersedia'),
+        HC.tertiaryFixed,
+        HC.onTertiaryFixed
+      );
     }
     final a = _accuracy;
     if (a == null) {
-      return ('Membaca sensor…', HC.surfaceHigh, HudhudPlay.inkMuted);
+      return (
+        i18n('amalan.membaca_sensor'),
+        HC.surfaceHigh,
+        HudhudPlay.inkMuted
+      );
     }
     if (a <= 15) {
       return (
-        'Akurasi tinggi',
+        i18n('amalan.akurasi_tinggi'),
         HC.secondaryContainer,
         HC.onSecondaryFixedVariant
       );
     }
     if (a <= 30) {
-      return ('Akurasi sedang', HC.tertiaryFixed, HC.onTertiaryFixed);
+      return (
+        i18n('amalan.akurasi_sedang'),
+        HC.tertiaryFixed,
+        HC.onTertiaryFixed
+      );
     }
-    return ('Perlu kalibrasi', HC.errorContainer, HC.onErrorContainer);
+    return (
+      i18n('amalan.perlu_kalibrasi'),
+      HC.errorContainer,
+      HC.onErrorContainer
+    );
   }
 
   @override
@@ -142,12 +159,12 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
               color: HC.surfaceLow,
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: IbadahTopBar(
-                title: 'Arah Kiblat',
+                title: i18n('amalan.arah_kiblat'),
                 actions: [
                   IconButton(
-                    tooltip: 'Tentang arah kiblat',
+                    tooltip: i18n('amalan.tentang_arah_kiblat'),
                     onPressed: _showInfo,
-                    icon: const Icon(Icons.info_outline,
+                    icon: Icon(Icons.info_outline,
                         color: HudhudPlay.ink, size: 26),
                   ),
                 ],
@@ -165,7 +182,7 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 16, vertical: 8),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: HudhudPlay.surface,
                           borderRadius: BorderRadius.circular(999),
                           border:
                               Border.all(color: HudhudPlay.outline, width: 2),
@@ -178,7 +195,7 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
                                     dimension: 16,
                                     child: CircularProgressIndicator(
                                         strokeWidth: 2))
-                                : const Icon(Icons.location_on_outlined,
+                                : Icon(Icons.location_on_outlined,
                                     size: 20, color: HC.primary),
                             const SizedBox(width: 8),
                             Flexible(
@@ -251,7 +268,7 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
                   _modeSwitch(),
                   const SizedBox(height: 12),
                   PlayButton(
-                    label: 'Kalibrasi',
+                    label: i18n('amalan.kalibrasi'),
                     height: 56,
                     labelSize: 18,
                     leading:
@@ -272,16 +289,18 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
     final Color bg;
     final Color fg;
     if (_compassMissing || _heading == null) {
-      text = 'Arahkan atas HP ke ${bearing.round()}° dari utara';
+      text = i18n('amalan.arahkan_atas_hp_ke_dari',
+          args: {'bearing': '${bearing.round()}'});
       bg = HC.surfaceHigh;
       fg = HudhudPlay.inkMuted;
     } else if (_aligned) {
-      text = 'Sudah menghadap kiblat';
+      text = i18n('amalan.sudah_menghadap_kiblat');
       bg = HC.secondaryContainer;
       fg = HC.onSecondaryFixedVariant;
     } else {
       final delta = shortestAngleDelta(_heading!, bearing);
-      text = 'Putar ke ${delta > 0 ? 'kanan' : 'kiri'} ${delta.abs().round()}°';
+      text = i18n(delta > 0 ? 'amalan.putar_kanan' : 'amalan.putar_kiri',
+          args: {'delta': '${delta.abs().round()}'});
       bg = HC.primaryFixed;
       fg = HC.onPrimaryFixedVariant;
     }
@@ -326,13 +345,13 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
       child: Column(
         children: [
           _infoRow(Icons.straighten, HC.primaryFixed, HC.primary,
-              "Jarak ke Ka'bah $km km"),
-          const Padding(
+              i18n('amalan.jarak_ke_ka_bah_km', args: {'km': '$km'})),
+          Padding(
             padding: EdgeInsets.symmetric(vertical: 10),
             child: Divider(height: 2, thickness: 2, color: HC.surfaceHigh),
           ),
           _infoRow(Icons.wb_sunny_outlined, HC.tertiaryFixed, HC.tertiary,
-              "Matahari di atas Ka'bah: 28 Mei & 16 Juli"),
+              i18n('amalan.matahari_di_atas_ka_bah')),
         ],
       ),
     );
@@ -357,8 +376,7 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(
-                  'Jauhkan HP dari benda logam & kalibrasi dengan gerakan angka 8',
+              child: Text(i18n('amalan.jauhkan_hp_dari_benda_logam'),
                   style: hBody(15)),
             ),
           ],
@@ -368,15 +386,15 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
   Widget _modeSwitch() => Container(
         padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: HudhudPlay.surface,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(color: HudhudPlay.outline, width: 2),
         ),
         child: Row(
           children: [
             for (final (mode, icon, label) in [
-              (_Mode.kompas, Icons.explore_outlined, 'Kompas'),
-              (_Mode.peta, Icons.map_outlined, 'Peta'),
+              (_Mode.kompas, Icons.explore_outlined, i18n('amalan.kompas')),
+              (_Mode.peta, Icons.map_outlined, i18n('amalan.peta')),
             ])
               Expanded(
                 child: Semantics(
@@ -450,7 +468,7 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
                 height: 28,
                 child: Container(
                   decoration: BoxDecoration(
-                    color: HC.secondary,
+                    color: HC.secondaryStrong,
                     shape: BoxShape.circle,
                     border: Border.all(color: Colors.white, width: 3),
                   ),
@@ -488,19 +506,14 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
     });
     _listenCompass();
     _sheet(
-      'Kalibrasi kompas',
-      'Pegang HP mendatar, jauhkan dari logam atau magnet, lalu gerakkan '
-          'membentuk angka 8 beberapa kali sampai akurasi menjadi tinggi.',
+      i18n('amalan.kalibrasi_kompas'),
+      i18n('amalan.pegang_hp_mendatar_jauhkan_dari'),
     );
   }
 
   void _showInfo() => _sheet(
-        'Tentang arah kiblat',
-        'Arah dihitung dari koordinatmu ke Ka\'bah (21.42°N 39.83°E) dengan '
-            'rumus lingkaran besar, diukur dari utara sejati. Ketuk lokasi di '
-            'atas untuk memakai GPS. Saat matahari tepat di atas Ka\'bah '
-            '(sekitar 28 Mei dan 16 Juli), bayangan benda tegak menunjuk '
-            'kebalikan arah kiblat.',
+        i18n('amalan.tentang_arah_kiblat'),
+        i18n('amalan.arah_dihitung_dari_koordinatmu_ke'),
       );
 
   void _sheet(String title, String body) => showModalBottomSheet<void>(
@@ -522,7 +535,7 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
                 SizedBox(
                   width: double.infinity,
                   child: PlayButton(
-                    label: 'Mengerti',
+                    label: i18n('amalan.mengerti'),
                     height: 52,
                     onPressed: () => Navigator.of(ctx).pop(),
                   ),

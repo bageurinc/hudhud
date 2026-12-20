@@ -1,10 +1,15 @@
+import 'package:masjid_app/core/i18n/i18n.dart';
+
 /// Model Liga pekanan dari `GET /league` (lihat backend/src/helpers/league.ts).
 class LeagueTier {
   const LeagueTier._();
 
   static const names = ['Perunggu', 'Perak', 'Emas', 'Safir', 'Berlian'];
 
-  static String name(int tier) => names[tier.clamp(0, names.length - 1)];
+  static String name(int tier) {
+    final i = tier.clamp(0, names.length - 1);
+    return tOr('liga.tier.$i', names[i]);
+  }
 }
 
 class LeagueStanding {
@@ -85,8 +90,10 @@ class LeagueInfo {
     if (d.isNegative) d = Duration.zero;
     final days = d.inDays;
     final hours = d.inHours % 24;
-    if (days > 0) return '$days hari $hours jam';
-    return '$hours jam ${d.inMinutes % 60} menit';
+    if (days > 0)
+      return i18n('liga.hari_jam', args: {'days': '$days', 'hours': '$hours'});
+    return i18n('liga.jam_menit',
+        args: {'hours': '$hours', 'inMinutes': '${d.inMinutes % 60}'});
   }
 
   factory LeagueInfo.fromJson(Map<String, dynamic> j) => LeagueInfo(

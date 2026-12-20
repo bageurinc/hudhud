@@ -1,4 +1,5 @@
 import 'package:masjid_app/models/jadwal_shalat_model.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 enum HudhudDayPeriod { morning, midday, dusk, night }
 
@@ -28,33 +29,35 @@ HudhudCompanionState resolveHudhudCompanion(
   final isya = _minutes(schedule?.isya) ?? 19 * 60;
 
   if (minutes >= subuh && minutes < dzuhur) {
-    return const HudhudCompanionState(
+    return HudhudCompanionState(
       period: HudhudDayPeriod.morning,
-      greeting: 'Selamat pagi',
-      message: 'Awali hari dengan satu langkah ibadah yang ringan.',
+      greeting: i18n('amalan.selamat_pagi'),
+      message: i18n('amalan.awali_hari_dengan_satu_langkah'),
       assetPath: 'assets/img/hudhud/morning.png',
     );
   }
   if (minutes >= dzuhur && minutes < ashar) {
-    return const HudhudCompanionState(
+    return HudhudCompanionState(
       period: HudhudDayPeriod.midday,
-      greeting: 'Jeda sejenak',
-      message: 'Tarik napas, luruskan niat, lalu lanjutkan harimu.',
+      greeting: i18n('amalan.jeda_sejenak'),
+      message: i18n('amalan.tarik_napas_luruskan_niat_lalu'),
       assetPath: 'assets/img/hudhud/midday.png',
     );
   }
   if (minutes >= ashar && minutes < isya) {
     return HudhudCompanionState(
       period: HudhudDayPeriod.dusk,
-      greeting: minutes < maghrib ? 'Menjelang petang' : 'Selamat petang',
-      message: 'Tutup kesibukan hari ini dengan dzikir dan tilawah.',
+      greeting: minutes < maghrib
+          ? i18n('amalan.menjelang_petang')
+          : i18n('amalan.selamat_petang'),
+      message: i18n('amalan.tutup_kesibukan_hari_ini_dengan'),
       assetPath: 'assets/img/hudhud/dusk.png',
     );
   }
-  return const HudhudCompanionState(
+  return HudhudCompanionState(
     period: HudhudDayPeriod.night,
-    greeting: 'Malam yang tenang',
-    message: 'Sempurnakan hari dengan doa sebelum beristirahat.',
+    greeting: i18n('amalan.malam_yang_tenang'),
+    message: i18n('amalan.sempurnakan_hari_dengan_doa_sebelum'),
     assetPath: 'assets/img/hudhud/night.png',
   );
 }

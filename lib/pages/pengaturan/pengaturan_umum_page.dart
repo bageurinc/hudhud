@@ -160,10 +160,10 @@ class _PengaturanUmumPageState extends ConsumerState<PengaturanUmumPage> {
     showDialog<void>(
       context: context,
       builder: (dialogContext) => Dialog(
-        backgroundColor: Colors.white,
+        backgroundColor: HudhudPlay.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: HudhudPlay.outline, width: 2),
+          side: BorderSide(color: HudhudPlay.outline, width: 2),
         ),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
@@ -219,7 +219,7 @@ class _PengaturanUmumPageState extends ConsumerState<PengaturanUmumPage> {
           children: [
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 border:
                     Border(bottom: BorderSide(color: HC.surfaceHigh, width: 2)),
               ),
@@ -407,8 +407,7 @@ class _PengaturanUmumPageState extends ConsumerState<PengaturanUmumPage> {
               ),
               const SizedBox(width: 10),
               PlayButton.circle(
-                icon: const Icon(Icons.help_outline,
-                    color: HudhudPlay.ink, size: 22),
+                icon: Icon(Icons.help_outline, color: HudhudPlay.ink, size: 22),
                 height: 46,
                 semanticLabel: context.t('pengaturan.autostart_how'),
                 onPressed: _showAutostartHint,
@@ -460,7 +459,7 @@ class _PengaturanUmumPageState extends ConsumerState<PengaturanUmumPage> {
               fg: granted ? HC.onSecondaryFixedVariant : HudhudPlay.inkMuted,
             ),
             if (!granted)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(left: 4),
                 child:
                     Icon(Icons.chevron_right, size: 20, color: HudhudPlay.hint),
@@ -487,7 +486,7 @@ class _Divider extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: EdgeInsets.symmetric(vertical: margin),
-        child: const Divider(height: 2, thickness: 2, color: HC.surfaceHigh),
+        child: Divider(height: 2, thickness: 2, color: HC.surfaceHigh),
       );
 }
 
@@ -591,7 +590,7 @@ class _TapRow extends StatelessWidget {
               if (trailing != null)
                 Text(trailing!, style: hLabel(14, HC.primary)),
               const SizedBox(width: 4),
-              const Icon(Icons.chevron_right, color: HudhudPlay.hint),
+              Icon(Icons.chevron_right, color: HudhudPlay.hint),
             ],
           ),
         ),
@@ -620,8 +619,7 @@ class _OptionTile extends StatelessWidget {
               child: Text(label,
                   style: hLabel(15, selected ? HC.primary : HudhudPlay.ink)),
             ),
-            if (selected)
-              const Icon(Icons.check_circle, color: HudhudPlay.primary),
+            if (selected) Icon(Icons.check_circle, color: HudhudPlay.primary),
           ],
         ),
       );
@@ -651,7 +649,7 @@ class _PrayerChip extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (active) ...[
-              const Icon(Icons.check, size: 16, color: HC.primary),
+              Icon(Icons.check, size: 16, color: HC.primary),
               const SizedBox(width: 4),
             ],
             Text(label,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:masjid_app/core/theme/hudhud_theme.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 class WorshipReaderScaffold extends StatelessWidget {
   const WorshipReaderScaffold({
@@ -45,9 +46,11 @@ class WorshipReaderScaffold extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(left: 8),
                 child: IconButton(
-                  constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                  icon: Icon(LucideIcons.arrowLeft, size: 20, color: t.charcoal),
-                  tooltip: 'Kembali',
+                  constraints:
+                      const BoxConstraints(minWidth: 48, minHeight: 48),
+                  icon:
+                      Icon(LucideIcons.arrowLeft, size: 20, color: t.charcoal),
+                  tooltip: i18n('amalan.kembali'),
                   onPressed: () => Navigator.of(context).maybePop(),
                 ),
               ),
@@ -85,9 +88,8 @@ class WorshipReaderScaffold extends StatelessWidget {
           actions: actions,
         ),
         body: SafeArea(
-          child: padding != null
-              ? Padding(padding: padding!, child: body)
-              : body,
+          child:
+              padding != null ? Padding(padding: padding!, child: body) : body,
         ),
         bottomNavigationBar: bottomNavigationBar,
         floatingActionButton: floatingActionButton,

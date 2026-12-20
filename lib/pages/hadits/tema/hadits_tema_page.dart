@@ -9,6 +9,7 @@ import 'package:masjid_app/core/theme/hudhud_theme.dart';
 import 'package:masjid_app/models/hadist_data.dart';
 import 'package:masjid_app/providers/hadits_providers.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 class HaditsTemaPage extends ConsumerWidget {
   const HaditsTemaPage({super.key});
@@ -17,7 +18,9 @@ class HaditsTemaPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final idParam = GoRouterState.of(context).pathParameters['id'];
     final temaId = int.tryParse(idParam ?? '');
-    return temaId == null ? _buildDaftar(context, ref) : _buildIsi(context, ref, temaId);
+    return temaId == null
+        ? _buildDaftar(context, ref)
+        : _buildIsi(context, ref, temaId);
   }
 
   // ─── Mode daftar ───────────────────────────────────────────
@@ -27,18 +30,19 @@ class HaditsTemaPage extends ConsumerWidget {
     final asyncTema = ref.watch(haditsTemaProvider);
 
     return WorshipReaderScaffold(
-      title: 'Tema Pilihan',
-      subtitle: 'Kumpulan hadits tematik',
+      title: i18n('hadits.tema_pilihan'),
+      subtitle: i18n('hadits.kumpulan_hadits_tematik'),
       body: asyncTema.when(
         data: (temas) {
           if (temas.isEmpty) {
-            return const WorshipEmptyView(
-              title: 'Belum Ada Tema',
-              message: 'Daftar tema hadits belum tersedia.',
+            return WorshipEmptyView(
+              title: i18n('hadits.belum_ada_tema'),
+              message: i18n('hadits.daftar_tema_hadits_belum_tersedia'),
             );
           }
           return ListView.separated(
-            padding: EdgeInsets.fromLTRB(t.spaceLg, t.spaceSm, t.spaceLg, t.spaceXl),
+            padding:
+                EdgeInsets.fromLTRB(t.spaceLg, t.spaceSm, t.spaceLg, t.spaceXl),
             itemCount: temas.length,
             separatorBuilder: (_, __) => const SizedBox(height: 8),
             itemBuilder: (_, i) => _temaTile(context, temas[i]),
@@ -47,18 +51,22 @@ class HaditsTemaPage extends ConsumerWidget {
         loading: () => Skeletonizer(
           enabled: true,
           child: ListView.separated(
-            padding: EdgeInsets.fromLTRB(t.spaceLg, t.spaceSm, t.spaceLg, t.spaceXl),
+            padding:
+                EdgeInsets.fromLTRB(t.spaceLg, t.spaceSm, t.spaceLg, t.spaceXl),
             itemCount: 8,
             separatorBuilder: (_, __) => const SizedBox(height: 8),
             itemBuilder: (_, i) => _temaTile(
               context,
-              const HaditsTema(id: 0, nama: 'Nama tema sedang dimuat...', jumlah: 10),
+              HaditsTema(
+                  id: 0,
+                  nama: i18n('hadits.nama_tema_sedang_dimuat'),
+                  jumlah: 10),
             ),
           ),
         ),
         error: (_, __) => WorshipErrorView(
-          title: 'Gagal Memuat Tema',
-          message: 'Silakan periksa koneksi dan coba lagi.',
+          title: i18n('hadits.gagal_memuat_tema'),
+          message: i18n('hadits.silakan_periksa_koneksi_dan_coba'),
           onRetry: () => ref.invalidate(haditsTemaProvider),
         ),
       ),
@@ -132,10 +140,11 @@ class HaditsTemaPage extends ConsumerWidget {
 
   Widget _buildIsi(BuildContext context, WidgetRef ref, int temaId) {
     final t = context.hudhud;
-    final temas = ref.watch(haditsTemaProvider).valueOrNull ?? const <HaditsTema>[];
+    final temas =
+        ref.watch(haditsTemaProvider).valueOrNull ?? const <HaditsTema>[];
     final asyncIsi = ref.watch(haditsTemaDetailProvider(temaId));
 
-    var nama = 'Tema';
+    var nama = i18n('hadits.tema_2');
     for (final item in temas) {
       if (item.id == temaId) {
         nama = item.nama;
@@ -145,7 +154,7 @@ class HaditsTemaPage extends ConsumerWidget {
 
     final subtitle = asyncIsi.valueOrNull != null
         ? '${asyncIsi.valueOrNull!.length} hadits'
-        : 'Memuat hadits...';
+        : i18n('hadits.memuat_hadits');
 
     return WorshipReaderScaffold(
       title: nama,
@@ -153,13 +162,14 @@ class HaditsTemaPage extends ConsumerWidget {
       body: asyncIsi.when(
         data: (items) {
           if (items.isEmpty) {
-            return const WorshipEmptyView(
-              title: 'Hadits Tidak Ditemukan',
-              message: 'Tema ini belum memiliki hadits.',
+            return WorshipEmptyView(
+              title: i18n('hadits.hadits_tidak_ditemukan'),
+              message: i18n('hadits.tema_ini_belum_memiliki_hadits'),
             );
           }
           return ListView.separated(
-            padding: EdgeInsets.fromLTRB(t.spaceLg, t.spaceSm, t.spaceLg, t.spaceXl),
+            padding:
+                EdgeInsets.fromLTRB(t.spaceLg, t.spaceSm, t.spaceLg, t.spaceXl),
             itemCount: items.length,
             separatorBuilder: (_, __) => const SizedBox(height: 10),
             itemBuilder: (_, i) => _koleksiCard(context, items[i]),
@@ -168,23 +178,24 @@ class HaditsTemaPage extends ConsumerWidget {
         loading: () => Skeletonizer(
           enabled: true,
           child: ListView.separated(
-            padding: EdgeInsets.fromLTRB(t.spaceLg, t.spaceSm, t.spaceLg, t.spaceXl),
+            padding:
+                EdgeInsets.fromLTRB(t.spaceLg, t.spaceSm, t.spaceLg, t.spaceXl),
             itemCount: 4,
             separatorBuilder: (_, __) => const SizedBox(height: 10),
             itemBuilder: (_, i) => _koleksiCard(
               context,
-              const HaditsKoleksi(
+              HaditsKoleksi(
                 id: 0,
-                judul: 'Judul hadits sedang dimuat',
+                judul: i18n('hadits.judul_hadits_sedang_dimuat'),
                 arab: 'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ',
-                indo: 'Terjemahan hadits sedang dimuat di sini.',
+                indo: i18n('hadits.terjemahan_hadits_sedang_dimuat_di'),
               ),
             ),
           ),
         ),
         error: (_, __) => WorshipErrorView(
-          title: 'Gagal Memuat Isi Tema',
-          message: 'Silakan periksa koneksi dan coba lagi.',
+          title: i18n('hadits.gagal_memuat_isi_tema'),
+          message: i18n('hadits.silakan_periksa_koneksi_dan_coba'),
           onRetry: () => ref.invalidate(haditsTemaDetailProvider(temaId)),
         ),
       ),

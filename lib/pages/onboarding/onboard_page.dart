@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:masjid_app/components/hudhud_play.dart';
 import 'package:masjid_app/core/router/app_router.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 /// Pilihan target amalan harian di onboarding.
 class DailyTargetOption {
@@ -60,11 +61,11 @@ class _OnboardPageState extends State<OnboardPage> {
                           height: 260,
                           fit: BoxFit.cover,
                           semanticLabel:
-                              'Hudhud melambai di atas mushaf terbuka',
+                              i18n('lainnya.hudhud_melambai_di_atas_mushaf'),
                         ),
                         const SizedBox(height: 22),
                         Text(
-                          "Assalamu'alaikum! Aku Hudhud",
+                          i18n('lainnya.assalamu_alaikum_aku_hudhud'),
                           textAlign: TextAlign.center,
                           style: HudhudPlay.text(32,
                               weight: FontWeight.w800,
@@ -73,33 +74,31 @@ class _OnboardPageState extends State<OnboardPage> {
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          'Teman harianmu untuk sholat tepat waktu, rutin '
-                          'tilawah, dan dzikir. Kumpulkan XP, jaga streak, '
-                          'dan naik liga bersama teman.',
+                          i18n('lainnya.teman_harianmu_untuk_sholat_tepat'),
                           textAlign: TextAlign.center,
                           style: HudhudPlay.text(14,
                               color: HudhudPlay.inkMuted, height: 20 / 14),
                         ),
                         const SizedBox(height: 24),
-                        const _FeatureRow(
+                        _FeatureRow(
                           icon: Icons.explore_outlined,
                           tile: HudhudPlay.primaryFixed,
                           color: HudhudPlay.primaryEdge,
-                          label: 'Pengingat sholat & arah kiblat',
+                          label: i18n('lainnya.pengingat_sholat_arah_kiblat'),
                         ),
                         const SizedBox(height: 8),
-                        const _FeatureRow(
+                        _FeatureRow(
                           icon: Icons.menu_book_outlined,
                           tile: HudhudPlay.tealSoft,
                           color: HudhudPlay.teal,
-                          label: 'Target tilawah & dzikir harian',
+                          label: i18n('lainnya.target_tilawah_dzikir_harian'),
                         ),
                         const SizedBox(height: 8),
-                        const _FeatureRow(
+                        _FeatureRow(
                           icon: Icons.local_fire_department_outlined,
                           tile: HudhudPlay.goldSoft,
                           color: HudhudPlay.gold,
-                          label: 'Streak, lencana & liga mingguan',
+                          label: i18n('lainnya.streak_lencana_liga_mingguan'),
                         ),
                         const SizedBox(height: 24),
                         _TargetPicker(
@@ -108,13 +107,13 @@ class _OnboardPageState extends State<OnboardPage> {
                         ),
                         const SizedBox(height: 24),
                         PlayButton(
-                          label: 'Mulai sekarang',
+                          label: i18n('lainnya.mulai_sekarang'),
                           height: 52,
                           onPressed: () => _finish('daftar'),
                         ),
                         const SizedBox(height: 8),
                         PlayButton(
-                          label: 'Saya sudah punya akun',
+                          label: i18n('lainnya.saya_sudah_punya_akun'),
                           height: 54,
                           variant: PlayButtonVariant.secondary,
                           onPressed: () => _finish('masuk'),
@@ -145,7 +144,7 @@ class _TopBar extends StatelessWidget {
         alignment: Alignment.center,
         children: [
           Semantics(
-            label: 'Langkah 1 dari 3',
+            label: i18n('lainnya.langkah_1_dari_3'),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -172,7 +171,7 @@ class _TopBar extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 minimumSize: const Size(48, 48),
               ),
-              child: Text('Lewati',
+              child: Text(i18n('lainnya.lewati'),
                   style: HudhudPlay.text(16,
                       weight: FontWeight.w700, color: HudhudPlay.inkMuted)),
             ),
@@ -235,7 +234,7 @@ class _TargetPicker extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text('Pilih target harianmu',
+                child: Text(i18n('lainnya.pilih_target_harianmu'),
                     style: HudhudPlay.text(18,
                         weight: FontWeight.w700, height: 24 / 18)),
               ),
@@ -246,7 +245,7 @@ class _TargetPicker extends StatelessWidget {
                   color: HudhudPlay.goldSoft,
                   borderRadius: BorderRadius.circular(99),
                 ),
-                child: Text('Langkah 2',
+                child: Text(i18n('lainnya.langkah_2'),
                     style: HudhudPlay.text(12,
                         weight: FontWeight.w700,
                         color: HudhudPlay.goldInk,
@@ -318,7 +317,7 @@ class _TargetOption extends StatelessWidget {
                   ),
                 ),
                 if (selected)
-                  const Icon(Icons.check_circle_outline,
+                  Icon(Icons.check_circle_outline,
                       color: HudhudPlay.primaryEdge, size: 22),
               ],
             ),

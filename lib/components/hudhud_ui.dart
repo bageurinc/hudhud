@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:masjid_app/core/theme/hudhud_theme.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 class HudhudSectionHeader extends StatelessWidget {
   const HudhudSectionHeader(
@@ -98,7 +99,7 @@ class HudhudServiceItem extends StatelessWidget {
     final t = context.hudhud;
     return Semantics(
       button: true,
-      label: 'Buka $label',
+      label: i18n('lainnya.buka', args: {'label': '$label'}),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(t.radiusMd),

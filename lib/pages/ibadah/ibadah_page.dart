@@ -180,7 +180,7 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
   Widget _header(BuildContext context) => Container(
         height: 64,
         padding: const EdgeInsets.symmetric(horizontal: 20),
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: HudhudPlay.background,
           boxShadow: [
             BoxShadow(
@@ -189,7 +189,7 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
         ),
         child: Row(
           children: [
-            const Icon(Icons.mosque, size: 26, color: HC.primary),
+            Icon(Icons.mosque, size: 26, color: HC.primary),
             const SizedBox(width: 8),
             Text(context.t('ibadah.title'), style: hHeadline(28)),
             const Spacer(),
@@ -202,14 +202,14 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: HudhudPlay.surface,
                     shape: BoxShape.circle,
                     border: Border.all(color: HudhudPlay.outline, width: 2),
-                    boxShadow: const [
+                    boxShadow: [
                       BoxShadow(color: HudhudPlay.outline, offset: Offset(0, 2))
                     ],
                   ),
-                  child: const Icon(Icons.calendar_month_outlined,
+                  child: Icon(Icons.calendar_month_outlined,
                       size: 20, color: HudhudPlay.inkMuted),
                 ),
               ),
@@ -229,7 +229,7 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
             child: Container(
               width: 32,
               height: 32,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                   color: HC.surfaceContainer, shape: BoxShape.circle),
               child: Icon(icon, size: 20, color: HudhudPlay.inkMuted),
             ),
@@ -297,8 +297,7 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
                       Text(zoneLabel(zoneId),
                           style: hLabel(12, HudhudPlay.inkMuted)),
                       const SizedBox(width: 4),
-                      const Icon(Icons.tune,
-                          size: 16, color: HudhudPlay.inkMuted),
+                      Icon(Icons.tune, size: 16, color: HudhudPlay.inkMuted),
                     ],
                   ),
                 ),
@@ -340,10 +339,10 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
         ),
         child: Row(
           children: [
-            const Raised(
+            Raised(
               size: 44,
               fill: HC.primaryContainer,
-              edge: HC.primary,
+              edge: HC.primaryStrong,
               child: Icon(Icons.wb_twilight, size: 22, color: Colors.white),
             ),
             const SizedBox(width: 8),
@@ -460,7 +459,7 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
             width: 32,
             height: 32,
             child: s.adzanKey == null
-                ? const Icon(Icons.notifications_off_outlined,
+                ? Icon(Icons.notifications_off_outlined,
                     size: 20, color: HudhudPlay.inkMuted)
                 : IconButton(
                     padding: EdgeInsets.zero,
@@ -526,7 +525,7 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
           width: 28,
           height: 28,
           decoration: BoxDecoration(
-            color: done ? HC.secondary : Colors.white,
+            color: done ? HC.secondaryStrong : HudhudPlay.surface,
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
                 color: done
@@ -720,7 +719,7 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
                       shape: BoxShape.circle,
                       border: Border.all(color: HC.primaryFixedDim, width: 2),
                     ),
-                    child: const Icon(Icons.explore_outlined,
+                    child: Icon(Icons.explore_outlined,
                         size: 30, color: HC.primary),
                   ),
                   Positioned(
@@ -748,8 +747,8 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
                 shape: BoxShape.circle,
                 border: Border.all(color: HC.secondaryFixedDim, width: 2),
               ),
-              child: const Icon(Icons.pin_drop_outlined,
-                  size: 30, color: HC.secondary),
+              child:
+                  Icon(Icons.pin_drop_outlined, size: 30, color: HC.secondary),
             ),
             title: context.t('ibadah.mosque.title'),
             sub: masjidSub,
@@ -812,7 +811,7 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
                 text: '${tasbih.count}/${TasbihSnapshot.perRound}',
                 size: 14,
                 bg: HC.secondaryContainer,
-                fg: const Color(0xFF00201B),
+                fg: HC.onSecondaryContainer,
                 border: HC.secondaryFixedDim,
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               ),
@@ -834,7 +833,7 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
                     context.t('ibadah.doa.count',
                         args: {'count': '${DoaHarianData.all.length}'})),
               ),
-              const Icon(Icons.chevron_right, color: HudhudPlay.inkMuted),
+              Icon(Icons.chevron_right, color: HudhudPlay.inkMuted),
             ],
           ),
         ),
@@ -881,8 +880,8 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
               Container(
                 width: 40,
                 height: 40,
-                decoration: const BoxDecoration(
-                    color: HC.secondary, shape: BoxShape.circle),
+                decoration:
+                    BoxDecoration(color: HC.secondaryStrong, shape: BoxShape.circle),
                 child: const Icon(Icons.check, size: 22, color: Colors.white),
               ),
               const SizedBox(width: 8),
@@ -894,10 +893,10 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
                         style: hLabel(16, HudhudPlay.ink,
                             weight: FontWeight.w800)),
                     const SizedBox(height: 2),
-                    const HPill(
+                    HPill(
                         text: '+10 XP',
                         bg: HC.secondaryContainer,
-                        fg: Color(0xFF00201B)),
+                        fg: HC.onSecondaryContainer),
                   ],
                 ),
               ),
@@ -924,7 +923,7 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
                               weight: FontWeight.w800)),
                     ),
                     const SizedBox(width: 4),
-                    const HPill(
+                    HPill(
                         text: '+10 XP',
                         bg: HC.tertiaryFixed,
                         fg: HC.onTertiaryFixed),

@@ -8,6 +8,7 @@ import 'package:masjid_app/models/jadwal_imsakiah_item.dart';
 import 'package:masjid_app/providers/jadwal_imsakiah_provider.dart';
 import 'package:masjid_app/providers/location_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 class JadwalImsakiahPage extends ConsumerWidget {
   const JadwalImsakiahPage({super.key});
@@ -22,11 +23,11 @@ class JadwalImsakiahPage extends ConsumerWidget {
     return Scaffold(
       backgroundColor: t.sand,
       appBar: AppBar(
-        title: const Text('Jadwal Imsakiyah'),
+        title: Text(i18n('amalan.jadwal_imsakiyah')),
         actions: [
           IconButton(
             constraints: const BoxConstraints.tightFor(width: 48, height: 48),
-            tooltip: 'Bagikan jadwal',
+            tooltip: i18n('amalan.bagikan_jadwal'),
             icon: const Icon(LucideIcons.share2),
             onPressed: () => _shareJadwal(
               location.name,
@@ -126,7 +127,7 @@ class JadwalImsakiahPage extends ConsumerWidget {
         children: [
           IconButton(
             constraints: const BoxConstraints.tightFor(width: 48, height: 48),
-            tooltip: 'Bulan sebelumnya',
+            tooltip: i18n('amalan.bulan_sebelumnya'),
             icon: Icon(LucideIcons.chevronLeft, color: t.terracotta),
             onPressed: () => ref
                 .read(selectedImsakiahDateProvider.notifier)
@@ -154,7 +155,7 @@ class JadwalImsakiahPage extends ConsumerWidget {
           ),
           IconButton(
             constraints: const BoxConstraints.tightFor(width: 48, height: 48),
-            tooltip: 'Bulan berikutnya',
+            tooltip: i18n('amalan.bulan_berikutnya'),
             icon: Icon(LucideIcons.chevronRight, color: t.terracotta),
             onPressed: () => ref
                 .read(selectedImsakiahDateProvider.notifier)
@@ -186,7 +187,9 @@ class JadwalImsakiahPage extends ConsumerWidget {
               SizedBox(width: t.spaceSm),
               Expanded(
                 child: Text(
-                  item.isToday ? 'Hari ini' : '${item.hari}, ${item.tanggal}',
+                  item.isToday
+                      ? i18n('amalan.hari_ini')
+                      : '${item.hari}, ${item.tanggal}',
                   style: TextStyle(
                       fontFamily: 'Roboto',
                       fontWeight: FontWeight.w700,
@@ -210,8 +213,10 @@ class JadwalImsakiahPage extends ConsumerWidget {
           LayoutBuilder(
             builder: (context, constraints) {
               final timeCards = [
-                _timeBox(context, 'Imsak', item.imsak, LucideIcons.alarmClock),
-                _timeBox(context, 'Berbuka', item.berbuka, LucideIcons.sunset),
+                _timeBox(context, i18n('amalan.imsak'), item.imsak,
+                    LucideIcons.alarmClock),
+                _timeBox(context, i18n('amalan.berbuka'), item.berbuka,
+                    LucideIcons.sunset),
               ];
               if (constraints.maxWidth < 340) {
                 return Column(
@@ -296,7 +301,14 @@ class JadwalImsakiahPage extends ConsumerWidget {
           child: Column(
             children: [
               _tableRow(
-                  context, const ['No', 'Tanggal', 'Hari', 'Imsak', 'Berbuka'],
+                  context,
+                  [
+                    'No',
+                    i18n('amalan.tanggal'),
+                    i18n('amalan.hari'),
+                    i18n('amalan.imsak'),
+                    i18n('amalan.berbuka')
+                  ],
                   header: true),
               for (var index = 0; index < items.length; index++) ...[
                 if (index > 0) Divider(height: 1, color: t.outline),
@@ -370,10 +382,10 @@ class JadwalImsakiahPage extends ConsumerWidget {
     return _stateCard(
       context,
       icon: LucideIcons.calendarDays,
-      title: 'Data jadwal belum tersedia',
+      title: i18n('amalan.data_jadwal_belum_tersedia'),
       action: FilledButton(
         onPressed: () => ref.invalidate(jadwalImsakiahProvider),
-        child: const Text('Muat ulang'),
+        child: Text(i18n('amalan.muat_ulang')),
       ),
     );
   }
@@ -381,12 +393,12 @@ class JadwalImsakiahPage extends ConsumerWidget {
   Widget _errorState(BuildContext context, WidgetRef ref) => _stateCard(
         context,
         icon: LucideIcons.wifiOff,
-        title: 'Gagal memuat jadwal imsakiyah',
-        message: 'Periksa koneksi internet lalu coba kembali.',
+        title: i18n('amalan.gagal_memuat_jadwal_imsakiyah'),
+        message: i18n('amalan.periksa_koneksi_internet_lalu_coba'),
         action: FilledButton.icon(
           onPressed: () => ref.invalidate(jadwalImsakiahProvider),
           icon: const Icon(LucideIcons.refreshCw, size: 18),
-          label: const Text('Coba lagi'),
+          label: Text(i18n('amalan.coba_lagi_2')),
         ),
       );
 
@@ -433,19 +445,28 @@ class JadwalImsakiahPage extends ConsumerWidget {
     final todayItem =
         items?.where((it) => it.isToday).firstOrNull ?? items?.firstOrNull;
     final buffer = StringBuffer()
-      ..writeln('🌙 *Jadwal Imsakiyah - $locationName*')
-      ..writeln('📅 Periode: $monthStr\n');
+      ..writeln(i18n('amalan.jadwal_imsakiyah_2',
+          args: {'locationName': '$locationName'}))
+      ..writeln(i18n('amalan.periode', args: {'monthStr': '$monthStr'}));
     if (todayItem != null) {
       buffer
-        ..writeln('📌 *Hari Ini (${todayItem.hari}, ${todayItem.tanggal})*')
-        ..writeln('• Imsak: ${todayItem.imsak} WIB')
-        ..writeln('• Berbuka: ${todayItem.berbuka} WIB\n');
+        ..writeln(i18n('amalan.hari_ini_2', args: {
+          'hari': '${todayItem.hari}',
+          'tanggal': '${todayItem.tanggal}'
+        }))
+        ..writeln(
+            i18n('amalan.imsak_wib', args: {'imsak': '${todayItem.imsak}'}))
+        ..writeln(i18n('amalan.berbuka_wib',
+            args: {'berbuka': '${todayItem.berbuka}'}));
     }
-    buffer.writeln('Dapatkan jadwal ibadah lengkap di aplikasi Hudhud.');
+    buffer.writeln(i18n('amalan.dapatkan_jadwal_ibadah_lengkap_di'));
     await SharePlus.instance.share(
       ShareParams(
           text: buffer.toString(),
-          subject: 'Jadwal Imsakiyah $monthStr - $locationName'),
+          subject: i18n('amalan.jadwal_imsakiyah_3', args: {
+            'monthStr': '$monthStr',
+            'locationName': '$locationName'
+          })),
     );
   }
 }

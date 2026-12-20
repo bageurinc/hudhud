@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:masjid_app/components/hudhud_play.dart';
 
 class RadarPulsePainter extends CustomPainter {
   final double animationValue;
@@ -93,7 +95,8 @@ class RadarSearchLoadingWidget extends StatefulWidget {
   });
 
   @override
-  State<RadarSearchLoadingWidget> createState() => _RadarSearchLoadingWidgetState();
+  State<RadarSearchLoadingWidget> createState() =>
+      _RadarSearchLoadingWidgetState();
 }
 
 class _RadarSearchLoadingWidgetState extends State<RadarSearchLoadingWidget>
@@ -145,7 +148,7 @@ class _RadarSearchLoadingWidgetState extends State<RadarSearchLoadingWidget>
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: HudhudPlay.surface,
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
@@ -166,7 +169,7 @@ class _RadarSearchLoadingWidgetState extends State<RadarSearchLoadingWidget>
           ),
           const SizedBox(height: 20),
           Text(
-            widget.message ?? 'Memindai masjid di sekitar Anda...',
+            widget.message ?? i18n('amalan.memindai_masjid_di_sekitar_anda'),
             style: const TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
@@ -175,8 +178,8 @@ class _RadarSearchLoadingWidgetState extends State<RadarSearchLoadingWidget>
             ),
           ),
           const SizedBox(height: 6),
-          const Text(
-            'Menggunakan data OpenStreetMap & GPS',
+          Text(
+            i18n('amalan.menggunakan_data_openstreetmap_gps'),
             style: TextStyle(
               fontSize: 12,
               color: Color(0xFF94A3B8),

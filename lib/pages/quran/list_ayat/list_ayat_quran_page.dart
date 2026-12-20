@@ -19,6 +19,8 @@ import 'package:masjid_app/providers/quran_provider.dart';
 import 'package:masjid_app/providers/quran_ui_settings_provider.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:masjid_app/components/hudhud_play.dart';
 
 class ListAyatQuranPage extends ConsumerStatefulWidget {
   const ListAyatQuranPage({super.key});
@@ -82,8 +84,8 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
     final rawType =
         (surah['tipe'] ?? surah['type'] ?? '').toString().toLowerCase();
     final typeName = rawType.contains('mad')
-        ? 'Madaniyyah'
-        : (rawType.isNotEmpty ? 'Makkiyyah' : '');
+        ? i18n('quran.madaniyyah')
+        : (rawType.isNotEmpty ? i18n('quran.makkiyyah') : '');
 
     final surahId = (surah['id'] is int)
         ? surah['id'] as int
@@ -92,11 +94,12 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
     final juzNum = _getJuzNumber(surahId, ayat);
 
     final parts = <String>[];
-    if (ayatCount > 0) parts.add('$ayatCount Ayat');
+    if (ayatCount > 0)
+      parts.add(i18n('quran.ayat_2', args: {'ayatCount': '$ayatCount'}));
     if (typeName.isNotEmpty) parts.add(typeName);
-    if (juzNum > 0) parts.add('Juz $juzNum');
+    if (juzNum > 0) parts.add(i18n('quran.juz_2', args: {'juzNum': '$juzNum'}));
 
-    return parts.isEmpty ? 'Al-Qur\'an' : parts.join(' • ');
+    return parts.isEmpty ? i18n('quran.al_qur_an') : parts.join(' • ');
   }
 
   String _getSurahArab(Map<String, dynamic> surah) {
@@ -400,11 +403,15 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
   void _copyAyat(AyatModel item) {
     final surahNama = detail['nama'] ?? '';
     final arabText = item.madinah.isNotEmpty ? item.madinah : item.arab;
-    final textToCopy =
-        '$arabText\n\n${item.arti}\n(QS. $surahNama: ${item.ayat})';
+    final textToCopy = i18n('quran.qs_3', args: {
+      'arabText': '$arabText',
+      'arti': '${item.arti}',
+      'surahNama': '$surahNama',
+      'ayat': '${item.ayat}'
+    });
     Clipboard.setData(ClipboardData(text: textToCopy));
     HudhudToast.showToast(
-      msg: 'Ayat ${item.ayat} berhasil disalin',
+      msg: i18n('quran.ayat_berhasil_disalin', args: {'ayat': '${item.ayat}'}),
       toastLength: Toast.LENGTH_SHORT,
       gravity: ToastGravity.BOTTOM,
       backgroundColor: Colors.black87,
@@ -419,7 +426,7 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      backgroundColor: Colors.white,
+      backgroundColor: HudhudPlay.surface,
       builder: (bottomSheetContext) {
         return Consumer(
           builder: (context, ref, _) {
@@ -447,8 +454,8 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
-                          "Tampilan & Ukuran Font",
+                        Text(
+                          i18n('quran.tampilan_ukuran_font'),
                           style: TextStyle(
                               fontSize: 16, fontWeight: FontWeight.bold),
                         ),
@@ -461,7 +468,9 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      "Ukuran Font Arab (${uiSettings.arabicFontSize.toInt()} px)",
+                      i18n('quran.ukuran_font_arab_px', args: {
+                        'arabicFontSize': '${uiSettings.arabicFontSize.toInt()}'
+                      }),
                       style: const TextStyle(
                           fontWeight: FontWeight.w600, fontSize: 13),
                     ),
@@ -475,7 +484,10 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      "Ukuran Font Terjemahan (${uiSettings.translationFontSize.toInt()} px)",
+                      i18n('quran.ukuran_font_terjemahan_px', args: {
+                        'translationFontSize':
+                            '${uiSettings.translationFontSize.toInt()}'
+                      }),
                       style: const TextStyle(
                           fontWeight: FontWeight.w600, fontSize: 13),
                     ),
@@ -497,7 +509,7 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
                       inactiveTrackColor: Colors.grey.shade300,
                       trackOutlineColor:
                           WidgetStateProperty.all(Colors.transparent),
-                      title: const Text("Tampilkan Transliterasi Latin",
+                      title: Text(i18n('quran.tampilkan_transliterasi_latin'),
                           style: TextStyle(fontSize: 13)),
                       value: uiSettings.showLatin,
                       onChanged: (val) => notifier.toggleLatin(val),
@@ -510,7 +522,7 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
                       inactiveTrackColor: Colors.grey.shade300,
                       trackOutlineColor:
                           WidgetStateProperty.all(Colors.transparent),
-                      title: const Text("Tampilkan Terjemahan",
+                      title: Text(i18n('quran.tampilkan_terjemahan_2'),
                           style: TextStyle(fontSize: 13)),
                       value: uiSettings.showTranslation,
                       onChanged: (val) => notifier.toggleTranslation(val),
@@ -564,14 +576,14 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
                     ),
                   ),
                   const SizedBox(height: 12),
-                  const Text(
-                    "Pilih Surah",
+                  Text(
+                    i18n('quran.pilih_surah'),
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 12),
                   TextField(
                     decoration: InputDecoration(
-                      hintText: "Cari nama surah atau nomor...",
+                      hintText: i18n('quran.cari_nama_surah_atau_nomor'),
                       hintStyle: const TextStyle(fontSize: 13),
                       prefixIcon: const Icon(Icons.search, size: 20),
                       border: OutlineInputBorder(
@@ -695,7 +707,7 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
       });
 
       HudhudToast.showToast(
-          msg: "Ayat Berhasil Ditandai",
+          msg: i18n('quran.ayat_berhasil_ditandai'),
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,
           timeInSecForIosWeb: 1,
@@ -754,7 +766,10 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
                     ),
                     SizedBox(height: t.spaceXs),
                     Text(
-                      'Ayat ${item.ayat} dari ${data['ayat']}',
+                      i18n('quran.ayat_dari', args: {
+                        'ayat': '${item.ayat}',
+                        'ayat2': '${data['ayat']}'
+                      }),
                       style: Theme.of(sheetContext)
                           .textTheme
                           .bodySmall
@@ -768,8 +783,8 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
               SizedBox(height: t.spaceSm),
               _AyatActionTile(
                 icon: LucideIcons.play,
-                title: 'Putar murotal',
-                subtitle: 'Dengarkan mulai ayat ini',
+                title: i18n('quran.putar_murotal'),
+                subtitle: i18n('quran.dengarkan_mulai_ayat_ini'),
                 onTap: () {
                   Navigator.of(sheetContext).pop();
                   playMurotal(item);
@@ -779,8 +794,10 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
                 icon: item.isBookmarked
                     ? LucideIcons.bookmarkCheck
                     : LucideIcons.bookmark,
-                title: item.isBookmarked ? 'Ayat ditandai' : 'Tandai ayat',
-                subtitle: 'Simpan sebagai tanda baca',
+                title: item.isBookmarked
+                    ? i18n('quran.ayat_ditandai')
+                    : i18n('quran.tandai_ayat'),
+                subtitle: i18n('quran.simpan_sebagai_tanda_baca'),
                 onTap: () async {
                   Navigator.of(sheetContext).pop();
                   await bookmark(item);
@@ -788,8 +805,8 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
               ),
               _AyatActionTile(
                 icon: LucideIcons.share2,
-                title: 'Bagikan ayat',
-                subtitle: 'Kirim teks Arab dan terjemahan',
+                title: i18n('quran.bagikan_ayat_2'),
+                subtitle: i18n('quran.kirim_teks_arab_dan_terjemahan'),
                 onTap: () {
                   Navigator.of(sheetContext).pop();
                   SharePlus.instance.share(
@@ -951,8 +968,8 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
-                          "Navigasi & Pencarian Ayat",
+                        Text(
+                          i18n('quran.navigasi_pencarian_ayat'),
                           style: TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.bold,
@@ -1019,7 +1036,7 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
                                     ),
                                     const SizedBox(width: 6),
                                     Text(
-                                      "Lompat Ayat",
+                                      i18n('quran.lompat_ayat'),
                                       style: TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w600,
@@ -1082,7 +1099,7 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
                                     ),
                                     const SizedBox(width: 6),
                                     Text(
-                                      "Cari Kata",
+                                      i18n('quran.cari_kata'),
                                       style: TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w600,
@@ -1170,8 +1187,7 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
                                           Text(
                                             "(${_getSurahArab(activeSurah)})",
                                             style: TextStyle(
-                                              fontFamily:
-                                                  'LPMQ',
+                                              fontFamily: i18n('quran.lpmq'),
                                               fontSize: 14,
                                               color: const Color(0xFFD06A4C),
                                             ),
@@ -1193,16 +1209,16 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 8, vertical: 4),
                                 decoration: BoxDecoration(
-                                  color: Colors.white,
+                                  color: HudhudPlay.surface,
                                   borderRadius: BorderRadius.circular(8),
                                   border:
                                       Border.all(color: Colors.grey.shade300),
                                 ),
-                                child: const Row(
+                                child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Text(
-                                      "Ganti",
+                                      i18n('quran.ganti'),
                                       style: TextStyle(
                                         fontSize: 11,
                                         fontWeight: FontWeight.w600,
@@ -1231,13 +1247,14 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
                           FilteringTextInputFormatter.digitsOnly,
                         ],
                         decoration: InputDecoration(
-                          labelText: "Nomor Ayat",
+                          labelText: i18n('quran.nomor_ayat'),
                           labelStyle: const TextStyle(
                             fontSize: 13,
                             color: Color(0xFFD06A4C),
                             fontWeight: FontWeight.w500,
                           ),
-                          hintText: "Masukkan ayat (1 - $totalAyat)...",
+                          hintText: i18n('quran.masukkan_ayat_1',
+                              args: {'totalAyat': '$totalAyat'}),
                           hintStyle: const TextStyle(fontSize: 13),
                           prefixIcon: const Icon(
                             Icons.format_list_numbered_rounded,
@@ -1291,8 +1308,8 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            "Pintasan Ayat:",
+                          Text(
+                            i18n('quran.pintasan_ayat'),
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
@@ -1309,8 +1326,10 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
                               return ActionChip(
                                 label: Text(
                                   verseNum == totalAyat
-                                      ? "Akhir ($verseNum)"
-                                      : "Ayat $verseNum",
+                                      ? i18n('quran.akhir',
+                                          args: {'verseNum': '$verseNum'})
+                                      : i18n('quran.ayat_3',
+                                          args: {'verseNum': '$verseNum'}),
                                   style: TextStyle(
                                     fontSize: 11.5,
                                     fontWeight: isSelected
@@ -1355,8 +1374,9 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
                           final val = int.tryParse(text);
                           if (val == null || val < 1 || val > totalAyat) {
                             setModalState(() {
-                              ayatErrorText =
-                                  "Nomor ayat harus antara 1 s/d $totalAyat";
+                              ayatErrorText = i18n(
+                                  'quran.nomor_ayat_harus_antara_1',
+                                  args: {'totalAyat': '$totalAyat'});
                             });
                             return;
                           }
@@ -1372,13 +1392,13 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
                           ),
                           elevation: 0,
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(Icons.arrow_forward_rounded, size: 18),
                             SizedBox(width: 8),
                             Text(
-                              "Buka Ayat",
+                              i18n('quran.buka_ayat'),
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
@@ -1421,14 +1441,16 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
-                                  'Surah ${activeSurah['nama'] ?? ''}',
+                                  i18n('quran.surah_4', args: {
+                                    'nama': '${activeSurah['nama'] ?? ''}'
+                                  }),
                                   style: TextStyle(
                                     color: t.charcoal,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ),
-                              Text('Ganti surah',
+                              Text(i18n('quran.ganti_surah'),
                                   style: TextStyle(
                                       color: t.terracottaDark, fontSize: 12)),
                               Icon(Icons.keyboard_arrow_down_rounded,
@@ -1442,7 +1464,8 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
                       TextField(
                         controller: searchWordController,
                         decoration: InputDecoration(
-                          hintText: "Cari kata dalam ${activeSurah['nama']}...",
+                          hintText: i18n('quran.cari_kata_dalam',
+                              args: {'nama': '${activeSurah['nama']}'}),
                           hintStyle: const TextStyle(fontSize: 13),
                           prefixIcon: const Icon(Icons.search_rounded,
                               size: 20, color: Color(0xFFD06A4C)),
@@ -1504,8 +1527,8 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
                                           color: Colors.grey.shade400,
                                         ),
                                         const SizedBox(height: 8),
-                                        const Text(
-                                          "Cari Teks & Terjemahan",
+                                        Text(
+                                          i18n('quran.cari_teks_terjemahan'),
                                           style: TextStyle(
                                             fontWeight: FontWeight.bold,
                                             fontSize: 14,
@@ -1514,7 +1537,8 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
                                         ),
                                         const SizedBox(height: 4),
                                         Text(
-                                          "Ketik kata dalam terjemahan Indonesia,\naksara Arab, atau transliterasi Latin.",
+                                          i18n(
+                                              'quran.ketik_kata_dalam_terjemahan_indonesia'),
                                           textAlign: TextAlign.center,
                                           style: TextStyle(
                                             fontSize: 12,
@@ -1536,7 +1560,11 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
                                             ),
                                             const SizedBox(height: 8),
                                             Text(
-                                              "Tidak ditemukan ayat dengan kata \"$searchWord\"",
+                                              i18n(
+                                                  'quran.tidak_ditemukan_ayat_dengan_kata',
+                                                  args: {
+                                                    'searchWord': '$searchWord'
+                                                  }),
                                               textAlign: TextAlign.center,
                                               style: const TextStyle(
                                                 fontSize: 13,
@@ -1582,8 +1610,7 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
                                               maxLines: 2,
                                               overflow: TextOverflow.ellipsis,
                                               style: TextStyle(
-                                                fontFamily:
-                                                    'LPMQ',
+                                                fontFamily: i18n('quran.lpmq'),
                                                 fontSize: 15,
                                                 color: const Color(0xFFD06A4C),
                                               ),
@@ -1658,7 +1685,9 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            detail.isEmpty ? "Al-Qur'an" : detail['nama'],
+                            detail.isEmpty
+                                ? i18n('quran.al_qur_an')
+                                : detail['nama'],
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
@@ -1672,7 +1701,7 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
                       ),
                       Text(
                         detail.isEmpty
-                            ? "Pilih Surah"
+                            ? i18n('quran.pilih_surah')
                             : _getSurahSubtitle(detail,
                                 ayat: (_currentPlayingAyatIndex ?? 0) + 1),
                         maxLines: 1,
@@ -1693,12 +1722,12 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
         actions: [
           IconButton(
             icon: const Icon(Icons.format_size_rounded),
-            tooltip: "Ukuran Teks",
+            tooltip: i18n('quran.ukuran_teks'),
             onPressed: _showFontSettingsDialog,
           ),
           IconButton(
             icon: const Icon(Icons.search_rounded),
-            tooltip: "Cari & Lompat Ayat",
+            tooltip: i18n('quran.cari_lompat_ayat'),
             onPressed: _showFilterBottomSheet,
           ),
         ],
@@ -1745,7 +1774,7 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            detail['nama'] ?? 'Murottal',
+                            detail['nama'] ?? i18n('quran.murottal'),
                             style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold,
@@ -1753,8 +1782,12 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
                           ),
                           Text(
                             _currentPlayingAyatIndex != null
-                                ? "Ayat ${_currentPlayingAyatIndex! + 1} dari ${detail['ayat'] ?? ''}"
-                                : "Memutar surah...",
+                                ? i18n('quran.ayat_dari_2', args: {
+                                    '_currentPlayingAyatIndex':
+                                        '${_currentPlayingAyatIndex! + 1}',
+                                    'ayat': '${detail['ayat'] ?? ''}'
+                                  })
+                                : i18n('quran.memutar_surah'),
                             style: const TextStyle(
                                 color: Colors.white70, fontSize: 11),
                           ),
@@ -1764,7 +1797,7 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
                     IconButton(
                       icon: const Icon(Icons.close_rounded,
                           color: Colors.white70, size: 22),
-                      tooltip: "Hentikan Audio",
+                      tooltip: i18n('quran.hentikan_audio'),
                       onPressed: stopMurotal,
                     ),
                   ],
@@ -1934,8 +1967,9 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
                               color: const Color(0xFFD06A4C),
                               size: 22,
                             ),
-                            tooltip:
-                                isPlayingThis ? 'Jeda Audio' : 'Putar Ayat',
+                            tooltip: isPlayingThis
+                                ? i18n('quran.jeda_audio_2')
+                                : i18n('quran.putar_ayat_2'),
                             onPressed: () {
                               if (isPlayingThis) {
                                 player.pause();
@@ -1958,8 +1992,8 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
                               size: 22,
                             ),
                             tooltip: item.isBookmarked
-                                ? 'Tanda Tersimpan'
-                                : 'Tandai Ayat Ini',
+                                ? i18n('quran.tanda_tersimpan')
+                                : i18n('quran.tandai_ayat_ini'),
                             onPressed: () => bookmark(item),
                           ),
 
@@ -1970,7 +2004,7 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
                               color: Colors.black45,
                               size: 19,
                             ),
-                            tooltip: 'Salin Ayat',
+                            tooltip: i18n('quran.salin_ayat'),
                             onPressed: () => _copyAyat(item),
                           ),
 
@@ -1981,7 +2015,7 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
                               color: Colors.black45,
                               size: 19,
                             ),
-                            tooltip: 'Bagikan',
+                            tooltip: i18n('quran.bagikan'),
                             onPressed: () {
                               final namaSurah = detail['nama'] ?? '';
                               final arabText = item.madinah.isNotEmpty
@@ -1989,9 +2023,16 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
                                   : item.arab;
                               SharePlus.instance.share(
                                 ShareParams(
-                                  text:
-                                      '$arabText\n\n${item.arti}\n\n(QS. $namaSurah : ${item.ayat})',
-                                  subject: 'QS. $namaSurah : ${item.ayat}',
+                                  text: i18n('quran.qs_4', args: {
+                                    'arabText': '$arabText',
+                                    'arti': '${item.arti}',
+                                    'namaSurah': '$namaSurah',
+                                    'ayat': '${item.ayat}'
+                                  }),
+                                  subject: i18n('quran.qs_5', args: {
+                                    'namaSurah': '$namaSurah',
+                                    'ayat': '${item.ayat}'
+                                  }),
                                 ),
                               );
                             },

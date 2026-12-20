@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:masjid_app/core/router/app_router.dart';
 import 'package:masjid_app/providers/home_nav_provider.dart';
+import 'package:masjid_app/components/hudhud_play.dart';
 
 class DashboardMenuGrid extends ConsumerWidget {
   const DashboardMenuGrid({super.key});
@@ -67,7 +68,7 @@ class DashboardMenuGrid extends ConsumerWidget {
       margin: const EdgeInsets.only(top: 14),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: HudhudPlay.surface,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: const Color(0xFFEFE7DE),

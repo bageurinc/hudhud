@@ -10,6 +10,7 @@ import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
 import 'package:masjid_app/providers/app_settings_provider.dart';
 import 'package:masjid_app/providers/jadwal_shalat_provider.dart';
 import 'package:masjid_app/providers/location_provider.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 /// Adzan & Notifikasi (Stitch "Hudhud - Pengaturan Adzan").
 class PengaturanAdzanPage extends ConsumerStatefulWidget {
@@ -75,7 +76,7 @@ class _PengaturanAdzanPageState extends ConsumerState<PengaturanAdzanPage> {
       final status = await NotificationPermissions.requestAll();
       if (mounted && !status.allGood) {
         showIbadahToast(
-            context, 'Izinkan notifikasi & alarm agar adzan tepat waktu.');
+            context, i18n('amalan.izinkan_notifikasi_alarm_agar_adzan'));
       }
     }
     await _apply();
@@ -90,14 +91,18 @@ class _PengaturanAdzanPageState extends ConsumerState<PengaturanAdzanPage> {
         child: Wrap(children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 20, 24, 8),
-            child: Text('Ingatkan sebelum adzan', style: hHeadline(18)),
+            child: Text(i18n('amalan.ingatkan_sebelum_adzan'),
+                style: hHeadline(18)),
           ),
           for (final m in kAdzanRemindOptions)
             ListTile(
-              title: Text(m == 0 ? 'Tanpa pengingat' : '$m menit sebelumnya',
+              title: Text(
+                  m == 0
+                      ? i18n('amalan.tanpa_pengingat')
+                      : i18n('amalan.menit_sebelumnya', args: {'m': '$m'}),
                   style: hLabel(16, HudhudPlay.ink)),
               trailing: m == current
-                  ? const Icon(Icons.check, color: HC.secondary)
+                  ? Icon(Icons.check, color: HC.secondary)
                   : null,
               onTap: () => Navigator.of(ctx).pop(m),
             ),
@@ -118,8 +123,9 @@ class _PengaturanAdzanPageState extends ConsumerState<PengaturanAdzanPage> {
         ref.watch(prayerCountdownProvider).valueOrNull?.nextShalat.id;
     final items = jadwal?.toItems() ?? const <ShalatTimeItem>[];
     final remind = s.adzanRemindMinutes == 0
-        ? 'Tanpa pengingat sebelumnya'
-        : 'Pengingat ${s.adzanRemindMinutes} menit sebelumnya';
+        ? i18n('amalan.tanpa_pengingat_sebelumnya')
+        : i18n('amalan.pengingat_menit_sebelumnya',
+            args: {'adzanRemindMinutes': '${s.adzanRemindMinutes}'});
 
     return Scaffold(
       backgroundColor: HudhudPlay.background,
@@ -128,12 +134,12 @@ class _PengaturanAdzanPageState extends ConsumerState<PengaturanAdzanPage> {
           children: [
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 border:
                     Border(bottom: BorderSide(color: HC.surfaceHigh, width: 2)),
               ),
               child: IbadahTopBar(
-                title: 'Adzan & Notifikasi',
+                title: i18n('amalan.adzan_notifikasi'),
                 centerTitle: false,
                 backStyle: BackStyle.circle,
               ),
@@ -147,10 +153,10 @@ class _PengaturanAdzanPageState extends ConsumerState<PengaturanAdzanPage> {
                   Row(
                     children: [
                       Expanded(
-                          child: Text('Jadwal & Tipe Pengingat',
+                          child: Text(i18n('amalan.jadwal_tipe_pengingat'),
                               style: hHeadline(18))),
-                      const HPill(
-                        text: '5 Waktu',
+                      HPill(
+                        text: i18n('amalan.t_5_waktu'),
                         bg: HC.surfaceHigh,
                         fg: HudhudPlay.inkMuted,
                         padding:
@@ -201,7 +207,7 @@ class _PengaturanAdzanPageState extends ConsumerState<PengaturanAdzanPage> {
               decoration: BoxDecoration(
                   color: HC.secondaryContainer,
                   borderRadius: BorderRadius.circular(12)),
-              child: const Icon(Icons.notifications_active_outlined,
+              child: Icon(Icons.notifications_active_outlined,
                   color: HC.onSecondaryFixedVariant, size: 24),
             ),
             const SizedBox(width: 12),
@@ -209,13 +215,14 @@ class _PengaturanAdzanPageState extends ConsumerState<PengaturanAdzanPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Aktifkan pengingat sholat', style: hHeadline(18)),
+                  Text(i18n('amalan.aktifkan_pengingat_sholat'),
+                      style: hHeadline(18)),
                   const SizedBox(height: 2),
                   Text.rich(
                     TextSpan(children: [
                       TextSpan(
-                          text:
-                              'Lokasi: ${location.name} • Metode: Kemenag RI  '),
+                          text: i18n('amalan.lokasi_metode_kemenag_ri',
+                              args: {'location': '${location.name}'})),
                       WidgetSpan(
                         alignment: PlaceholderAlignment.baseline,
                         baseline: TextBaseline.alphabetic,
@@ -230,7 +237,7 @@ class _PengaturanAdzanPageState extends ConsumerState<PengaturanAdzanPage> {
                                     showIbadahToast(context, err);
                                   }
                                 },
-                          child: Text('Ubah',
+                          child: Text(i18n('amalan.ubah'),
                               style: hLabel(14, HC.primary,
                                       weight: FontWeight.w700)
                                   .copyWith(
@@ -247,13 +254,13 @@ class _PengaturanAdzanPageState extends ConsumerState<PengaturanAdzanPage> {
             const SizedBox(width: 8),
             HSwitch(
                 value: s.adzanEnabled,
-                label: 'Aktifkan pengingat sholat',
+                label: i18n('amalan.aktifkan_pengingat_sholat'),
                 onChanged: _setEnabled),
           ],
         ),
       );
 
-  static const _prayerIcons = {
+  static final _prayerIcons = {
     AdzanPrayer.subuh: (Icons.wb_twilight, HC.tertiaryFixed, HC.tertiary),
     AdzanPrayer.dzuhur: (
       Icons.light_mode_outlined,
@@ -295,7 +302,7 @@ class _PengaturanAdzanPageState extends ConsumerState<PengaturanAdzanPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(AdzanPrayer.label(key),
+                    Text(prayerName(AdzanPrayer.label(key)),
                         style: hLabel(16, HudhudPlay.ink,
                             weight: FontWeight.w800)),
                     GestureDetector(
@@ -334,10 +341,10 @@ class _PengaturanAdzanPageState extends ConsumerState<PengaturanAdzanPage> {
   }
 
   Widget _segmented(String key, AdzanMode mode) {
-    const opts = [
-      (AdzanMode.adzan, Icons.volume_up_outlined, 'Adzan'),
-      (AdzanMode.bunyi, Icons.notifications_none, 'Bunyi'),
-      (AdzanMode.senyap, Icons.volume_off_outlined, 'Senyap'),
+    final opts = [
+      (AdzanMode.adzan, Icons.volume_up_outlined, i18n('amalan.mode_adzan')),
+      (AdzanMode.bunyi, Icons.notifications_none, i18n('amalan.bunyi')),
+      (AdzanMode.senyap, Icons.volume_off_outlined, i18n('amalan.senyap')),
     ];
     return Container(
       padding: const EdgeInsets.all(4),
@@ -353,7 +360,10 @@ class _PengaturanAdzanPageState extends ConsumerState<PengaturanAdzanPage> {
               child: Semantics(
                 button: true,
                 selected: mode == m,
-                label: '$label untuk ${AdzanPrayer.label(key)}',
+                label: i18n('amalan.mode_for', args: {
+                  'mode': label,
+                  'prayer': prayerName(AdzanPrayer.label(key))
+                }),
                 child: GestureDetector(
                   onTap: () async {
                     HapticFeedback.selectionClick();
@@ -409,9 +419,11 @@ class _PengaturanAdzanPageState extends ConsumerState<PengaturanAdzanPage> {
           children: [
             Row(
               children: [
-                Expanded(child: Text('Suara Adzan', style: hHeadline(18))),
-                const HPill(
-                  text: 'Muadzin',
+                Expanded(
+                    child:
+                        Text(i18n('amalan.suara_adzan'), style: hHeadline(18))),
+                HPill(
+                  text: i18n('amalan.muadzin'),
                   bg: HC.primaryFixed,
                   fg: HC.primary,
                   padding: EdgeInsets.symmetric(horizontal: 10, vertical: 2),
@@ -429,19 +441,18 @@ class _PengaturanAdzanPageState extends ConsumerState<PengaturanAdzanPage> {
               ),
             ),
             const SizedBox(height: 16),
-            const Divider(height: 2, thickness: 2, color: HC.surfaceHigh),
+            Divider(height: 2, thickness: 2, color: HC.surfaceHigh),
             const SizedBox(height: 12),
             Row(
               children: [
                 Expanded(
-                  child: Text(
-                      'Adzan Subuh khusus (Ash-sholatu khairum minan naum)',
+                  child: Text(i18n('amalan.adzan_subuh_khusus_ash_sholatu'),
                       style: hBody(15, color: HudhudPlay.ink)),
                 ),
                 const SizedBox(width: 12),
                 HSwitch(
                   value: s.adzanSubuhSpecial,
-                  label: 'Adzan Subuh khusus',
+                  label: i18n('amalan.adzan_subuh_khusus'),
                   onChanged: (v) async {
                     await ref
                         .read(appSettingsProvider.notifier)
@@ -461,7 +472,8 @@ class _PengaturanAdzanPageState extends ConsumerState<PengaturanAdzanPage> {
     final playing = _playing == v.id;
     return GestureDetector(
       onTap: !available
-          ? () => showIbadahToast(context, 'Suara ${v.label} segera hadir.')
+          ? () => showIbadahToast(context,
+              i18n('amalan.suara_segera_hadir', args: {'label': '${v.label}'}))
           : () async {
               await ref.read(appSettingsProvider.notifier).setVoice(v.id);
               await _apply();
@@ -484,16 +496,16 @@ class _PengaturanAdzanPageState extends ConsumerState<PengaturanAdzanPage> {
               Row(
                 children: [
                   if (active)
-                    const HPill(
-                      text: 'Aktif',
+                    HPill(
+                      text: i18n('amalan.aktif'),
                       bg: Colors.white,
                       fg: HC.primary,
                       border: HudhudPlay.outline,
                       padding: EdgeInsets.symmetric(horizontal: 8, vertical: 1),
                     )
                   else if (!available)
-                    const HPill(
-                      text: 'Segera',
+                    HPill(
+                      text: i18n('amalan.segera'),
                       bg: HC.surfaceHigh,
                       fg: HudhudPlay.inkMuted,
                       padding: EdgeInsets.symmetric(horizontal: 8, vertical: 1),
@@ -503,15 +515,16 @@ class _PengaturanAdzanPageState extends ConsumerState<PengaturanAdzanPage> {
                     Semantics(
                       button: true,
                       label: playing
-                          ? 'Hentikan contoh'
-                          : 'Putar contoh ${v.label}',
+                          ? i18n('amalan.hentikan_contoh')
+                          : i18n('amalan.putar_contoh',
+                              args: {'label': '${v.label}'}),
                       child: GestureDetector(
                         onTap: () => _togglePreview(v),
                         child: Container(
                           width: 32,
                           height: 32,
                           decoration: BoxDecoration(
-                            color: active ? HC.primary : Colors.white,
+                            color: active ? HC.primaryStrong : HudhudPlay.surface,
                             shape: BoxShape.circle,
                             border: active
                                 ? null
@@ -537,30 +550,30 @@ class _PengaturanAdzanPageState extends ConsumerState<PengaturanAdzanPage> {
   }
 
   Widget _extraCard(AppSettings s) {
-    const rows = [
+    final rows = [
       (
         ExtraReminder.beforeEnd,
         Icons.hourglass_bottom,
         HC.primary,
-        'Pengingat sebelum waktu habis'
+        i18n('amalan.pengingat_sebelum_waktu_habis')
       ),
       (
         ExtraReminder.dzikir,
         Icons.spa_outlined,
         HC.secondary,
-        'Dzikir pagi & petang'
+        i18n('amalan.dzikir_pagi_petang')
       ),
       (
         ExtraReminder.tilawah,
         Icons.menu_book_outlined,
         HC.tertiary,
-        'Tilawah harian 20:00'
+        i18n('amalan.tilawah_harian_20_00')
       ),
       (
         ExtraReminder.puasa,
         Icons.calendar_month_outlined,
         HC.primary,
-        'Puasa Senin-Kamis'
+        i18n('amalan.puasa_senin_kamis')
       ),
     ];
     return PlayCard(
@@ -568,11 +581,11 @@ class _PengaturanAdzanPageState extends ConsumerState<PengaturanAdzanPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Pengingat Tambahan', style: hHeadline(18)),
+          Text(i18n('amalan.pengingat_tambahan'), style: hHeadline(18)),
           const SizedBox(height: 8),
           for (final (i, r) in rows.indexed) ...[
             if (i > 0)
-              const Divider(height: 2, thickness: 2, color: HC.surfaceHigh),
+              Divider(height: 2, thickness: 2, color: HC.surfaceHigh),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 10),
               child: Row(
@@ -615,7 +628,7 @@ class _PengaturanAdzanPageState extends ConsumerState<PengaturanAdzanPage> {
               height: 60,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white,
+                color: HudhudPlay.surface,
                 border: Border.all(color: HC.tertiaryFixedDim, width: 2),
               ),
               child: ClipOval(
@@ -628,15 +641,14 @@ class _PengaturanAdzanPageState extends ConsumerState<PengaturanAdzanPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const HPill(
-                    text: 'Tips Hudhud',
+                  HPill(
+                    text: i18n('amalan.tips_hudhud'),
                     bg: HC.tertiaryFixedDim,
                     fg: HC.onTertiaryFixed,
                     padding: EdgeInsets.symmetric(horizontal: 10, vertical: 2),
                   ),
                   const SizedBox(height: 6),
-                  Text(
-                      'Tips: matikan mode hemat baterai agar adzan tidak terlambat.',
+                  Text(i18n('amalan.tips_matikan_mode_hemat_baterai'),
                       style: hBody(15, color: HudhudPlay.ink)),
                 ],
               ),

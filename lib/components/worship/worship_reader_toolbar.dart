@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:masjid_app/core/theme/hudhud_theme.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 class WorshipToolbarAction {
   final IconData icon;
@@ -49,7 +50,8 @@ class WorshipReaderToolbar extends StatelessWidget {
                 icon: Icon(
                   action.icon,
                   size: 20,
-                  color: action.color ?? (action.isActive ? t.terracotta : t.charcoal),
+                  color: action.color ??
+                      (action.isActive ? t.terracotta : t.charcoal),
                 ),
                 tooltip: action.label,
                 onPressed: action.onTap,
@@ -62,28 +64,30 @@ class WorshipReaderToolbar extends StatelessWidget {
               size: 20,
               color: isBookmarked ? t.terracotta : t.charcoal,
             ),
-            tooltip: isBookmarked ? 'Hapus Simpanan' : 'Simpan',
+            tooltip: isBookmarked
+                ? i18n('amalan.hapus_simpanan')
+                : i18n('amalan.simpan'),
             onPressed: onBookmark,
           ),
         if (onCopy != null)
           IconButton(
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             icon: Icon(LucideIcons.copy, size: 20, color: t.charcoal),
-            tooltip: 'Salin Teks',
+            tooltip: i18n('amalan.salin_teks'),
             onPressed: onCopy,
           ),
         if (onShare != null)
           IconButton(
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             icon: Icon(LucideIcons.share2, size: 20, color: t.charcoal),
-            tooltip: 'Bagikan',
+            tooltip: i18n('amalan.bagikan'),
             onPressed: onShare,
           ),
         if (onSettings != null)
           IconButton(
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             icon: Icon(LucideIcons.type, size: 20, color: t.charcoal),
-            tooltip: 'Pengaturan Teks',
+            tooltip: i18n('amalan.pengaturan_teks'),
             onPressed: onSettings,
           ),
       ],

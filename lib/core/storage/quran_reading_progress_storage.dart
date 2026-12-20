@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:masjid_app/core/storage/preferences_service.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 enum QuranReadingMode { ayat, indonesia, madinah, tajwid }
 
@@ -20,10 +21,14 @@ class QuranReadingProgress {
   final int pageNumber;
 
   String get detail => switch (mode) {
-        QuranReadingMode.ayat => 'Ayat $ayatNumber • Bacaan per ayat',
-        QuranReadingMode.indonesia => 'Halaman $pageNumber • Mushaf Indonesia',
-        QuranReadingMode.madinah => 'Halaman $pageNumber • Mushaf Madinah',
-        QuranReadingMode.tajwid => 'Halaman $pageNumber • Mushaf Tajwid',
+        QuranReadingMode.ayat => i18n('quran.ayat_bacaan_per_ayat',
+            args: {'ayatNumber': '$ayatNumber'}),
+        QuranReadingMode.indonesia => i18n('quran.halaman_mushaf_indonesia',
+            args: {'pageNumber': '$pageNumber'}),
+        QuranReadingMode.madinah => i18n('quran.halaman_mushaf_madinah',
+            args: {'pageNumber': '$pageNumber'}),
+        QuranReadingMode.tajwid => i18n('quran.halaman_mushaf_tajwid',
+            args: {'pageNumber': '$pageNumber'}),
       };
 
   Map<String, dynamic> toJson() => {

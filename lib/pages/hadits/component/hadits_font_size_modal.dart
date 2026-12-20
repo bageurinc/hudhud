@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:masjid_app/core/theme/hudhud_theme.dart';
 import 'package:masjid_app/providers/hadits_ui_settings_provider.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 class HaditsFontSizeModal extends ConsumerWidget {
   const HaditsFontSizeModal({super.key});
@@ -57,7 +58,7 @@ class HaditsFontSizeModal extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Pengaturan Teks Hadits',
+                i18n('hadits.pengaturan_teks_hadits'),
                 style: TextStyle(
                   fontFamily: 'Roboto',
                   fontSize: 16,
@@ -81,7 +82,7 @@ class HaditsFontSizeModal extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Ukuran Teks Arab',
+                i18n('hadits.ukuran_teks_arab'),
                 style: TextStyle(
                   fontFamily: 'Roboto',
                   fontSize: 13,
@@ -122,7 +123,7 @@ class HaditsFontSizeModal extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Ukuran Terjemahan',
+                i18n('hadits.ukuran_terjemahan'),
                 style: TextStyle(
                   fontFamily: 'Roboto',
                   fontSize: 13,
@@ -170,7 +171,7 @@ class HaditsFontSizeModal extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'Pratinjau:',
+                  i18n('hadits.pratinjau'),
                   style: TextStyle(
                     fontFamily: 'Roboto',
                     fontSize: 11,
@@ -192,7 +193,7 @@ class HaditsFontSizeModal extends ConsumerWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Sesungguhnya setiap amalan tergantung pada niatnya.',
+                  i18n('hadits.sesungguhnya_setiap_amalan_tergantung_pada'),
                   style: TextStyle(
                     fontFamily: 'Roboto',
                     fontSize: settings.translationFontSize,

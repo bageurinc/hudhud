@@ -3,6 +3,7 @@ import 'package:masjid_app/core/network/api_endpoints.dart';
 import 'package:masjid_app/core/network/api_response.dart';
 import 'package:masjid_app/core/network/app_exception.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 class ApiClient {
   late final Dio _dio;
@@ -118,12 +119,13 @@ class ApiClient {
       case DioExceptionType.receiveTimeout:
       case DioExceptionType.connectionError:
         return NetworkException(
-          message: 'Koneksi ke server terputus. Pastikan internet Anda aktif.',
+          message: i18n('lainnya.koneksi_ke_server_terputus_pastikan'),
         );
       case DioExceptionType.badResponse:
         final statusCode = error.response?.statusCode;
         final data = error.response?.data;
-        String message = 'Terjadi kesalahan pada server ($statusCode).';
+        String message = i18n('lainnya.terjadi_kesalahan_pada_server',
+            args: {'statusCode': '$statusCode'});
         if (data is Map && data['message'] != null) {
           message = data['message'].toString();
         }
@@ -136,7 +138,8 @@ class ApiClient {
         return ServerException(message: message, statusCode: statusCode);
       default:
         return AppException(
-          message: error.message ?? 'Terjadi kesalahan yang tidak terduga.',
+          message: error.message ??
+              i18n('lainnya.terjadi_kesalahan_yang_tidak_terduga'),
         );
     }
   }

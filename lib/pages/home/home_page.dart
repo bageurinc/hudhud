@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:masjid_app/components/hudhud_play.dart';
 import 'package:masjid_app/core/gamification/progress_sync.dart';
 import 'package:masjid_app/core/i18n/i18n.dart';
 import 'package:masjid_app/pages/akun/akun_page.dart';
+import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
 import 'package:masjid_app/pages/dashboard/dashboard_page.dart';
 import 'package:masjid_app/pages/ibadah/ibadah_page.dart';
 import 'package:masjid_app/pages/home/nav_icons.dart';
@@ -66,10 +68,15 @@ class HudhudBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          border: Border(top: BorderSide(color: Color(0xFFE8DFD5), width: 2)),
-          boxShadow: [
+        decoration: BoxDecoration(
+          color: HudhudPlay.surface,
+          border: Border(
+              top: BorderSide(
+                  color: HudhudPlay.dark
+                      ? HudhudPlay.outline
+                      : const Color(0xFFE8DFD5),
+                  width: 2)),
+          boxShadow: const [
             BoxShadow(
                 color: Color(0x0F1C1C19), blurRadius: 20, offset: Offset(0, -6))
           ],
@@ -116,11 +123,12 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dark = HudhudPlay.dark;
     final color = featured
-        ? const Color(0xFF00685B)
+        ? (dark ? BerandaColors.secondary : const Color(0xFF00685B))
         : active
-            ? const Color(0xFFB84A27)
-            : const Color(0xFF56423D);
+            ? (dark ? BerandaColors.primary : const Color(0xFFB84A27))
+            : HudhudPlay.inkMuted;
     return Semantics(
       button: true,
       selected: active,
@@ -140,7 +148,9 @@ class _NavItem extends StatelessWidget {
                   color: featured
                       ? null
                       : active
-                          ? const Color(0xFFFDF0EB)
+                          ? (dark
+                              ? BerandaColors.primaryFixed
+                              : const Color(0xFFFDF0EB))
                           : null,
                   gradient: featured
                       ? const LinearGradient(
@@ -185,7 +195,7 @@ class _NavItem extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: const Color(0xFFFFC244),
                         shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 2),
+                        border: Border.all(color: HudhudPlay.surface, width: 2),
                       )),
                 ),
               if (badge)
@@ -198,7 +208,7 @@ class _NavItem extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: const Color(0xFFEF4444),
                         shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 2),
+                        border: Border.all(color: HudhudPlay.surface, width: 2),
                       )),
                 ),
             ]),

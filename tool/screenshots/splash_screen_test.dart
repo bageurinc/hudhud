@@ -7,6 +7,7 @@
 // Hasil: tool/screenshots/out/splash_*.png
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'shot_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masjid_app/pages/splashscreen/splashscreen_page.dart';
 
@@ -24,7 +25,10 @@ Future<void> _shot(WidgetTester tester, Duration at, String name) async {
   addTearDown(tester.view.reset);
   await tester.pumpWidget(MaterialApp(
     debugShowCheckedModeBanner: false,
-    theme: ThemeData(fontFamily: 'NunitoSans', useMaterial3: true),
+    theme: ThemeData(
+        fontFamily: 'NunitoSans',
+        useMaterial3: true,
+        brightness: shotBrightness),
     home: const RepaintBoundary(
       key: ValueKey('shot'),
       child: SplashscreenPage(startTasks: false),

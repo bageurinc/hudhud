@@ -12,6 +12,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'shot_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
 import 'package:masjid_app/models/artikel_data.dart';
@@ -46,8 +47,9 @@ Future<void> _loadFonts() async {
 }
 
 List<ArtikelData> _artikel() {
-  final raw = (jsonDecode(File('tool/screenshots/fixtures/artikel.json')
-          .readAsStringSync()) as Map)['data'] as List;
+  final raw = (jsonDecode(
+          File('tool/screenshots/fixtures/artikel.json').readAsStringSync())
+      as Map)['data'] as List;
   return raw.map((e) {
     final m = Map<String, dynamic>.from(e as Map);
     return ArtikelData(
@@ -81,7 +83,10 @@ Future<void> _shot(WidgetTester tester, String name, Widget page,
     overrides: overrides,
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(fontFamily: 'NunitoSans', useMaterial3: true),
+      theme: ThemeData(
+          fontFamily: 'NunitoSans',
+          useMaterial3: true,
+          brightness: shotBrightness),
       home: RepaintBoundary(key: const ValueKey('shot'), child: page),
     ),
   ));

@@ -3,13 +3,16 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:masjid_app/components/hudhud_play.dart';
 import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 /// Komponen bersama tab Al-Qur'an, Baca Surah, dan Tilawah Selesai
 /// (Stitch "Hudhud - Tab Al-Qur'an" / "Baca Surah" / "Tilawah Selesai").
 class QuranColors {
   QuranColors._();
 
-  static const surfaceHighest = Color(0xFFECE0DD);
+  static Color get surfaceHighest =>
+      HudhudPlay.dark ? const Color(0xFF3D312E) : const Color(0xFFECE0DD);
+
   /// Font resmi LPMQ (Mushaf Standar Indonesia) untuk teks ayat.
   static const arabicFont = 'LPMQ';
 }
@@ -24,22 +27,22 @@ TextStyle quranLabel(double size, Color color,
             letterSpacing ?? (size == 12 ? 0.24 : (size == 16 ? 0.16 : 0)));
 
 TextStyle arabicStyle(double size,
-        {Color color = HudhudPlay.ink,
+        {Color? color,
         double? height,
         FontWeight weight = FontWeight.w700}) =>
     TextStyle(
       fontFamily: QuranColors.arabicFont,
       fontSize: size,
       fontWeight: weight,
-      color: color,
+      color: color ?? HudhudPlay.ink,
       height: height,
     );
 
 /// `mekah`/`madinah` dari API → label Indonesia.
 String revelationLabel(String tipe) {
   final t = tipe.toLowerCase();
-  if (t.startsWith('mak') || t.startsWith('mek')) return 'Makkiyah';
-  if (t.startsWith('mad')) return 'Madaniyah';
+  if (t.startsWith('mak') || t.startsWith('mek')) return i18n('quran.makkiyah');
+  if (t.startsWith('mad')) return i18n('quran.madaniyah');
   return tipe;
 }
 
@@ -241,29 +244,29 @@ class PlayProgressBar extends StatelessWidget {
       {super.key,
       required this.value,
       this.height = 16,
-      this.track = BerandaColors.surfaceHigh,
-      this.borderColor = HudhudPlay.outline});
+      this.track,
+      this.borderColor});
 
   final double value;
   final double height;
-  final Color track;
-  final Color borderColor;
+  final Color? track;
+  final Color? borderColor;
 
   @override
   Widget build(BuildContext context) => Container(
         height: height,
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: track,
+          color: track ?? BerandaColors.surfaceHigh,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: borderColor),
+          border: Border.all(color: borderColor ?? HudhudPlay.outline),
         ),
         child: Align(
           alignment: Alignment.centerLeft,
           child: FractionallySizedBox(
             widthFactor: value.clamp(0, 1).toDouble(),
             heightFactor: 1,
-            child: const DecoratedBox(
+            child: DecoratedBox(
               decoration: BoxDecoration(
                 color: BerandaColors.primaryContainer,
                 borderRadius: BorderRadius.all(Radius.circular(999)),
@@ -302,15 +305,15 @@ class TabPill extends StatelessWidget {
               padding: EdgeInsets.symmetric(
                   horizontal: active ? 20 : 18, vertical: 8),
               decoration: BoxDecoration(
-                color: active ? BerandaColors.primaryContainer : Colors.white,
+                color: active ? BerandaColors.primaryContainer : HudhudPlay.surface,
                 borderRadius: BorderRadius.circular(999),
                 border: active
                     ? null
                     : Border.all(color: HudhudPlay.outline, width: 2),
               ),
               child: Text(label,
-                  style: quranLabel(
-                      14, active ? Colors.white : HudhudPlay.ink)),
+                  style:
+                      quranLabel(14, active ? Colors.white : HudhudPlay.ink)),
             ),
           ),
         ),
@@ -342,7 +345,7 @@ class OutlinedCircleButton extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: HudhudPlay.surface,
                 shape: BoxShape.circle,
                 border: Border.all(color: HudhudPlay.outline, width: 2),
               ),

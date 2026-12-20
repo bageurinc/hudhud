@@ -11,6 +11,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'shot_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
 import 'package:masjid_app/models/hadist_data.dart';
@@ -62,9 +63,19 @@ void main() {
               : null,
         },
       for (var i = 1; i <= 300; i += 3)
-        {'namaTabel': 'bukhari', 'longNama': 'Shahih Bukhari', 'noHdt': i, 'savedAt': i},
+        {
+          'namaTabel': 'bukhari',
+          'longNama': 'Shahih Bukhari',
+          'noHdt': i,
+          'savedAt': i
+        },
       for (var i = 1; i <= 40; i += 4)
-        {'namaTabel': 'muslim', 'longNama': 'Shahih Muslim', 'noHdt': i, 'savedAt': i},
+        {
+          'namaTabel': 'muslim',
+          'longNama': 'Shahih Muslim',
+          'noHdt': i,
+          'savedAt': i
+        },
     ];
     SharedPreferences.setMockInitialValues({
       'hadits_saved_v2': jsonEncode(saved),
@@ -107,7 +118,10 @@ void main() {
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(fontFamily: 'NunitoSans', useMaterial3: true),
+        theme: ThemeData(
+            fontFamily: 'NunitoSans',
+            useMaterial3: true,
+            brightness: shotBrightness),
         home: RepaintBoundary(
           key: const ValueKey('shot'),
           child: HaditsPage(today: _now),
@@ -117,7 +131,7 @@ void main() {
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    await expectLater(
-        find.byKey(const ValueKey('shot')), matchesGoldenFile('out/hadits.png'));
+    await expectLater(find.byKey(const ValueKey('shot')),
+        matchesGoldenFile('out/hadits.png'));
   });
 }

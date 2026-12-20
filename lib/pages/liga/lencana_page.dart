@@ -9,6 +9,7 @@ import 'package:masjid_app/core/gamification/badges.dart';
 import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
 import 'package:masjid_app/pages/liga/liga_widgets.dart';
 import 'package:masjid_app/providers/gamification_provider.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 /// Koleksi lencana (Stitch "Hudhud - Lencana"): lencana pilihan di atas,
 /// filter kategori, dan kisi semua lencana.
@@ -76,7 +77,7 @@ class _LencanaPageState extends ConsumerState<LencanaPage> {
                   LigaBackButton(onPressed: () => context.pop()),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text('Lencana',
+                    child: Text(i18n('liga.lencana'),
                         style: HudhudPlay.text(22,
                             weight: FontWeight.w800, height: 28 / 22)),
                   ),
@@ -113,7 +114,7 @@ class _LencanaPageState extends ConsumerState<LencanaPage> {
                           Padding(
                             padding: const EdgeInsets.only(right: 8),
                             child: _FilterChip(
-                              label: c?.label ?? 'Semua',
+                              label: c?.label ?? i18n('liga.semua'),
                               selected: _filter == c,
                               onTap: () => setState(() => _filter = c),
                             ),
@@ -167,9 +168,10 @@ class _FeaturedCard extends StatelessWidget {
           if (levels > 1) ...[
             const SizedBox(height: 8),
             LigaPill(
-              text: 'Level $shownLevel dari $levels',
+              text: i18n('liga.level_dari',
+                  args: {'shownLevel': '$shownLevel', 'levels': '$levels'}),
               bg: BerandaColors.tertiaryFixed,
-              fg: const Color(0xFF5D4200),
+              fg: BerandaColors.onTertiaryFixed,
               border: BerandaColors.tertiaryFixedDim,
               size: 12,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 1),
@@ -184,16 +186,21 @@ class _FeaturedCard extends StatelessWidget {
           Row(
             children: [
               if (badge.earned) ...[
-                const Icon(Icons.check_circle_outline,
+                Icon(Icons.check_circle_outline,
                     size: 18, color: BerandaColors.secondary),
                 const SizedBox(width: 6),
                 Text(
                     badge.earnedOn == null
-                        ? 'Diraih'
-                        : 'Diraih ${formatTanggal(badge.earnedOn!)}',
+                        ? i18n('liga.diraih')
+                        : i18n('liga.diraih_2', args: {
+                            'earnedOn': '${formatTanggal(badge.earnedOn!)}'
+                          }),
                     style: ligaLabel(12, BerandaColors.secondary)),
               ] else
-                Text(badge.started ? 'Sedang berjalan' : 'Belum dimulai',
+                Text(
+                    badge.started
+                        ? i18n('liga.sedang_berjalan')
+                        : i18n('liga.belum_dimulai'),
                     style: ligaLabel(12, HudhudPlay.inkMuted)),
               const Spacer(),
               Text('$shownValue/$shownTarget',
@@ -218,13 +225,18 @@ class _FeaturedCard extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.trending_up,
+                  Icon(Icons.trending_up,
                       size: 18, color: BerandaColors.primary),
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(
-                      'Level ${badge.level + 1}: ${badge.target} ${def.unit} '
-                      '(${badge.value}/${badge.target})',
+                      i18n('liga.level', args: {
+                        'level': '${badge.level + 1}',
+                        'target': '${badge.target}',
+                        'unit': '${def.unit}',
+                        'badge': '${badge.value}',
+                        'target2': '${badge.target}'
+                      }),
                       style: ligaLabel(12, HudhudPlay.inkMuted),
                     ),
                   ),
@@ -236,16 +248,21 @@ class _FeaturedCard extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: PlayButton(
-              label: 'Bagikan',
+              label: i18n('liga.bagikan'),
               height: 48,
               leading: const Icon(Icons.share_outlined,
                   color: Colors.white, size: 20),
               onPressed: () => WorshipShareHelper.share(
                 text: badge.earned
-                    ? 'Alhamdulillah, aku meraih lencana "${def.title}" di '
-                        'Hudhud! ${def.describe(shownTarget)}.'
-                    : 'Aku sedang mengejar lencana "${def.title}" di Hudhud '
-                        '(${badge.value}/${badge.target}). Yuk ikut!',
+                    ? i18n('liga.alhamdulillah_aku_meraih_lencana_di', args: {
+                        'title': '${def.title}',
+                        'shownTarget': '${def.describe(shownTarget)}'
+                      })
+                    : i18n('liga.aku_sedang_mengejar_lencana_di', args: {
+                        'title': '${def.title}',
+                        'badge': '${badge.value}',
+                        'target': '${badge.target}'
+                      }),
               ),
             ),
           ),
@@ -313,13 +330,13 @@ class _DiamondEmblem extends StatelessWidget {
                 size: 36, color: earned ? c.fg : HudhudPlay.inkMuted),
           ),
           if (earned) ...[
-            const Positioned(
+            Positioned(
               top: 14,
               right: 22,
               child: Icon(Icons.star_border,
                   size: 16, color: BerandaColors.tertiaryFixedDim),
             ),
-            const Positioned(
+            Positioned(
               bottom: 22,
               left: 24,
               child: Icon(Icons.star_border,
@@ -357,7 +374,7 @@ class _FilterChip extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: selected ? BerandaColors.primaryContainer : Colors.white,
+                color: selected ? BerandaColors.primaryContainer : HudhudPlay.surface,
                 borderRadius: BorderRadius.circular(999),
                 border: selected
                     ? null
@@ -381,9 +398,9 @@ class _BadgeCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final locked = !badge.earned && !badge.started;
     final status = badge.earned
-        ? 'Diraih'
+        ? i18n('liga.diraih')
         : locked
-            ? 'Terkunci'
+            ? i18n('liga.terkunci')
             : '${badge.value}/${badge.target}';
     return Semantics(
       button: true,
@@ -394,7 +411,7 @@ class _BadgeCell extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.fromLTRB(6, 10, 6, 10),
           decoration: BoxDecoration(
-            color: locked ? BerandaColors.surfaceLow : Colors.white,
+            color: locked ? BerandaColors.surfaceLow : HudhudPlay.surface,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: HudhudPlay.outline, width: 2),
           ),
@@ -462,8 +479,11 @@ class _MascotHint extends StatelessWidget {
                 border: Border.all(color: HudhudPlay.outline, width: 2),
               ),
               child: Text(
-                  '"Tinggal $left ${badge.def.unit} lagi untuk '
-                  '${badge.def.title}!"',
+                  i18n('liga.tinggal_lagi_untuk', args: {
+                    'left': '$left',
+                    'unit': '${badge.def.unit}',
+                    'title': '${badge.def.title}'
+                  }),
                   style: HudhudPlay.text(14,
                       weight: FontWeight.w700, height: 20 / 14)),
             ),

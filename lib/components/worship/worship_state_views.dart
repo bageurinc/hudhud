@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:masjid_app/core/theme/hudhud_theme.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 class WorshipEmptyView extends StatelessWidget {
   const WorshipEmptyView({
@@ -85,13 +86,13 @@ class WorshipEmptyView extends StatelessWidget {
 class WorshipErrorView extends StatelessWidget {
   const WorshipErrorView({
     super.key,
-    this.title = 'Terjadi Kendala',
-    this.message = 'Gagal memuat data. Periksa koneksi internet Anda.',
+    this.title,
+    this.message,
     required this.onRetry,
   });
 
-  final String title;
-  final String message;
+  final String? title;
+  final String? message;
   final VoidCallback onRetry;
 
   @override
@@ -115,7 +116,7 @@ class WorshipErrorView extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              title,
+              title ?? i18n('amalan.terjadi_kendala'),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: 'Roboto',
@@ -126,7 +127,7 @@ class WorshipErrorView extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              message,
+              message ?? i18n('amalan.gagal_memuat_data_periksa_koneksi'),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: 'Roboto',
@@ -139,7 +140,7 @@ class WorshipErrorView extends StatelessWidget {
             FilledButton.icon(
               onPressed: onRetry,
               icon: const Icon(LucideIcons.refreshCw, size: 16),
-              label: const Text('Coba Lagi'),
+              label: Text(i18n('amalan.coba_lagi')),
               style: FilledButton.styleFrom(
                 minimumSize: Size(140, t.controlHeight),
                 shape: RoundedRectangleBorder(

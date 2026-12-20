@@ -10,6 +10,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'shot_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
 import 'package:masjid_app/pages/auth/auth_page.dart';
@@ -32,8 +33,8 @@ Future<void> _loadFonts() async {
   await family('packages/lucide_icons_flutter/Lucide',
       ['packages/lucide_icons_flutter/assets/lucide.ttf']);
   final sdk = File(Platform.resolvedExecutable).parent.parent.parent.parent;
-  final icons = File(
-      '${sdk.path}/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  final icons =
+      File('${sdk.path}/artifacts/material_fonts/MaterialIcons-Regular.otf');
   if (icons.existsSync()) {
     final l = FontLoader('MaterialIcons')
       ..addFont(Future.value(ByteData.sublistView(icons.readAsBytesSync())));
@@ -49,7 +50,10 @@ Future<void> _shot(WidgetTester tester, Widget page, Size size, String name,
   await tester.pumpWidget(ProviderScope(
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(fontFamily: 'NunitoSans', useMaterial3: true),
+      theme: ThemeData(
+          fontFamily: 'NunitoSans',
+          useMaterial3: true,
+          brightness: shotBrightness),
       home: RepaintBoundary(key: const ValueKey('shot'), child: page),
     ),
   ));

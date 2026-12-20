@@ -35,7 +35,11 @@
     "theme": "Tema",
     "theme_light": "Terang",
     "theme_dark": "Tema gelap",
-    "theme_dark_soon": "Tema gelap segera hadir, insyaAllah",
+    "theme_dark_short": "Gelap",
+    "theme_system": "Ikuti sistem",
+    "theme_light_desc": "Latar krem terang, seperti biasa",
+    "theme_dark_desc": "Latar gelap yang nyaman untuk malam hari",
+    "theme_system_desc": "Mengikuti pengaturan tema HP",
     "daily_target": "Target Harian",
     "about": "Tentang Hudhud",
     "version": "versi {version}"

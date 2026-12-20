@@ -9,26 +9,51 @@ class HudhudPlay {
 
   static const String font = 'NunitoSans';
 
-  static const Color background = Color(0xFFFFF8F6);
-  static const Color card = Colors.white;
-  static const Color outline = Color(0xFFDDC0B9);
-  static const Color ink = Color(0xFF201A18);
-  static const Color inkMuted = Color(0xFF56423D);
-  static const Color hint = Color(0xFF8A726B);
+  /// `true` saat tema gelap aktif. Diatur oleh [HudhudThemeScope] di atas
+  /// semua halaman; setiap token warna di bawah membaca nilai ini.
+  static bool dark = false;
 
-  static const Color primary = Color(0xFFBD5537);
-  static const Color primaryEdge = Color(0xFF9D3E21);
-  static const Color primarySoft = Color(0xFFFFF1ED);
-  static const Color primaryFixed = Color(0xFFFFDBD1);
-  static const Color focus = Color(0xFFE0704F);
+  /// Putih di tema terang; latar kartu di tema gelap. Pakai untuk latar
+  /// kartu/panel yang dulu memakai `Colors.white`.
+  static Color get surface => dark ? const Color(0xFF271D1A) : Colors.white;
 
-  static const Color teal = Color(0xFF006B5E);
-  static const Color tealSoft = Color(0xFF8DF1DE);
-  static const Color gold = Color(0xFF785600);
-  static const Color goldSoft = Color(0xFFFFDEA6);
-  static const Color goldInk = Color(0xFF271900);
-  static const Color danger = Color(0xFFBA1A1A);
-  static const Color dangerSoft = Color(0xFFFFDAD6);
+  static Color get background =>
+      dark ? const Color(0xFF1A1210) : const Color(0xFFFFF8F6);
+  static Color get card => dark ? Color(0xFF271D1A) : Colors.white;
+  static Color get outline =>
+      dark ? const Color(0xFF53433F) : const Color(0xFFDDC0B9);
+  static Color get ink =>
+      dark ? const Color(0xFFF1DFDA) : const Color(0xFF201A18);
+  static Color get inkMuted =>
+      dark ? const Color(0xFFD8C2BC) : const Color(0xFF56423D);
+  static Color get hint =>
+      dark ? const Color(0xFFA08C87) : const Color(0xFF8A726B);
+
+  static Color get primary =>
+      dark ? const Color(0xFFBD5537) : const Color(0xFFBD5537);
+  static Color get primaryEdge =>
+      dark ? const Color(0xFF7A2A12) : const Color(0xFF9D3E21);
+  static Color get primarySoft =>
+      dark ? const Color(0xFF2E1D18) : const Color(0xFFFFF1ED);
+  static Color get primaryFixed =>
+      dark ? const Color(0xFF5C2414) : const Color(0xFFFFDBD1);
+  static Color get focus =>
+      dark ? const Color(0xFFFF8A65) : const Color(0xFFE0704F);
+
+  static Color get teal =>
+      dark ? const Color(0xFF74D8C5) : const Color(0xFF006B5E);
+  static Color get tealSoft =>
+      dark ? const Color(0xFF005046) : const Color(0xFF8DF1DE);
+  static Color get gold =>
+      dark ? const Color(0xFFF9BD3D) : const Color(0xFF785600);
+  static Color get goldSoft =>
+      dark ? const Color(0xFF5B4000) : const Color(0xFFFFDEA6);
+  static Color get goldInk =>
+      dark ? const Color(0xFFFFDEA6) : const Color(0xFF271900);
+  static Color get danger =>
+      dark ? const Color(0xFFFFB4AB) : const Color(0xFFBA1A1A);
+  static Color get dangerSoft =>
+      dark ? const Color(0xFF93000A) : const Color(0xFFFFDAD6);
 
   static const double radiusCard = 16;
   static const double radiusInput = 16;
@@ -37,7 +62,7 @@ class HudhudPlay {
   static TextStyle text(
     double size, {
     FontWeight weight = FontWeight.w500,
-    Color color = ink,
+    Color? color,
     double? height,
     double letterSpacing = 0,
     TextDecoration? decoration,
@@ -46,11 +71,11 @@ class HudhudPlay {
         fontFamily: font,
         fontSize: size,
         fontWeight: weight,
-        color: color,
+        color: color ?? ink,
         height: height,
         letterSpacing: letterSpacing,
         decoration: decoration,
-        decorationColor: color,
+        decorationColor: color ?? ink,
       );
 }
 
@@ -60,23 +85,24 @@ class PlayCard extends StatelessWidget {
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(16),
-    this.color = HudhudPlay.card,
-    this.borderColor = HudhudPlay.outline,
+    this.color,
+    this.borderColor,
     this.radius = HudhudPlay.radiusCard,
   });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
-  final Color color;
-  final Color borderColor;
+  final Color? color;
+  final Color? borderColor;
   final double radius;
 
   @override
   Widget build(BuildContext context) => Container(
         padding: padding,
         decoration: BoxDecoration(
-          color: color,
-          border: Border.all(color: borderColor, width: 2),
+          color: color ?? HudhudPlay.card,
+          border:
+              Border.all(color: borderColor ?? HudhudPlay.outline, width: 2),
           borderRadius: BorderRadius.circular(radius),
         ),
         child: child,

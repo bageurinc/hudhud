@@ -23,6 +23,7 @@ import 'package:masjid_app/pages/quran/tersimpan/tersimpan_page.dart';
 import 'package:masjid_app/providers/tilawah_provider.dart';
 import 'package:masjid_app/storage/quran_storage.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 /// Data surah untuk pembaca: meta + daftar ayat.
 class SurahReading {
@@ -214,7 +215,7 @@ class _BacaSurahPageState extends ConsumerState<BacaSurahPage> {
       if (!mounted) return;
       setState(() => _playing = false);
       ScaffoldMessenger.of(context).showSnackBar(HudhudSnackBar(
-          content: Text('Audio belum bisa diputar. Periksa koneksi.')));
+          content: Text(i18n('quran.audio_belum_bisa_diputar_periksa'))));
     }
   }
 
@@ -276,12 +277,16 @@ class _BacaSurahPageState extends ConsumerState<BacaSurahPage> {
     if (!result.targetJustReached) {
       messenger.showSnackBar(HudhudSnackBar(
         content: Text(result.alreadyRead
-            ? 'Halaman $page sudah ditandai hari ini.'
-            : 'Halaman $page selesai • '
-                '${tilawah.pagesReadToday}/${tilawah.target} halaman hari ini'),
+            ? i18n('quran.halaman_sudah_ditandai_hari_ini',
+                args: {'page': '$page'})
+            : i18n('quran.halaman_selesai_halaman_hari_ini', args: {
+                'page': '$page',
+                'pagesReadToday': '${tilawah.pagesReadToday}',
+                'target': '${tilawah.target}'
+              })),
         action: nextStart.surah != d.id && d.id < Mushaf.totalSurah
             ? SnackBarAction(
-                label: 'Surah berikutnya',
+                label: i18n('quran.surah_berikutnya'),
                 onPressed: () =>
                     context.pushReplacement(bacaSurahRoute(d.id + 1)))
             : null,
@@ -299,9 +304,15 @@ class _BacaSurahPageState extends ConsumerState<BacaSurahPage> {
 
   void _shareAyat(SurahReading d, AyatModel a) {
     WorshipShareHelper.share(
-      text: '${a.arab}\n\n${a.latin}\n\n"${a.arti}"\n\n'
-          '(QS. ${d.name} ${d.id}: ${a.ayat}) — dibagikan dari Hudhud',
-      subject: 'QS. ${d.name}: ${a.ayat}',
+      text: i18n('quran.qs_dibagikan_dari_hudhud', args: {
+        'arab': '${a.arab}',
+        'latin': '${a.latin}',
+        'arti': '${a.arti}',
+        'd': '${d.name}',
+        'id': '${d.id}',
+        'ayat': '${a.ayat}'
+      }),
+      subject: i18n('quran.qs', args: {'d': '${d.name}', 'ayat': '${a.ayat}'}),
     );
   }
 
@@ -313,8 +324,8 @@ class _BacaSurahPageState extends ConsumerState<BacaSurahPage> {
       ..showSnackBar(HudhudSnackBar(
           duration: const Duration(seconds: 2),
           content: Text(added
-              ? 'Ayat $ayat disimpan ke Bookmark.'
-              : 'Bookmark ayat $ayat dihapus.')));
+              ? i18n('quran.ayat_disimpan_ke_bookmark', args: {'ayat': '$ayat'})
+              : i18n('quran.bookmark_ayat_dihapus', args: {'ayat': '$ayat'}))));
   }
 
   Future<void> _openTextSettings() => showModalBottomSheet<void>(
@@ -336,7 +347,8 @@ class _BacaSurahPageState extends ConsumerState<BacaSurahPage> {
       _currentAyat = _currentAyat.clamp(1, data.verses.length);
     }
     final total = data?.verses.length ?? Mushaf.verseCount(widget.surah);
-    final name = data?.name ?? 'Surah ${widget.surah}';
+    final name =
+        data?.name ?? i18n('quran.surah_2', args: {'surah': '${widget.surah}'});
 
     return Scaffold(
       backgroundColor: HudhudPlay.background,
@@ -345,8 +357,11 @@ class _BacaSurahPageState extends ConsumerState<BacaSurahPage> {
         child: Column(children: [
           _ReaderHeader(
             title: name,
-            subtitle:
-                'Juz ${Mushaf.juzOf(widget.surah, _currentAyat)} • Ayat $_currentAyat/$total',
+            subtitle: i18n('quran.juz_ayat', args: {
+              '_currentAyat': '${Mushaf.juzOf(widget.surah, _currentAyat)}',
+              '_currentAyat2': '$_currentAyat',
+              'total': '$total'
+            }),
             audioActive: _playing,
             bookmarked: tilawah.isBookmarked(widget.surah, _currentAyat),
             onBack: () => context.canPop() ? context.pop() : context.go('/'),
@@ -362,7 +377,7 @@ class _BacaSurahPageState extends ConsumerState<BacaSurahPage> {
             child: Stack(children: [
               Positioned.fill(
                 child: async.when(
-                  loading: () => const Center(
+                  loading: () => Center(
                       child: CircularProgressIndicator(
                           color: BerandaColors.primaryContainer)),
                   error: (_, __) => _retry(),
@@ -433,14 +448,14 @@ class _BacaSurahPageState extends ConsumerState<BacaSurahPage> {
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.wifi_off_rounded,
+            Icon(Icons.wifi_off_rounded,
                 size: 36, color: BerandaColors.primary),
             const SizedBox(height: 8),
-            Text('Ayat belum dimuat',
+            Text(i18n('quran.ayat_belum_dimuat'),
                 style: HudhudPlay.text(18, weight: FontWeight.w700)),
             const SizedBox(height: 16),
             PlayButton(
-              label: 'Coba lagi',
+              label: i18n('quran.coba_lagi'),
               uppercase: false,
               labelSize: 14,
               variant: PlayButtonVariant.secondary,
@@ -497,8 +512,8 @@ class _ReaderHeader extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Row(children: [
             _btn(
-                'Kembali',
-                const Icon(Icons.arrow_back_rounded, color: HudhudPlay.ink),
+                i18n('quran.kembali'),
+                Icon(Icons.arrow_back_rounded, color: HudhudPlay.ink),
                 onBack),
             const SizedBox(width: 8),
             Expanded(
@@ -519,7 +534,7 @@ class _ReaderHeader extends StatelessWidget {
               ),
             ),
             _btn(
-                'Audio',
+                i18n('quran.audio'),
                 Icon(Icons.headphones_rounded,
                     color: BerandaColors.primary, size: 24),
                 onAudio,
@@ -527,7 +542,7 @@ class _ReaderHeader extends StatelessWidget {
                     .withValues(alpha: audioActive ? 1 : .5)),
             const SizedBox(width: 4),
             _btn(
-                'Bookmark',
+                i18n('quran.bookmark'),
                 Icon(
                     bookmarked
                         ? Icons.bookmark_rounded
@@ -538,8 +553,8 @@ class _ReaderHeader extends StatelessWidget {
                 onBookmark),
             const SizedBox(width: 4),
             _btn(
-                'Pengaturan teks',
-                Text('Aa',
+                i18n('quran.pengaturan_teks'),
+                Text(i18n('quran.aa'),
                     style: HudhudPlay.text(14,
                         weight: FontWeight.w800, color: HudhudPlay.inkMuted)),
                 onText),
@@ -556,7 +571,7 @@ class _PagesStrip extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: HudhudPlay.surface,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(color: HudhudPlay.outline, width: 2),
         ),
@@ -581,10 +596,12 @@ class _PagesStrip extends StatelessWidget {
               border: Border.all(color: BerandaColors.tertiaryFixedDim),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.diamond_outlined,
+              Icon(Icons.diamond_outlined,
                   size: 15, color: BerandaColors.tertiary),
               const SizedBox(width: 4),
-              Text('+$kTilawahTargetXp XP',
+              Text(
+                  i18n('quran.xp',
+                      args: {'kTilawahTargetXp': '$kTilawahTargetXp'}),
                   style: quranLabel(12, BerandaColors.onTertiaryFixed)),
             ]),
           ),
@@ -602,7 +619,7 @@ class _SurahTitleCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: HudhudPlay.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: HudhudPlay.outline, width: 2),
       ),
@@ -623,7 +640,11 @@ class _SurahTitleCard extends StatelessWidget {
           ]),
         ),
         const SizedBox(height: 4),
-        Text('${revelationLabel(data.tipe)} • ${data.verses.length} ayat',
+        Text(
+            i18n('quran.ayat', args: {
+              'tipe': '${revelationLabel(data.tipe)}',
+              'versesCount': '${data.verses.length}'
+            }),
             style: quranLabel(12, HudhudPlay.inkMuted)),
         if (showBasmalah) ...[
           const SizedBox(height: 16),
@@ -720,7 +741,7 @@ class AyatCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: active ? BerandaColors.surfaceLow : Colors.white,
+        color: active ? BerandaColors.surfaceLow : HudhudPlay.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
             color: active ? BerandaColors.primaryContainer : HudhudPlay.outline,
@@ -751,10 +772,10 @@ class AyatCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  const Icon(Icons.graphic_eq_rounded,
+                  Icon(Icons.graphic_eq_rounded,
                       size: 14, color: BerandaColors.onPrimaryFixedVariant),
                   const SizedBox(width: 4),
-                  Text('Sedang diputar',
+                  Text(i18n('quran.sedang_diputar'),
                       style:
                           quranLabel(12, BerandaColors.onPrimaryFixedVariant)),
                 ]),
@@ -791,26 +812,31 @@ class AyatCard extends StatelessWidget {
           const SizedBox(height: 8),
           Row(children: [
             _iconBtn(
-                playing ? 'Jeda ayat ${ayat.ayat}' : 'Putar ayat ${ayat.ayat}',
+                playing
+                    ? i18n('quran.jeda_ayat', args: {'ayat': '${ayat.ayat}'})
+                    : i18n('quran.putar_ayat', args: {'ayat': '${ayat.ayat}'}),
                 playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
                 onPlay,
                 filled: active),
             const SizedBox(width: 4),
             _iconBtn(
                 bookmarked
-                    ? 'Hapus bookmark ayat ${ayat.ayat}'
-                    : 'Simpan ayat ${ayat.ayat}',
+                    ? i18n('quran.hapus_bookmark_ayat',
+                        args: {'ayat': '${ayat.ayat}'})
+                    : i18n('quran.simpan_ayat', args: {'ayat': '${ayat.ayat}'}),
                 bookmarked
                     ? Icons.bookmark_rounded
                     : Icons.bookmark_border_rounded,
                 onBookmark,
                 color: bookmarked ? BerandaColors.primary : null),
             const SizedBox(width: 4),
-            _iconBtn(
-                'Bagikan ayat ${ayat.ayat}', Icons.share_outlined, onShare),
+            _iconBtn(i18n('quran.bagikan_ayat', args: {'ayat': '${ayat.ayat}'}),
+                Icons.share_outlined, onShare),
             if (onTafsir != null) ...[
               const SizedBox(width: 4),
-              _iconBtn('Tafsir ayat ${ayat.ayat}', Icons.menu_book_outlined,
+              _iconBtn(
+                  i18n('quran.tafsir_ayat', args: {'ayat': '${ayat.ayat}'}),
+                  Icons.menu_book_outlined,
                   onTafsir!),
             ],
           ]),
@@ -876,7 +902,7 @@ class _BottomDock extends StatelessWidget {
     return Container(
       padding: EdgeInsets.fromLTRB(
           20, 8, 20, 16 + MediaQuery.paddingOf(context).bottom),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.bottomCenter,
           end: Alignment.topCenter,
@@ -892,7 +918,7 @@ class _BottomDock extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: HudhudPlay.surface,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: HudhudPlay.outline, width: 2),
           ),
@@ -905,7 +931,7 @@ class _BottomDock extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(color: HudhudPlay.outline, width: 2),
               ),
-              child: const Icon(Icons.record_voice_over_outlined,
+              child: Icon(Icons.record_voice_over_outlined,
                   size: 20, color: BerandaColors.onTertiaryFixed),
             ),
             const SizedBox(width: 8),
@@ -913,7 +939,7 @@ class _BottomDock extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Mishary Rashid',
+                  Text(i18n('quran.mishary_rashid'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: quranLabel(12, HudhudPlay.ink)),
@@ -925,7 +951,8 @@ class _BottomDock extends StatelessWidget {
                 ],
               ),
             ),
-            _small('Ayat sebelumnya', Icons.skip_previous_rounded, onPrev),
+            _small(i18n('quran.ayat_sebelumnya'), Icons.skip_previous_rounded,
+                onPrev),
             const SizedBox(width: 6),
             SizedBox(
               width: 44,
@@ -937,19 +964,23 @@ class _BottomDock extends StatelessWidget {
                     size: 24),
                 height: 44,
                 padding: 0,
-                semanticLabel: playing ? 'Jeda audio' : 'Putar audio',
+                semanticLabel: playing
+                    ? i18n('quran.jeda_audio')
+                    : i18n('quran.putar_audio'),
                 onPressed: onPlay,
               ),
             ),
             const SizedBox(width: 6),
-            _small('Ayat berikutnya', Icons.skip_next_rounded, onNext),
+            _small(
+                i18n('quran.ayat_berikutnya'), Icons.skip_next_rounded, onNext),
             const SizedBox(width: 6),
-            _small('Ulangi', Icons.repeat_rounded, onRepeat,
+            _small(i18n('quran.ulangi'), Icons.repeat_rounded, onRepeat,
                 size: 18, active: repeat),
             const SizedBox(width: 6),
             Semantics(
               button: true,
-              label: 'Kecepatan $speedLabel',
+              label:
+                  i18n('quran.kecepatan', args: {'speedLabel': '$speedLabel'}),
               excludeSemantics: true,
               child: GestureDetector(
                 onTap: onSpeed,
@@ -972,7 +1003,7 @@ class _BottomDock extends StatelessWidget {
         SizedBox(
           width: double.infinity,
           child: PlayButton(
-            label: 'Tandai selesai halaman ini',
+            label: i18n('quran.tandai_selesai_halaman_ini'),
             height: 52,
             onPressed: onMark,
           ),
@@ -996,10 +1027,13 @@ class _TextSettingsSheet extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Tampilan bacaan',
+            Text(i18n('quran.tampilan_bacaan'),
                 style: HudhudPlay.text(18, weight: FontWeight.w700)),
             const SizedBox(height: 16),
-            Text('Ukuran huruf Arab: ${s.arabicFontSize.round() + 4}',
+            Text(
+                i18n('quran.ukuran_huruf_arab', args: {
+                  'arabicFontSize': '${s.arabicFontSize.round() + 4}'
+                }),
                 style: quranLabel(14, HudhudPlay.inkMuted)),
             Slider(
               value: s.arabicFontSize.clamp(18, 40).toDouble(),
@@ -1009,7 +1043,10 @@ class _TextSettingsSheet extends ConsumerWidget {
               activeColor: BerandaColors.primaryContainer,
               onChanged: n.updateArabicFontSize,
             ),
-            Text('Ukuran terjemahan: ${s.translationFontSize.round()}',
+            Text(
+                i18n('quran.ukuran_terjemahan', args: {
+                  'translationFontSize': '${s.translationFontSize.round()}'
+                }),
                 style: quranLabel(14, HudhudPlay.inkMuted)),
             Slider(
               value: s.translationFontSize.clamp(11, 22).toDouble(),
@@ -1022,7 +1059,7 @@ class _TextSettingsSheet extends ConsumerWidget {
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               activeThumbColor: BerandaColors.primaryContainer,
-              title: Text('Tampilkan latin',
+              title: Text(i18n('quran.tampilkan_latin'),
                   style: HudhudPlay.text(16, weight: FontWeight.w700)),
               value: s.showLatin,
               onChanged: n.toggleLatin,
@@ -1030,7 +1067,7 @@ class _TextSettingsSheet extends ConsumerWidget {
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               activeThumbColor: BerandaColors.primaryContainer,
-              title: Text('Tampilkan terjemahan',
+              title: Text(i18n('quran.tampilkan_terjemahan'),
                   style: HudhudPlay.text(16, weight: FontWeight.w700)),
               value: s.showTranslation,
               onChanged: n.toggleTranslation,

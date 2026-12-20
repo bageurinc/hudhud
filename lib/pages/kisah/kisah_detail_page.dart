@@ -7,6 +7,7 @@ import 'package:masjid_app/core/network/app_exception.dart';
 import 'package:masjid_app/core/theme/hudhud_theme.dart';
 import 'package:masjid_app/providers/kisah_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 class KisahDetailPage extends ConsumerWidget {
   const KisahDetailPage({super.key});
@@ -17,12 +18,13 @@ class KisahDetailPage extends ConsumerWidget {
         int.tryParse(GoRouterState.of(context).pathParameters['id'] ?? '');
     final t = context.hudhud;
     if (id == null || id < 1) {
-      return const Scaffold(body: Center(child: Text('Kisah tidak ditemukan')));
+      return Scaffold(
+          body: Center(child: Text(i18n('hadits.kisah_tidak_ditemukan'))));
     }
     final story = ref.watch(kisahDetailProvider(id));
     return Scaffold(
       backgroundColor: t.sand,
-      appBar: AppBar(title: const Text('Baca Kisah')),
+      appBar: AppBar(title: Text(i18n('hadits.baca_kisah'))),
       body: SafeArea(
           child: story.when(
         loading: () => ListView(padding: EdgeInsets.all(t.spaceLg), children: [
@@ -35,12 +37,12 @@ class KisahDetailPage extends ConsumerWidget {
               ? LucideIcons.bookOpen
               : LucideIcons.wifiOff,
           title: error is NotFoundException
-              ? 'Kisah tidak ditemukan'
-              : 'Kisah belum dapat dibuka',
+              ? i18n('hadits.kisah_tidak_ditemukan')
+              : i18n('hadits.kisah_belum_dapat_dibuka'),
           message: error is NotFoundException
-              ? 'Kisah mungkin sudah tidak tersedia.'
-              : 'Periksa koneksi atau coba lagi nanti.',
-          actionLabel: 'Coba lagi',
+              ? i18n('hadits.kisah_mungkin_sudah_tidak_tersedia')
+              : i18n('hadits.periksa_koneksi_atau_coba_lagi'),
+          actionLabel: i18n('hadits.coba_lagi'),
           onAction: () => ref.invalidate(kisahDetailProvider(id)),
         ),
         data: (item) => SingleChildScrollView(
@@ -62,7 +64,7 @@ class KisahDetailPage extends ConsumerWidget {
                     .bodyLarge
                     ?.copyWith(height: 1.7)),
             SizedBox(height: t.spaceXl),
-            const HudhudSectionHeader(title: 'Rujukan'),
+            HudhudSectionHeader(title: i18n('hadits.rujukan')),
             SizedBox(height: t.spaceSm),
             for (final line in item.rujukan
                 .split('\n')

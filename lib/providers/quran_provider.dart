@@ -26,6 +26,44 @@ final surahListProvider = FutureProvider.family<List<SurahModel>, String>((ref, 
   }
 });
 
+/// Parameter pencarian ayat; `surah` null = seluruh Al-Qur'an.
+class QuranSearchParams {
+  const QuranSearchParams(this.query, {this.surah, this.page = 1});
+
+  final String query;
+  final int? surah;
+  final int page;
+
+  @override
+  bool operator ==(Object other) =>
+      other is QuranSearchParams &&
+      other.query == query &&
+      other.surah == surah &&
+      other.page == page;
+
+  @override
+  int get hashCode => Object.hash(query, surah, page);
+}
+
+/// `GET /quran/search` — cari di terjemahan & Latin, atau rujukan "2:255".
+/// Galat diteruskan supaya layar bisa menawarkan "Coba lagi".
+final quranSearchProvider = FutureProvider.autoDispose
+    .family<QuranSearchPage, QuranSearchParams>((ref, params) async {
+  final apiClient = ref.watch(apiClientProvider);
+  final response = await apiClient.get<dynamic>(
+    ApiEndpoints.quranSearch,
+    queryParameters: {
+      'q': params.query,
+      if (params.surah != null) 'surah': params.surah,
+      'page': params.page,
+      'limit': 20,
+    },
+  );
+  final raw = response.rawJson;
+  if (raw == null || !response.success) return QuranSearchPage.empty;
+  return QuranSearchPage.fromJson(raw);
+});
+
 // Random Ayat provider
 final randomAyatProvider = FutureProvider.autoDispose<Map<String, dynamic>>((ref) async {
   final apiClient = ref.watch(apiClientProvider);

@@ -18,17 +18,15 @@ TextStyle hLabel(double size, Color color,
             height ?? (size <= 12 ? 16 / 12 : (size <= 14 ? 18 / 14 : 20 / 16)),
         letterSpacing: size <= 12 ? 0.24 : 0);
 
-TextStyle hBody(double size, {Color color = HudhudPlay.inkMuted}) =>
-    HudhudPlay.text(size,
-        color: color,
-        height: size <= 12 ? 16 / 12 : (size <= 14 ? 20 / 14 : 1.5));
+TextStyle hBody(double size, {Color? color}) => HudhudPlay.text(size,
+    color: color ?? HudhudPlay.inkMuted,
+    height: size <= 12 ? 16 / 12 : (size <= 14 ? 20 / 14 : 1.5));
 
-TextStyle hHeadline(double size, {Color color = HudhudPlay.ink}) =>
-    HudhudPlay.text(size,
-        weight: size >= 28 ? FontWeight.w800 : FontWeight.w700,
-        color: color,
-        height: size >= 28 ? 34 / 28 : (size >= 22 ? 28 / 22 : 24 / 18),
-        letterSpacing: size >= 28 ? -0.28 : 0);
+TextStyle hHeadline(double size, {Color? color}) => HudhudPlay.text(size,
+    weight: size >= 28 ? FontWeight.w800 : FontWeight.w700,
+    color: color,
+    height: size >= 28 ? 34 / 28 : (size >= 22 ? 28 / 22 : 24 / 18),
+    letterSpacing: size >= 28 ? -0.28 : 0);
 
 class HPill extends StatelessWidget {
   const HPill({
@@ -90,8 +88,8 @@ class TactileCard extends StatefulWidget {
     required this.child,
     this.onTap,
     this.padding = const EdgeInsets.all(16),
-    this.color = Colors.white,
-    this.borderColor = HudhudPlay.outline,
+    this.color,
+    this.borderColor,
     this.radius = 12,
     this.semanticLabel,
   });
@@ -99,8 +97,8 @@ class TactileCard extends StatefulWidget {
   final Widget child;
   final VoidCallback? onTap;
   final EdgeInsetsGeometry padding;
-  final Color color;
-  final Color borderColor;
+  final Color? color;
+  final Color? borderColor;
   final double radius;
   final String? semanticLabel;
 
@@ -138,13 +136,18 @@ class _TactileCardState extends State<TactileCard> {
           child: Container(
             padding: widget.padding,
             decoration: BoxDecoration(
-              color: widget.color,
+              color: widget.color ?? HudhudPlay.surface,
               borderRadius: BorderRadius.circular(widget.radius),
               border: Border(
-                top: BorderSide(color: widget.borderColor, width: 2),
-                left: BorderSide(color: widget.borderColor, width: 2),
-                right: BorderSide(color: widget.borderColor, width: 2),
-                bottom: BorderSide(color: widget.borderColor, width: bottom),
+                top: BorderSide(
+                    color: widget.borderColor ?? HudhudPlay.outline, width: 2),
+                left: BorderSide(
+                    color: widget.borderColor ?? HudhudPlay.outline, width: 2),
+                right: BorderSide(
+                    color: widget.borderColor ?? HudhudPlay.outline, width: 2),
+                bottom: BorderSide(
+                    color: widget.borderColor ?? HudhudPlay.outline,
+                    width: bottom),
               ),
             ),
             child: widget.child,
@@ -193,7 +196,7 @@ class IbadahStatBar extends StatelessWidget {
               icon: Icons.diamond_outlined,
               iconColor: HC.secondary,
               bg: HC.secondaryContainer,
-              fg: const Color(0xFF00201B),
+              fg: HC.onSecondaryContainer,
               padding: pad),
           const SizedBox(width: 8),
           HPill(
@@ -269,8 +272,8 @@ class HSwitch extends StatelessWidget {
             child: Container(
               width: 22,
               height: 22,
-              decoration: const BoxDecoration(
-                  color: Colors.white, shape: BoxShape.circle),
+              decoration: BoxDecoration(
+                  color: HudhudPlay.surface, shape: BoxShape.circle),
             ),
           ),
         ),
@@ -301,14 +304,14 @@ class IbadahTopBar extends StatelessWidget {
     final back = onBack ?? () => Navigator.of(context).maybePop();
     final backButton = backStyle == BackStyle.circle
         ? PlayButton.circle(
-            icon: const Icon(Icons.arrow_back, color: HudhudPlay.ink, size: 22),
+            icon: Icon(Icons.arrow_back, color: HudhudPlay.ink, size: 22),
             onPressed: back,
             height: 44,
             semanticLabel: 'Kembali')
         : IconButton(
             tooltip: 'Kembali',
             onPressed: back,
-            icon: const Icon(Icons.arrow_back, color: HudhudPlay.ink));
+            icon: Icon(Icons.arrow_back, color: HudhudPlay.ink));
     final title = Text(this.title,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:masjid_app/models/nearby_masjid_model.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 class NearbyMasjidService {
   final Dio _dio;
@@ -76,7 +77,8 @@ class NearbyMasjidService {
 
     if (data == null) {
       throw Exception(
-        lastError?.toString() ?? 'Gagal mengambil data masjid dari server.',
+        lastError?.toString() ??
+            i18n('amalan.gagal_mengambil_data_masjid_dari'),
       );
     }
 
@@ -91,7 +93,7 @@ class NearbyMasjidService {
       }
       final String name = (rawName != null && rawName.trim().isNotEmpty)
           ? rawName.trim()
-          : 'Masjid / Mushola';
+          : i18n('amalan.masjid_mushola');
 
       double? lat;
       double? lon;

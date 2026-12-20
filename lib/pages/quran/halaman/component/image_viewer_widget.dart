@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 class EasyImageViewPager extends StatefulWidget {
   final List<Map<String, dynamic>> imageProviders;
@@ -155,7 +156,8 @@ class EasyImageViewState extends State<EasyImageView> {
             minScale: widget.minScale,
             maxScale: widget.maxScale,
             onInteractionEnd: (scaleEndDetails) {
-              double scale = _transformationController.value.getMaxScaleOnAxis();
+              double scale =
+                  _transformationController.value.getMaxScaleOnAxis();
               if (widget.onScaleChanged != null) {
                 widget.onScaleChanged!(scale);
               }
@@ -179,7 +181,7 @@ class EasyImageViewState extends State<EasyImageView> {
                                 );
                               },
                               errorWidget: (context, url, error) {
-                                return const SizedBox(
+                                return SizedBox(
                                   height: 200,
                                   child: Center(
                                     child: Column(
@@ -189,7 +191,9 @@ class EasyImageViewState extends State<EasyImageView> {
                                         Icon(Icons.error_outline,
                                             color: Colors.red, size: 40),
                                         SizedBox(height: 8),
-                                        Text("Gambar tidak bisa dibaca",
+                                        Text(
+                                            i18n(
+                                                'quran.gambar_tidak_bisa_dibaca'),
                                             style: TextStyle(fontSize: 11)),
                                       ],
                                     ),
@@ -218,7 +222,7 @@ class EasyImageViewState extends State<EasyImageView> {
                                   child: CircularProgressIndicator());
                             },
                             errorWidget: (context, url, error) {
-                              return const Column(
+                              return Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Icon(
@@ -228,11 +232,12 @@ class EasyImageViewState extends State<EasyImageView> {
                                   ),
                                   SizedBox(height: 8),
                                   Text(
-                                    "Gambar tidak bisa dibaca",
+                                    i18n('quran.gambar_tidak_bisa_dibaca'),
                                     style: TextStyle(fontSize: 11),
                                   ),
                                   Text(
-                                    "Ada masalah pada jaringan Anda",
+                                    i18n(
+                                        'quran.ada_masalah_pada_jaringan_anda'),
                                     style: TextStyle(
                                         fontSize: 11, color: Colors.grey),
                                   ),

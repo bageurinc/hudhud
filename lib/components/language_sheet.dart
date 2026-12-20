@@ -61,7 +61,7 @@ Future<void> showLanguageSheet(BuildContext context) {
                       ),
                     ),
                     if (lang.code == current)
-                      const Icon(Icons.check_circle, color: HC.primary),
+                      Icon(Icons.check_circle, color: HC.primary),
                   ]),
                 ),
                 const SizedBox(height: 10),
