@@ -253,5 +253,13 @@
   "dzikir_petang_sudah_tercatat": "Today's evening dhikr is already recorded.",
   "dzikir_pagi_tercatat_xp": "Morning dhikr recorded. +10 XP",
   "dzikir_petang_tercatat_xp": "Evening dhikr recorded. +10 XP",
-  "mode_for": "{mode} for {prayer}"
+  "mode_for": "{mode} for {prayer}",
+  "count_of": "{n} of {total}",
+  "cat_semua": "All",
+  "cat_pagipetang": "Morning & Evening",
+  "cat_makan": "Meals",
+  "cat_rumah": "Home",
+  "cat_masjid": "Mosque",
+  "cat_perjalanan": "Travel",
+  "cat_keluarga": "Family"
 }

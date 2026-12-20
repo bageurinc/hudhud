@@ -253,5 +253,13 @@
   "dzikir_petang_sudah_tercatat": "Dzikir petang hari ini sudah tercatat.",
   "dzikir_pagi_tercatat_xp": "Dzikir pagi tercatat. +10 XP",
   "dzikir_petang_tercatat_xp": "Dzikir petang tercatat. +10 XP",
-  "mode_for": "{mode} untuk {prayer}"
+  "mode_for": "{mode} untuk {prayer}",
+  "count_of": "{n} dari {total}",
+  "cat_semua": "Semua",
+  "cat_pagipetang": "Pagi & Petang",
+  "cat_makan": "Makan",
+  "cat_rumah": "Rumah",
+  "cat_masjid": "Masjid",
+  "cat_perjalanan": "Perjalanan",
+  "cat_keluarga": "Keluarga"
 }

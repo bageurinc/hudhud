@@ -406,7 +406,7 @@ class _TargetCard extends StatelessWidget {
           Row(children: [
             Expanded(
               child: Text(
-                  '${tilawah.pagesReadToday}/${tilawah.target} halaman hari ini',
+                  i18n('quran.pages_today', args: {'read': '${tilawah.pagesReadToday}', 'target': '${tilawah.target}'}),
                   style: quranLabel(14, HudhudPlay.ink)),
             ),
             Text('$percent%', style: quranLabel(12, BerandaColors.primary)),

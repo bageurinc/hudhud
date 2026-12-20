@@ -288,5 +288,6 @@
   "pref_tajwid_desc": "Hukum tajwid berwarna • 18 MB",
   "pref_madinah_desc": "Rasm Utsmani klasik • 22 MB",
   "pref_save": "Simpan Pengaturan",
-  "pref_saved": "Pengaturan Tersimpan!"
+  "pref_saved": "Pengaturan Tersimpan!",
+  "pages_today": "{read}/{target} halaman hari ini"
 }

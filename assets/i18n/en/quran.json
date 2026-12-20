@@ -288,5 +288,6 @@
   "pref_tajwid_desc": "Colour-coded tajwid rules • 18 MB",
   "pref_madinah_desc": "Classic Uthmani script • 22 MB",
   "pref_save": "Save Settings",
-  "pref_saved": "Settings Saved!"
+  "pref_saved": "Settings Saved!",
+  "pages_today": "{read}/{target} pages today"
 }

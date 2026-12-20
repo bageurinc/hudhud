@@ -173,7 +173,7 @@ class _DoaHarianPageState extends ConsumerState<DoaHarianPage> {
                         Expanded(
                             child: Text(i18n('amalan.daftar_doa'),
                                 style: hHeadline(18))),
-                        Text('${list.length} dari $total',
+                        Text(i18n('amalan.count_of', args: {'n': '${list.length}', 'total': '$total'}),
                             style: hLabel(12, HudhudPlay.inkMuted)),
                       ],
                     ),
@@ -262,7 +262,7 @@ class _DoaHarianPageState extends ConsumerState<DoaHarianPage> {
           children: [
             Icon(k.icon, size: 16, color: on ? Colors.white : HudhudPlay.ink),
             const SizedBox(width: 6),
-            Text(k.label,
+            Text(i18n('amalan.cat_${k.name.toLowerCase()}'),
                 style: hLabel(14, on ? Colors.white : HudhudPlay.ink,
                     weight: FontWeight.w700)),
           ],
