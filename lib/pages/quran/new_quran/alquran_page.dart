@@ -5,11 +5,9 @@ import 'package:masjid_app/components/hudhud_play.dart';
 import 'package:masjid_app/core/quran/mushaf.dart';
 import 'package:masjid_app/core/router/app_router.dart';
 import 'package:masjid_app/core/storage/bookmark_storage.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
 import 'package:masjid_app/core/storage/quran_reading_progress_storage.dart';
 import 'package:masjid_app/models/quran_models.dart';
 import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
-import 'package:masjid_app/pages/quran/mushaf/mushaf_page.dart';
 import 'package:masjid_app/pages/quran/new_quran/quran_play_widgets.dart';
 import 'package:masjid_app/pages/quran/new_quran/quran_verse_search_sheet.dart';
 import 'package:masjid_app/providers/daily_progress_provider.dart';
@@ -234,46 +232,24 @@ class _AlquranPageState extends ConsumerState<AlquranPage> {
           ),
       ]);
 
+  /// Satu mushaf saja: gambar Mushaf Standar Indonesia (Kemenag), yang paling
+  /// banyak dipakai di Indonesia.
   Widget _mushafList() {
-    const items = [
-      ('Standar Indonesia', 'Mushaf Kemenag, 15 baris', AppRoutes.quranPage),
-      ('Mushaf Madinah', 'Rasm Utsmani', AppRoutes.quranPageMadinah),
-      (
-        'Mushaf Tajwid',
-        'Panduan warna kaidah tajwid',
-        AppRoutes.quranPageTajwid
-      ),
-    ];
-    const stores = ['indonesia_saved', 'madinah_saved', 'tajwid_saved'];
-    final lastPage = PreferencesService.getInt(kMushafLastPage);
+    final saved = BookmarkStorage('indonesia_saved').getBookmark();
     return _gap([
       SurahTile(
         number: 1,
-        name: 'Mushaf Hudhud',
-        subtitle: lastPage != null
-            ? 'Lanjut halaman $lastPage • geser, audio & tafsir'
-            : 'Teks Utsmani 604 halaman, audio & tafsir',
+        name: 'Mushaf Standar Indonesia',
+        subtitle: saved.index > 0
+            ? 'Lanjut halaman ${saved.index} • ${saved.namaSurat}'
+            : 'Mushaf Kemenag, 15 baris',
         arabic: '',
         style: SurahTileStyle.current,
         trailingIcon: Icons.chevron_right_rounded,
-        onTap: () => _open(mushafRoute(lastPage)),
+        onTap: () => _open(saved.index > 0
+            ? '${AppRoutes.quranPage}?page=${saved.index}'
+            : AppRoutes.quranPage),
       ),
-      for (final (i, m) in items.indexed)
-        Builder(builder: (_) {
-          final saved = BookmarkStorage(stores[i]).getBookmark();
-          return SurahTile(
-            number: i + 2,
-            name: m.$1,
-            subtitle: saved.index > 0
-                ? 'Lanjut halaman ${saved.index} • ${saved.namaSurat}'
-                : m.$2,
-            arabic: '',
-            style: SurahTileStyle.normal,
-            trailingIcon: Icons.chevron_right_rounded,
-            onTap: () =>
-                _open(saved.index > 0 ? '${m.$3}?page=${saved.index}' : m.$3),
-          );
-        }),
     ]);
   }
 

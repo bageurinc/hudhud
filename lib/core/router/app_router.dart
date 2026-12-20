@@ -15,7 +15,6 @@ import 'package:masjid_app/pages/dzikir/dzikir_sesi_page.dart';
 import 'package:masjid_app/pages/doa/doa_harian_page.dart';
 import 'package:masjid_app/pages/tasbih/tasbih_page.dart';
 import 'package:masjid_app/pages/liga/lencana_page.dart';
-import 'package:masjid_app/pages/quran/mushaf/mushaf_page.dart';
 import 'package:masjid_app/pages/quran/tafsir/tafsir_page.dart';
 import 'package:masjid_app/pages/quran/tersimpan/tersimpan_page.dart';
 import 'package:masjid_app/pages/liga/tantangan_page.dart';
@@ -35,8 +34,6 @@ import 'package:masjid_app/pages/onboarding/onboard_page.dart';
 import 'package:masjid_app/pages/quran/baca/baca_surah_page.dart';
 import 'package:masjid_app/pages/quran/baca/tilawah_selesai_page.dart';
 import 'package:masjid_app/pages/quran/halaman/halaman_quran_page.dart';
-import 'package:masjid_app/pages/quran/halaman_madinah/halaman_quran_madinah_page.dart';
-import 'package:masjid_app/pages/quran/halaman_tajwid/halaman_quran_tajwid_page.dart';
 import 'package:masjid_app/pages/quran/list_ayat/detail/detail_quran_page.dart';
 import 'package:masjid_app/pages/quran/list_ayat/list_ayat_quran_page.dart';
 import 'package:masjid_app/pages/quran/new_quran/alquran_page.dart';
@@ -188,11 +185,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.quranPageMadinah,
-        builder: (context, state) => const HalamanQuranMadinahPage(),
+        // Hanya satu mushaf: gambar Standar Indonesia.
+        redirect: (context, state) => AppRoutes.quranPage,
       ),
       GoRoute(
         path: AppRoutes.quranPageTajwid,
-        builder: (context, state) => const HalamanQuranTajwidPage(),
+        // Hanya satu mushaf: gambar Standar Indonesia.
+        redirect: (context, state) => AppRoutes.quranPage,
       ),
       GoRoute(
         path: AppRoutes.quranPage,
@@ -316,8 +315,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.quranMushaf,
-        builder: (context, state) => MushafPage(
-            initialPage: int.tryParse(state.uri.queryParameters['hal'] ?? '')),
+        // Mushaf teks disimpan dulu; satu-satunya mushaf adalah gambar
+        // Standar Indonesia.
+        redirect: (context, state) => AppRoutes.quranPage,
       ),
       GoRoute(
         path: AppRoutes.quranTafsir,
