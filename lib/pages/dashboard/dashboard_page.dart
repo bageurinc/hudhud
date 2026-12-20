@@ -1,20 +1,72 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:masjid_app/components/hudhud_ui.dart';
-import 'package:masjid_app/core/companion/hudhud_day_period.dart';
+import 'package:masjid_app/components/hudhud_play.dart';
 import 'package:masjid_app/core/router/app_router.dart';
-import 'package:masjid_app/core/theme/hudhud_theme.dart';
 import 'package:masjid_app/models/jadwal_shalat_model.dart';
-import 'package:masjid_app/pages/artikel/component/artikel_card.dart';
-import 'package:masjid_app/providers/artikel_provider.dart';
+import 'package:masjid_app/models/menu_bottom_data.dart';
+import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
 import 'package:masjid_app/providers/auth_provider.dart';
+import 'package:masjid_app/providers/daily_progress_provider.dart';
 import 'package:masjid_app/providers/home_nav_provider.dart';
 import 'package:masjid_app/providers/jadwal_shalat_provider.dart';
 import 'package:masjid_app/providers/location_provider.dart';
+import 'package:masjid_app/storage/quran_storage.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+/// Status gelembung sholat dan sholat yang ditandai tombol
+/// "Tandai Sudah Sholat" (sholat terakhir yang sudah masuk waktunya).
+({Map<int, PrayerBubbleState> states, ShalatTimeItem? markTarget})
+    resolvePrayerStates(
+  List<ShalatTimeItem> items,
+  ShalatTimeItem next,
+  Duration remaining,
+  Set<int> done,
+) {
+  int minutesOf(String hhmm) {
+    final p = hhmm.split(':');
+    return (int.tryParse(p.first) ?? 0) * 60 +
+        (p.length > 1 ? int.tryParse(p[1]) ?? 0 : 0);
+  }
+
+  final Set<int> arrived;
+  if (next.id > 1) {
+    arrived = {
+      for (final i in items)
+        if (i.id < next.id) i.id
+    };
+  } else {
+    // Berikutnya Subuh: entah sebelum Subuh (belum ada) atau setelah Isya.
+    final nowMinutes = minutesOf(next.waktu) - remaining.inMinutes;
+    arrived = nowMinutes < 0 ? {for (final i in items) i.id} : <int>{};
+  }
+  ShalatTimeItem? target;
+  for (final i in items) {
+    if (arrived.contains(i.id) && !done.contains(i.id)) target = i;
+  }
+  return (
+    states: {
+      for (final i in items)
+        i.id: done.contains(i.id)
+            ? PrayerBubbleState.done
+            : (i.id == next.id
+                ? PrayerBubbleState.current
+                : PrayerBubbleState.pending),
+    },
+    markTarget: target,
+  );
+}
+
+String _initials(String name) {
+  final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
+  if (parts.isEmpty) return 'HH';
+  final letters = parts.length == 1
+      ? parts.first.substring(0, parts.first.length.clamp(0, 2))
+      : '${parts.first[0]}${parts.elementAt(1)[0]}';
+  return letters.toUpperCase();
+}
+
+/// Beranda gamified (Stitch "Hudhud - Beranda").
 class DashboardPage extends ConsumerStatefulWidget {
   const DashboardPage({super.key});
 
@@ -101,125 +153,190 @@ class _DashboardPageState extends ConsumerState<DashboardPage>
     super.dispose();
   }
 
+  void _goTab(BottomBarEnum tab) =>
+      ref.read(homeBottomNavIndexProvider.notifier).state = homeTabIndex(tab);
+
   @override
   Widget build(BuildContext context) {
     final schedule = ref.watch(jadwalShalatProvider);
     final countdown = ref.watch(prayerCountdownProvider);
     final location = ref.watch(locationProvider);
-    final articles = ref.watch(artikelTerbaruProvider);
     final user = ref.watch(authNotifierProvider).valueOrNull;
-    final t = context.hudhud;
+    final progress = ref.watch(dailyProgressProvider);
+    final lastRead = QuranStorage().getLastRead();
+    final journey = QuranJourney.fromLastRead(
+      surah: lastRead['namaSurat'] as String?,
+      ayat: lastRead['ayat'] as int?,
+      totalAyat: lastRead['totalAyat'] as int?,
+    );
+    final fullName = (user?.name ?? '').trim();
+    final firstName =
+        fullName.isEmpty ? 'Sahabat' : fullName.split(RegExp(r'\s+')).first;
+
+    final quick = [
+      QuickAccessItem(
+          "Al-Qur'an",
+          Icons.menu_book_outlined,
+          BerandaColors.primaryContainer,
+          BerandaColors.primary,
+          Colors.white,
+          () => _goTab(BottomBarEnum.alquran)),
+      QuickAccessItem(
+          'Kiblat',
+          Icons.explore_outlined,
+          BerandaColors.secondary,
+          BerandaColors.onSecondaryFixedVariant,
+          Colors.white,
+          () => context.push(AppRoutes.kiblat)),
+      QuickAccessItem(
+          'Hadits',
+          Icons.auto_stories_outlined,
+          BerandaColors.tertiaryFixedDim,
+          BerandaColors.tertiary,
+          BerandaColors.onTertiaryFixed,
+          () => context.push(AppRoutes.hadits)),
+      QuickAccessItem(
+          'Doa',
+          Icons.volunteer_activism_outlined,
+          BerandaColors.primaryFixed,
+          BerandaColors.primaryFixedDim,
+          BerandaColors.onPrimaryFixedVariant,
+          () => context.push(AppRoutes.doa)),
+      QuickAccessItem(
+          'Dzikir',
+          Icons.spa_outlined,
+          BerandaColors.secondaryContainer,
+          BerandaColors.secondaryFixedDim,
+          BerandaColors.onSecondaryContainer,
+          () => context.push(AppRoutes.dzikir)),
+      QuickAccessItem(
+          'Tasbih',
+          Icons.radio_button_checked,
+          BerandaColors.tertiaryFixed,
+          BerandaColors.tertiaryFixedDim,
+          BerandaColors.onTertiaryFixed,
+          () => context.push(AppRoutes.dzikir)),
+      QuickAccessItem(
+          'Masjid',
+          Icons.mosque_outlined,
+          BerandaColors.surfaceHigh,
+          HudhudPlay.outline,
+          HudhudPlay.ink,
+          () => context.push(AppRoutes.cariMasjid)),
+    ];
+
+    Widget prayerCard() => schedule.when(
+          loading: () => const _PrayerSkeleton(),
+          error: (_, __) => PlayCard(
+            child: Column(
+              children: [
+                Text('Jadwal sholat belum dapat dimuat',
+                    style: HudhudPlay.text(14, weight: FontWeight.w700)),
+                const SizedBox(height: 12),
+                PlayButton(
+                  label: 'Coba lagi',
+                  uppercase: false,
+                  variant: PlayButtonVariant.secondary,
+                  onPressed: () => ref.invalidate(jadwalShalatProvider),
+                ),
+              ],
+            ),
+          ),
+          data: (jadwal) {
+            final info = countdown.valueOrNull;
+            if (info == null) return const _PrayerSkeleton();
+            final items = jadwal.toItems();
+            final resolved = resolvePrayerStates(items, info.nextShalat,
+                info.timeRemaining, progress.prayersDone);
+            return NextPrayerCard(
+              items: items,
+              next: info.nextShalat,
+              remaining: info.timeRemaining,
+              states: resolved.states,
+              markTarget: resolved.markTarget,
+              onMark: () {
+                final target = resolved.markTarget;
+                if (target == null) return;
+                ref.read(dailyProgressProvider.notifier).markPrayer(target.id);
+                ScaffoldMessenger.of(context)
+                  ..hideCurrentSnackBar()
+                  ..showSnackBar(SnackBar(
+                      content: Text(
+                          'Alhamdulillah, sholat ${target.label} tercatat. +$kPrayerXp XP')));
+              },
+              onInfo: () => ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(SnackBar(
+                    content: Text(
+                        'Sholat berikutnya ${info.nextShalat.label} pukul ${info.nextShalat.waktu}.'))),
+            );
+          },
+        );
 
     return Scaffold(
+      backgroundColor: HudhudPlay.background,
       body: SafeArea(
+        bottom: false,
         child: RefreshIndicator(
+          color: BerandaColors.primary,
           onRefresh: () async {
+            ref.read(dailyProgressProvider.notifier).refresh();
             ref.invalidate(jadwalShalatProvider);
-            ref.invalidate(artikelTerbaruProvider);
-            await Future.wait([
-              ref.read(jadwalShalatProvider.future),
-              ref.read(artikelTerbaruProvider.future),
-            ]);
+            await ref.read(jadwalShalatProvider.future);
           },
           child: CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
-              SliverPadding(
-                padding:
-                    EdgeInsets.fromLTRB(t.spaceLg, t.spaceMd, t.spaceLg, 0),
-                sliver: SliverToBoxAdapter(
-                  child: _Header(
-                    name: user?.name ?? 'Tamu',
-                    location: location.name,
-                    locationLoading: location.loading,
-                    onLocation: location.loading ? null : _showLocationOptions,
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: _HeaderDelegate(
+                  child: BerandaHeader(
                     onNotification: () => context.push(AppRoutes.notifikasi),
                   ),
                 ),
               ),
               SliverPadding(
-                padding: EdgeInsets.all(t.spaceLg),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                 sliver: SliverList.list(
                   children: [
-                    schedule.when(
-                      loading: () => const _FocusSkeleton(),
-                      error: (_, __) => HudhudStateView(
-                        icon: LucideIcons.wifiOff,
-                        title: 'Jadwal belum dapat dimuat',
-                        message: 'Periksa koneksi lalu coba kembali.',
-                        actionLabel: 'Coba lagi',
-                        onAction: () => ref.invalidate(jadwalShalatProvider),
-                      ),
-                      data: (jadwal) => countdown.when(
-                        loading: () => const _FocusSkeleton(),
-                        error: (_, __) => _CompanionFocus(schedule: jadwal),
-                        data: (info) =>
-                            _CompanionFocus(schedule: jadwal, info: info),
-                      ),
+                    StatBar(
+                      streak: progress.streak,
+                      gems: progress.gems,
+                      hearts: progress.hearts,
+                      location: location.name,
+                      onLocation:
+                          location.loading ? null : _showLocationOptions,
                     ),
-                    SizedBox(height: t.spaceXl),
-                    const HudhudSectionHeader(title: 'Waktu salat hari ini'),
-                    SizedBox(height: t.spaceSm),
-                    schedule.when(
-                      loading: () => const _PrayerStripSkeleton(),
-                      error: (_, __) => const SizedBox.shrink(),
-                      data: (jadwal) => _PrayerStrip(
-                        items: jadwal.toItems(),
-                        nextPrayerId: countdown.valueOrNull?.nextShalat.id,
-                      ),
+                    const SizedBox(height: 16),
+                    MascotGreeting(
+                        name: firstName, remaining: progress.amalanRemaining),
+                    const SizedBox(height: 16),
+                    prayerCard(),
+                    const SizedBox(height: 16),
+                    DailyTargetCard(
+                      progress: progress,
+                      onToggle: (m) => ref
+                          .read(dailyProgressProvider.notifier)
+                          .toggleMission(m),
                     ),
-                    SizedBox(height: t.spaceXl),
-                    _ContinueTilawah(
-                      onTap: () => ref
-                          .read(homeBottomNavIndexProvider.notifier)
-                          .state = 1,
+                    const SizedBox(height: 16),
+                    QuranJourneyCard(
+                      journey: journey,
+                      level: progress.level,
+                      onStart: () => _goTab(BottomBarEnum.alquran),
                     ),
-                    SizedBox(height: t.spaceXl),
-                    const HudhudSectionHeader(title: 'Temani ibadahmu'),
-                    SizedBox(height: t.spaceSm),
-                    const _Services(),
-                    SizedBox(height: t.spaceXl),
-                    HudhudSectionHeader(
-                      title: 'Artikel terbaru',
-                      actionLabel: 'Lihat semua',
-                      onAction: () => context.push(AppRoutes.artikel),
+                    const SizedBox(height: 16),
+                    QuickAccess(items: quick),
+                    const SizedBox(height: 16),
+                    LeagueCard(
+                      message: progress.totalXp > 0
+                          ? 'Kamu punya ${progress.totalXp} XP. Ayo naik ke Liga Emas!'
+                          : 'Kumpulkan XP untuk masuk Liga pekan ini',
+                      initials: [
+                        _initials(fullName.isEmpty ? firstName : fullName)
+                      ],
+                      onOpen: () => _goTab(BottomBarEnum.liga),
                     ),
-                    SizedBox(height: t.spaceSm),
-                    articles.when(
-                      loading: () => const _ArticleSkeleton(),
-                      error: (_, __) => HudhudStateView(
-                        icon: LucideIcons.wifiOff,
-                        title: 'Artikel belum dapat dimuat',
-                        message: 'Buka halaman artikel untuk mencoba kembali.',
-                        actionLabel: 'Lihat semua',
-                        onAction: () => context.push(AppRoutes.artikel),
-                      ),
-                      data: (items) => items.isEmpty
-                          ? HudhudStateView(
-                              icon: LucideIcons.newspaper,
-                              title: 'Belum ada artikel',
-                              message: 'Artikel terbaru akan tampil di sini.',
-                              actionLabel: 'Lihat semua',
-                              onAction: () => context.push(AppRoutes.artikel),
-                            )
-                          : Column(
-                              children: items.take(5).map((item) {
-                                final title = item.judul;
-                                final image = item.thumbnail;
-                                final date = formatArtikelDate(item.createdAt);
-                                return ArtikelCard(
-                                  judul: title,
-                                  image: image,
-                                  dateLabel: date,
-                                  onTap: () => context.push(
-                                    AppRoutes.artikelDetail
-                                        .replaceFirst(':id', '${item.id}'),
-                                  ),
-                                );
-                              }).toList(),
-                            ),
-                    ),
-                    SizedBox(height: t.spaceXl),
                   ],
                 ),
               ),
@@ -229,6 +346,49 @@ class _DashboardPageState extends ConsumerState<DashboardPage>
       ),
     );
   }
+}
+
+class _HeaderDelegate extends SliverPersistentHeaderDelegate {
+  _HeaderDelegate({required this.child});
+  final Widget child;
+
+  @override
+  double get minExtent => 64;
+  @override
+  double get maxExtent => 64;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlaps) =>
+      Container(
+        color: HudhudPlay.background.withValues(alpha: .95),
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: child,
+      );
+
+  @override
+  bool shouldRebuild(_HeaderDelegate old) => old.child != child;
+}
+
+class _PrayerSkeleton extends StatelessWidget {
+  const _PrayerSkeleton();
+
+  @override
+  Widget build(BuildContext context) => Skeletonizer(
+        enabled: true,
+        child: PlayCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Sholat Berikutnya', style: HudhudPlay.text(12)),
+              const SizedBox(height: 8),
+              Text('Ashar 15:12', style: HudhudPlay.text(32)),
+              const SizedBox(height: 16),
+              const SizedBox(height: 60, width: double.infinity),
+              const SizedBox(height: 48, width: double.infinity),
+            ],
+          ),
+        ),
+      );
 }
 
 class _LocationChoice {
@@ -281,306 +441,3 @@ const _indonesianCities = <_LocationChoice>[
       timeZoneId: 'Asia/Jayapura',
       zoneLabel: 'WIT'),
 ];
-
-class _Header extends StatelessWidget {
-  const _Header({
-    required this.name,
-    required this.location,
-    required this.locationLoading,
-    required this.onLocation,
-    required this.onNotification,
-  });
-
-  final String name;
-  final String location;
-  final bool locationLoading;
-  final VoidCallback? onLocation;
-  final VoidCallback onNotification;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.hudhud;
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text("Assalamu'alaikum, $name",
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: 3),
-              InkWell(
-                onTap: onLocation,
-                borderRadius: BorderRadius.circular(t.radiusSm),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (locationLoading)
-                        const SizedBox(
-                            width: 15,
-                            height: 15,
-                            child: CircularProgressIndicator(strokeWidth: 2))
-                      else
-                        Icon(LucideIcons.mapPin, size: 16, color: t.terracotta),
-                      const SizedBox(width: 6),
-                      Flexible(
-                          child: Text(location,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.bodySmall)),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        HudhudIconButton(
-            icon: LucideIcons.bell,
-            tooltip: 'Notifikasi',
-            onPressed: onNotification),
-      ],
-    );
-  }
-}
-
-class _CompanionFocus extends StatelessWidget {
-  const _CompanionFocus({required this.schedule, this.info});
-
-  final JadwalShalatModel schedule;
-  final NextShalatInfo? info;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.hudhud;
-    final companion = resolveHudhudCompanion(DateTime.now(), schedule);
-    final next = info?.nextShalat;
-    return Semantics(
-      container: true,
-      label:
-          '${companion.greeting}. ${companion.message}. Salat berikutnya ${next?.label ?? 'belum tersedia'} ${next?.waktu ?? ''}',
-      child: Container(
-        padding: EdgeInsets.all(t.spaceLg),
-        decoration: BoxDecoration(
-            color: t.surface, borderRadius: BorderRadius.circular(t.radiusMd)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      HudhudStatusChip(
-                          label: companion.greeting,
-                          icon: LucideIcons.sunMedium),
-                      SizedBox(height: t.spaceMd),
-                      Text(
-                          next == null
-                              ? 'Jaga langkah kecilmu hari ini'
-                              : '${next.label} • ${next.waktu}',
-                          style: Theme.of(context).textTheme.headlineSmall),
-                      SizedBox(height: t.spaceXs),
-                      Text(
-                        info == null
-                            ? companion.message
-                            : '${info!.formattedRemaining} lagi. ${companion.message}',
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodyMedium
-                            ?.copyWith(color: t.muted),
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(width: t.spaceSm),
-                Image.asset(companion.assetPath,
-                    width: 112,
-                    height: 126,
-                    fit: BoxFit.contain,
-                    semanticLabel: 'Ilustrasi pendamping Hudhud'),
-              ],
-            ),
-            SizedBox(height: t.spaceMd),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                onPressed: () => context.push(AppRoutes.jadwalImsakiah),
-                icon: const Icon(LucideIcons.calendarClock, size: 19),
-                label: const Text('Lihat jadwal lengkap'),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _PrayerStrip extends StatelessWidget {
-  const _PrayerStrip({required this.items, this.nextPrayerId});
-  final List<ShalatTimeItem> items;
-  final int? nextPrayerId;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.hudhud;
-    return SizedBox(
-      height: 76,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: items.length,
-        separatorBuilder: (_, __) => SizedBox(width: t.spaceSm),
-        itemBuilder: (_, i) {
-          final item = items[i];
-          final isNext = item.id == nextPrayerId;
-          return Semantics(
-            container: true,
-            label:
-                '${item.label}, ${item.waktu}${isNext ? ', salat berikutnya' : ''}',
-            child: Container(
-              width: 82,
-              padding: EdgeInsets.all(t.spaceSm),
-              decoration: BoxDecoration(
-                color: isNext ? t.terracottaDark : t.surface,
-                borderRadius: BorderRadius.circular(t.radiusMd),
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(item.label,
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                          color: isNext ? t.surface : t.charcoal,
-                          fontWeight: isNext ? FontWeight.w700 : null)),
-                  const SizedBox(height: 4),
-                  Text(item.waktu,
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          color: isNext ? t.surface : t.terracottaDark)),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _ContinueTilawah extends StatelessWidget {
-  const _ContinueTilawah({required this.onTap});
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        decoration: BoxDecoration(
-            color: context.hudhud.terracotta.withValues(alpha: .09),
-            borderRadius: BorderRadius.circular(context.hudhud.radiusMd)),
-        child: HudhudActionRow(
-          icon: LucideIcons.bookOpen,
-          title: 'Lanjutkan tilawah',
-          subtitle: "Kembali ke bacaan Al-Qur'an terakhir",
-          onTap: onTap,
-        ),
-      );
-}
-
-class _Services extends StatelessWidget {
-  const _Services();
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.hudhud;
-    final services = [
-      (LucideIcons.compass, 'Kiblat', AppRoutes.kiblat),
-      (LucideIcons.handHeart, 'Doa', AppRoutes.doa),
-      (LucideIcons.sparkles, 'Dzikir', AppRoutes.dzikir),
-      (LucideIcons.scrollText, 'Hadits', AppRoutes.hadits),
-      (LucideIcons.calendarDays, 'Imsakiah', AppRoutes.jadwalImsakiah),
-      (LucideIcons.mapPinned, 'Masjid', AppRoutes.cariMasjid),
-    ];
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
-        mainAxisExtent: MediaQuery.textScalerOf(context).scale(104),
-        crossAxisSpacing: t.spaceSm,
-        mainAxisSpacing: t.spaceSm,
-      ),
-      itemCount: services.length,
-      itemBuilder: (_, index) {
-        final item = services[index];
-        return HudhudServiceItem(
-            icon: item.$1, label: item.$2, onTap: () => context.push(item.$3));
-      },
-    );
-  }
-}
-
-class _ArticleSkeleton extends StatelessWidget {
-  const _ArticleSkeleton();
-
-  @override
-  Widget build(BuildContext context) => Skeletonizer(
-        enabled: true,
-        child: Column(
-          children: List.generate(
-            3,
-            (_) => const ArtikelCard(
-              judul: 'Artikel terbaru sedang dimuat',
-              image: '',
-              dateLabel: 'Memuat tanggal',
-            ),
-          ),
-        ),
-      );
-}
-
-class _FocusSkeleton extends StatelessWidget {
-  const _FocusSkeleton();
-  @override
-  Widget build(BuildContext context) => Skeletonizer(
-        enabled: true,
-        child: Container(
-          height: 236,
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-              color: context.hudhud.surface,
-              borderRadius: BorderRadius.circular(context.hudhud.radiusMd)),
-          child: const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Selamat pagi'),
-                SizedBox(height: 20),
-                Text('Dzuhur • 12:00'),
-                SizedBox(height: 8),
-                Text('Satu jam lagi menuju waktu salat berikutnya.'),
-                Spacer(),
-                SizedBox(
-                    width: double.infinity,
-                    height: 48,
-                    child: ColoredBox(color: Colors.white)),
-              ]),
-        ),
-      );
-}
-
-class _PrayerStripSkeleton extends StatelessWidget {
-  const _PrayerStripSkeleton();
-  @override
-  Widget build(BuildContext context) => Skeletonizer(
-        child: Row(
-            children: List.generate(
-                4,
-                (_) => Expanded(
-                    child: Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: Container(height: 76, color: Colors.white))))),
-      );
-}

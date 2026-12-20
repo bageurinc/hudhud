@@ -60,14 +60,15 @@ class _FakeKisahRepository extends KisahRepository {
 }
 
 void main() {
-  test('urutan dan tipe empat tab konsisten', () {
+  test('urutan dan tipe lima tab konsisten', () {
     final container = ProviderContainer();
     addTearDown(container.dispose);
     final menus = container.read(homeBottomMenuListProvider);
     expect(menus.map((item) => item.navType).toList(), [
       BottomBarEnum.beranda,
       BottomBarEnum.alquran,
-      BottomBarEnum.kisah,
+      BottomBarEnum.ibadah,
+      BottomBarEnum.liga,
       BottomBarEnum.account,
     ]);
     for (var index = 0; index < menus.length; index++) {

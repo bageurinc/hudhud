@@ -3,47 +3,39 @@ import 'package:masjid_app/models/menu_bottom_data.dart';
 
 final homeBottomNavIndexProvider = StateProvider<int>((ref) => 0);
 
+/// Urutan tab bawah (Stitch "Hudhud - Beranda"): Beranda, Al-Qur'an,
+/// Ibadah, Liga, Akun.
+const homeTabs = <BottomBarEnum>[
+  BottomBarEnum.beranda,
+  BottomBarEnum.alquran,
+  BottomBarEnum.ibadah,
+  BottomBarEnum.liga,
+  BottomBarEnum.account,
+];
+
+int homeTabIndex(BottomBarEnum tab) => homeTabs.indexOf(tab);
+
 final homeBottomNavTypeProvider = Provider<BottomBarEnum>((ref) {
   final index = ref.watch(homeBottomNavIndexProvider);
-  switch (index) {
-    case 0:
-      return BottomBarEnum.beranda;
-    case 1:
-      return BottomBarEnum.alquran;
-    case 2:
-      return BottomBarEnum.kisah;
-    case 3:
-      return BottomBarEnum.account;
-    default:
-      return BottomBarEnum.beranda;
-  }
+  if (index < 0 || index >= homeTabs.length) return BottomBarEnum.beranda;
+  return homeTabs[index];
 });
 
 final homeBottomMenuListProvider = Provider<List<BottomMenuModel>>((ref) {
+  const titles = {
+    BottomBarEnum.beranda: 'Beranda',
+    BottomBarEnum.alquran: "Al-Qur'an",
+    BottomBarEnum.ibadah: 'Ibadah',
+    BottomBarEnum.liga: 'Liga',
+    BottomBarEnum.account: 'Akun',
+  };
   return [
-    BottomMenuModel(
-      icon: 'assets/icons/beranda.png',
-      activeIcon: 'assets/icons/beranda_a.png',
-      title: 'Beranda',
-      navType: BottomBarEnum.beranda,
-    ),
-    BottomMenuModel(
-      icon: 'assets/icons/al-quran.png',
-      activeIcon: 'assets/icons/al-quran_a.png',
-      title: "Al-Qur'an",
-      navType: BottomBarEnum.alquran,
-    ),
-    BottomMenuModel(
-      icon: 'assets/icons/informasi.svg',
-      activeIcon: 'assets/icons/informasi.svg',
-      title: 'Kisah',
-      navType: BottomBarEnum.kisah,
-    ),
-    BottomMenuModel(
-      icon: 'assets/icons/dkm.png',
-      activeIcon: 'assets/icons/dkm_a.png',
-      title: 'Akun',
-      navType: BottomBarEnum.account,
-    ),
+    for (final tab in homeTabs)
+      BottomMenuModel(
+        icon: '',
+        activeIcon: '',
+        title: titles[tab],
+        navType: tab,
+      ),
   ];
 });

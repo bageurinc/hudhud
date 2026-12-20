@@ -101,6 +101,11 @@ class PlayButton extends StatefulWidget {
     this.semanticLabel,
     this.labelSize = 16,
     this.labelWeight = FontWeight.w800,
+    this.fillColor,
+    this.edgeColor,
+    this.foregroundColor,
+    this.padding = 20,
+    this.gap = 12,
   });
 
   /// Tombol bulat (mis. tombol kembali) berisi [leading].
@@ -118,6 +123,11 @@ class PlayButton extends StatefulWidget {
         outlinedPrimary = false,
         labelSize = 16,
         labelWeight = FontWeight.w800,
+        fillColor = null,
+        edgeColor = null,
+        foregroundColor = null,
+        padding = 0,
+        gap = 0,
         circle = true;
 
   final String label;
@@ -137,6 +147,17 @@ class PlayButton extends StatefulWidget {
   final double labelSize;
   final FontWeight labelWeight;
 
+  /// Warna kustom (mis. tombol sholat terakota tua / hijau toska).
+  final Color? fillColor;
+  final Color? edgeColor;
+  final Color? foregroundColor;
+
+  /// Padding horizontal isi tombol.
+  final double padding;
+
+  /// Jarak ikon dan label.
+  final double gap;
+
   @override
   State<PlayButton> createState() => _PlayButtonState();
 }
@@ -154,14 +175,17 @@ class _PlayButtonState extends State<PlayButton> {
   @override
   Widget build(BuildContext context) {
     final primary = widget.variant == PlayButtonVariant.primary;
-    final fill = primary ? HudhudPlay.primary : HudhudPlay.card;
-    final edgeColor = primary ? HudhudPlay.primaryEdge : HudhudPlay.outline;
+    final fill =
+        widget.fillColor ?? (primary ? HudhudPlay.primary : HudhudPlay.card);
+    final edgeColor = widget.edgeColor ??
+        (primary ? HudhudPlay.primaryEdge : HudhudPlay.outline);
     final border = primary
         ? (widget.outlinedPrimary
             ? Border.all(color: HudhudPlay.primaryEdge, width: 2)
             : null)
         : Border.all(color: HudhudPlay.outline, width: 2);
-    final fg = primary ? Colors.white : HudhudPlay.ink;
+    final fg =
+        widget.foregroundColor ?? (primary ? Colors.white : HudhudPlay.ink);
     final edge = _pressed ? 0.0 : _edge;
     final shape = widget.circle ? BoxShape.circle : BoxShape.rectangle;
     final radius = widget.circle ? null : BorderRadius.circular(widget.height);
@@ -176,7 +200,7 @@ class _PlayButtonState extends State<PlayButton> {
             children: [
               if (widget.leading != null) widget.leading!,
               if (widget.leading != null && widget.label.isNotEmpty)
-                const SizedBox(width: 12),
+                SizedBox(width: widget.gap),
               if (widget.label.isNotEmpty)
                 Flexible(
                   child: Text(
@@ -230,8 +254,8 @@ class _PlayButtonState extends State<PlayButton> {
                     color: edgeColor, shape: shape, borderRadius: radius),
                 child: Container(
                   alignment: Alignment.center,
-                  padding:
-                      EdgeInsets.symmetric(horizontal: widget.circle ? 0 : 20),
+                  padding: EdgeInsets.symmetric(
+                      horizontal: widget.circle ? 0 : widget.padding),
                   decoration: BoxDecoration(
                     color: fill,
                     shape: shape,
