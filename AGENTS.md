@@ -20,3 +20,7 @@
 - **Bottom Navigation**: 5 Core Tabs — `[Beranda, Al-Qur'an, Ibadah, Liga, Akun]`.
 - **Quality Gates**: Every change must pass `fvm flutter test` (all tests in `test/`) and `fvm flutter analyze` with zero errors.
 - **Storage**: Clean storage services under `lib/core/storage/` (e.g. `bookmark_storage.dart`, `preferences_service.dart`).
+
+### Workflow & Delivery
+- **No Pull Requests**: Do **not** create Pull Requests (PRs) or push PR branches; the user applies/merges changes directly.
+- **Visual Verification Image**: Every time you finish a task, send a preview image (screenshot/render of the result) so the user can visually check it.
