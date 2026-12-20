@@ -95,6 +95,6 @@ fvm flutter run --dart-define=API_BASE_URL=http://<host>:8787/api/v1
 - `lib/components/partial/settings_tile.dart`: shared tile and card widgets for settings and profile screens.
 
 ## Testing & Quality Assurance
-- Unit and widget tests in `test/` (25 files): settings & adzan tones (`app_settings_test`), auth/onboarding, beranda, ibadah, doa, dzikir, hadits, kisah, kiblat, location, prayer times, pagination, Quran models/search/scroll/reading progress, tilawah & mushaf mapping, gamification (XP merge, badges, challenges, league), Akun stats, day period, theme.
+- Unit and widget tests in `test/` (26 files): settings & adzan tones (`app_settings_test`), auth/onboarding, beranda, ibadah, doa, dzikir, hadits, kisah, kiblat, location, prayer times, pagination, Quran models/search/scroll/reading progress, tilawah & mushaf mapping, gamification (XP merge, badges, challenges, league), Akun stats, day period, theme.
 - Screenshot harness in `tool/screenshots/` (fixtures in `tool/screenshots/fixtures/`).
 - Run `fvm flutter test` and `fvm flutter analyze` before every push.
