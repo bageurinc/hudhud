@@ -3,7 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:masjid_app/components/hudhud_play.dart';
+import 'package:masjid_app/components/language_sheet.dart';
 import 'package:masjid_app/core/gamification/progress_sync.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 import 'package:masjid_app/core/router/app_router.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
 import 'package:masjid_app/models/user_model.dart';
@@ -17,14 +19,9 @@ import 'package:masjid_app/providers/location_provider.dart';
 import 'package:masjid_app/providers/tilawah_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
-const _bulan = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', //
-  'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'
-];
-const _hari = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
-
-const _shareText = 'Yuk ibadah bareng di Hudhud: tilawah, sholat, dzikir, '
-    'dan doa harian jadi lebih semangat.\nhttps://hudhud.app';
+/// Nama hari singkat, Senin = indeks 0.
+String _hari(BuildContext context, int i) =>
+    context.t('common.weekday_short.${i + 1}');
 
 String _formatThousands(int n) {
   final s = n.toString();
@@ -52,13 +49,18 @@ class AkunPage extends ConsumerWidget {
     final loggedIn = user != null && !user.isGuest;
     final leagueTier = ref.watch(leagueProvider).valueOrNull?.tierName;
 
-    final name = loggedIn && user.name.trim().isNotEmpty ? user.name : 'Tamu';
+    final name = loggedIn && user.name.trim().isNotEmpty
+        ? user.name
+        : context.t('akun.guest');
     final handle = loggedIn && user.email.contains('@')
         ? '@${user.email.split('@').first.toLowerCase()}'
-        : 'Belum masuk';
+        : context.t('akun.not_signed_in');
     final joined = joinedAt(now);
-    final subtitle =
-        '$handle • Bergabung ${_bulan[joined.month - 1]} ${joined.year}';
+    final subtitle = context.t('akun.joined', args: {
+      'handle': handle,
+      'date': '${context.t('common.month_short.${joined.month}')} '
+          '${joined.year}',
+    });
 
     return ColoredBox(
       color: HudhudPlay.background,
@@ -77,13 +79,13 @@ class AkunPage extends ConsumerWidget {
                     photo: user?.photo ?? '',
                     liga: leagueTier == null
                         ? ligaName(progress.totalXp)
-                        : 'Liga $leagueTier',
+                        : context.t('akun.league', args: {'tier': leagueTier}),
                     level: progress.level,
                     loggedIn: loggedIn,
                     onEdit: loggedIn
                         ? () => context.push(AppRoutes.profileEdit)
                         : () => _signIn(ref),
-                    onShare: () => _share(),
+                    onShare: () => _share(context),
                   ),
                   const SizedBox(height: 16),
                   _StatsGrid(
@@ -95,63 +97,66 @@ class AkunPage extends ConsumerWidget {
                   const SizedBox(height: 16),
                   _WeekChart(stats: stats),
                   const SizedBox(height: 16),
-                  _FriendsCard(initials: UserModel.initialsOf(name), onInvite: _share),
+                  _FriendsCard(
+                      initials: UserModel.initialsOf(name),
+                      onInvite: () => _share(context)),
                   const SizedBox(height: 16),
                   _SettingRow(
                     icon: Icons.notifications_active_outlined,
                     iconColor: HC.primary,
-                    title: 'Pengaturan Adzan & Notifikasi',
+                    title: context.t('akun.settings.adzan'),
                     onTap: () => context.push(AppRoutes.pengaturanAdzan),
                   ),
                   _SettingRow(
                     icon: Icons.location_on_outlined,
                     iconColor: HC.secondary,
-                    title: 'Lokasi & Metode Perhitungan Sholat',
+                    title: context.t('akun.settings.location'),
                     onTap: () => _showLocationSheet(context, ref),
                   ),
                   _SettingRow(
                     icon: Icons.menu_book_outlined,
                     iconColor: HC.primary,
-                    title: "Preferensi Al-Qur'an",
-                    subtitle: 'font Arab, terjemahan, qari',
+                    title: context.t('akun.settings.quran'),
+                    subtitle: context.t('akun.settings.quran_subtitle'),
                     onTap: () => context.push(AppRoutes.quranPengaturan),
                   ),
                   _SettingRow(
                     icon: Icons.language,
                     iconColor: HC.tertiary,
-                    title: 'Bahasa',
-                    value: 'Indonesia',
-                    onTap: () => showIbadahToast(
-                        context, 'Bahasa lain segera hadir, insyaAllah'),
+                    title: context.t('akun.settings.language'),
+                    value: currentLanguageName(context),
+                    onTap: () => showLanguageSheet(context),
                   ),
                   _SettingRow(
                     icon: Icons.light_mode_outlined,
                     iconColor: HC.primary,
-                    title: 'Tema',
-                    value: 'Terang',
+                    title: context.t('akun.settings.theme'),
+                    value: context.t('akun.settings.theme_light'),
                     valueSmall: true,
                     trailing: _ThemeSwitch(
-                        onTap: () => showIbadahToast(
-                            context, 'Tema gelap segera hadir, insyaAllah')),
+                        onTap: () => showIbadahToast(context,
+                            context.t('akun.settings.theme_dark_soon'))),
                   ),
                   _SettingRow(
                     icon: Icons.track_changes,
                     iconColor: HC.secondary,
-                    title: 'Target Harian',
-                    value: '${progress.dailyTarget} amalan',
+                    title: context.t('akun.settings.daily_target'),
+                    value: context.t('common.deeds',
+                        args: {'count': '${progress.dailyTarget}'}),
                     onTap: () => _showTargetSheet(context, ref),
                   ),
                   _SettingRow(
                     icon: Icons.info_outline,
                     iconColor: HudhudPlay.inkMuted,
-                    title: 'Tentang Hudhud',
-                    subtitle: 'versi $version',
+                    title: context.t('akun.settings.about'),
+                    subtitle: context
+                        .t('akun.settings.version', args: {'version': version}),
                     onTap: () => _showAbout(context, version),
                   ),
                   const SizedBox(height: 8),
                   if (loggedIn)
                     PlayButton(
-                      label: 'Keluar',
+                      label: context.t('akun.logout.button'),
                       uppercase: false,
                       height: 52,
                       fillColor: Colors.white,
@@ -164,7 +169,7 @@ class AkunPage extends ConsumerWidget {
                     )
                   else
                     PlayButton(
-                      label: 'Masuk ke Hudhud',
+                      label: context.t('akun.sign_in_button'),
                       uppercase: false,
                       height: 52,
                       gap: 8,
@@ -181,8 +186,8 @@ class AkunPage extends ConsumerWidget {
     );
   }
 
-  static void _share() =>
-      SharePlus.instance.share(ShareParams(text: _shareText));
+  static void _share(BuildContext context) =>
+      SharePlus.instance.share(ShareParams(text: context.t('akun.share_text')));
 
   /// Tamu keluar dari sesi tamu dulu; router lalu membuka halaman Masuk.
   static void _signIn(WidgetRef ref) =>
@@ -193,17 +198,17 @@ class AkunPage extends ConsumerWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: Colors.white,
-        title: Text('Keluar dari akun?', style: hHeadline(18)),
-        content: Text(
-            'Progres di perangkat ini tetap tersimpan. Kamu bisa masuk lagi kapan saja.',
-            style: hBody(14)),
+        title: Text(ctx.t('akun.logout.title'), style: hHeadline(18)),
+        content: Text(ctx.t('akun.logout.body'), style: hBody(14)),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: Text('Batal', style: hLabel(14, HudhudPlay.inkMuted))),
+              child: Text(ctx.t('common.cancel'),
+                  style: hLabel(14, HudhudPlay.inkMuted))),
           TextButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: Text('Keluar', style: hLabel(14, HC.error))),
+              child: Text(ctx.t('akun.logout.button'),
+                  style: hLabel(14, HC.error))),
         ],
       ),
     );
@@ -224,10 +229,9 @@ class AkunPage extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Target Harian', style: hHeadline(22)),
+              Text(ctx.t('akun.target.title'), style: hHeadline(22)),
               const SizedBox(height: 4),
-              Text('Berapa amalan yang ingin kamu selesaikan setiap hari?',
-                  style: hBody(14)),
+              Text(ctx.t('akun.target.subtitle'), style: hBody(14)),
               const SizedBox(height: 16),
               for (final o in DailyTargetOption.all) ...[
                 TactileCard(
@@ -244,9 +248,10 @@ class AkunPage extends ConsumerWidget {
                   },
                   child: Row(children: [
                     Expanded(
-                        child:
-                            Text(o.label, style: hLabel(16, HudhudPlay.ink))),
-                    Text('${o.perDay} amalan', style: hBody(14)),
+                        child: Text(ctx.t(o.labelKey),
+                            style: hLabel(16, HudhudPlay.ink))),
+                    Text(ctx.t('common.deeds', args: {'count': '${o.perDay}'}),
+                        style: hBody(14)),
                   ]),
                 ),
                 const SizedBox(height: 8),
@@ -272,25 +277,25 @@ class AkunPage extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Lokasi & Metode', style: hHeadline(22)),
+                Text(ctx.t('akun.location.title'), style: hHeadline(22)),
                 const SizedBox(height: 16),
                 PlayCard(
                   radius: 12,
                   child: Column(children: [
                     _InfoLine(
                         icon: Icons.location_on_outlined,
-                        label: 'Lokasi',
+                        label: ctx.t('akun.location.location'),
                         value: loc.name),
                     const Divider(height: 24, color: HudhudPlay.outline),
-                    const _InfoLine(
+                    _InfoLine(
                         icon: Icons.calculate_outlined,
-                        label: 'Metode',
-                        value: 'Kemenag RI'),
+                        label: ctx.t('akun.location.method'),
+                        value: ctx.t('akun.location.method_value')),
                   ]),
                 ),
                 const SizedBox(height: 16),
                 PlayButton(
-                  label: 'Perbarui lokasi (GPS)',
+                  label: ctx.t('akun.location.update'),
                   uppercase: false,
                   loading: loc.loading,
                   gap: 8,
@@ -314,13 +319,9 @@ class AkunPage extends ConsumerWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: Colors.white,
-        title: Text('Tentang Hudhud', style: hHeadline(18)),
+        title: Text(ctx.t('akun.about.title'), style: hHeadline(18)),
         content: Text(
-          'Hudhud adalah teman ibadah harian: Al-Qur\'an, jadwal sholat, '
-          'kiblat, dzikir, doa, dan hadits.\n\n'
-          "Teks Al-Qur'an, terjemahan, dan tafsir: Kementerian Agama RI. "
-          'Huruf ayat: font LPMQ Isep Misbah (Lajnah Pentashihan Mushaf '
-          "Al-Qur'an).\n\nVersi $version",
+          ctx.t('akun.about.body', args: {'version': version}),
           style: hBody(14),
         ),
         actions: [
@@ -332,11 +333,13 @@ class AkunPage extends ConsumerWidget {
                   applicationName: 'Hudhud',
                   applicationVersion: version);
             },
-            child: Text('Lisensi', style: hLabel(14, HudhudPlay.inkMuted)),
+            child: Text(ctx.t('akun.about.licenses'),
+                style: hLabel(14, HudhudPlay.inkMuted)),
           ),
           TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text('Tutup', style: hLabel(14, HC.primary))),
+              child:
+                  Text(ctx.t('common.close'), style: hLabel(14, HC.primary))),
         ],
       ),
     );
@@ -354,12 +357,12 @@ class _Header extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Row(children: [
             Expanded(
-              child: Text('Akun',
+              child: Text(context.t('akun.title'),
                   style: hHeadline(22).copyWith(
                       fontWeight: FontWeight.w800, letterSpacing: -0.3)),
             ),
             IconButton(
-              tooltip: 'Pengaturan',
+              tooltip: context.t('common.settings'),
               onPressed: onSettings,
               icon: const Icon(Icons.settings_outlined,
                   color: HudhudPlay.inkMuted),
@@ -465,7 +468,7 @@ class _ProfileCard extends StatelessWidget {
               ),
               _Badge(
                 icon: Icons.military_tech,
-                text: 'Level $level',
+                text: context.t('akun.level', args: {'level': '$level'}),
                 bg: HC.secondaryContainer,
                 fg: HC.onSecondaryContainer,
                 border: HC.secondaryFixedDim,
@@ -476,7 +479,8 @@ class _ProfileCard extends StatelessWidget {
           Row(children: [
             Expanded(
               child: PlayButton(
-                label: loggedIn ? 'Edit Profil' : 'Masuk',
+                label:
+                    context.t(loggedIn ? 'akun.edit_profile' : 'akun.sign_in'),
                 uppercase: false,
                 height: 48,
                 padding: 12,
@@ -489,7 +493,7 @@ class _ProfileCard extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: PlayButton(
-                label: 'Bagikan',
+                label: context.t('akun.share'),
                 uppercase: false,
                 variant: PlayButtonVariant.secondary,
                 height: 48,
@@ -569,14 +573,15 @@ class _StatsGrid extends StatelessWidget {
             icon: Icons.local_fire_department,
             bg: HC.primaryFixed,
             fg: HC.primary,
-            value: '$streak hari',
-            label: 'Streak aktif'),
+            value: context
+                .t('akun.stats.streak_value', args: {'count': '$streak'}),
+            label: context.t('akun.stats.streak')),
         _StatTile(
             icon: Icons.diamond,
             bg: HC.tertiaryFixed,
             fg: HC.tertiary,
             value: _formatThousands(totalXp),
-            label: 'Total XP'),
+            label: context.t('akun.stats.total_xp')),
       ),
       const SizedBox(height: 8),
       row(
@@ -584,14 +589,15 @@ class _StatsGrid extends StatelessWidget {
             icon: Icons.menu_book,
             bg: HC.secondaryContainer,
             fg: HC.secondary,
-            value: '${khatam}x Khatam',
-            label: "Al-Qur'an"),
+            value: context
+                .t('akun.stats.khatam_value', args: {'count': '$khatam'}),
+            label: context.t('akun.stats.quran')),
         _StatTile(
             icon: Icons.schedule,
             bg: HC.secondaryContainer,
             fg: HC.secondary,
             value: '$prayerPercent%',
-            label: 'Sholat 7 hari terakhir'),
+            label: context.t('akun.stats.prayer')),
       ),
     ]);
   }
@@ -661,7 +667,9 @@ class _WeekChart extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            Expanded(child: Text('Aktivitas Pekan Ini', style: hHeadline(18))),
+            Expanded(
+                child:
+                    Text(context.t('akun.week.title'), style: hHeadline(18))),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
@@ -673,9 +681,12 @@ class _WeekChart extends StatelessWidget {
           ]),
           const SizedBox(height: 16),
           Semantics(
-            label: 'XP pekan ini: ${[
-              for (var i = 0; i < 7; i++) '${_hari[i]} ${stats.weekXp[i]}'
-            ].join(', ')}',
+            label: context.t('akun.week.semantics', args: {
+              'values': [
+                for (var i = 0; i < 7; i++)
+                  '${_hari(context, i)} ${stats.weekXp[i]}'
+              ].join(', ')
+            }),
             excludeSemantics: true,
             child: SizedBox(
               height: 128,
@@ -686,7 +697,7 @@ class _WeekChart extends StatelessWidget {
                   children: [
                     for (var i = 0; i < 7; i++) ...[
                       if (i > 0) const SizedBox(width: 4),
-                      Expanded(child: _bar(i, maxXp)),
+                      Expanded(child: _bar(context, i, maxXp)),
                     ],
                   ],
                 ),
@@ -698,7 +709,7 @@ class _WeekChart extends StatelessWidget {
     );
   }
 
-  Widget _bar(int i, int maxXp) {
+  Widget _bar(BuildContext context, int i, int maxXp) {
     const minH = 24.0, maxH = 96.0;
     final xp = stats.weekXp[i];
     final today = i == stats.todayIndex;
@@ -718,7 +729,7 @@ class _WeekChart extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
-        Text(_hari[i],
+        Text(_hari(context, i),
             style: hLabel(12, today ? HC.tertiary : HudhudPlay.inkMuted)),
       ],
     );
@@ -750,7 +761,7 @@ class _FriendsCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Teman', style: hHeadline(18)),
+              Text(context.t('akun.friends.title'), style: hHeadline(18)),
               const SizedBox(height: 8),
               SizedBox(
                 height: 36,
@@ -775,13 +786,16 @@ class _FriendsCard extends StatelessWidget {
                 ]),
               ),
               const SizedBox(height: 8),
-              Text('Ajak teman ibadah bareng', style: hBody(14)),
+              Text(context.t('akun.friends.subtitle'), style: hBody(14)),
             ],
           ),
         ),
         const SizedBox(width: 16),
         PlayButton(
-            label: 'Undang', height: 48, padding: 24, onPressed: onInvite),
+            label: context.t('akun.friends.invite'),
+            height: 48,
+            padding: 24,
+            onPressed: onInvite),
       ]),
     );
   }
@@ -841,7 +855,11 @@ class _SettingRow extends StatelessWidget {
                 ),
                 if (value != null) ...[
                   const SizedBox(width: 8),
-                  Text(value!, style: hBody(valueSmall ? 12 : 14)),
+                  Flexible(
+                    child: Text(value!,
+                        textAlign: TextAlign.end,
+                        style: hBody(valueSmall ? 12 : 14)),
+                  ),
                 ],
                 if (trailing != null) ...[
                   const SizedBox(width: 8),
@@ -866,7 +884,7 @@ class _ThemeSwitch extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
         toggled: false,
         button: true,
-        label: 'Tema gelap',
+        label: context.t('akun.settings.theme_dark'),
         child: GestureDetector(
           onTap: onTap,
           child: Container(

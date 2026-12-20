@@ -1,0 +1,88 @@
+{
+  "cancel": "Cancel",
+  "close": "Close",
+  "save": "Save",
+  "settings": "Settings",
+  "see_all": "See all",
+  "coming_soon": "{feature} coming soon, insha'Allah",
+  "days": "{count} days",
+  "deeds": "{count} deeds",
+  "daily_target": {
+    "santai": "Relaxed",
+    "rutin": "Regular",
+    "serius": "Serious",
+    "intens": "Intense"
+  },
+  "weekday_short": {
+    "1": "Mon",
+    "2": "Tue",
+    "3": "Wed",
+    "4": "Thu",
+    "5": "Fri",
+    "6": "Sat",
+    "7": "Sun"
+  },
+  "prayer": {
+    "imsak": "Imsak",
+    "subuh": "Fajr",
+    "terbit": "Sunrise",
+    "dhuha": "Duha",
+    "dzuhur": "Dhuhr",
+    "ashar": "Asr",
+    "maghrib": "Maghrib",
+    "isya": "Isha"
+  },
+  "weekday_long": {
+    "1": "Monday",
+    "2": "Tuesday",
+    "3": "Wednesday",
+    "4": "Thursday",
+    "5": "Friday",
+    "6": "Saturday",
+    "7": "Sunday"
+  },
+  "weekday_letter": {
+    "1": "M",
+    "2": "T",
+    "3": "W",
+    "4": "T",
+    "5": "F",
+    "6": "S",
+    "7": "S"
+  },
+  "month_short": {
+    "1": "Jan",
+    "2": "Feb",
+    "3": "Mar",
+    "4": "Apr",
+    "5": "May",
+    "6": "Jun",
+    "7": "Jul",
+    "8": "Aug",
+    "9": "Sep",
+    "10": "Oct",
+    "11": "Nov",
+    "12": "Dec"
+  },
+  "hijri_month": {
+    "1": "Muharram",
+    "2": "Safar",
+    "3": "Rabi' al-Awwal",
+    "4": "Rabi' al-Thani",
+    "5": "Jumada al-Ula",
+    "6": "Jumada al-Akhirah",
+    "7": "Rajab",
+    "8": "Sha'ban",
+    "9": "Ramadan",
+    "10": "Shawwal",
+    "11": "Dhu al-Qa'dah",
+    "12": "Dhu al-Hijjah"
+  },
+  "hijri_suffix": "AH",
+  "remaining": {
+    "hours": "{h}h {m}m left",
+    "minutes": "{m}m left",
+    "under_minute": "<1m left"
+  },
+  "xp": "+{xp} XP"
+}

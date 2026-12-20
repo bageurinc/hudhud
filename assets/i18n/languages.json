@@ -1,0 +1,7 @@
+{
+  "_comment": "Daftar bahasa Hudhud. code = nama folder di assets/i18n/. Bahasa baru: salin folder id/, terjemahkan, tambahkan entrinya di sini, dan daftarkan foldernya di pubspec.yaml (flutter > assets).",
+  "languages": [
+    { "code": "id", "name": "Bahasa Indonesia", "englishName": "Indonesian" },
+    { "code": "en", "name": "English", "englishName": "English" }
+  ]
+}

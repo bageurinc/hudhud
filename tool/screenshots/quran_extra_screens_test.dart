@@ -4,7 +4,7 @@
 //
 //   fvm flutter test tool/screenshots/quran_extra_screens_test.dart --update-goldens
 //
-// Hasil: tool/screenshots/out/{mushaf,tafsir,tersimpan}.png
+// Hasil: tool/screenshots/out/{mushaf,mushaf-madinah,tafsir,tersimpan}.png
 // Data ayat & tafsir dari Worker produksi, disimpan di fixtures/ (dipangkas).
 import 'dart:convert';
 import 'dart:io';
@@ -53,6 +53,10 @@ final _now = DateTime(2026, 12, 18, 9);
 final _mushafImage = MemoryImage(
     File('tool/screenshots/fixtures/mushaf_294.png').readAsBytesSync());
 
+/// Halaman 294 Mushaf Madinah hasil render font KFGQPC (backend/tools/mushaf_madinah).
+final _madinahImage = MemoryImage(
+    File('tool/screenshots/fixtures/mushaf_madinah_294.png').readAsBytesSync());
+
 Map<String, dynamic> _fixture(String name) =>
     jsonDecode(File('tool/screenshots/fixtures/$name.json').readAsStringSync())
         as Map<String, dynamic>;
@@ -92,6 +96,9 @@ Future<void> _shot(WidgetTester tester, String name, Widget page,
     if (name == 'mushaf') {
       await precacheImage(_mushafImage, ctx);
     }
+    if (name == 'mushaf-madinah') {
+      await precacheImage(_madinahImage, ctx);
+    }
   });
   for (var i = 0; i < 6; i++) {
     await tester.pump(const Duration(milliseconds: 100));
@@ -128,9 +135,29 @@ void main() {
     await _shot(
         tester,
         'mushaf',
-        const MushafPage(initialPage: 294, images: {
-          294: 'https://nos.wjv-1.neo.id/marbot/quran/indonesia/294.webp'
-        }),
+        MushafPage(
+            initialPage: 294,
+            images: const {
+              294: 'https://nos.wjv-1.neo.id/marbot/quran/indonesia/294.webp'
+            },
+            edition: MushafEdition.indonesia,
+            onEdition: (_) {}),
+        height: 1351);
+  });
+
+  testWidgets('mushaf-madinah', (tester) async {
+    mushafImageProvider = (_) => _madinahImage;
+    await _shot(
+        tester,
+        'mushaf-madinah',
+        MushafPage(
+            initialPage: 294,
+            images: const {
+              294:
+                  'https://marbot-api.ginteknologi.workers.dev/media/mushaf/madinah/294.webp'
+            },
+            edition: MushafEdition.madinah,
+            onEdition: (_) {}),
         height: 1351);
   });
 

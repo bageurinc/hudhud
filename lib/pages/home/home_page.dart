@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:masjid_app/components/hudhud_play.dart';
 import 'package:masjid_app/core/gamification/progress_sync.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 import 'package:masjid_app/pages/akun/akun_page.dart';
 import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
 import 'package:masjid_app/pages/dashboard/dashboard_page.dart';
@@ -56,11 +57,11 @@ class HudhudBottomNav extends StatelessWidget {
   final bool ligaBadge;
 
   static const _items = [
-    (Icons.home_outlined, 'Beranda'),
-    (Icons.menu_book_outlined, "Al-Qur'an"),
-    (Icons.mosque_outlined, 'Ibadah'),
-    (Icons.emoji_events_outlined, 'Liga'),
-    (Icons.person_outline, 'Akun'),
+    (Icons.home_outlined, 'nav.home'),
+    (Icons.menu_book_outlined, 'nav.quran'),
+    (Icons.mosque_outlined, 'nav.ibadah'),
+    (Icons.emoji_events_outlined, 'nav.league'),
+    (Icons.person_outline, 'nav.account'),
   ];
 
   @override
@@ -82,7 +83,7 @@ class HudhudBottomNav extends StatelessWidget {
                 for (final (i, item) in _items.indexed)
                   _NavItem(
                     icon: item.$1,
-                    label: item.$2,
+                    label: context.t(item.$2),
                     active: i == selected,
                     badge: ligaBadge && i == 3,
                     onTap: () => onSelect(i),

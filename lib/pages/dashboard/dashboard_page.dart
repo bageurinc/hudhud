@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 import 'package:masjid_app/core/gamification/progress_sync.dart';
 import 'package:masjid_app/components/hudhud_play.dart';
 import 'package:masjid_app/core/router/app_router.dart';
@@ -98,8 +99,8 @@ class _DashboardPageState extends ConsumerState<DashboardPage>
     if (!mounted || message == null) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-          content:
-              Text('$message. Pilih lokasi untuk waktu salat yang akurat.')),
+          content: Text(
+              context.t('beranda.location_hint', args: {'message': message}))),
     );
     await _showLocationOptions();
   }
@@ -114,7 +115,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage>
           children: [
             ListTile(
               leading: const Icon(Icons.my_location),
-              title: const Text('Gunakan lokasi perangkat'),
+              title: Text(context.t('beranda.use_device_location')),
               onTap: () => Navigator.pop(context, _LocationChoice.device),
             ),
             for (final city in _indonesianCities)
@@ -179,54 +180,55 @@ class _DashboardPageState extends ConsumerState<DashboardPage>
       totalAyat: lastRead['totalAyat'] as int?,
     );
     final fullName = (user?.name ?? '').trim();
-    final firstName =
-        fullName.isEmpty ? 'Sahabat' : fullName.split(RegExp(r'\s+')).first;
+    final firstName = fullName.isEmpty
+        ? context.t('beranda.friend')
+        : fullName.split(RegExp(r'\s+')).first;
 
     final quick = [
       QuickAccessItem(
-          "Al-Qur'an",
+          context.t('beranda.quick.quran'),
           Icons.menu_book_outlined,
           BerandaColors.primaryContainer,
           BerandaColors.primary,
           Colors.white,
           () => _goTab(BottomBarEnum.alquran)),
       QuickAccessItem(
-          'Kiblat',
+          context.t('beranda.quick.kiblat'),
           Icons.explore_outlined,
           BerandaColors.secondary,
           BerandaColors.onSecondaryFixedVariant,
           Colors.white,
           () => context.push(AppRoutes.kiblat)),
       QuickAccessItem(
-          'Hadits',
+          context.t('beranda.quick.hadits'),
           Icons.auto_stories_outlined,
           BerandaColors.tertiaryFixedDim,
           BerandaColors.tertiary,
           BerandaColors.onTertiaryFixed,
           () => context.push(AppRoutes.hadits)),
       QuickAccessItem(
-          'Doa',
+          context.t('beranda.quick.doa'),
           Icons.volunteer_activism_outlined,
           BerandaColors.primaryFixed,
           BerandaColors.primaryFixedDim,
           BerandaColors.onPrimaryFixedVariant,
           () => context.push(AppRoutes.doa)),
       QuickAccessItem(
-          'Dzikir',
+          context.t('beranda.quick.dzikir'),
           Icons.spa_outlined,
           BerandaColors.secondaryContainer,
           BerandaColors.secondaryFixedDim,
           BerandaColors.onSecondaryContainer,
           () => context.push(AppRoutes.dzikir)),
       QuickAccessItem(
-          'Tasbih',
+          context.t('beranda.quick.tasbih'),
           Icons.radio_button_checked,
           BerandaColors.tertiaryFixed,
           BerandaColors.tertiaryFixedDim,
           BerandaColors.onTertiaryFixed,
           () => context.push(AppRoutes.dzikir)),
       QuickAccessItem(
-          'Masjid',
+          context.t('beranda.quick.masjid'),
           Icons.mosque_outlined,
           BerandaColors.surfaceHigh,
           HudhudPlay.outline,
@@ -239,11 +241,11 @@ class _DashboardPageState extends ConsumerState<DashboardPage>
           error: (_, __) => PlayCard(
             child: Column(
               children: [
-                Text('Jadwal sholat belum dapat dimuat',
+                Text(context.t('beranda.prayer.load_failed'),
                     style: HudhudPlay.text(14, weight: FontWeight.w700)),
                 const SizedBox(height: 12),
                 PlayButton(
-                  label: 'Coba lagi',
+                  label: context.t('beranda.prayer.retry'),
                   uppercase: false,
                   variant: PlayButtonVariant.secondary,
                   onPressed: () => ref.invalidate(jadwalShalatProvider),
@@ -270,14 +272,18 @@ class _DashboardPageState extends ConsumerState<DashboardPage>
                 ScaffoldMessenger.of(context)
                   ..hideCurrentSnackBar()
                   ..showSnackBar(SnackBar(
-                      content: Text(
-                          'Alhamdulillah, sholat ${target.label} tercatat. +$kPrayerXp XP')));
+                      content: Text(context.t('beranda.prayer.marked', args: {
+                    'prayer': prayerName(target.label),
+                    'xp': '$kPrayerXp',
+                  }))));
               },
               onInfo: () => ScaffoldMessenger.of(context)
                 ..hideCurrentSnackBar()
                 ..showSnackBar(SnackBar(
-                    content: Text(
-                        'Sholat berikutnya ${info.nextShalat.label} pukul ${info.nextShalat.waktu}.'))),
+                    content: Text(context.t('beranda.prayer.next_info', args: {
+                  'prayer': prayerName(info.nextShalat.label),
+                  'time': info.nextShalat.waktu,
+                })))),
             );
           },
         );
@@ -340,10 +346,14 @@ class _DashboardPageState extends ConsumerState<DashboardPage>
                     LeagueCard(
                       message: league == null
                           ? (progress.totalXp > 0
-                              ? 'Kamu punya ${progress.totalXp} XP. Masuk untuk ikut Liga pekan ini!'
-                              : 'Kumpulkan XP untuk masuk Liga pekan ini')
-                          : 'Peringkat #${league.rank} di Liga ${league.tierName} '
-                              '· ${league.weeklyXp} XP pekan ini',
+                              ? context.t('beranda.league.guest_xp',
+                                  args: {'xp': '${progress.totalXp}'})
+                              : context.t('beranda.league.collect'))
+                          : context.t('beranda.league.rank', args: {
+                              'rank': '${league.rank}',
+                              'tier': league.tierName,
+                              'xp': '${league.weeklyXp}',
+                            }),
                       initials: [
                         if (league != null)
                           for (final s

@@ -17,6 +17,7 @@ class PreferencesService {
   static const String _keyBismillahAudio = 'bismillah_audio_enabled';
   static const String _keyLastReadAyat = 'last_read_ayat';
   static const String _keyLastReadHal = 'last_read_halaman';
+  static const String _keyLanguage = 'hh_language';
 
   // Auth & User
   static bool get isLogin => _prefs.getBool(_keyIsLogin) ?? false;
@@ -67,15 +68,29 @@ class PreferencesService {
     }
   }
 
-  static bool get onboardingCompleted => _prefs.getBool(_keyOnboarding) ?? false;
-  static set onboardingCompleted(bool value) => _prefs.setBool(_keyOnboarding, value);
+  static bool get onboardingCompleted =>
+      _prefs.getBool(_keyOnboarding) ?? false;
+  static set onboardingCompleted(bool value) =>
+      _prefs.setBool(_keyOnboarding, value);
 
   /// Target amalan harian yang dipilih saat onboarding (default: Rutin, 5).
   static int get dailyTarget => _prefs.getInt(_keyDailyTarget) ?? 5;
   static set dailyTarget(int value) => _prefs.setInt(_keyDailyTarget, value);
 
-  static bool get bismillahAudioEnabled => _prefs.getBool(_keyBismillahAudio) ?? true;
-  static set bismillahAudioEnabled(bool value) => _prefs.setBool(_keyBismillahAudio, value);
+  static bool get bismillahAudioEnabled =>
+      _prefs.getBool(_keyBismillahAudio) ?? true;
+  static set bismillahAudioEnabled(bool value) =>
+      _prefs.setBool(_keyBismillahAudio, value);
+
+  /// Kode bahasa pilihan user (mis. `id`, `en`); null = belum memilih.
+  static String? get languageCode => _prefs.getString(_keyLanguage);
+  static set languageCode(String? value) {
+    if (value == null) {
+      _prefs.remove(_keyLanguage);
+    } else {
+      _prefs.setString(_keyLanguage, value);
+    }
+  }
 
   // Clear session on logout
   static Future<void> clearAuth() async {
@@ -88,12 +103,16 @@ class PreferencesService {
   /// Semua kunci yang tersimpan (mis. untuk merangkum riwayat XP).
   static Set<String> get keys => _prefs.getKeys();
   static String? getString(String key) => _prefs.getString(key);
-  static Future<bool> setString(String key, String value) => _prefs.setString(key, value);
+  static Future<bool> setString(String key, String value) =>
+      _prefs.setString(key, value);
   static bool? getBool(String key) => _prefs.getBool(key);
-  static Future<bool> setBool(String key, bool value) => _prefs.setBool(key, value);
+  static Future<bool> setBool(String key, bool value) =>
+      _prefs.setBool(key, value);
   static double? getDouble(String key) => _prefs.getDouble(key);
-  static Future<bool> setDouble(String key, double value) => _prefs.setDouble(key, value);
+  static Future<bool> setDouble(String key, double value) =>
+      _prefs.setDouble(key, value);
   static int? getInt(String key) => _prefs.getInt(key);
-  static Future<bool> setInt(String key, int value) => _prefs.setInt(key, value);
+  static Future<bool> setInt(String key, int value) =>
+      _prefs.setInt(key, value);
   static Future<bool> remove(String key) => _prefs.remove(key);
 }

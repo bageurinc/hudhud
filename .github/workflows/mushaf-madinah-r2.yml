@@ -1,0 +1,77 @@
+name: Mushaf Madinah ke R2
+
+# Manual: render 604 halaman Mushaf Madinah dari font resmi KFGQPC
+# (backend/tools/mushaf_madinah), unggah ke R2 masjid-media/mushaf/madinah/,
+# lalu cocokkan SHA-256 tiap halaman yang disajikan Worker di /media/.
+on:
+  workflow_dispatch:
+
+env:
+  WORKER_URL: ${{ vars.WORKER_URL || 'https://marbot-api.ginteknologi.workers.dev' }}
+  WRANGLER_SEND_METRICS: 'false'
+  QURAN_IMAGES_COMMIT: dbda5689691defc7e3b28314cc2d035ff027795c
+
+jobs:
+  render-upload:
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow==13.0.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+        working-directory: backend
+      - name: Ambil font KFGQPC dan data glyph
+        run: |
+          git init -q /tmp/qci && cd /tmp/qci
+          git remote add origin https://github.com/quran/quran.com-images
+          git fetch -q --depth 1 origin "$QURAN_IMAGES_COMMIT"
+          git checkout -q FETCH_HEAD -- sql/02-database.sql res/fonts
+          ls res/fonts | grep -c '^QCF_P[0-9]\{3\}\.TTF$'
+      - name: Render 604 halaman
+        working-directory: backend/tools/mushaf_madinah
+        run: |
+          set -euo pipefail
+          python3 build_db.py /tmp/qci/sql/02-database.sql /tmp/glyph.db
+          GLYPH_DB=/tmp/glyph.db python3 render.py /tmp/qci/res/fonts /tmp/madinah 1260 1 604 > /dev/null
+          n=$(ls /tmp/madinah/*.webp | wc -l); echo "$n halaman"; [ "$n" = 604 ]
+          (cd /tmp/madinah && sha256sum *.webp) > /tmp/madinah-sha256.txt
+      - name: Unggah ke R2
+        working-directory: backend
+        run: |
+          set -euo pipefail
+          # wrangler 3: tanpa --local berarti bucket di Cloudflare.
+          up() {
+            for attempt in 1 2 3; do
+              out=$(npx wrangler r2 object put "masjid-media/mushaf/madinah/$1" --file "/tmp/madinah/$1" \
+                --content-type image/webp --cache-control 'public, max-age=31536000, immutable' 2>&1) && return 0
+              sleep 3
+            done
+            echo "gagal $1"; echo "$out" | tail -5; return 1
+          }
+          export -f up
+          ls /tmp/madinah | xargs -P 8 -I{} bash -c 'up {}'
+      - name: Cocokkan dari Worker
+        run: |
+          set -euo pipefail
+          bad=0
+          while read -r sum name; do
+            got=$(curl -fsS --retry 3 "$WORKER_URL/media/mushaf/madinah/$name" | sha256sum | cut -d' ' -f1)
+            [ "$got" = "$sum" ] || { echo "beda: $name"; bad=1; }
+          done < /tmp/madinah-sha256.txt
+          [ "$bad" = 0 ] && echo "604 halaman cocok"
+          exit $bad
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mushaf-madinah-sha256
+          path: /tmp/madinah-sha256.txt

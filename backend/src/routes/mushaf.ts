@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { Env } from '../types/env';
 import { apiResponse } from '../helpers/response';
-import { coordinateFromRow, isMushafMode } from '../helpers/mushaf';
+import { coordinateFromRow, isMushafMode, pagesWithOrigin } from '../helpers/mushaf';
 
 const mushaf = new Hono<{ Bindings: Env }>();
 
@@ -11,9 +11,9 @@ mushaf.get('/:mode/pages', async (c) => {
   try {
     const { results } = await c.env.DB.prepare(
       'SELECT sequence AS id, page_number AS hal, surah_name AS surat, image_url AS file FROM mushaf_pages WHERE mode = ? ORDER BY sequence ASC'
-    ).bind(mode).all();
+    ).bind(mode).all<any>();
     c.header('Cache-Control', 'public, max-age=3600');
-    return apiResponse(c, 200, true, 'Success', results ?? []);
+    return apiResponse(c, 200, true, 'Success', pagesWithOrigin(new URL(c.req.url).origin, results ?? []));
   } catch {
     return apiResponse(c, 503, false, 'Data mushaf belum tersedia');
   }

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
 
 /// Misi harian di kartu "Target Harian" Beranda.
@@ -7,6 +8,9 @@ class DailyMission {
   final String id;
   final String label;
   final int xp;
+
+  /// Label sesuai bahasa aktif (`beranda.missions.<id>`).
+  String get localizedLabel => tOr('beranda.missions.$id', label);
 
   static const all = <DailyMission>[
     DailyMission('quran', "Baca 1 halaman Qur'an", 20),

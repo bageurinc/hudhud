@@ -233,21 +233,31 @@ class _AlquranPageState extends ConsumerState<AlquranPage> {
           ),
       ]);
 
-  /// Satu mushaf saja: gambar Mushaf Standar Indonesia (Kemenag), yang paling
-  /// banyak dipakai di Indonesia.
+  /// Dua mushaf bergambar: Standar Indonesia (Kemenag) dan Madinah (KFGQPC).
+  /// Keduanya 604 halaman dan berbagi halaman terakhir yang dibaca.
   Widget _mushafList() {
     final lastPage = PreferencesService.getInt(kMushafLastPage);
+    String subtitle(String desc) => lastPage != null
+        ? 'Lanjut halaman $lastPage • audio & tafsir'
+        : '$desc, audio & tafsir';
     return _gap([
       SurahTile(
         number: 1,
-        name: 'Mushaf Standar Indonesia',
-        subtitle: lastPage != null
-            ? 'Lanjut halaman $lastPage • audio & tafsir'
-            : 'Mushaf Kemenag 604 halaman, audio & tafsir',
+        name: MushafEdition.indonesia.title,
+        subtitle: subtitle('Mushaf Kemenag 604 halaman'),
         arabic: '',
         style: SurahTileStyle.current,
         trailingIcon: Icons.chevron_right_rounded,
         onTap: () => _open(mushafRoute(lastPage)),
+      ),
+      SurahTile(
+        number: 2,
+        name: MushafEdition.madinah.title,
+        subtitle: subtitle('Cetakan KFGQPC 604 halaman'),
+        arabic: '',
+        style: SurahTileStyle.normal,
+        trailingIcon: Icons.chevron_right_rounded,
+        onTap: () => _open(mushafRoute(lastPage, MushafEdition.madinah)),
       ),
     ]);
   }
