@@ -26,7 +26,7 @@ fvm flutter build apk --release  # needs android/key.properties
 - **GoRouter** `go_router` — `MaterialApp.router`, `routerProvider` in `lib/core/router/app_router.dart`. All routes are **flat** (no nested children), so a push never needs a parent page to render a child. `AppRoutes` holds every path as a `static const String`; params are added with `.replaceFirst(':id', value)` or query params.
 - **Bottom Navigation**: 3 Core Tabs (`HomePage`):
   1. `DashboardPage` (Beranda: prayer countdown, Quran quick jump, 8-menu grid, featured articles & daily doa)
-  2. `AlquranPage` (Al-Qur'an gamified: target tilawah, terakhir dibaca, Surah/Juz/Mushaf/Bookmark) → `BacaSurahPage` (`/quran/baca/:id?ayat=`) → `TilawahSelesaiPage` (`/quran/selesai`); progress in `tilawahProvider`
+  2. `AlquranPage` (Al-Qur'an gamified: target tilawah, terakhir dibaca, Surah/Juz/Mushaf/Bookmark) → `BacaSurahPage` (`/quran/baca/:id?ayat=`) → `TilawahSelesaiPage` (`/quran/selesai`); progress in `tilawahProvider`. Extra Al-Qur'an screens (Stitch): `MushafPage` (`/quran/mushaf?hal=`, text-rendered 604-page Madinah mushaf, `lib/pages/quran/mushaf/`), `TafsirPage` (`/quran/tafsir/:surah/:ayah`, Tafsir Kemenag from `GET /quran/tafsir`, +5 XP per ayat), `TersimpanPage` (`/tersimpan`, saved Ayat/Doa/Hadits; ayat labels & notes in `AyatBookmarkMetaStore`; long-press an ayat in `BacaSurahPage` to save). Screenshot: `fvm flutter test tool/screenshots/quran_extra_screens_test.dart`
   3. `AkunPage` (`lib/pages/akun/akun_page.dart`, Stitch "Hudhud - Akun": profile + liga/level, stats grid, weekly XP chart from `akunStatsProvider` (`lib/providers/akun_stats_provider.dart`, recomputed from local daily history), invite friends, settings list incl. Pengaturan Adzan, logout). Screenshot: `fvm flutter test tool/screenshots/akun_screen_test.dart`
 - Auth gate: `redirect` in `routerProvider` watches `authNotifierProvider` (`lib/providers/auth_provider.dart`) and the `PreferencesService.onboardingCompleted` flag; splash `/splash` and `/onboard` are always allowed.
 
@@ -36,7 +36,7 @@ fvm flutter build apk --release  # needs android/key.properties
 ### Network (`lib/core/network/`)
 - `ApiClient` — Dio wrapper (`get`/`post`, optional `queryParameters` and `fromJson`), bearer token from `PreferencesService.token`. Returns `ApiResponse<T>`; throws the `AppException` hierarchy.
 - `ApiEndpoints` — every path as a `static const String`; `baseUrl` is `String.fromEnvironment('API_BASE_URL', defaultValue: 'https://marbot-api.ginteknologi.workers.dev/api/v1')` (production Worker; override with `--dart-define=API_BASE_URL=...` for local `wrangler dev`).
-- Active Endpoint families: `/quran/*`, `/doa/*`, `/hadits/*`, `/artikel/*`, `/notif`, `/event`, `/waktusolat`, `/auth/*`, `/progress` (GET/PUT, needs JWT), `/league`.
+- Active Endpoint families: `/quran/*`, `/doa/*`, `/hadits/*`, `/artikel/*`, `/notif`, `/event`, `/waktusolat`, `/auth/*`, `/progress` (GET/PUT, needs JWT), `/league`, `/quran/tafsir/:surah/:ayah`.
 - **Cleaned/Deleted Endpoints**: Legacy live stream (`/live`), kajian live/slider, sahabat muazin, invoice/transaksi order (`/transaksi/order`), sedekah, and ruangan endpoints have been removed.
 
 ### Gamification (`lib/core/gamification/`)

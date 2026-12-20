@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { Env } from '../types/env';
 import { apiResponse } from '../helpers/response';
+import { fillSurahTafsir, TAFSIR_SOURCES } from '../helpers/tafsir';
 
 const quran = new Hono<{ Bindings: Env }>();
 
@@ -113,6 +114,39 @@ quran.get('/surah/:id/:ayah', async (c) => {
     });
   } catch (e: any) {
     return apiResponse(c, 404, false, 'Ayat tidak ditemukan', null);
+  }
+});
+
+// GET /api/v1/quran/tafsir/:surah/:ayah — Tafsir Kemenag satu ayat.
+quran.get('/tafsir/:surah/:ayah', async (c) => {
+  const surah = Number(c.req.param('surah'));
+  const ayah = Number(c.req.param('ayah'));
+  if (!Number.isInteger(surah) || surah < 1 || surah > 114 || !Number.isInteger(ayah) || ayah < 1 || ayah > 286) {
+    return apiResponse(c, 422, false, 'Nomor surah/ayat tidak valid', null);
+  }
+  try {
+    const find = () =>
+      c.env.DB.prepare("SELECT text FROM tafsir WHERE surah = ? AND ayah = ? AND source = 'kemenag'")
+        .bind(surah, ayah)
+        .first<{ text: string }>();
+    let row = await find();
+    if (!row) {
+      const any = await c.env.DB.prepare('SELECT 1 AS x FROM tafsir WHERE surah = ? LIMIT 1').bind(surah).first();
+      if (!any) {
+        await fillSurahTafsir(c.env.DB, surah);
+        row = await find();
+      }
+    }
+    if (!row) return apiResponse(c, 404, false, 'Tafsir ayat ini belum tersedia', null);
+    c.header('Cache-Control', 'public, max-age=86400');
+    return apiResponse(c, 200, true, 'Success', {
+      surah,
+      ayah,
+      tafsir: [{ source: 'kemenag', ...TAFSIR_SOURCES.kemenag, text: row.text }],
+    });
+  } catch (e) {
+    console.error('quran/tafsir failed', e);
+    return apiResponse(c, 502, false, 'Gagal memuat tafsir', null);
   }
 });
 

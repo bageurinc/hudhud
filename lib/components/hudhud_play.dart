@@ -108,6 +108,7 @@ class PlayButton extends StatefulWidget {
     this.gap = 12,
     this.trailing,
     this.borderColor,
+    this.maxLines = 1,
   });
 
   /// Tombol bulat (mis. tombol kembali) berisi [leading].
@@ -132,6 +133,7 @@ class PlayButton extends StatefulWidget {
         gap = 0,
         trailing = null,
         borderColor = null,
+        maxLines = 1,
         circle = true;
 
   final String label;
@@ -167,6 +169,9 @@ class PlayButton extends StatefulWidget {
 
   /// Bingkai 2px kustom (mis. tombol Keluar merah).
   final Color? borderColor;
+
+  /// Baris label maksimum (default 1, terpotong elipsis).
+  final int maxLines;
 
   @override
   State<PlayButton> createState() => _PlayButtonState();
@@ -219,7 +224,8 @@ class _PlayButtonState extends State<PlayButton> {
                     widget.uppercase
                         ? widget.label.toUpperCase()
                         : widget.label,
-                    maxLines: 1,
+                    maxLines: widget.maxLines,
+                    textAlign: TextAlign.center,
                     overflow: TextOverflow.ellipsis,
                     style: HudhudPlay.text(widget.labelSize,
                         weight: widget.labelWeight,

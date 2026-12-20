@@ -17,6 +17,8 @@ import 'package:masjid_app/pages/quran/new_quran/alquran_page.dart';
 import 'package:masjid_app/pages/quran/new_quran/quran_play_widgets.dart';
 import 'package:masjid_app/providers/quran_ayat_providers.dart';
 import 'package:masjid_app/providers/quran_ui_settings_provider.dart';
+import 'package:masjid_app/pages/quran/tafsir/tafsir_page.dart';
+import 'package:masjid_app/pages/quran/tersimpan/tersimpan_page.dart';
 import 'package:masjid_app/providers/tilawah_provider.dart';
 import 'package:masjid_app/storage/quran_storage.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
@@ -383,12 +385,17 @@ class _BacaSurahPageState extends ConsumerState<BacaSurahPage> {
                               ayat: a,
                               active: active,
                               playing: active && _playing,
-                              bookmarked:
-                                  tilawah.isBookmarked(d.id, a.ayat),
+                              bookmarked: tilawah.isBookmarked(d.id, a.ayat),
                               settings: settings,
                               onPlay: () => _togglePlay(a.ayat),
                               onBookmark: () => _toggleBookmark(a.ayat),
                               onShare: () => _shareAyat(d, a),
+                              onTafsir: () =>
+                                  context.push(tafsirRoute(d.id, a.ayat)),
+                              onLongPress: () {
+                                HapticFeedback.mediumImpact();
+                                showAyatSaveSheet(context, ref, d.id, a.ayat);
+                              },
                             );
                           },
                         ),
@@ -465,8 +472,7 @@ class _ReaderHeader extends StatelessWidget {
   final VoidCallback onBookmark;
   final VoidCallback onText;
 
-  Widget _btn(String label, Widget child, VoidCallback onTap,
-          {Color? bg}) =>
+  Widget _btn(String label, Widget child, VoidCallback onTap, {Color? bg}) =>
       Semantics(
         button: true,
         label: label,
@@ -489,7 +495,8 @@ class _ReaderHeader extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Row(children: [
-            _btn('Kembali',
+            _btn(
+                'Kembali',
                 const Icon(Icons.arrow_back_rounded, color: HudhudPlay.ink),
                 onBack),
             const SizedBox(width: 8),
@@ -506,8 +513,7 @@ class _ReaderHeader extends StatelessWidget {
                           height: 1,
                           letterSpacing: -0.2)),
                   const SizedBox(height: 4),
-                  Text(subtitle,
-                      style: quranLabel(12, HudhudPlay.inkMuted)),
+                  Text(subtitle, style: quranLabel(12, HudhudPlay.inkMuted)),
                 ],
               ),
             ),
@@ -660,9 +666,15 @@ class AyatCard extends StatelessWidget {
     required this.onPlay,
     required this.onBookmark,
     required this.onShare,
+    this.onTafsir,
+    this.onLongPress,
   });
 
   final AyatModel ayat;
+  final VoidCallback? onTafsir;
+
+  /// Tekan lama: simpan dengan label & catatan.
+  final VoidCallback? onLongPress;
   final bool active;
   final bool playing;
   final bool bookmarked;
@@ -697,6 +709,13 @@ class AyatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final arabicSize = settings.arabicFontSize + 4;
     final bodySize = settings.translationFontSize + .5;
+    return GestureDetector(
+      onLongPress: onLongPress,
+      child: _card(arabicSize, bodySize),
+    );
+  }
+
+  Widget _card(double arabicSize, double bodySize) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -735,8 +754,8 @@ class AyatCard extends StatelessWidget {
                       size: 14, color: BerandaColors.onPrimaryFixedVariant),
                   const SizedBox(width: 4),
                   Text('Sedang diputar',
-                      style: quranLabel(
-                          12, BerandaColors.onPrimaryFixedVariant)),
+                      style:
+                          quranLabel(12, BerandaColors.onPrimaryFixedVariant)),
                 ]),
               ),
           ]),
@@ -786,8 +805,13 @@ class AyatCard extends StatelessWidget {
                 onBookmark,
                 color: bookmarked ? BerandaColors.primary : null),
             const SizedBox(width: 4),
-            _iconBtn('Bagikan ayat ${ayat.ayat}', Icons.share_outlined,
-                onShare),
+            _iconBtn(
+                'Bagikan ayat ${ayat.ayat}', Icons.share_outlined, onShare),
+            if (onTafsir != null) ...[
+              const SizedBox(width: 4),
+              _iconBtn('Tafsir ayat ${ayat.ayat}', Icons.menu_book_outlined,
+                  onTafsir!),
+            ],
           ]),
         ],
       ),
@@ -839,8 +863,7 @@ class _BottomDock extends StatelessWidget {
             ),
             child: Icon(icon,
                 size: size,
-                color:
-                    active ? BerandaColors.primary : HudhudPlay.inkMuted),
+                color: active ? BerandaColors.primary : HudhudPlay.inkMuted),
           ),
         ),
       );
@@ -937,8 +960,8 @@ class _BottomDock extends StatelessWidget {
                     borderRadius: BorderRadius.circular(999),
                     border: Border.all(color: HudhudPlay.outline),
                   ),
-                  child: Text(speedLabel,
-                      style: quranLabel(12, HudhudPlay.ink)),
+                  child:
+                      Text(speedLabel, style: quranLabel(12, HudhudPlay.ink)),
                 ),
               ),
             ),

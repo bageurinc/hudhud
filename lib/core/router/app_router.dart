@@ -15,6 +15,9 @@ import 'package:masjid_app/pages/dzikir/dzikir_sesi_page.dart';
 import 'package:masjid_app/pages/doa/doa_harian_page.dart';
 import 'package:masjid_app/pages/tasbih/tasbih_page.dart';
 import 'package:masjid_app/pages/liga/lencana_page.dart';
+import 'package:masjid_app/pages/quran/mushaf/mushaf_page.dart';
+import 'package:masjid_app/pages/quran/tafsir/tafsir_page.dart';
+import 'package:masjid_app/pages/quran/tersimpan/tersimpan_page.dart';
 import 'package:masjid_app/pages/liga/tantangan_page.dart';
 import 'package:masjid_app/pages/pengaturan/pengaturan_adzan_page.dart';
 import 'package:masjid_app/pages/hadits/bab/hadits_bab_page.dart';
@@ -89,6 +92,10 @@ class AppRoutes {
   static const String doaKategori = '/doa/kategori';
   static const String lencana = '/liga/lencana';
   static const String tantangan = '/liga/tantangan';
+  // Pembaca mushaf teks per halaman: /quran/mushaf?hal=294
+  static const String quranMushaf = '/quran/mushaf';
+  static const String quranTafsir = '/quran/tafsir/:surah/:ayah';
+  static const String tersimpan = '/tersimpan';
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -306,6 +313,22 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.lencana,
         builder: (context, state) =>
             LencanaPage(initialId: state.uri.queryParameters['id']),
+      ),
+      GoRoute(
+        path: AppRoutes.quranMushaf,
+        builder: (context, state) => MushafPage(
+            initialPage: int.tryParse(state.uri.queryParameters['hal'] ?? '')),
+      ),
+      GoRoute(
+        path: AppRoutes.quranTafsir,
+        builder: (context, state) => TafsirPage(
+          surah: int.tryParse(state.pathParameters['surah'] ?? '') ?? 1,
+          ayat: int.tryParse(state.pathParameters['ayah'] ?? '') ?? 1,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.tersimpan,
+        builder: (context, state) => const TersimpanPage(),
       ),
       GoRoute(
         path: AppRoutes.tantangan,

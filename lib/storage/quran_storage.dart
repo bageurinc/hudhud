@@ -37,6 +37,8 @@ class QuranStorage {
     PreferencesService.setString('last_read_namaSurat', namaSurat);
     PreferencesService.setString('last_read_surat', surat.toString());
     PreferencesService.setString('last_read_ayat', ayat.toString());
+    PreferencesService.setInt(
+        'last_read_at', DateTime.now().millisecondsSinceEpoch);
     if (totalAyat != null) PreferencesService.setString('last_read_totalAyat', totalAyat.toString());
     if (index != null) PreferencesService.setString('last_read_index', index.toString());
   }
@@ -49,6 +51,7 @@ class QuranStorage {
       'ayat': int.tryParse(PreferencesService.getString('last_read_ayat') ?? ''),
       'totalAyat': int.tryParse(PreferencesService.getString('last_read_totalAyat') ?? ''),
       'index': int.tryParse(PreferencesService.getString('last_read_index') ?? ''),
+      'at': PreferencesService.getInt('last_read_at'),
     };
   }
 

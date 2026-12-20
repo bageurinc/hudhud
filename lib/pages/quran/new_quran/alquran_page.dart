@@ -5,9 +5,11 @@ import 'package:masjid_app/components/hudhud_play.dart';
 import 'package:masjid_app/core/quran/mushaf.dart';
 import 'package:masjid_app/core/router/app_router.dart';
 import 'package:masjid_app/core/storage/bookmark_storage.dart';
+import 'package:masjid_app/core/storage/preferences_service.dart';
 import 'package:masjid_app/core/storage/quran_reading_progress_storage.dart';
 import 'package:masjid_app/models/quran_models.dart';
 import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
+import 'package:masjid_app/pages/quran/mushaf/mushaf_page.dart';
 import 'package:masjid_app/pages/quran/new_quran/quran_play_widgets.dart';
 import 'package:masjid_app/pages/quran/new_quran/quran_verse_search_sheet.dart';
 import 'package:masjid_app/providers/daily_progress_provider.dart';
@@ -95,7 +97,7 @@ class _AlquranPageState extends ConsumerState<AlquranPage> {
             SliverToBoxAdapter(
               child: _Header(
                 onSearch: _searchVerses,
-                onBookmarks: () => setState(() => _tab = _QuranTab.bookmark),
+                onBookmarks: () => _open(AppRoutes.tersimpan),
               ),
             ),
             SliverPadding(
@@ -109,10 +111,10 @@ class _AlquranPageState extends ConsumerState<AlquranPage> {
                 _TargetCard(tilawah: tilawah),
                 const SizedBox(height: 16),
                 _LastReadCard(
-                  surahName: (_lastRead['namaSurat'] as String?)?.isNotEmpty ==
-                          true
-                      ? _lastRead['namaSurat'] as String
-                      : null,
+                  surahName:
+                      (_lastRead['namaSurat'] as String?)?.isNotEmpty == true
+                          ? _lastRead['namaSurat'] as String
+                          : null,
                   arabic: lastSurah?.asma,
                   ayat: _lastAyat,
                   surah: _lastSurah,
@@ -204,8 +206,7 @@ class _AlquranPageState extends ConsumerState<AlquranPage> {
                 return SurahTile(
                   number: s.id,
                   name: s.nama,
-                  subtitle:
-                      '${revelationLabel(s.tipe)} • ${s.jumlahAyat} ayat',
+                  subtitle: '${revelationLabel(s.tipe)} • ${s.jumlahAyat} ayat',
                   arabic: s.asma,
                   style: s.id == _lastSurah && !done
                       ? SurahTileStyle.current
@@ -237,15 +238,31 @@ class _AlquranPageState extends ConsumerState<AlquranPage> {
     const items = [
       ('Standar Indonesia', 'Mushaf Kemenag, 15 baris', AppRoutes.quranPage),
       ('Mushaf Madinah', 'Rasm Utsmani', AppRoutes.quranPageMadinah),
-      ('Mushaf Tajwid', 'Panduan warna kaidah tajwid', AppRoutes.quranPageTajwid),
+      (
+        'Mushaf Tajwid',
+        'Panduan warna kaidah tajwid',
+        AppRoutes.quranPageTajwid
+      ),
     ];
     const stores = ['indonesia_saved', 'madinah_saved', 'tajwid_saved'];
+    final lastPage = PreferencesService.getInt(kMushafLastPage);
     return _gap([
+      SurahTile(
+        number: 1,
+        name: 'Mushaf Hudhud',
+        subtitle: lastPage != null
+            ? 'Lanjut halaman $lastPage • geser, audio & tafsir'
+            : 'Teks Utsmani 604 halaman, audio & tafsir',
+        arabic: '',
+        style: SurahTileStyle.current,
+        trailingIcon: Icons.chevron_right_rounded,
+        onTap: () => _open(mushafRoute(lastPage)),
+      ),
       for (final (i, m) in items.indexed)
         Builder(builder: (_) {
           final saved = BookmarkStorage(stores[i]).getBookmark();
           return SurahTile(
-            number: i + 1,
+            number: i + 2,
             name: m.$1,
             subtitle: saved.index > 0
                 ? 'Lanjut halaman ${saved.index} • ${saved.namaSurat}'
@@ -253,9 +270,8 @@ class _AlquranPageState extends ConsumerState<AlquranPage> {
             arabic: '',
             style: SurahTileStyle.normal,
             trailingIcon: Icons.chevron_right_rounded,
-            onTap: () => _open(saved.index > 0
-                ? '${m.$3}?page=${saved.index}'
-                : m.$3),
+            onTap: () =>
+                _open(saved.index > 0 ? '${m.$3}?page=${saved.index}' : m.$3),
           );
         }),
     ]);
@@ -489,9 +505,7 @@ class _LastReadCard extends StatelessWidget {
                 border: Border.all(color: HudhudPlay.outline, width: 2),
               ),
               child: Text(
-                  (arabic ?? '').isNotEmpty
-                      ? arabic!
-                      : (has ? '' : 'الفاتحة'),
+                  (arabic ?? '').isNotEmpty ? arabic! : (has ? '' : 'الفاتحة'),
                   textDirection: TextDirection.rtl,
                   style: arabicStyle(30, height: 1.25)),
             ),
@@ -660,8 +674,7 @@ class _Achievements extends StatelessWidget {
                       color: got ? border : HudhudPlay.outline, width: 2),
                 ),
                 child: Icon(got ? icon : Icons.lock_outline_rounded,
-                    size: got ? 26 : 24,
-                    color: got ? fg : HudhudPlay.inkMuted),
+                    size: got ? 26 : 24, color: got ? fg : HudhudPlay.inkMuted),
               ),
               const SizedBox(height: 8),
               SizedBox(

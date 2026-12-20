@@ -1,0 +1,703 @@
+import 'dart:async';
+
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:masjid_app/components/hudhud_play.dart';
+import 'package:masjid_app/core/quran/mushaf.dart';
+import 'package:masjid_app/core/router/app_router.dart';
+import 'package:masjid_app/core/storage/preferences_service.dart';
+import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
+import 'package:masjid_app/pages/liga/liga_widgets.dart';
+import 'package:masjid_app/pages/quran/baca/baca_surah_page.dart';
+import 'package:masjid_app/pages/quran/new_quran/alquran_page.dart';
+import 'package:masjid_app/pages/quran/new_quran/quran_play_widgets.dart';
+import 'package:masjid_app/pages/quran/tafsir/tafsir_page.dart';
+import 'package:masjid_app/providers/tilawah_provider.dart';
+
+/// Halaman terakhir yang dibuka di pembaca mushaf.
+const kMushafLastPage = 'hh_mushaf_last_page';
+
+String mushafRoute([int? page]) =>
+    page == null ? AppRoutes.quranMushaf : '${AppRoutes.quranMushaf}?hal=$page';
+
+const _frame = BerandaColors.surfaceLow;
+const _frameLine = BerandaColors.tertiaryFixedDim;
+const _ink = Color(0xFF2B1A14);
+
+/// "12" -> "١٢".
+/// Buang tanda waqaf kecil (U+08D0–U+08FF) yang tidak ada di font Amiri
+/// sehingga tidak muncul sebagai kotak kosong.
+String cleanArabic(String s) =>
+    s.replaceAll(RegExp(r'[\u08D0-\u08FF]'), '').trim();
+
+String arabicDigits(int n) => n
+    .toString()
+    .split('')
+    .map((c) => String.fromCharCode(0x0660 + int.parse(c)))
+    .join();
+
+/// Pembaca mushaf per halaman (Stitch "Hudhud - Mushaf"): teks Utsmani
+/// 604 halaman, geser untuk pindah halaman, pilih ayat untuk tafsir/audio.
+class MushafPage extends ConsumerStatefulWidget {
+  const MushafPage({super.key, this.initialPage});
+
+  final int? initialPage;
+
+  @override
+  ConsumerState<MushafPage> createState() => _MushafPageState();
+}
+
+class _MushafPageState extends ConsumerState<MushafPage> {
+  late int _page =
+      (widget.initialPage ?? PreferencesService.getInt(kMushafLastPage) ?? 1)
+          .clamp(1, Mushaf.totalPages)
+          .toInt();
+  late final PageController _pager = PageController(initialPage: _page - 1);
+
+  /// Ayat terpilih (`surah`, `ayat`) — disorot dan dipakai tombol Tafsir.
+  (int, int)? _selected;
+  double? _dragPage;
+
+  AudioPlayer? _player;
+  StreamSubscription<PlayerState>? _playerSub;
+  bool _playing = false;
+  List<(int, int)> _queue = const [];
+
+  @override
+  void dispose() {
+    _pager.dispose();
+    _playerSub?.cancel();
+    _player?.dispose();
+    super.dispose();
+  }
+
+  (int, int) get _target {
+    final sel = _selected;
+    if (sel != null && Mushaf.pageOf(sel.$1, sel.$2) == _page) return sel;
+    final first = Mushaf.segments(_page).first;
+    return (first.surah, first.from);
+  }
+
+  void _onPageChanged(int index) {
+    final next = index + 1;
+    final prev = _page;
+    // Halaman yang ditinggalkan maju dihitung sudah dibaca.
+    if (next == prev + 1) {
+      ref.read(tilawahProvider.notifier).markPage(prev);
+    }
+    PreferencesService.setInt(kMushafLastPage, next);
+    _stop();
+    setState(() {
+      _page = next;
+      _selected = null;
+    });
+  }
+
+  void _jump(int page) {
+    _pager.jumpToPage(page - 1);
+  }
+
+  void _select(int surah, int ayat) {
+    HapticFeedback.selectionClick();
+    setState(() => _selected = (surah, ayat));
+  }
+
+  // ------------------------------------------------------------- audio
+
+  void _stop() {
+    _player?.stop();
+    _queue = const [];
+    if (_playing) setState(() => _playing = false);
+  }
+
+  Future<void> _togglePlay() async {
+    if (_playing) {
+      _stop();
+      return;
+    }
+    final t = _target;
+    _queue = [
+      for (final s in Mushaf.segments(_page))
+        for (var a = s.from; a <= s.to; a++)
+          if (s.surah > t.$1 || (s.surah == t.$1 && a >= t.$2)) (s.surah, a),
+    ];
+    await _playNext();
+  }
+
+  Future<void> _playNext() async {
+    if (_queue.isEmpty) {
+      if (mounted) setState(() => _playing = false);
+      return;
+    }
+    final (surah, ayat) = _queue.first;
+    _queue = _queue.sublist(1);
+    final d = ref.read(surahReadingProvider(surah)).valueOrNull;
+    final url = (d != null && ayat <= d.verses.length)
+        ? d.verses[ayat - 1].audioUrl
+        : '';
+    if (url.isEmpty) return _playNext();
+    setState(() {
+      _playing = true;
+      _selected = (surah, ayat);
+    });
+    try {
+      final p = _player ??= AudioPlayer();
+      _playerSub ??= p.playerStateStream.listen((s) {
+        if (s.processingState == ProcessingState.completed && _playing) {
+          _playNext();
+        }
+      });
+      await p.setUrl(url);
+      await p.play();
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _playing = false);
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Audio belum bisa diputar. Periksa koneksi.')));
+    }
+  }
+
+  // ---------------------------------------------------------------- UI
+
+  @override
+  Widget build(BuildContext context) {
+    final tilawah = ref.watch(tilawahProvider);
+    final target = _target;
+    final head = ref.watch(surahReadingProvider(target.$1)).valueOrNull;
+    final title =
+        '${head?.name ?? 'Surah ${target.$1}'} • Juz ${Mushaf.juzOf(target.$1, target.$2)}';
+    final bookmarked = tilawah.isBookmarked(target.$1, target.$2);
+
+    return Scaffold(
+      backgroundColor: HudhudPlay.background,
+      body: SafeArea(
+        child: Stack(
+          children: [
+            Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                  child: Row(
+                    children: [
+                      LigaBackButton(onPressed: () => context.pop()),
+                      Expanded(
+                        child: Column(
+                          children: [
+                            Text(title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.center,
+                                style: HudhudPlay.text(18,
+                                    weight: FontWeight.w800, height: 24 / 18)),
+                            const SizedBox(height: 2),
+                            LigaPill(
+                              text: 'Hal. $_page',
+                              bg: BerandaColors.surfaceHigh,
+                              fg: HudhudPlay.inkMuted,
+                            ),
+                          ],
+                        ),
+                      ),
+                      _RoundIcon(
+                        icon: Icons.chrome_reader_mode_outlined,
+                        label: 'Baca per ayat',
+                        onTap: () => context
+                            .push(bacaSurahRoute(target.$1, ayat: target.$2)),
+                      ),
+                      const SizedBox(width: 8),
+                      _RoundIcon(
+                        icon: bookmarked
+                            ? Icons.bookmark_rounded
+                            : Icons.bookmark_border_rounded,
+                        label: bookmarked ? 'Hapus tanda ayat' : 'Tandai ayat',
+                        color: BerandaColors.primary,
+                        onTap: () {
+                          final added = ref
+                              .read(tilawahProvider.notifier)
+                              .toggleBookmark(target.$1, target.$2);
+                          ScaffoldMessenger.of(context)
+                            ..hideCurrentSnackBar()
+                            ..showSnackBar(SnackBar(
+                                content: Text(added
+                                    ? 'Ayat ${target.$2} disimpan.'
+                                    : 'Ayat ${target.$2} dihapus dari tersimpan.')));
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(999),
+                            border:
+                                Border.all(color: HudhudPlay.outline, width: 2),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.chevron_left,
+                                  size: 18, color: HudhudPlay.inkMuted),
+                              Expanded(
+                                child: Text('Geser untuk halaman berikutnya',
+                                    textAlign: TextAlign.center,
+                                    style: ligaLabel(12, HudhudPlay.inkMuted)),
+                              ),
+                              const Icon(Icons.chevron_right,
+                                  size: 18, color: HudhudPlay.inkMuted),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      LigaPill(
+                        text: '${tilawah.pagesReadToday}/${tilawah.target} '
+                            'halaman • +$kTilawahTargetXp XP',
+                        bg: BerandaColors.tertiaryFixed,
+                        fg: BerandaColors.onTertiaryFixed,
+                        border: BerandaColors.tertiaryFixedDim,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 6),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Expanded(
+                  child: PageView.builder(
+                    controller: _pager,
+                    reverse: true,
+                    itemCount: Mushaf.totalPages,
+                    onPageChanged: _onPageChanged,
+                    itemBuilder: (_, i) => _MushafSheet(
+                      page: i + 1,
+                      selected: _selected,
+                      onSelect: _select,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            Positioned(
+              left: 20,
+              right: 20,
+              bottom: 16,
+              child: _Controls(
+                page: (_dragPage ?? _page.toDouble()).round(),
+                slider: _dragPage ?? _page.toDouble(),
+                playing: _playing,
+                onSlide: (v) => setState(() => _dragPage = v),
+                onSlideEnd: (v) {
+                  setState(() => _dragPage = null);
+                  _jump(v.round());
+                },
+                onPlay: _togglePlay,
+                onTafsir: () => context.push(tafsirRoute(target.$1, target.$2)),
+                onMode: (route) => context.push(route),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Satu halaman mushaf dalam bingkai.
+class _MushafSheet extends ConsumerStatefulWidget {
+  const _MushafSheet(
+      {required this.page, required this.selected, required this.onSelect});
+
+  final int page;
+  final (int, int)? selected;
+  final void Function(int surah, int ayat) onSelect;
+
+  @override
+  ConsumerState<_MushafSheet> createState() => _MushafSheetState();
+}
+
+class _MushafSheetState extends ConsumerState<_MushafSheet> {
+  final _recognizers = <TapGestureRecognizer>[];
+
+  void _clearRecognizers() {
+    for (final r in _recognizers) {
+      r.dispose();
+    }
+    _recognizers.clear();
+  }
+
+  @override
+  void dispose() {
+    _clearRecognizers();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    _clearRecognizers();
+    final segments = Mushaf.segments(widget.page);
+    final readings = [
+      for (final s in segments) ref.watch(surahReadingProvider(s.surah)),
+    ];
+    final failed = readings.any((r) => r.hasError);
+    final ready = readings.every((r) => r.valueOrNull != null);
+
+    final children = <Widget>[];
+    if (failed && !ready) {
+      children.add(Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          children: [
+            const Icon(Icons.cloud_off_outlined,
+                size: 36, color: HudhudPlay.inkMuted),
+            const SizedBox(height: 8),
+            Text('Halaman belum bisa dimuat. Periksa koneksi.',
+                textAlign: TextAlign.center,
+                style: HudhudPlay.text(14, color: HudhudPlay.inkMuted)),
+            const SizedBox(height: 12),
+            PlayButton(
+              label: 'Coba lagi',
+              variant: PlayButtonVariant.secondary,
+              onPressed: () {
+                for (final s in segments) {
+                  ref.invalidate(surahReadingProvider(s.surah));
+                }
+              },
+            ),
+          ],
+        ),
+      ));
+    } else if (!ready) {
+      children.add(const Padding(
+        padding: EdgeInsets.all(48),
+        child:
+            Center(child: CircularProgressIndicator(color: HudhudPlay.primary)),
+      ));
+    } else {
+      for (final (i, seg) in segments.indexed) {
+        final d = readings[i].value!;
+        if (seg.from == 1) {
+          children.add(_SurahBanner(
+            number: seg.surah,
+            arabic: d.arabic,
+            tipe: revelationLabel(d.tipe),
+            total: d.verses.length,
+          ));
+          if (seg.surah != 1 && seg.surah != 9) {
+            children.add(Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text('بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ',
+                  textAlign: TextAlign.center,
+                  textDirection: TextDirection.rtl,
+                  style: arabicStyle(24,
+                      height: 1.9, weight: FontWeight.w400, color: _ink)),
+            ));
+          }
+        }
+        final spans = <InlineSpan>[];
+        for (var a = seg.from; a <= seg.to && a <= d.verses.length; a++) {
+          final v = d.verses[a - 1];
+          final on = widget.selected == (seg.surah, a);
+          final r = TapGestureRecognizer()
+            ..onTap = () => widget.onSelect(seg.surah, a);
+          _recognizers.add(r);
+          final bg = on ? BerandaColors.tertiaryFixed : null;
+          spans.add(TextSpan(
+            text: '${cleanArabic(v.arab)} ',
+            recognizer: r,
+            style: TextStyle(backgroundColor: bg),
+          ));
+          spans.add(TextSpan(
+            text: '\u06DD${arabicDigits(a)} ',
+            recognizer: r,
+            style: TextStyle(
+              color: BerandaColors.tertiary,
+              backgroundColor: bg,
+              fontSize: 19,
+            ),
+          ));
+        }
+        children.add(Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Text.rich(
+            TextSpan(children: spans),
+            textDirection: TextDirection.rtl,
+            textAlign: TextAlign.justify,
+            style: arabicStyle(22,
+                height: 2.0, weight: FontWeight.w400, color: _ink),
+          ),
+        ));
+      }
+    }
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 200),
+      children: [
+        Container(
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            color: _frame,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: HudhudPlay.outline, width: 2),
+          ),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: _frameLine, width: 2),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ...children,
+                const SizedBox(height: 16),
+                Center(
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 18, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: BerandaColors.tertiaryFixed.withValues(alpha: 0.5),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                          color: BerandaColors.tertiaryFixedDim, width: 2),
+                    ),
+                    child: Text('${widget.page}',
+                        style: ligaLabel(14, HudhudPlay.ink)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SurahBanner extends StatelessWidget {
+  const _SurahBanner({
+    required this.number,
+    required this.arabic,
+    required this.tipe,
+    required this.total,
+  });
+
+  final int number;
+  final String arabic;
+  final String tipe;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        margin: const EdgeInsets.only(top: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: BerandaColors.tertiaryFixed.withValues(alpha: 0.45),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: BerandaColors.tertiaryFixedDim, width: 2),
+        ),
+        child: Row(
+          children: [
+            Text('$number • $tipe',
+                style: ligaLabel(12, const Color(0xFF5D4200))),
+            Expanded(
+              child: Text('سُورَةُ $arabic',
+                  textAlign: TextAlign.center,
+                  textDirection: TextDirection.rtl,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: arabicStyle(24,
+                      height: 1.5, weight: FontWeight.w700, color: _ink)),
+            ),
+            Text('$total Ayat', style: ligaLabel(12, const Color(0xFF5D4200))),
+          ],
+        ),
+      );
+}
+
+class _Controls extends StatelessWidget {
+  const _Controls({
+    required this.page,
+    required this.slider,
+    required this.playing,
+    required this.onSlide,
+    required this.onSlideEnd,
+    required this.onPlay,
+    required this.onTafsir,
+    required this.onMode,
+  });
+
+  final int page;
+  final double slider;
+  final bool playing;
+  final ValueChanged<double> onSlide;
+  final ValueChanged<double> onSlideEnd;
+  final VoidCallback onPlay;
+  final VoidCallback onTafsir;
+  final ValueChanged<String> onMode;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget mode(String label, String? route) {
+      final selected = route == null;
+      return Expanded(
+        child: GestureDetector(
+          onTap: selected ? null : () => onMode(route),
+          child: Container(
+            padding: EdgeInsets.only(bottom: selected ? 3 : 0),
+            decoration: BoxDecoration(
+              color: selected ? const Color(0xFF6E2A15) : Colors.transparent,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Container(
+              height: selected ? 33 : 36,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: selected ? BerandaColors.primary : Colors.white,
+                borderRadius: BorderRadius.circular(999),
+                border: selected
+                    ? null
+                    : Border.all(color: HudhudPlay.outline, width: 2),
+              ),
+              child: Text(label,
+                  style: ligaLabel(14, selected ? Colors.white : HudhudPlay.ink,
+                      weight: FontWeight.w700)),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(10, 10, 10, 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: HudhudPlay.outline, width: 2),
+        boxShadow: const [
+          BoxShadow(
+              color: Color(0x1F201A18), blurRadius: 16, offset: Offset(0, 4)),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              mode('Madinah', null),
+              const SizedBox(width: 6),
+              mode('Indonesia', AppRoutes.quranPage),
+              const SizedBox(width: 6),
+              mode('Tajwid', AppRoutes.quranPageTajwid),
+            ],
+          ),
+          Row(
+            children: [
+              Expanded(
+                child: SliderTheme(
+                  data: SliderTheme.of(context).copyWith(
+                    trackHeight: 8,
+                    activeTrackColor: BerandaColors.surfaceHigh,
+                    inactiveTrackColor: BerandaColors.surfaceHigh,
+                    thumbColor: BerandaColors.primary,
+                    overlayColor: BerandaColors.primary.withValues(alpha: 0.12),
+                    thumbShape:
+                        const RoundSliderThumbShape(enabledThumbRadius: 10),
+                  ),
+                  child: Slider(
+                    min: 1,
+                    max: Mushaf.totalPages.toDouble(),
+                    value: slider.clamp(1, Mushaf.totalPages.toDouble()),
+                    onChanged: onSlide,
+                    onChangeEnd: onSlideEnd,
+                    semanticFormatterCallback: (v) => 'Halaman ${v.round()}',
+                  ),
+                ),
+              ),
+              Text('$page / ${Mushaf.totalPages}',
+                  style: ligaLabel(14, HudhudPlay.inkMuted)),
+              const SizedBox(width: 4),
+            ],
+          ),
+          Row(
+            children: [
+              Expanded(
+                child: PlayButton(
+                  label: playing ? 'Jeda Audio' : 'Putar Audio',
+                  uppercase: false,
+                  height: 48,
+                  padding: 12,
+                  fillColor: BerandaColors.primary,
+                  edgeColor: const Color(0xFF6E2A15),
+                  leading: Icon(
+                      playing ? Icons.pause_rounded : Icons.play_arrow_outlined,
+                      color: Colors.white),
+                  onPressed: onPlay,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: PlayButton(
+                  label: 'Tafsir',
+                  uppercase: false,
+                  height: 48,
+                  padding: 12,
+                  variant: PlayButtonVariant.secondary,
+                  leading: const Icon(Icons.menu_book_outlined,
+                      color: HudhudPlay.ink),
+                  onPressed: onTafsir,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RoundIcon extends StatelessWidget {
+  const _RoundIcon(
+      {required this.icon, required this.label, this.onTap, this.color});
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: label,
+        excludeSemantics: true,
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            width: 44,
+            height: 44,
+            padding: const EdgeInsets.only(bottom: 3),
+            decoration: const BoxDecoration(
+                color: HudhudPlay.outline, shape: BoxShape.circle),
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+                border: Border.all(color: HudhudPlay.outline, width: 2),
+              ),
+              child: Icon(icon, size: 20, color: color ?? HudhudPlay.ink),
+            ),
+          ),
+        ),
+      );
+}

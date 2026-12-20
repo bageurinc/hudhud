@@ -135,3 +135,10 @@ terakhirnya: 7 teratas (XP > 0) naik, 5 terbawah turun bila grup berisi minimal 
 Tier: Perunggu, Perak, Emas, Safir, Berlian. Akun `@hudhud.invalid` (smoke test) tidak tampil di papan orang lain.
 
 Uji lokal: `echo 'JWT_SECRET=dev' > .dev.vars && npx wrangler d1 migrations apply masjid-db --local && npm run dev`.
+
+## Tafsir ayat
+
+Migrasi `0006_tafsir.sql` menambah tabel `tafsir(surah, ayah, source, text)`. `GET /api/v1/quran/tafsir/:surah/:ayah`
+mengembalikan `{ surah, ayah, tafsir: [{ source, name, kind, publisher, text }] }`. Saat satu surah pertama kali
+diminta, Worker mengisi tabel dari Tafsir Kemenag (Tahlili) di `rioastamal/quran-json` (commit dipatok di
+`src/helpers/tafsir.ts`), lalu permintaan berikutnya dibaca dari D1. 422 untuk nomor tidak valid, 404 bila ayat tidak ada.

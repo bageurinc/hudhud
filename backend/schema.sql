@@ -85,6 +85,14 @@ CREATE TABLE IF NOT EXISTS ayat (
 );
 CREATE INDEX IF NOT EXISTS idx_ayat_surah ON ayat(surah_id, nomor_ayat);
 
+CREATE TABLE IF NOT EXISTS tafsir (
+    surah INTEGER NOT NULL,
+    ayah INTEGER NOT NULL,
+    source TEXT NOT NULL DEFAULT 'kemenag',
+    text TEXT NOT NULL,
+    PRIMARY KEY (surah, ayah, source)
+);
+
 -- 4. Doa & Dzikir
 CREATE TABLE IF NOT EXISTS doa_kategori (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

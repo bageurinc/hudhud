@@ -54,6 +54,7 @@ check "/"                       '"status":"online"'
 check "/api/v1/quran/surah"     ''
 check "/api/v1/doa/category"    ''
 check "/api/v1/waktusolat"      ''
+check "/api/v1/quran/tafsir/1/1"  '"source":"kemenag"'
 
 # Auth email: akun uji tetap (dibuat sekali, 409 di run berikutnya), lalu login.
 SMOKE_EMAIL="${SMOKE_EMAIL:-smoke-test@hudhud.invalid}"
