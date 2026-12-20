@@ -7,6 +7,7 @@ import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
 import 'package:masjid_app/pages/quran/new_quran/quran_play_widgets.dart';
 import 'package:masjid_app/providers/daily_progress_provider.dart';
 import 'package:masjid_app/providers/tilawah_provider.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 /// Argumen layar Tilawah Selesai.
 class TilawahSelesaiArgs {
@@ -24,7 +25,8 @@ class TilawahSelesaiPage extends ConsumerWidget {
   /// Untuk tes/screenshot; bawaan `DateTime.now()`.
   final DateTime? today;
 
-  static const _dayNames = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+  static List<String> get _dayNames =>
+      [for (var d = 1; d <= 7; d++) weekdayShort(d)];
 
   void _close(BuildContext context) =>
       context.canPop() ? context.pop() : context.go('/');
@@ -56,8 +58,8 @@ class TilawahSelesaiPage extends ConsumerWidget {
                     color: const Color(0xFFFFE8C6),
                     shape: BoxShape.circle,
                     border: Border.all(
-                        color: BerandaColors.primaryFixedDim
-                            .withValues(alpha: .6),
+                        color:
+                            BerandaColors.primaryFixedDim.withValues(alpha: .6),
                         width: 2),
                   ),
                   child: Image.asset('assets/img/hudhud/mascot_onboarding.png',
@@ -65,14 +67,16 @@ class TilawahSelesaiPage extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 24),
-              Text('Masya Allah! Target tilawah tercapai',
+              Text(i18n('quran.masya_allah_target_tilawah_tercapai'),
                   textAlign: TextAlign.center,
                   style: HudhudPlay.text(32,
                       weight: FontWeight.w800,
                       height: 38 / 32,
                       letterSpacing: -0.64)),
               const SizedBox(height: 8),
-              Text('Kamu membaca ${args.pages} halaman hari ini',
+              Text(
+                  i18n('quran.kamu_membaca_halaman_hari_ini',
+                      args: {'pages': '${args.pages}'}),
                   textAlign: TextAlign.center,
                   style: HudhudPlay.text(16,
                       color: HudhudPlay.inkMuted, height: 24 / 16)),
@@ -85,19 +89,24 @@ class TilawahSelesaiPage extends ConsumerWidget {
                         icon: Icons.diamond_outlined,
                         bg: BerandaColors.tertiaryFixed,
                         fg: BerandaColors.tertiary,
-                        text: '+$kTilawahTargetXp XP'),
+                        text: i18n('quran.xp',
+                            args: {'kTilawahTargetXp': '$kTilawahTargetXp'})),
                     const SizedBox(width: 8),
                     _StatCard(
                         icon: Icons.local_fire_department_outlined,
                         bg: BerandaColors.errorContainer,
                         fg: BerandaColors.primary,
-                        text: 'Streak ${progress.streak} hari'),
+                        text: i18n('quran.streak_hari',
+                            args: {'streak': '${progress.streak}'})),
                     const SizedBox(width: 8),
                     _StatCard(
                         icon: Icons.auto_stories_outlined,
                         bg: BerandaColors.secondaryContainer,
                         fg: BerandaColors.secondary,
-                        text: 'Khatam ke-${tilawah.khatamRound} $khatam%'),
+                        text: i18n('quran.khatam_ke', args: {
+                          'khatamRound': '${tilawah.khatamRound}',
+                          'khatam': '$khatam'
+                        })),
                   ],
                 ),
               ),
@@ -152,10 +161,12 @@ class TilawahSelesaiPage extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Pencapaian baru!',
+                          Text(i18n('quran.pencapaian_baru'),
                               style: quranLabel(12, BerandaColors.tertiary)),
                           const SizedBox(height: 2),
-                          Text("Lencana '${badge.label}'",
+                          Text(
+                              i18n('quran.lencana',
+                                  args: {'label': '${badge.label}'}),
                               style: HudhudPlay.text(18,
                                   weight: FontWeight.w700, height: 24 / 18)),
                         ],
@@ -179,13 +190,11 @@ class TilawahSelesaiPage extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                              '"Sebaik-baik kalian adalah yang belajar '
-                              "Al-Qur'an dan mengajarkannya.\"",
+                          Text(i18n('quran.sebaik_baik_kalian_adalah_yang'),
                               style: HudhudPlay.text(15, height: 20 / 15)
                                   .copyWith(fontStyle: FontStyle.italic)),
                           const SizedBox(height: 4),
-                          Text('(HR. Bukhari)',
+                          Text(i18n('quran.hr_bukhari'),
                               style: quranLabel(12, HudhudPlay.inkMuted)),
                         ],
                       ),
@@ -195,7 +204,7 @@ class TilawahSelesaiPage extends ConsumerWidget {
               ),
               const SizedBox(height: 24),
               PlayButton(
-                label: 'Lanjutkan',
+                label: i18n('quran.lanjutkan'),
                 height: 56,
                 fillColor: BerandaColors.secondary,
                 edgeColor: BerandaColors.onSecondaryFixedVariant,
@@ -203,7 +212,7 @@ class TilawahSelesaiPage extends ConsumerWidget {
               ),
               const SizedBox(height: 12),
               PlayButton(
-                label: 'Bagikan pencapaian',
+                label: i18n('quran.bagikan_pencapaian'),
                 variant: PlayButtonVariant.secondary,
                 uppercase: false,
                 height: 52,
@@ -211,10 +220,12 @@ class TilawahSelesaiPage extends ConsumerWidget {
                 leading: const Icon(Icons.share_outlined,
                     color: HudhudPlay.ink, size: 22),
                 onPressed: () => WorshipShareHelper.share(
-                  text: 'Alhamdulillah, target tilawah hari ini tercapai: '
-                      '${args.pages} halaman, streak ${progress.streak} hari. '
-                      'Yuk tilawah bareng di Hudhud!',
-                  subject: 'Target tilawah tercapai',
+                  text: i18n('quran.alhamdulillah_target_tilawah_hari_ini',
+                      args: {
+                        'pages': '${args.pages}',
+                        'streak': '${progress.streak}'
+                      }),
+                  subject: i18n('quran.target_tilawah_tercapai'),
                 ),
               ),
             ],
@@ -353,8 +364,10 @@ class _Confetti extends StatelessWidget {
           return Stack(children: [
             piece(.06, 16, 12, 12, BerandaColors.primaryContainer, angle: .2),
             piece(.2, 40, 10, 10, BerandaColors.tertiaryFixedDim, round: true),
-            piece(.1, 96, 8, 16, BerandaColors.secondary, angle: .3, round: true),
-            piece(.5, 24, 8, 14, BerandaColors.secondary, angle: .8, round: true),
+            piece(.1, 96, 8, 16, BerandaColors.secondary,
+                angle: .3, round: true),
+            piece(.5, 24, 8, 14, BerandaColors.secondary,
+                angle: .8, round: true),
             piece(.8, 56, 12, 12, BerandaColors.tertiaryFixedDim, angle: .8),
             piece(.9, 20, 10, 10, BerandaColors.primaryContainer, round: true),
             piece(.88, 112, 12, 8, BerandaColors.primaryContainer,

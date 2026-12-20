@@ -17,6 +17,7 @@ import 'package:masjid_app/pages/quran/halaman_tajwid/model/tajwid_ayah_data.dar
 import 'package:masjid_app/providers/quran_page_providers.dart';
 import 'package:masjid_app/providers/quran_provider.dart';
 import 'package:masjid_app/core/storage/bookmark_storage.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 class HalamanQuranTajwidPage extends ConsumerStatefulWidget {
   const HalamanQuranTajwidPage({super.key});
@@ -33,7 +34,7 @@ class _HalamanQuranTajwidPageState
 
   final BookmarkStorage _bookmarkStorage = BookmarkStorage('tajwid_saved');
 
-  var surahSaatIni = 'Quran Tajwid';
+  var surahSaatIni = i18n('quran.quran_tajwid');
   var halSaatIni = '1';
   var bookmarked = false;
   int toSurat = 0;
@@ -328,7 +329,10 @@ class _HalamanQuranTajwidPageState
                                 const SizedBox(width: 5),
                                 Flexible(
                                   child: Text(
-                                    'QS. $surahTitle : ${ayah.ayahNumber}',
+                                    i18n('quran.qs_2', args: {
+                                      'surahTitle': '$surahTitle',
+                                      'ayahNumber': '${ayah.ayahNumber}'
+                                    }),
                                     overflow: TextOverflow.ellipsis,
                                     maxLines: 1,
                                     style: const TextStyle(
@@ -351,7 +355,8 @@ class _HalamanQuranTajwidPageState
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Text(
-                            'Hal. $halSaatIni',
+                            i18n('quran.hal_3',
+                                args: {'halSaatIni': '$halSaatIni'}),
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w600,
@@ -415,8 +420,8 @@ class _HalamanQuranTajwidPageState
                             textArab.isNotEmpty
                                 ? textArab
                                 : (surahAsync.hasError
-                                    ? 'Gagal memuat teks ayat'
-                                    : 'Teks ayat tidak tersedia'),
+                                    ? i18n('quran.gagal_memuat_teks_ayat')
+                                    : i18n('quran.teks_ayat_tidak_tersedia')),
                             textAlign: TextAlign.right,
                             textDirection: TextDirection.rtl,
                             maxLines: isLandscape ? 6 : 4,
@@ -468,15 +473,16 @@ class _HalamanQuranTajwidPageState
                         Clipboard.setData(ClipboardData(text: textToCopy));
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text(
-                                'Ayat ${ayah.ayahNumber} disalin ke clipboard'),
+                            content: Text(i18n(
+                                'quran.ayat_disalin_ke_clipboard',
+                                args: {'ayahNumber': '${ayah.ayahNumber}'})),
                             duration: const Duration(seconds: 2),
                           ),
                         );
                       },
                       icon: const Icon(Icons.copy_rounded, size: 15),
-                      label: const Text(
-                        'Salin',
+                      label: Text(
+                        i18n('quran.salin'),
                         style: TextStyle(
                             fontSize: 11, fontWeight: FontWeight.w600),
                       ),
@@ -498,8 +504,8 @@ class _HalamanQuranTajwidPageState
                         _bookmarkAyah(ayah, surahTitle: surahTitle);
                       },
                       icon: const Icon(Icons.bookmark_add_rounded, size: 15),
-                      label: const Text(
-                        'Tandai',
+                      label: Text(
+                        i18n('quran.tandai'),
                         style: TextStyle(
                             fontSize: 11, fontWeight: FontWeight.bold),
                       ),
@@ -553,8 +559,10 @@ class _HalamanQuranTajwidPageState
     setState(() => bookmarked = true);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-            'Tandai terakhir baca: QS. $finalSurahName ayat ${ayah.ayahNumber}'),
+        content: Text(i18n('quran.tandai_terakhir_baca_qs_ayat', args: {
+          'finalSurahName': '$finalSurahName',
+          'ayahNumber': '${ayah.ayahNumber}'
+        })),
         duration: const Duration(seconds: 2),
       ),
     );
@@ -576,7 +584,7 @@ class _HalamanQuranTajwidPageState
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     ButtonElevated(
-                      title: 'Tandai Halaman ini',
+                      title: i18n('quran.tandai_halaman_ini'),
                       width: MediaQuery.of(bc).size.width,
                       bgcolor: Theme.of(bc).primaryColor,
                       height: 45,
@@ -631,7 +639,7 @@ class _HalamanQuranTajwidPageState
                 ? AppBar(
                     iconTheme: IconThemeData(color: t.charcoal),
                     leading: IconButton(
-                      tooltip: 'Kembali',
+                      tooltip: i18n('quran.kembali'),
                       icon: const Icon(Icons.arrow_back_rounded),
                       onPressed: () {
                         SystemChrome.setEnabledSystemUIMode(
@@ -673,7 +681,8 @@ class _HalamanQuranTajwidPageState
                                       ),
                                     ),
                                     Text(
-                                      "Halaman $halSaatIni",
+                                      i18n('quran.halaman_2',
+                                          args: {'halSaatIni': '$halSaatIni'}),
                                       style: TextStyle(
                                         fontSize: 11,
                                         letterSpacing: 0.5,
@@ -702,14 +711,16 @@ class _HalamanQuranTajwidPageState
                               : Icons.bookmark_border_rounded,
                           color: t.charcoal,
                         ),
-                        tooltip: 'Tandai Halaman',
+                        tooltip: i18n('quran.tandai_halaman'),
                         onPressed: () {
                           _toggleBookmark();
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(bookmarked
-                                  ? 'Halaman $halSaatIni ditandai'
-                                  : 'Tanda halaman $halSaatIni dihapus'),
+                                  ? i18n('quran.halaman_ditandai',
+                                      args: {'halSaatIni': '$halSaatIni'})
+                                  : i18n('quran.tanda_halaman_dihapus',
+                                      args: {'halSaatIni': '$halSaatIni'})),
                               duration: const Duration(seconds: 1),
                             ),
                           );
@@ -758,7 +769,7 @@ class _HalamanQuranTajwidPageState
                           IconButton(
                             icon: Icon(Icons.arrow_back_ios_rounded,
                                 color: t.charcoal, size: 18),
-                            tooltip: "Halaman Sebelumnya",
+                            tooltip: i18n('quran.halaman_sebelumnya'),
                             onPressed: () {
                               final current = int.tryParse(halSaatIni) ?? 1;
                               if (current > 1) {
@@ -794,7 +805,8 @@ class _HalamanQuranTajwidPageState
                                   ),
                                 ),
                                 Text(
-                                  "Halaman $halSaatIni dari 604",
+                                  i18n('quran.halaman_dari_604',
+                                      args: {'halSaatIni': '$halSaatIni'}),
                                   style: TextStyle(
                                     color: t.charcoal,
                                     fontSize: 11,
@@ -807,7 +819,7 @@ class _HalamanQuranTajwidPageState
                           IconButton(
                             icon: Icon(Icons.arrow_forward_ios_rounded,
                                 color: t.charcoal, size: 18),
-                            tooltip: "Halaman Berikutnya",
+                            tooltip: i18n('quran.halaman_berikutnya'),
                             onPressed: () {
                               final current = int.tryParse(halSaatIni) ?? 1;
                               if (current < 604) {

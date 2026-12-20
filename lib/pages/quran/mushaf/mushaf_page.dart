@@ -19,6 +19,7 @@ import 'package:masjid_app/pages/quran/new_quran/quran_play_widgets.dart';
 import 'package:masjid_app/pages/quran/tafsir/tafsir_page.dart';
 import 'package:masjid_app/providers/quran_page_providers.dart';
 import 'package:masjid_app/providers/tilawah_provider.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 /// Halaman terakhir yang dibuka di pembaca mushaf.
 const kMushafLastPage = 'hh_mushaf_last_page';
@@ -28,17 +29,19 @@ enum MushafEdition {
   indonesia('assets/img/quran/quran-page.json', 'Mushaf Standar Indonesia'),
   madinah('assets/img/quran/quran-page-madinah.json', 'Mushaf Madinah');
 
-  const MushafEdition(this.asset, this.title);
+  const MushafEdition(this.asset, this._title);
 
   /// Metadata cadangan (offline) sekaligus kunci `quranPageListProvider`.
   final String asset;
-  final String title;
+  final String _title;
+  String get title => tOr('quran.edition.$name', _title);
 
   static MushafEdition parse(String? value) =>
       value == 'madinah' ? madinah : indonesia;
 }
 
-String mushafRoute([int? page, MushafEdition edition = MushafEdition.indonesia]) {
+String mushafRoute(
+    [int? page, MushafEdition edition = MushafEdition.indonesia]) {
   final query = [
     if (page != null) 'hal=$page',
     if (edition != MushafEdition.indonesia) 'mode=${edition.name}',
@@ -245,8 +248,8 @@ class _MushafPageState extends ConsumerState<MushafPage> {
     } catch (_) {
       if (!mounted) return;
       setState(() => _playing = false);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Audio belum bisa diputar. Periksa koneksi.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(i18n('quran.audio_belum_bisa_diputar_periksa'))));
     }
   }
 
@@ -257,8 +260,10 @@ class _MushafPageState extends ConsumerState<MushafPage> {
     final tilawah = ref.watch(tilawahProvider);
     final target = _target;
     final head = ref.watch(surahReadingProvider(target.$1)).valueOrNull;
-    final title =
-        '${head?.name ?? 'Surah ${target.$1}'} • Juz ${Mushaf.juzOf(target.$1, target.$2)}';
+    final title = i18n('quran.juz_3', args: {
+      'target': '${head?.name ?? 'Surah ${target.$1}'}',
+      'target2': '${Mushaf.juzOf(target.$1, target.$2)}'
+    });
     final bookmarked = tilawah.isBookmarked(target.$1, target.$2);
 
     return Scaffold(
@@ -284,7 +289,8 @@ class _MushafPageState extends ConsumerState<MushafPage> {
                                     weight: FontWeight.w800, height: 24 / 18)),
                             const SizedBox(height: 2),
                             LigaPill(
-                              text: 'Hal. $_page',
+                              text: i18n('quran.hal_5',
+                                  args: {'_page': '$_page'}),
                               bg: BerandaColors.surfaceHigh,
                               fg: HudhudPlay.inkMuted,
                             ),
@@ -293,7 +299,7 @@ class _MushafPageState extends ConsumerState<MushafPage> {
                       ),
                       _RoundIcon(
                         icon: Icons.chrome_reader_mode_outlined,
-                        label: 'Baca per ayat',
+                        label: i18n('quran.baca_per_ayat'),
                         onTap: () => context
                             .push(bacaSurahRoute(target.$1, ayat: target.$2)),
                       ),
@@ -302,7 +308,9 @@ class _MushafPageState extends ConsumerState<MushafPage> {
                         icon: bookmarked
                             ? Icons.bookmark_rounded
                             : Icons.bookmark_border_rounded,
-                        label: bookmarked ? 'Hapus tanda ayat' : 'Tandai ayat',
+                        label: bookmarked
+                            ? i18n('quran.hapus_tanda_ayat')
+                            : i18n('quran.tandai_ayat'),
                         color: BerandaColors.primary,
                         onTap: () {
                           final added = ref
@@ -312,8 +320,10 @@ class _MushafPageState extends ConsumerState<MushafPage> {
                             ..hideCurrentSnackBar()
                             ..showSnackBar(SnackBar(
                                 content: Text(added
-                                    ? 'Ayat ${target.$2} disimpan.'
-                                    : 'Ayat ${target.$2} dihapus dari tersimpan.')));
+                                    ? i18n('quran.ayat_disimpan',
+                                        args: {'target': '${target.$2}'})
+                                    : i18n('quran.ayat_dihapus_dari_tersimpan',
+                                        args: {'target': '${target.$2}'}))));
                         },
                       ),
                     ],
@@ -339,7 +349,9 @@ class _MushafPageState extends ConsumerState<MushafPage> {
                               const Icon(Icons.chevron_left,
                                   size: 18, color: HudhudPlay.inkMuted),
                               Expanded(
-                                child: Text('Geser untuk halaman berikutnya',
+                                child: Text(
+                                    i18n(
+                                        'quran.geser_untuk_halaman_berikutnya'),
                                     textAlign: TextAlign.center,
                                     style: ligaLabel(12, HudhudPlay.inkMuted)),
                               ),
@@ -435,7 +447,7 @@ class _ImageSheet extends StatelessWidget {
               border: Border.all(color: _frameLine, width: 2),
             ),
             child: url == null
-                ? const _ImageMessage('Halaman belum tersedia.')
+                ? _ImageMessage(i18n('quran.halaman_belum_tersedia'))
                 : InteractiveViewer(
                     minScale: 1,
                     maxScale: 3,
@@ -449,8 +461,8 @@ class _ImageSheet extends StatelessWidget {
                               aspectRatio: 0.62,
                               child: Center(child: CircularProgressIndicator()),
                             ),
-                      errorBuilder: (_, __, ___) => const _ImageMessage(
-                          'Gambar halaman gagal dimuat. Periksa koneksi.'),
+                      errorBuilder: (_, __, ___) => _ImageMessage(
+                          i18n('quran.gambar_halaman_gagal_dimuat_periksa')),
                     ),
                   ),
           ),
@@ -521,12 +533,12 @@ class _MushafSheetState extends ConsumerState<_MushafSheet> {
             const Icon(Icons.cloud_off_outlined,
                 size: 36, color: HudhudPlay.inkMuted),
             const SizedBox(height: 8),
-            Text('Halaman belum bisa dimuat. Periksa koneksi.',
+            Text(i18n('quran.halaman_belum_bisa_dimuat_periksa'),
                 textAlign: TextAlign.center,
                 style: HudhudPlay.text(14, color: HudhudPlay.inkMuted)),
             const SizedBox(height: 12),
             PlayButton(
-              label: 'Coba lagi',
+              label: i18n('quran.coba_lagi'),
               variant: PlayButtonVariant.secondary,
               onPressed: () {
                 for (final s in segments) {
@@ -683,7 +695,8 @@ class _SurahBanner extends StatelessWidget {
                 ),
               ),
             ),
-            Text('$total Ayat', style: ligaLabel(12, const Color(0xFF5D4200))),
+            Text(i18n('quran.ayat_4', args: {'total': '$total'}),
+                style: ligaLabel(12, const Color(0xFF5D4200))),
           ],
         ),
       );
@@ -738,7 +751,9 @@ class _Controls extends StatelessWidget {
                   if (i > 0) const SizedBox(width: 8),
                   Expanded(
                     child: PlayButton(
-                      label: e == MushafEdition.madinah ? 'Madinah' : 'Indonesia',
+                      label: e == MushafEdition.madinah
+                          ? i18n('quran.madinah')
+                          : i18n('quran.indonesia'),
                       uppercase: false,
                       height: 40,
                       padding: 8,
@@ -747,8 +762,7 @@ class _Controls extends StatelessWidget {
                           ? PlayButtonVariant.primary
                           : PlayButtonVariant.secondary,
                       fillColor: e == edition ? BerandaColors.primary : null,
-                      edgeColor:
-                          e == edition ? const Color(0xFF6E2A15) : null,
+                      edgeColor: e == edition ? const Color(0xFF6E2A15) : null,
                       semanticLabel: e.title,
                       onPressed: e == edition ? () {} : () => onEdition!(e),
                     ),
@@ -777,7 +791,8 @@ class _Controls extends StatelessWidget {
                     value: slider.clamp(1, Mushaf.totalPages.toDouble()),
                     onChanged: onSlide,
                     onChangeEnd: onSlideEnd,
-                    semanticFormatterCallback: (v) => 'Halaman ${v.round()}',
+                    semanticFormatterCallback: (v) =>
+                        i18n('quran.halaman_3', args: {'v': '${v.round()}'}),
                   ),
                 ),
               ),
@@ -790,7 +805,9 @@ class _Controls extends StatelessWidget {
             children: [
               Expanded(
                 child: PlayButton(
-                  label: playing ? 'Jeda Audio' : 'Putar Audio',
+                  label: playing
+                      ? i18n('quran.jeda_audio_2')
+                      : i18n('quran.putar_audio_2'),
                   uppercase: false,
                   height: 48,
                   padding: 8,
@@ -806,7 +823,7 @@ class _Controls extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: PlayButton(
-                  label: 'Tafsir',
+                  label: i18n('quran.tafsir'),
                   uppercase: false,
                   height: 48,
                   padding: 8,

@@ -2,33 +2,42 @@ import 'package:flutter/material.dart';
 import 'package:masjid_app/core/gamification/history.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
 import 'package:masjid_app/providers/daily_progress_provider.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 /// Tantangan pekanan. Progres = jumlah hari di pekan ini (Senin–Minggu)
 /// yang memuat [act] (aktivitas) atau [mission] (misi harian).
 class ChallengeDef {
   const ChallengeDef({
     required this.id,
-    required this.title,
-    required this.description,
+    required String title,
+    required String description,
     required this.xp,
     required this.target,
     required this.icon,
-    required this.unit,
+    required String unit,
     this.act,
     this.mission,
     this.manual = false,
     this.weekday,
-  });
+  })  : defaultTitle = title,
+        defaultDescription = description,
+        _unit = unit;
 
   final String id;
-  final String title;
-  final String description;
+
+  /// Teks bahasa Indonesia; [title]/[description] mengikuti bahasa aktif.
+  final String defaultTitle;
+  final String defaultDescription;
+  String get title => tOr('liga.challenge.$id.title', defaultTitle);
+  String get description =>
+      tOr('liga.challenge.$id.description', defaultDescription);
   final int xp;
   final int target;
   final IconData icon;
 
   /// Satuan progres, mis. "malam" atau "hari".
-  final String unit;
+  final String _unit;
+  String get unit => tOr('liga.unit.$_unit', _unit);
   final String? act;
   final String? mission;
 

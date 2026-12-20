@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:masjid_app/components/hudhud_play.dart';
 import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 /// Komponen bersama tab Al-Qur'an, Baca Surah, dan Tilawah Selesai
 /// (Stitch "Hudhud - Tab Al-Qur'an" / "Baca Surah" / "Tilawah Selesai").
@@ -10,6 +11,7 @@ class QuranColors {
   QuranColors._();
 
   static const surfaceHighest = Color(0xFFECE0DD);
+
   /// Font resmi LPMQ (Mushaf Standar Indonesia) untuk teks ayat.
   static const arabicFont = 'LPMQ';
 }
@@ -38,8 +40,8 @@ TextStyle arabicStyle(double size,
 /// `mekah`/`madinah` dari API → label Indonesia.
 String revelationLabel(String tipe) {
   final t = tipe.toLowerCase();
-  if (t.startsWith('mak') || t.startsWith('mek')) return 'Makkiyah';
-  if (t.startsWith('mad')) return 'Madaniyah';
+  if (t.startsWith('mak') || t.startsWith('mek')) return i18n('quran.makkiyah');
+  if (t.startsWith('mad')) return i18n('quran.madaniyah');
   return tipe;
 }
 
@@ -309,8 +311,8 @@ class TabPill extends StatelessWidget {
                     : Border.all(color: HudhudPlay.outline, width: 2),
               ),
               child: Text(label,
-                  style: quranLabel(
-                      14, active ? Colors.white : HudhudPlay.ink)),
+                  style:
+                      quranLabel(14, active ? Colors.white : HudhudPlay.ink)),
             ),
           ),
         ),

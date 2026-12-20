@@ -206,3 +206,73 @@ const List<JuzModel> kQuranJuzList = [
   JuzModel(juzNumber: 29, name: 'Juz 29', arabicName: 'تَبَارَكَ الَّذِي', startSurahName: 'Al-Mulk', startSurahNumber: 67, startAyat: 1, startPage: 562, endPage: 581),
   JuzModel(juzNumber: 30, name: 'Juz 30', arabicName: 'عَمَّ يَتَسَاءَلُونَ', startSurahName: 'An-Naba\'', startSurahNumber: 78, startAyat: 1, startPage: 582, endPage: 604),
 ];
+
+/// Satu hasil `GET /quran/search`.
+class QuranSearchHit {
+  const QuranSearchHit({
+    required this.surat,
+    required this.namaSurat,
+    required this.ayat,
+    this.juz = 0,
+    this.arab = '',
+    this.latin = '',
+    this.terjemahan = '',
+  });
+
+  final int surat;
+  final String namaSurat;
+  final int ayat;
+  final int juz;
+  final String arab;
+  final String latin;
+  final String terjemahan;
+
+  factory QuranSearchHit.fromJson(Map<String, dynamic> json) {
+    int n(Object? v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
+    return QuranSearchHit(
+      surat: n(json['surat']),
+      namaSurat: json['nama_surat']?.toString() ?? '',
+      ayat: n(json['ayat']),
+      juz: n(json['juz']),
+      arab: json['arab']?.toString() ?? '',
+      latin: json['latin']?.toString() ?? '',
+      terjemahan: json['terjemahan']?.toString() ?? '',
+    );
+  }
+}
+
+/// Satu halaman hasil pencarian ayat beserta totalnya.
+class QuranSearchPage {
+  const QuranSearchPage({
+    required this.hits,
+    required this.page,
+    required this.total,
+    required this.totalPages,
+  });
+
+  static const empty =
+      QuranSearchPage(hits: [], page: 1, total: 0, totalPages: 0);
+
+  final List<QuranSearchHit> hits;
+  final int page;
+  final int total;
+  final int totalPages;
+
+  bool get hasMore => page < totalPages;
+
+  factory QuranSearchPage.fromJson(Map<String, dynamic> json) {
+    int n(Object? v, int d) => v is num ? v.toInt() : int.tryParse('$v') ?? d;
+    final data = json['data'];
+    return QuranSearchPage(
+      hits: data is List
+          ? data
+              .whereType<Map>()
+              .map((e) => QuranSearchHit.fromJson(Map<String, dynamic>.from(e)))
+              .toList()
+          : const [],
+      page: n(json['page'], 1),
+      total: n(json['total'], 0),
+      totalPages: n(json['totalPages'], 0),
+    );
+  }
+}

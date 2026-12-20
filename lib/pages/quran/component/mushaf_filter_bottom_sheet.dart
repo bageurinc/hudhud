@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:masjid_app/models/quran_models.dart';
 import 'package:masjid_app/providers/quran_ayat_providers.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 enum MushafFilterTab { halaman, juz, surah }
 
@@ -97,14 +98,14 @@ class _MushafFilterBottomSheetState
   void _onPageInputChanged(String val) {
     if (val.trim().isEmpty) {
       setState(() {
-        _pageErrorText = 'Nomor halaman tidak boleh kosong';
+        _pageErrorText = i18n('quran.nomor_halaman_tidak_boleh_kosong');
       });
       return;
     }
     final parsed = int.tryParse(val.trim());
     if (parsed == null || parsed < 1 || parsed > 604) {
       setState(() {
-        _pageErrorText = 'Nomor halaman harus antara 1 - 604';
+        _pageErrorText = i18n('quran.nomor_halaman_harus_antara_1');
       });
     } else {
       setState(() {
@@ -184,7 +185,7 @@ class _MushafFilterBottomSheetState
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Row(
+                Row(
                   children: [
                     Icon(
                       Icons.menu_book_rounded,
@@ -193,7 +194,7 @@ class _MushafFilterBottomSheetState
                     ),
                     SizedBox(width: 8),
                     Text(
-                      "Navigasi Mushaf",
+                      i18n('quran.navigasi_mushaf'),
                       style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
@@ -227,17 +228,17 @@ class _MushafFilterBottomSheetState
                   _buildTabButton(
                     index: 0,
                     icon: Icons.filter_none_rounded,
-                    label: "Halaman",
+                    label: i18n('quran.halaman'),
                   ),
                   _buildTabButton(
                     index: 1,
                     icon: Icons.bookmarks_rounded,
-                    label: "Juz",
+                    label: i18n('quran.juz'),
                   ),
                   _buildTabButton(
                     index: 2,
                     icon: Icons.auto_stories_rounded,
-                    label: "Surah",
+                    label: i18n('quran.surah_3'),
                   ),
                 ],
               ),
@@ -349,7 +350,10 @@ class _MushafFilterBottomSheetState
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    "Sedang membaca ${widget.currentSurah} • Hal. ${widget.currentHal} dari 604",
+                    i18n('quran.sedang_membaca_hal_dari_604', args: {
+                      'currentSurah': '${widget.currentSurah}',
+                      'currentHal': '${widget.currentHal}'
+                    }),
                     style: const TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w500,
@@ -363,8 +367,8 @@ class _MushafFilterBottomSheetState
           const SizedBox(height: 18),
 
           // Input Nomor Halaman
-          const Text(
-            "Masukkan Nomor Halaman (1 - 604):",
+          Text(
+            i18n('quran.masukkan_nomor_halaman_1_604'),
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
@@ -395,7 +399,7 @@ class _MushafFilterBottomSheetState
                     ),
                 ],
               ),
-              hintText: "Contoh: 150",
+              hintText: i18n('quran.contoh_150'),
               hintStyle: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.normal,
@@ -433,8 +437,8 @@ class _MushafFilterBottomSheetState
           const SizedBox(height: 18),
 
           // Milestone Chips
-          const Text(
-            "Lompat Cepat ke Halaman Penting:",
+          Text(
+            i18n('quran.lompat_cepat_ke_halaman_penting'),
             style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
@@ -448,14 +452,15 @@ class _MushafFilterBottomSheetState
             children: milestonePages.map((hal) {
               final isTarget = _targetPage == hal;
               return ActionChip(
-                label: Text("Hal. $hal"),
+                label: Text(i18n('quran.hal', args: {'hal': '$hal'})),
                 labelStyle: TextStyle(
                   fontSize: 12,
                   fontWeight: isTarget ? FontWeight.bold : FontWeight.w500,
                   color: isTarget ? Colors.white : const Color(0xFFD06A4C),
                 ),
-                backgroundColor:
-                    isTarget ? const Color(0xFFD06A4C) : const Color(0xFFE6F4F2),
+                backgroundColor: isTarget
+                    ? const Color(0xFFD06A4C)
+                    : const Color(0xFFE6F4F2),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
                   side: BorderSide(
@@ -483,7 +488,7 @@ class _MushafFilterBottomSheetState
             ),
             icon: const Icon(Icons.arrow_forward_rounded, size: 20),
             label: Text(
-              "Buka Halaman $_targetPage",
+              i18n('quran.buka_halaman', args: {'_targetPage': '$_targetPage'}),
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
             ),
             onPressed: _pageErrorText == null
@@ -535,7 +540,7 @@ class _MushafFilterBottomSheetState
         TextField(
           controller: _searchJuzController,
           decoration: InputDecoration(
-            hintText: "Cari nomor juz (1-30) atau nama surah...",
+            hintText: i18n('quran.cari_nomor_juz_1_30'),
             hintStyle: const TextStyle(fontSize: 13),
             prefixIcon: const Icon(Icons.search_rounded, size: 20),
             suffixIcon: _searchJuzQuery.isNotEmpty
@@ -565,9 +570,9 @@ class _MushafFilterBottomSheetState
         const SizedBox(height: 10),
         Expanded(
           child: filteredJuz.isEmpty
-              ? const Center(
+              ? Center(
                   child: Text(
-                    "Juz tidak ditemukan",
+                    i18n('quran.juz_tidak_ditemukan'),
                     style: TextStyle(color: Colors.black54, fontSize: 13),
                   ),
                 )
@@ -617,16 +622,18 @@ class _MushafFilterBottomSheetState
                         juz.name,
                         style: TextStyle(
                           fontSize: 14,
-                          fontWeight: isCurrentJuz
-                              ? FontWeight.bold
-                              : FontWeight.w600,
+                          fontWeight:
+                              isCurrentJuz ? FontWeight.bold : FontWeight.w600,
                           color: isCurrentJuz
                               ? const Color(0xFFD06A4C)
                               : Colors.black87,
                         ),
                       ),
                       subtitle: Text(
-                        "Mulai ${juz.startSurahName} : Ayat ${juz.startAyat}",
+                        i18n('quran.mulai_ayat', args: {
+                          'startSurahName': '${juz.startSurahName}',
+                          'startAyat': '${juz.startAyat}'
+                        }),
                         style: const TextStyle(
                           fontSize: 11.5,
                           color: Colors.black54,
@@ -644,7 +651,8 @@ class _MushafFilterBottomSheetState
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
-                          "Hal. ${juz.startPage}",
+                          i18n('quran.hal_2',
+                              args: {'startPage': '${juz.startPage}'}),
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
@@ -674,7 +682,7 @@ class _MushafFilterBottomSheetState
         TextField(
           controller: _searchSurahController,
           decoration: InputDecoration(
-            hintText: "Cari nama surah atau nomor...",
+            hintText: i18n('quran.cari_nama_surah_atau_nomor'),
             hintStyle: const TextStyle(fontSize: 13),
             prefixIcon: const Icon(Icons.search_rounded, size: 20),
             suffixIcon: _searchSurahQuery.isNotEmpty
@@ -721,9 +729,9 @@ class _MushafFilterBottomSheetState
               }).toList();
 
               if (filtered.isEmpty) {
-                return const Center(
+                return Center(
                   child: Text(
-                    "Surah tidak ditemukan",
+                    i18n('quran.surah_tidak_ditemukan'),
                     style: TextStyle(color: Colors.black54, fontSize: 13),
                   ),
                 );
@@ -786,7 +794,11 @@ class _MushafFilterBottomSheetState
                       ),
                     ),
                     subtitle: Text(
-                      "${s['tipe'] ?? ''} • ${s['ayat'] ?? ''} Ayat • Hal. $startPage",
+                      i18n('quran.ayat_hal', args: {
+                        'tipe': '${s['tipe'] ?? ''}',
+                        'ayat': '${s['ayat'] ?? ''}',
+                        'startPage': '$startPage'
+                      }),
                       style: const TextStyle(
                         fontSize: 11.5,
                         color: Colors.black54,
@@ -868,7 +880,7 @@ class _MushafFilterBottomSheetState
             ),
           ),
           trailing: Text(
-            "Hal. $hal",
+            i18n('quran.hal', args: {'hal': '$hal'}),
             style: const TextStyle(
               fontWeight: FontWeight.bold,
               color: Color(0xFFD06A4C),

@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:masjid_app/core/theme/hudhud_theme.dart';
 import 'package:masjid_app/providers/quran_settings_providers.dart';
 import 'package:masjid_app/providers/quran_ui_settings_provider.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 class AlquranPengaturanPage extends ConsumerWidget {
   const AlquranPengaturanPage({super.key});
@@ -26,7 +27,8 @@ class AlquranPengaturanPage extends ConsumerWidget {
       backgroundColor: t.surface,
       builder: (bottomSheetContext) {
         return Padding(
-          padding: EdgeInsets.fromLTRB(t.spaceLg, t.spaceLg, t.spaceLg, t.spaceXl),
+          padding:
+              EdgeInsets.fromLTRB(t.spaceLg, t.spaceLg, t.spaceLg, t.spaceXl),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -43,8 +45,11 @@ class AlquranPengaturanPage extends ConsumerWidget {
               ),
               SizedBox(height: t.spaceMd),
               Text(
-                'Pilih Qori Murottal',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: t.charcoal),
+                i18n('quran.pilih_qori_murottal'),
+                style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: t.charcoal),
               ),
               SizedBox(height: t.spaceSm),
               ..._qoriList.map((qori) {
@@ -54,7 +59,8 @@ class AlquranPengaturanPage extends ConsumerWidget {
                   title: Text(
                     qori['name']!,
                     style: TextStyle(
-                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.normal,
+                      fontWeight:
+                          isSelected ? FontWeight.w700 : FontWeight.normal,
                       color: isSelected ? t.terracottaDark : t.charcoal,
                     ),
                   ),
@@ -83,7 +89,7 @@ class AlquranPengaturanPage extends ConsumerWidget {
 
     final currentQoriName = _qoriList.firstWhere(
       (q) => q['id'] == uiSettings.selectedQori,
-      orElse: () => {'id': 'ar.alafasy', 'name': 'Mishari Rashid'},
+      orElse: () => {'id': 'ar.alafasy', 'name': i18n('quran.mishari_rashid')},
     )['name']!;
 
     return SafeArea(
@@ -95,180 +101,310 @@ class AlquranPengaturanPage extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 12),
-                // Section: Tampilan & Ukuran Teks
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: t.spaceLg, vertical: t.spaceSm),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      AutoSizeText(
-                        'Tampilan & Tipografi',
-                        maxLines: 1,
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+            // Section: Tampilan & Ukuran Teks
+            Padding(
+              padding: EdgeInsets.symmetric(
+                  horizontal: t.spaceLg, vertical: t.spaceSm),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AutoSizeText(
+                    i18n('quran.tampilan_tipografi'),
+                    maxLines: 1,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                           color: t.charcoal,
                         ),
-                      ),
-                      AutoSizeText(
-                        "Sesuaikan ukuran teks dan terjemahan Al-Qur'an",
-                        maxLines: 1,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w300,
-                          color: t.muted,
-                          fontSize:
-                              Theme.of(context).textTheme.bodySmall?.fontSize,
-                        ),
-                      ),
-                    ],
                   ),
-                ),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: t.spaceLg, vertical: t.spaceSm),
-                  child: Container(
-                    padding: EdgeInsets.all(t.spaceMd),
-                    decoration: BoxDecoration(
-                      color: t.surface,
-                      borderRadius: BorderRadius.circular(t.radiusMd),
-                      border: Border.all(color: t.outline),
+                  AutoSizeText(
+                    i18n('quran.sesuaikan_ukuran_teks_dan_terjemahan'),
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w300,
+                      color: t.muted,
+                      fontSize: Theme.of(context).textTheme.bodySmall?.fontSize,
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Live Preview
-                        Container(
-                          width: double.infinity,
-                          padding: EdgeInsets.all(t.spaceMd),
-                          decoration: BoxDecoration(
-                            color: t.sand,
-                            borderRadius: BorderRadius.circular(t.radiusSm),
-                            border: Border.all(color: t.outline),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.symmetric(
+                  horizontal: t.spaceLg, vertical: t.spaceSm),
+              child: Container(
+                padding: EdgeInsets.all(t.spaceMd),
+                decoration: BoxDecoration(
+                  color: t.surface,
+                  borderRadius: BorderRadius.circular(t.radiusMd),
+                  border: Border.all(color: t.outline),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Live Preview
+                    Container(
+                      width: double.infinity,
+                      padding: EdgeInsets.all(t.spaceMd),
+                      decoration: BoxDecoration(
+                        color: t.sand,
+                        borderRadius: BorderRadius.circular(t.radiusSm),
+                        border: Border.all(color: t.outline),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+                            textAlign: TextAlign.right,
+                            textDirection: TextDirection.rtl,
+                            style: TextStyle(
+                              fontFamily: 'LPMQ',
+                              fontSize: uiSettings.arabicFontSize,
+                              fontWeight: FontWeight.bold,
+                              color: t.charcoal,
+                            ),
                           ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Text(
-                                "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
-                                textAlign: TextAlign.right,
-                                textDirection: TextDirection.rtl,
-                                style: TextStyle(
-                                  fontFamily: 'LPMQ',
-                                  fontSize: uiSettings.arabicFontSize,
-                                  fontWeight: FontWeight.bold,
-                                  color: t.charcoal,
-                                ),
+                          if (uiSettings.showLatin) ...[
+                            const SizedBox(height: 6),
+                            Text(
+                              i18n('quran.bismill_hir_ra_m_nir'),
+                              style: TextStyle(
+                                fontSize: uiSettings.translationFontSize,
+                                fontStyle: FontStyle.italic,
+                                color: t.terracotta,
                               ),
-                              if (uiSettings.showLatin) ...[
-                                const SizedBox(height: 6),
-                                Text(
-                                  "Bismillāhir-raḥmānir-raḥīm",
-                                  style: TextStyle(
-                                    fontSize: uiSettings.translationFontSize,
-                                    fontStyle: FontStyle.italic,
-                                    color: t.terracotta,
-                                  ),
-                                ),
-                              ],
-                              if (uiSettings.showTranslation) ...[
-                                const SizedBox(height: 4),
-                                Text(
-                                  "Dengan nama Allah Yang Maha Pengasih, Maha Penyayang.",
-                                  style: TextStyle(
-                                    fontSize: uiSettings.translationFontSize,
-                                    color: t.charcoal,
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-
-                        // Slider Font Arab
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text("Ukuran Huruf Arab",
-                                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                            Text("${uiSettings.arabicFontSize.toInt()} px",
-                                style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: t.terracottaDark)),
+                            ),
                           ],
-                        ),
-                        Slider(
-                          value: uiSettings.arabicFontSize,
-                          min: 18.0,
-                          max: 36.0,
-                          divisions: 9,
-                          activeColor: t.terracotta,
-                          onChanged: (val) =>
-                              uiNotifier.updateArabicFontSize(val),
-                        ),
-
-                        // Slider Font Terjemahan
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text("Ukuran Teks Terjemahan",
-                                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                            Text("${uiSettings.translationFontSize.toInt()} px",
-                                style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: t.terracottaDark)),
+                          if (uiSettings.showTranslation) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              i18n('quran.dengan_nama_allah_yang_maha'),
+                              style: TextStyle(
+                                fontSize: uiSettings.translationFontSize,
+                                color: t.charcoal,
+                              ),
+                            ),
                           ],
-                        ),
-                        Slider(
-                          value: uiSettings.translationFontSize,
-                          min: 11.0,
-                          max: 20.0,
-                          divisions: 9,
-                          activeColor: t.terracotta,
-                          onChanged: (val) =>
-                              uiNotifier.updateTranslationFontSize(val),
-                        ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
 
-                        // Switch Toggles
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          activeThumbColor: t.surface,
-                          activeTrackColor: t.terracotta,
-                          inactiveThumbColor: t.surface,
-                          inactiveTrackColor: t.outline,
-                          trackOutlineColor:
-                              const WidgetStatePropertyAll(Colors.transparent),
-                          title: Text('Tampilkan Transliterasi Latin',
-                              style: TextStyle(color: t.charcoal)),
-                          value: uiSettings.showLatin,
-                          onChanged: (val) => uiNotifier.toggleLatin(val),
-                        ),
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          activeThumbColor: t.surface,
-                          activeTrackColor: t.terracotta,
-                          inactiveThumbColor: t.surface,
-                          inactiveTrackColor: t.outline,
-                          trackOutlineColor:
-                              const WidgetStatePropertyAll(Colors.transparent),
-                          title: Text('Tampilkan Terjemahan',
-                              style: TextStyle(color: t.charcoal)),
-                          value: uiSettings.showTranslation,
-                          onChanged: (val) => uiNotifier.toggleTranslation(val),
-                        ),
+                    // Slider Font Arab
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(i18n('quran.ukuran_huruf_arab_2'),
+                            style: TextStyle(
+                                fontSize: 13, fontWeight: FontWeight.w600)),
+                        Text("${uiSettings.arabicFontSize.toInt()} px",
+                            style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: t.terracottaDark)),
                       ],
                     ),
-                  ),
+                    Slider(
+                      value: uiSettings.arabicFontSize,
+                      min: 18.0,
+                      max: 36.0,
+                      divisions: 9,
+                      activeColor: t.terracotta,
+                      onChanged: (val) => uiNotifier.updateArabicFontSize(val),
+                    ),
+
+                    // Slider Font Terjemahan
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(i18n('quran.ukuran_teks_terjemahan'),
+                            style: TextStyle(
+                                fontSize: 13, fontWeight: FontWeight.w600)),
+                        Text("${uiSettings.translationFontSize.toInt()} px",
+                            style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: t.terracottaDark)),
+                      ],
+                    ),
+                    Slider(
+                      value: uiSettings.translationFontSize,
+                      min: 11.0,
+                      max: 20.0,
+                      divisions: 9,
+                      activeColor: t.terracotta,
+                      onChanged: (val) =>
+                          uiNotifier.updateTranslationFontSize(val),
+                    ),
+
+                    // Switch Toggles
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      activeThumbColor: t.surface,
+                      activeTrackColor: t.terracotta,
+                      inactiveThumbColor: t.surface,
+                      inactiveTrackColor: t.outline,
+                      trackOutlineColor:
+                          const WidgetStatePropertyAll(Colors.transparent),
+                      title: Text(i18n('quran.tampilkan_transliterasi_latin'),
+                          style: TextStyle(color: t.charcoal)),
+                      value: uiSettings.showLatin,
+                      onChanged: (val) => uiNotifier.toggleLatin(val),
+                    ),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      activeThumbColor: t.surface,
+                      activeTrackColor: t.terracotta,
+                      inactiveThumbColor: t.surface,
+                      inactiveTrackColor: t.outline,
+                      trackOutlineColor:
+                          const WidgetStatePropertyAll(Colors.transparent),
+                      title: Text(i18n('quran.tampilkan_terjemahan_2'),
+                          style: TextStyle(color: t.charcoal)),
+                      value: uiSettings.showTranslation,
+                      onChanged: (val) => uiNotifier.toggleTranslation(val),
+                    ),
+                  ],
                 ),
+              ),
+            ),
 
-                const SizedBox(height: 10),
+            const SizedBox(height: 10),
 
-                _sectionHeading(context, t, 'Umum & Audio', 'Pilihan qori dan audio murottal'),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: t.spaceLg, vertical: t.spaceSm),
-                  child: Container(
+            _sectionHeading(context, t, i18n('quran.umum_audio'),
+                i18n('quran.pilihan_qori_dan_audio_murottal')),
+            Padding(
+              padding: EdgeInsets.symmetric(
+                  horizontal: t.spaceLg, vertical: t.spaceSm),
+              child: Container(
+                constraints: BoxConstraints(minHeight: t.controlHeight),
+                padding: EdgeInsets.all(t.spaceMd),
+                decoration: BoxDecoration(
+                  color: t.surface,
+                  borderRadius: BorderRadius.circular(t.radiusMd),
+                  border: Border.all(color: t.outline),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(i18n('quran.qori_murottal'),
+                              style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  color: t.charcoal)),
+                          SizedBox(height: t.spaceXs),
+                          Text(i18n('quran.pelafal_audio_saat_memutar_ayat'),
+                              style: TextStyle(color: t.muted)),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Material(
+                      color: t.sand,
+                      borderRadius: BorderRadius.circular(t.radiusSm),
+                      child: InkWell(
+                        onTap: () => _showQoriPicker(
+                            context, ref, uiSettings.selectedQori),
+                        borderRadius: BorderRadius.circular(t.radiusSm),
+                        child: ConstrainedBox(
+                          constraints:
+                              BoxConstraints(minHeight: t.controlHeight),
+                          child: Padding(
+                            padding:
+                                EdgeInsets.symmetric(horizontal: t.spaceSm),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                      maxWidth:
+                                          MediaQuery.of(context).size.width *
+                                              .34),
+                                  child: Text(currentQoriName,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          color: t.terracottaDark)),
+                                ),
+                                SizedBox(width: t.spaceXs),
+                                Icon(LucideIcons.chevronDown,
+                                    size: 18, color: t.terracotta),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            _sectionHeading(context, t, i18n('quran.quran_media'),
+                i18n('quran.unduh_data_untuk_penggunaan_tanpa')),
+            Padding(
+              padding: EdgeInsets.symmetric(
+                  horizontal: t.spaceLg, vertical: t.spaceSm),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(i18n('quran.mushaf'),
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700, color: t.charcoal)),
+                  SizedBox(height: t.spaceSm),
+                  _mediaCard(
+                    t,
+                    icon: LucideIcons.bookOpen,
+                    title: i18n('quran.mushaf_standar_indonesia'),
+                    trailing: Icon(LucideIcons.circleCheck, color: t.success),
+                  ),
+                  SizedBox(height: t.spaceSm),
+                  _mediaCard(
+                    t,
+                    icon: LucideIcons.bookOpen,
+                    title: i18n('quran.mushaf_indonesia_tajwid'),
+                    trailing: _mediaAction(t, i18n('quran.unduh_mushaf_tajwid'),
+                        LucideIcons.download, () async {
+                      _showPopup(context);
+                      ref
+                          .read(quranDownloadProvider.notifier)
+                          .downloadFile('tajwid');
+                    }),
+                  ),
+                  SizedBox(height: t.spaceSm),
+                  _mediaCard(
+                    t,
+                    icon: LucideIcons.bookOpen,
+                    title: i18n('quran.mushaf_madinah'),
+                    trailing: _mediaAction(
+                        t,
+                        i18n('quran.unduh_mushaf_madinah'),
+                        LucideIcons.download, () async {
+                      _showPopup(context);
+                      ref
+                          .read(quranDownloadProvider.notifier)
+                          .downloadFile('madinah');
+                    }),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.symmetric(
+                  horizontal: t.spaceLg, vertical: t.spaceSm),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(i18n('quran.murottal'),
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700, color: t.charcoal)),
+                  SizedBox(height: t.spaceSm),
+                  Container(
                     constraints: BoxConstraints(minHeight: t.controlHeight),
-                    padding: EdgeInsets.all(t.spaceMd),
+                    padding: EdgeInsets.all(t.spaceSm),
                     decoration: BoxDecoration(
                       color: t.surface,
                       borderRadius: BorderRadius.circular(t.radiusMd),
@@ -276,142 +412,66 @@ class AlquranPengaturanPage extends ConsumerWidget {
                     ),
                     child: Row(
                       children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(t.radiusSm),
+                          child: Image.asset('assets/img/murotal/mishari.jpg',
+                              height: 64, width: 64, fit: BoxFit.cover),
+                        ),
+                        SizedBox(width: t.spaceMd),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Text('Qori Murottal', style: TextStyle(fontWeight: FontWeight.w700, color: t.charcoal)),
+                              Text(i18n('quran.mishari_alafasy'),
+                                  style: TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      color: t.charcoal)),
                               SizedBox(height: t.spaceXs),
-                              Text('Pelafal audio saat memutar ayat', style: TextStyle(color: t.muted)),
+                              Text(i18n('quran.mishari_bin_rashed_alafasy'),
+                                  style: TextStyle(color: t.muted)),
                             ],
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Material(
-                          color: t.sand,
-                          borderRadius: BorderRadius.circular(t.radiusSm),
-                          child: InkWell(
-                            onTap: () => _showQoriPicker(context, ref, uiSettings.selectedQori),
-                            borderRadius: BorderRadius.circular(t.radiusSm),
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(minHeight: t.controlHeight),
-                              child: Padding(
-                                padding: EdgeInsets.symmetric(horizontal: t.spaceSm),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    ConstrainedBox(
-                                      constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * .34),
-                                      child: Text(currentQoriName, maxLines: 1, overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(fontWeight: FontWeight.w600, color: t.terracottaDark)),
-                                    ),
-                                    SizedBox(width: t.spaceXs),
-                                    Icon(LucideIcons.chevronDown, size: 18, color: t.terracotta),
-                                  ],
-                                ),
-                              ),
-                            ),
                           ),
                         ),
                       ],
                     ),
                   ),
-                ),
-                _sectionHeading(context, t, 'Quran Media', 'Unduh data untuk penggunaan tanpa internet'),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: t.spaceLg, vertical: t.spaceSm),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Mushaf', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: t.charcoal)),
-                      SizedBox(height: t.spaceSm),
-                      _mediaCard(t,
-                        icon: LucideIcons.bookOpen,
-                        title: 'Mushaf Standar Indonesia',
-                        trailing: Icon(LucideIcons.circleCheck, color: t.success),
-                      ),
-                      SizedBox(height: t.spaceSm),
-                      _mediaCard(t,
-                        icon: LucideIcons.bookOpen,
-                        title: 'Mushaf Indonesia Tajwid',
-                        trailing: _mediaAction(t, 'Unduh mushaf tajwid', LucideIcons.download, () async {
-                          _showPopup(context);
-                          ref.read(quranDownloadProvider.notifier).downloadFile('tajwid');
-                        }),
-                      ),
-                      SizedBox(height: t.spaceSm),
-                      _mediaCard(t,
-                        icon: LucideIcons.bookOpen,
-                        title: 'Mushaf Madinah',
-                        trailing: _mediaAction(t, 'Unduh mushaf madinah', LucideIcons.download, () async {
-                          _showPopup(context);
-                          ref.read(quranDownloadProvider.notifier).downloadFile('madinah');
-                        }),
-                      ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: t.spaceLg, vertical: t.spaceSm),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Murottal', style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: t.charcoal)),
-                      SizedBox(height: t.spaceSm),
-                      Container(
-                        constraints: BoxConstraints(minHeight: t.controlHeight),
-                        padding: EdgeInsets.all(t.spaceSm),
-                        decoration: BoxDecoration(
-                          color: t.surface,
-                          borderRadius: BorderRadius.circular(t.radiusMd),
-                          border: Border.all(color: t.outline),
-                        ),
-                        child: Row(
-                          children: [
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(t.radiusSm),
-                              child: Image.asset('assets/img/murotal/mishari.jpg', height: 64, width: 64, fit: BoxFit.cover),
-                            ),
-                            SizedBox(width: t.spaceMd),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text('Mishari Alafasy', style: TextStyle(fontWeight: FontWeight.w700, color: t.charcoal)),
-                                  SizedBox(height: t.spaceXs),
-                                  Text('Mishari bin Rashed Alafasy', style: TextStyle(color: t.muted)),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
+          ],
+        ),
+      ),
     );
   }
 
-  Widget _sectionHeading(BuildContext context, HudhudTheme t, String title, String subtitle) {
+  Widget _sectionHeading(
+      BuildContext context, HudhudTheme t, String title, String subtitle) {
     return Padding(
       padding: EdgeInsets.fromLTRB(t.spaceLg, t.spaceMd, t.spaceLg, t.spaceSm),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: t.charcoal)),
+          Text(title,
+              style: Theme.of(context)
+                  .textTheme
+                  .titleSmall
+                  ?.copyWith(fontWeight: FontWeight.w700, color: t.charcoal)),
           SizedBox(height: t.spaceXs),
-          Text(subtitle, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: t.muted)),
+          Text(subtitle,
+              style: Theme.of(context)
+                  .textTheme
+                  .bodySmall
+                  ?.copyWith(color: t.muted)),
         ],
       ),
     );
   }
 
-  Widget _mediaCard(HudhudTheme t, {required IconData icon, required String title, required Widget trailing}) {
+  Widget _mediaCard(HudhudTheme t,
+      {required IconData icon,
+      required String title,
+      required Widget trailing}) {
     return Container(
       constraints: BoxConstraints(minHeight: t.controlHeight),
       padding: EdgeInsets.symmetric(horizontal: t.spaceMd),
@@ -424,16 +484,21 @@ class AlquranPengaturanPage extends ConsumerWidget {
         children: [
           Icon(icon, size: 20, color: t.terracotta),
           SizedBox(width: t.spaceSm),
-          Expanded(child: Text(title, style: TextStyle(color: t.charcoal, fontWeight: FontWeight.w600))),
+          Expanded(
+              child: Text(title,
+                  style: TextStyle(
+                      color: t.charcoal, fontWeight: FontWeight.w600))),
           trailing,
         ],
       ),
     );
   }
 
-  Widget _mediaAction(HudhudTheme t, String label, IconData icon, VoidCallback onPressed) {
+  Widget _mediaAction(
+      HudhudTheme t, String label, IconData icon, VoidCallback onPressed) {
     return IconButton(
-      constraints: BoxConstraints.tightFor(width: t.controlHeight, height: t.controlHeight),
+      constraints: BoxConstraints.tightFor(
+          width: t.controlHeight, height: t.controlHeight),
       tooltip: label,
       onPressed: onPressed,
       icon: Icon(icon, color: t.terracotta),
@@ -450,8 +515,11 @@ class AlquranPengaturanPage extends ConsumerWidget {
           return AlertDialog(
             backgroundColor: t.surface,
             surfaceTintColor: Colors.transparent,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(t.radiusMd)),
-            title: Text('Mengunduh mushaf', style: TextStyle(color: t.charcoal, fontWeight: FontWeight.w700)),
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(t.radiusMd)),
+            title: Text(i18n('quran.mengunduh_mushaf'),
+                style:
+                    TextStyle(color: t.charcoal, fontWeight: FontWeight.w700)),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -466,8 +534,11 @@ class AlquranPengaturanPage extends ConsumerWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('${state.totalTerDownload}/604', style: TextStyle(color: t.muted)),
-                    Text('${state.persenDownload}%', style: TextStyle(color: t.charcoal, fontWeight: FontWeight.w600)),
+                    Text('${state.totalTerDownload}/604',
+                        style: TextStyle(color: t.muted)),
+                    Text('${state.persenDownload}%',
+                        style: TextStyle(
+                            color: t.charcoal, fontWeight: FontWeight.w600)),
                   ],
                 ),
               ],
@@ -476,12 +547,18 @@ class AlquranPengaturanPage extends ConsumerWidget {
               TextButton(
                 onPressed: () {
                   if (state.paused) {
-                    consumerRef.read(quranDownloadProvider.notifier).resumeDownload();
+                    consumerRef
+                        .read(quranDownloadProvider.notifier)
+                        .resumeDownload();
                   } else {
-                    consumerRef.read(quranDownloadProvider.notifier).pauseDownload();
+                    consumerRef
+                        .read(quranDownloadProvider.notifier)
+                        .pauseDownload();
                   }
                 },
-                child: Text(state.paused ? 'Lanjutkan' : 'Jeda', style: TextStyle(color: t.terracottaDark)),
+                child: Text(
+                    state.paused ? i18n('quran.lanjutkan') : i18n('quran.jeda'),
+                    style: TextStyle(color: t.terracottaDark)),
               ),
             ],
           );
@@ -496,10 +573,10 @@ class AlquranPengaturanPage extends ConsumerWidget {
     return Scaffold(
       backgroundColor: t.sand,
       appBar: AppBar(
-        title: const Text("Pengaturan Al-Qur'an"),
+        title: Text(i18n('quran.pengaturan_al_qur_an')),
         leading: IconButton(
           constraints: const BoxConstraints.tightFor(width: 48, height: 48),
-          tooltip: 'Kembali',
+          tooltip: i18n('quran.kembali'),
           onPressed: () => Navigator.of(context).maybePop(),
           icon: const Icon(LucideIcons.arrowLeft),
         ),

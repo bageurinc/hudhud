@@ -99,6 +99,7 @@ class MyApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'Hudhud',
       routerConfig: router,
+      builder: (context, child) => I18nRebuilder(child: child!),
       supportedLocales: context.supportedLocales,
       localizationsDelegates: context.localizationDelegates,
       locale: context.locale,
