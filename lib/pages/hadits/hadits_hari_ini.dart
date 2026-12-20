@@ -4,6 +4,8 @@
 /// satu per hari, sehingga semua pengguna membaca hadits yang sama.
 library;
 
+import 'package:masjid_app/core/i18n/i18n.dart';
+
 const int kArbainTotal = 42;
 const String kArbainTable = 'arbain';
 
@@ -101,5 +103,7 @@ const List<String> kKutubusSittah = [
   'ibnumajah',
 ];
 
-String kitabNama(String namaTabel, String fallback) =>
-    kKitabNama[namaTabel] ?? fallback;
+String kitabNama(String namaTabel, String fallback) {
+  final nama = kKitabNama[namaTabel];
+  return nama == null ? fallback : tOr('hadits.kitab_name.$namaTabel', nama);
+}

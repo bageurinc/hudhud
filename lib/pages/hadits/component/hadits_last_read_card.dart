@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:masjid_app/core/router/app_router.dart';
 import 'package:masjid_app/core/theme/hudhud_theme.dart';
 import 'package:masjid_app/providers/hadits_providers.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 class HaditsLastReadCard extends ConsumerWidget {
   const HaditsLastReadCard({super.key});
@@ -17,11 +18,16 @@ class HaditsLastReadCard extends ConsumerWidget {
     final bookmark = entries.isEmpty ? null : entries.first;
     final hasBookmark = bookmark != null && bookmark.isValid;
 
-    final title = hasBookmark ? bookmark.longNama : "Hadits Arba'in An-Nawawiyah";
+    final title = hasBookmark
+        ? bookmark.longNama
+        : i18n('hadits.hadits_arba_in_an_nawawiyah');
     final detail = hasBookmark
-        ? 'Hadits No. ${bookmark.noHdt}'
-            '${(bookmark.babIndonesia ?? '').isNotEmpty ? ' • ${bookmark.babIndonesia}' : ''}'
-        : 'Mulai pelajari 42 hadits pokok Rasulullah SAW';
+        ? i18n('hadits.hadits_no', args: {
+            'noHdt': '${bookmark.noHdt}',
+            'babIndonesia':
+                '${(bookmark.babIndonesia ?? '').isNotEmpty ? ' • ${bookmark.babIndonesia}' : ''}'
+          })
+        : i18n('hadits.mulai_pelajari_42_hadits_pokok');
 
     return Container(
       decoration: BoxDecoration(
@@ -46,7 +52,9 @@ class HaditsLastReadCard extends ConsumerWidget {
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    hasBookmark ? 'Terakhir Dibaca' : 'Rekomendasi Baca',
+                    hasBookmark
+                        ? i18n('hadits.terakhir_dibaca')
+                        : i18n('hadits.rekomendasi_baca'),
                     style: TextStyle(
                       fontFamily: 'Roboto',
                       fontSize: 12,
@@ -58,13 +66,14 @@ class HaditsLastReadCard extends ConsumerWidget {
               ),
               if (hasBookmark)
                 IconButton(
-                  constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                  constraints:
+                      const BoxConstraints(minWidth: 48, minHeight: 48),
                   icon: Icon(LucideIcons.trash2, size: 16, color: t.muted),
-                  tooltip: 'Hapus Riwayat',
+                  tooltip: i18n('hadits.hapus_riwayat'),
                   onPressed: () {
                     ref.read(haditsBookmarkProvider.notifier).clearAll();
                     Fluttertoast.showToast(
-                      msg: 'Riwayat dibaca dibersihkan',
+                      msg: i18n('hadits.riwayat_dibaca_dibersihkan'),
                       backgroundColor: const Color(0xFFD06A4C),
                       textColor: Colors.white,
                     );
@@ -109,7 +118,9 @@ class HaditsLastReadCard extends ConsumerWidget {
               ),
             ),
             icon: const Icon(LucideIcons.arrowRight, size: 16),
-            label: Text(hasBookmark ? 'Lanjutkan Baca' : 'Mulai Baca'),
+            label: Text(hasBookmark
+                ? i18n('hadits.lanjutkan_baca')
+                : i18n('hadits.mulai_baca')),
           ),
         ],
       ),

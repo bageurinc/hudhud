@@ -7,6 +7,7 @@ import 'package:masjid_app/core/router/app_router.dart';
 import 'package:masjid_app/core/theme/hudhud_theme.dart';
 import 'package:masjid_app/models/kisah_model.dart';
 import 'package:masjid_app/providers/kisah_provider.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 class KisahPage extends ConsumerStatefulWidget {
   const KisahPage({super.key});
@@ -62,7 +63,7 @@ class _KisahPageState extends ConsumerState<KisahPage> {
       if (mounted && generation == _generation) {
         setState(() {
           _loading = false;
-          _error = 'Periksa koneksi lalu coba kembali.';
+          _error = i18n('hadits.periksa_koneksi_lalu_coba_kembali');
         });
       }
     }
@@ -92,7 +93,7 @@ class _KisahPageState extends ConsumerState<KisahPage> {
       setState(() {
         _loading = false;
         _loadingMore = false;
-        _error = 'Periksa koneksi lalu coba kembali.';
+        _error = i18n('hadits.periksa_koneksi_lalu_coba_kembali');
       });
     }
   }
@@ -116,7 +117,7 @@ class _KisahPageState extends ConsumerState<KisahPage> {
     final t = context.hudhud;
     return Scaffold(
       backgroundColor: t.sand,
-      appBar: AppBar(title: const Text('Kisah')),
+      appBar: AppBar(title: Text(i18n('hadits.kisah'))),
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: _refresh,
@@ -126,17 +127,17 @@ class _KisahPageState extends ConsumerState<KisahPage> {
             padding:
                 EdgeInsets.fromLTRB(t.spaceLg, t.spaceMd, t.spaceLg, t.spaceXl),
             children: [
-              Text('Kisah dan teladan',
+              Text(i18n('hadits.kisah_dan_teladan'),
                   style: Theme.of(context).textTheme.headlineSmall),
               SizedBox(height: t.spaceXs),
-              Text('Jelajahi kisah dengan rujukan yang dapat dibaca kembali.',
+              Text(i18n('hadits.jelajahi_kisah_dengan_rujukan_yang'),
                   style: Theme.of(context).textTheme.bodyMedium),
               SizedBox(height: t.spaceLg),
               if (_categories.isNotEmpty)
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(children: [
-                    _categoryChip('Semua', null),
+                    _categoryChip(i18n('hadits.semua'), null),
                     for (final category in _categories) ...[
                       SizedBox(width: t.spaceSm),
                       _categoryChip(category.nama, category.slug),
@@ -159,16 +160,16 @@ class _KisahPageState extends ConsumerState<KisahPage> {
               else if (_error != null && _items.isEmpty)
                 HudhudStateView(
                   icon: LucideIcons.wifiOff,
-                  title: 'Kisah belum dapat dimuat',
+                  title: i18n('hadits.kisah_belum_dapat_dimuat'),
                   message: _error!,
-                  actionLabel: 'Coba lagi',
+                  actionLabel: i18n('hadits.coba_lagi'),
                   onAction: _refresh,
                 )
               else if (_items.isEmpty)
-                const HudhudStateView(
+                HudhudStateView(
                   icon: LucideIcons.bookOpen,
-                  title: 'Belum ada kisah',
-                  message: 'Kisah dalam kategori ini akan tampil di sini.',
+                  title: i18n('hadits.belum_ada_kisah'),
+                  message: i18n('hadits.kisah_dalam_kategori_ini_akan'),
                 )
               else
                 for (final item in _items)
@@ -215,7 +216,8 @@ class _KisahPageState extends ConsumerState<KisahPage> {
               if (_error != null && _items.isNotEmpty)
                 TextButton(
                     onPressed: () => _loadPage(_page + 1),
-                    child: const Text('Gagal memuat lanjutan. Coba lagi')),
+                    child:
+                        Text(i18n('hadits.gagal_memuat_lanjutan_coba_lagi'))),
             ],
           ),
         ),

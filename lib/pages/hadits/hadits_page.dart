@@ -10,6 +10,7 @@ import 'package:masjid_app/providers/daily_progress_provider.dart';
 import 'package:masjid_app/providers/hadits_providers.dart';
 import 'package:masjid_app/storage/hadits_bookmark_storage.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 /// Halaman Hadits (Stitch "Hudhud - Hadits"): Hadits Hari Ini, lanjutkan
 /// baca, grid Kutubus Sittah, kartu Arbain Nawawi, dan tema populer.
@@ -36,10 +37,10 @@ class HaditsPage extends ConsumerWidget {
     for (final e in saved) {
       readCount[e.namaTabel] = (readCount[e.namaTabel] ?? 0) + 1;
     }
-    final temas = (ref.watch(haditsTemaProvider).valueOrNull ??
-            const <HaditsTema>[])
-        .where((t) => t.id != 0 && t.jumlah > 0)
-        .toList();
+    final temas =
+        (ref.watch(haditsTemaProvider).valueOrNull ?? const <HaditsTema>[])
+            .where((t) => t.id != 0 && t.jumlah > 0)
+            .toList();
     final others = books
         .where((b) =>
             !kKutubusSittah.contains(b.namaTabel) &&
@@ -55,17 +56,17 @@ class HaditsPage extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: IbadahTopBar(
-                title: 'Hadits',
+                title: i18n('hadits.hadits_5'),
                 centerTitle: false,
                 actions: [
                   IconButton(
-                    tooltip: 'Cari hadits',
+                    tooltip: i18n('hadits.cari_hadits'),
                     onPressed: () => context.push(AppRoutes.haditsSearch),
                     icon: const Icon(Icons.search,
                         color: HudhudPlay.ink, size: 26),
                   ),
                   IconButton(
-                    tooltip: 'Hadits tersimpan',
+                    tooltip: i18n('hadits.hadits_tersimpan'),
                     onPressed: () =>
                         context.push('${AppRoutes.tersimpan}?tab=hadits'),
                     icon: const Icon(Icons.bookmark_border,
@@ -94,8 +95,10 @@ class HaditsPage extends ConsumerWidget {
                     ),
                     const SizedBox(height: 24),
                     _SectionHeader(
-                      title: 'Kitab Hadits',
-                      trailing: '${kKutubusSittah.length + 1} Kitab',
+                      title: i18n('hadits.kitab_hadits'),
+                      trailing: i18n('hadits.kitab', args: {
+                        'kKutubusSittah': '${kKutubusSittah.length + 1}'
+                      }),
                     ),
                     const SizedBox(height: 12),
                     _KitabGrid(
@@ -116,8 +119,8 @@ class HaditsPage extends ConsumerWidget {
                     if (temas.isNotEmpty) ...[
                       const SizedBox(height: 24),
                       _SectionHeader(
-                        title: 'Tema Populer',
-                        trailing: 'Lihat semua',
+                        title: i18n('hadits.tema_populer'),
+                        trailing: i18n('hadits.lihat_semua'),
                         onTrailing: () => context.push(AppRoutes.haditsTema),
                       ),
                       const SizedBox(height: 12),
@@ -128,15 +131,14 @@ class HaditsPage extends ConsumerWidget {
                           for (final t in temas.take(6))
                             _TemaChip(
                               label: t.nama,
-                              onTap: () =>
-                                  context.push('/hadits/tema/${t.id}'),
+                              onTap: () => context.push('/hadits/tema/${t.id}'),
                             ),
                         ],
                       ),
                     ],
                     if (others.isNotEmpty) ...[
                       const SizedBox(height: 24),
-                      const _SectionHeader(title: 'Kitab Lainnya'),
+                      _SectionHeader(title: i18n('hadits.kitab_lainnya')),
                       const SizedBox(height: 12),
                       for (final b in others) ...[
                         _KitabRow(
@@ -173,15 +175,16 @@ class _HaditsHariIniCard extends ConsumerWidget {
     final hadits = result.valueOrNull?.items.firstOrNull;
     final done = ref.watch(
         dailyProgressProvider.select((p) => p.missionsDone.contains('hadits')));
-    final bookmarked = ref.watch(haditsBookmarkProvider.select((list) => list
-        .any((e) => e.namaTabel == kArbainTable && e.noHdt == no && e.isBookmark)));
+    final bookmarked = ref.watch(haditsBookmarkProvider.select((list) =>
+        list.any((e) =>
+            e.namaTabel == kArbainTable && e.noHdt == no && e.isBookmark)));
 
     final quote = hadits == null ? null : haditsQuote(hadits.isiIndonesia);
     final grade = hadits == null ? null : haditsGrade(hadits.isiIndonesia);
 
     HaditsBookmarkData entry() => HaditsBookmarkData(
           namaTabel: kArbainTable,
-          longNama: "Hadits Arba'in An-Nawawiyah",
+          longNama: i18n('hadits.hadits_arba_in_an_nawawiyah'),
           noHdt: no,
           totalHadits: kArbainTotal,
           snippet: quote == null
@@ -199,23 +202,22 @@ class _HaditsHariIniCard extends ConsumerWidget {
           Row(
             children: [
               Expanded(
-                child: Text('Hadits Hari Ini',
+                child: Text(i18n('hadits.hadits_hari_ini'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: hLabel(16, HudhudPlay.ink, weight: FontWeight.w800)),
               ),
               HPill(
-                text: 'Arbain no. $no',
+                text: i18n('hadits.arbain_no', args: {'no': '$no'}),
                 bg: const Color(0xFFF5EBE7),
                 fg: HudhudPlay.inkMuted,
                 size: 12,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               ),
               if (grade != null) ...[
                 const SizedBox(width: 6),
                 HPill(
-                  text: grade,
+                  text: tOr('hadits.grade.${grade.toLowerCase()}', grade),
                   bg: grade == 'Shahih'
                       ? HudhudPlay.tealSoft
                       : HudhudPlay.goldSoft,
@@ -245,7 +247,7 @@ class _HaditsHariIniCard extends ConsumerWidget {
                           height: 24,
                           child: CircularProgressIndicator(
                               strokeWidth: 2.4, color: HudhudPlay.primary))
-                      : Text('Hadits belum bisa dimuat.\nTarik untuk mencoba lagi.',
+                      : Text(i18n('hadits.hadits_belum_bisa_dimuat_tarik'),
                           textAlign: TextAlign.center, style: hBody(14)))
                   : Text(
                       hadits.isiArab.trim(),
@@ -282,50 +284,61 @@ class _HaditsHariIniCard extends ConsumerWidget {
                 icon: const Icon(Icons.share_outlined,
                     color: HudhudPlay.ink, size: 22),
                 height: 42,
-                semanticLabel: 'Bagikan hadits',
+                semanticLabel: i18n('hadits.bagikan_hadits'),
                 onPressed: hadits == null
                     ? null
                     : () => SharePlus.instance.share(ShareParams(
-                        text: '${hadits.isiArab.trim()}\n\n'
-                            '${hadits.isiIndonesia.trim()}\n\n'
-                            "(Hadits Arba'in An-Nawawiyah no. $no)\n\n"
-                            '— via Hudhud')),
+                            text: i18n('hadits.hadits_arba_in_an_nawawiyah_2',
+                                args: {
+                              'isiArab': '${hadits.isiArab.trim()}',
+                              'isiIndonesia': '${hadits.isiIndonesia.trim()}',
+                              'no': '$no'
+                            }))),
               ),
               const SizedBox(width: 10),
               PlayButton.circle(
-                icon: Icon(
-                    bookmarked ? Icons.bookmark : Icons.bookmark_border,
+                icon: Icon(bookmarked ? Icons.bookmark : Icons.bookmark_border,
                     color: bookmarked ? HudhudPlay.primary : HudhudPlay.ink,
                     size: 22),
                 height: 42,
-                semanticLabel:
-                    bookmarked ? 'Hapus dari tersimpan' : 'Simpan hadits',
+                semanticLabel: bookmarked
+                    ? i18n('hadits.hapus_dari_tersimpan')
+                    : i18n('hadits.simpan_hadits'),
                 onPressed: hadits == null
                     ? null
                     : () {
                         final saved = ref
                             .read(haditsBookmarkProvider.notifier)
                             .toggle(entry());
-                        showIbadahToast(context,
-                            saved ? 'Hadits disimpan' : 'Hadits dilepas');
+                        showIbadahToast(
+                            context,
+                            saved
+                                ? i18n('hadits.hadits_disimpan')
+                                : i18n('hadits.hadits_dilepas'));
                       },
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: PlayButton(
-                  label: done ? 'Sudah dibaca ✓' : 'Sudah dibaca (+10 XP)',
+                  label: done
+                      ? i18n('hadits.sudah_dibaca')
+                      : i18n('hadits.sudah_dibaca_10_xp'),
                   height: 48,
                   labelSize: 14,
                   padding: 6,
                   fillColor: done ? HudhudPlay.teal : const Color(0xFFA0401F),
-                  edgeColor: done ? const Color(0xFF00504A) : const Color(0xFF7A2C12),
+                  edgeColor:
+                      done ? const Color(0xFF00504A) : const Color(0xFF7A2C12),
                   onPressed: hadits == null || done
                       ? null
                       : () {
                           final p = ref.read(dailyProgressProvider.notifier);
                           p.completeMission('hadits');
-                          ref.read(haditsBookmarkProvider.notifier).markRead(entry());
-                          showIbadahToast(context, 'Alhamdulillah! +10 XP');
+                          ref
+                              .read(haditsBookmarkProvider.notifier)
+                              .markRead(entry());
+                          showIbadahToast(
+                              context, i18n('hadits.alhamdulillah_10_xp'));
                         },
                 ),
               ),
@@ -351,10 +364,11 @@ class _LanjutkanCard extends StatelessWidget {
     final has = e != null && e.isValid;
     final table = has ? e.namaTabel : kArbainTable;
     final no = has ? e.noHdt : 1;
-    final kitab = kitabNama(table, has ? e.longNama : 'Arbain Nawawi');
+    final kitab =
+        kitabNama(table, has ? e.longNama : i18n('hadits.arbain_nawawi'));
     final detail = has
         ? (e.snippet ?? e.babIndonesia ?? '').replaceAll(RegExp(r'\s+'), ' ')
-        : 'Mulai dari hadits pertama';
+        : i18n('hadits.mulai_dari_hadits_pertama');
     return PlayCard(
       padding: const EdgeInsets.fromLTRB(20, 18, 16, 18),
       child: Row(
@@ -372,14 +386,21 @@ class _LanjutkanCard extends StatelessWidget {
                           color: Color(0xFFF5B82E), shape: BoxShape.circle),
                     ),
                     const SizedBox(width: 6),
-                    Text(has ? 'Lanjutkan' : 'Mulai Membaca',
+                    Text(
+                        has
+                            ? i18n('hadits.lanjutkan')
+                            : i18n('hadits.mulai_membaca'),
                         style: hLabel(18, HudhudPlay.ink,
                             weight: FontWeight.w800)),
                   ],
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  '$kitab • Hadits ke-$no${detail.isEmpty ? '' : ': $detail'}',
+                  i18n('hadits.hadits_ke', args: {
+                    'kitab': '$kitab',
+                    'no': '$no',
+                    'detail': '${detail.isEmpty ? '' : ': $detail'}'
+                  }),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: hBody(14),
@@ -389,7 +410,7 @@ class _LanjutkanCard extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           PlayButton(
-            label: has ? 'Start' : 'Mulai',
+            label: has ? i18n('hadits.start') : i18n('hadits.mulai'),
             height: 42,
             labelSize: 14,
             padding: 18,
@@ -487,7 +508,11 @@ class _KitabGrid extends StatelessWidget {
                 style: hLabel(14, HudhudPlay.ink, weight: FontWeight.w700)),
           ),
           const SizedBox(height: 2),
-          Text(total > 0 ? '${formatRibuan(total)} Hadits' : '…',
+          Text(
+              total > 0
+                  ? i18n('hadits.hadits_6',
+                      args: {'total': '${formatRibuan(total)}'})
+                  : '…',
               style: hBody(12)),
           const SizedBox(height: 12),
           _Bar(
@@ -566,7 +591,8 @@ class _ArbainCard extends StatelessWidget {
       radius: 16,
       borderColor: const Color(0xFFF5B82E),
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
-      semanticLabel: 'Arbain Nawawi, $done dari $total dibaca',
+      semanticLabel: i18n('hadits.arbain_nawawi_dari_dibaca',
+          args: {'done': '$done', 'total': '$total'}),
       onTap: onTap,
       child: Row(
         children: [
@@ -577,11 +603,12 @@ class _ArbainCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Arbain Nawawi',
+                Text(i18n('hadits.arbain_nawawi'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: hLabel(16, HudhudPlay.ink, weight: FontWeight.w800)),
-                Text('$total Hadits', style: hBody(12)),
+                Text(i18n('hadits.hadits_6', args: {'total': '$total'}),
+                    style: hBody(12)),
               ],
             ),
           ),
@@ -654,7 +681,7 @@ class _TemaChip extends StatelessWidget {
         radius: 999,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
         onTap: onTap,
-        semanticLabel: 'Tema $label',
+        semanticLabel: i18n('hadits.tema', args: {'label': '$label'}),
         child: Text(label, style: hLabel(14, HudhudPlay.ink)),
       );
 }
@@ -684,7 +711,9 @@ class _KitabRow extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: hLabel(14, HudhudPlay.ink)),
-                  Text('${formatRibuan(book.hadits)} Hadits',
+                  Text(
+                      i18n('hadits.hadits_2',
+                          args: {'hadits': '${formatRibuan(book.hadits)}'}),
                       style: hBody(12)),
                 ],
               ),

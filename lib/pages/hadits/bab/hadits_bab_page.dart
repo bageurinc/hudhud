@@ -9,6 +9,7 @@ import 'package:masjid_app/core/theme/hudhud_theme.dart';
 import 'package:masjid_app/models/hadist_data.dart';
 import 'package:masjid_app/providers/hadits_providers.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 class HaditsBabPage extends ConsumerWidget {
   const HaditsBabPage({super.key});
@@ -16,7 +17,8 @@ class HaditsBabPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final namaTabel = GoRouterState.of(context).pathParameters['id'] ?? '';
-    final books = ref.watch(haditsBooksProvider).valueOrNull ?? const <ImamData>[];
+    final books =
+        ref.watch(haditsBooksProvider).valueOrNull ?? const <ImamData>[];
     final asyncBab = ref.watch(haditsBabProvider(namaTabel));
 
     ImamData? book;
@@ -26,11 +28,14 @@ class HaditsBabPage extends ConsumerWidget {
         break;
       }
     }
-    final longNama = book?.longNama ?? 'Hadits ${namaTabel.toUpperCase()}';
+    final longNama = book?.longNama ??
+        i18n('hadits.hadits',
+            args: {'namaTabel': '${namaTabel.toUpperCase()}'});
 
     return WorshipReaderScaffold(
       title: longNama,
-      subtitle: '${book?.hadits ?? 0} Hadits',
+      subtitle:
+          i18n('hadits.hadits_2', args: {'hadits': '${book?.hadits ?? 0}'}),
       body: asyncBab.when(
         data: (babs) => _buildBody(
           context,
@@ -48,7 +53,7 @@ class HaditsBabPage extends ConsumerWidget {
             8,
             (i) => HaditsBab(
               id: i,
-              nama: 'Nama bab sedang dimuat...',
+              nama: i18n('hadits.nama_bab_sedang_dimuat'),
               urutan: i + 1,
               noAwal: 1,
               noAkhir: 10,
@@ -58,8 +63,8 @@ class HaditsBabPage extends ConsumerWidget {
           isLoading: true,
         ),
         error: (_, __) => WorshipErrorView(
-          title: 'Gagal Memuat Bab Hadits',
-          message: 'Silakan periksa koneksi dan coba lagi.',
+          title: i18n('hadits.gagal_memuat_bab_hadits'),
+          message: i18n('hadits.silakan_periksa_koneksi_dan_coba'),
           onRetry: () => ref.invalidate(haditsBabProvider(namaTabel)),
         ),
       ),
@@ -79,12 +84,14 @@ class HaditsBabPage extends ConsumerWidget {
     return Skeletonizer(
       enabled: isLoading,
       child: ListView.separated(
-        padding: EdgeInsets.fromLTRB(t.spaceLg, t.spaceSm, t.spaceLg, t.spaceXl),
+        padding:
+            EdgeInsets.fromLTRB(t.spaceLg, t.spaceSm, t.spaceLg, t.spaceXl),
         itemCount: babs.length + 1,
         separatorBuilder: (_, __) => const SizedBox(height: 8),
         itemBuilder: (ctx, i) {
           if (i == 0) {
-            return _buildAllHaditsTile(context, namaTabel, longNama, totalHadits);
+            return _buildAllHaditsTile(
+                context, namaTabel, longNama, totalHadits);
           }
           return _buildBabTile(context, babs[i - 1], namaTabel, longNama);
         },
@@ -124,7 +131,8 @@ class HaditsBabPage extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(t.radiusSm),
                 ),
                 child: const Center(
-                  child: Icon(LucideIcons.bookOpen, size: 18, color: Colors.white),
+                  child:
+                      Icon(LucideIcons.bookOpen, size: 18, color: Colors.white),
                 ),
               ),
               const SizedBox(width: 12),
@@ -132,8 +140,8 @@ class HaditsBabPage extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Semua Hadits',
+                    Text(
+                      i18n('hadits.semua_hadits'),
                       style: TextStyle(
                         fontFamily: 'Roboto',
                         fontSize: 14,
@@ -142,7 +150,10 @@ class HaditsBabPage extends ConsumerWidget {
                       ),
                     ),
                     Text(
-                      totalHadits > 0 ? '$totalHadits hadits lengkap' : 'Seluruh kitab',
+                      totalHadits > 0
+                          ? i18n('hadits.hadits_lengkap',
+                              args: {'totalHadits': '$totalHadits'})
+                          : i18n('hadits.seluruh_kitab'),
                       style: const TextStyle(
                         fontFamily: 'Roboto',
                         fontSize: 12,
@@ -152,7 +163,8 @@ class HaditsBabPage extends ConsumerWidget {
                   ],
                 ),
               ),
-              const Icon(LucideIcons.chevronRight, size: 18, color: Colors.white),
+              const Icon(LucideIcons.chevronRight,
+                  size: 18, color: Colors.white),
             ],
           ),
         ),
@@ -221,8 +233,12 @@ class HaditsBabPage extends ConsumerWidget {
                     const SizedBox(height: 2),
                     Text(
                       bab.noAwal == bab.noAkhir
-                          ? 'Hadits ${bab.noAwal}'
-                          : 'Hadits ${bab.noAwal}–${bab.noAkhir}',
+                          ? i18n('hadits.hadits_3',
+                              args: {'noAwal': '${bab.noAwal}'})
+                          : i18n('hadits.hadits_4', args: {
+                              'noAwal': '${bab.noAwal}',
+                              'noAkhir': '${bab.noAkhir}'
+                            }),
                       style: TextStyle(
                         fontFamily: 'Roboto',
                         fontSize: 11,

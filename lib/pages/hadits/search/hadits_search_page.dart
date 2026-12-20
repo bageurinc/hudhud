@@ -12,6 +12,7 @@ import 'package:masjid_app/core/theme/hudhud_theme.dart';
 import 'package:masjid_app/models/hadist_data.dart';
 import 'package:masjid_app/providers/hadits_providers.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 class HaditsSearchPage extends ConsumerStatefulWidget {
   const HaditsSearchPage({super.key});
@@ -49,7 +50,8 @@ class _HaditsSearchPageState extends ConsumerState<HaditsSearchPage> {
   @override
   Widget build(BuildContext context) {
     final t = context.hudhud;
-    final books = ref.watch(haditsBooksProvider).valueOrNull ?? const <ImamData>[];
+    final books =
+        ref.watch(haditsBooksProvider).valueOrNull ?? const <ImamData>[];
     final hasQuery = _submitted.length >= _minQueryLength;
 
     final asyncResult = hasQuery
@@ -61,12 +63,13 @@ class _HaditsSearchPageState extends ConsumerState<HaditsSearchPage> {
         : null;
 
     return WorshipReaderScaffold(
-      title: 'Cari Hadits',
-      subtitle: 'Pencarian sabda dan sunnah',
+      title: i18n('hadits.cari_hadits_2'),
+      subtitle: i18n('hadits.pencarian_sabda_dan_sunnah'),
       body: Column(
         children: [
           Padding(
-            padding: EdgeInsets.fromLTRB(t.spaceLg, t.spaceSm, t.spaceLg, t.spaceMd),
+            padding:
+                EdgeInsets.fromLTRB(t.spaceLg, t.spaceSm, t.spaceLg, t.spaceMd),
             child: _buildSearchBar(t),
           ),
           if (books.isNotEmpty) ...[
@@ -102,7 +105,7 @@ class _HaditsSearchPageState extends ConsumerState<HaditsSearchPage> {
           color: t.charcoal,
         ),
         decoration: InputDecoration(
-          hintText: 'Cari kata kunci hadits (min. 3 huruf)...',
+          hintText: i18n('hadits.cari_kata_kunci_hadits_min'),
           hintStyle: TextStyle(
             fontFamily: 'Roboto',
             fontSize: 13,
@@ -111,7 +114,8 @@ class _HaditsSearchPageState extends ConsumerState<HaditsSearchPage> {
           prefixIcon: Icon(LucideIcons.search, size: 18, color: t.muted),
           suffixIcon: _controller.text.isNotEmpty
               ? IconButton(
-                  constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                  constraints:
+                      const BoxConstraints(minWidth: 48, minHeight: 48),
                   icon: Icon(LucideIcons.x, size: 16, color: t.muted),
                   onPressed: () {
                     _debounce?.cancel();
@@ -123,7 +127,8 @@ class _HaditsSearchPageState extends ConsumerState<HaditsSearchPage> {
           border: InputBorder.none,
           enabledBorder: InputBorder.none,
           focusedBorder: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         ),
       ),
     );
@@ -136,7 +141,7 @@ class _HaditsSearchPageState extends ConsumerState<HaditsSearchPage> {
         scrollDirection: Axis.horizontal,
         padding: EdgeInsets.symmetric(horizontal: t.spaceLg),
         children: [
-          _filterChip(t, 'Semua Kitab', _namaTabel == null, () {
+          _filterChip(t, i18n('hadits.semua_kitab'), _namaTabel == null, () {
             setState(() => _namaTabel = null);
           }),
           for (final b in books)
@@ -148,7 +153,8 @@ class _HaditsSearchPageState extends ConsumerState<HaditsSearchPage> {
     );
   }
 
-  Widget _filterChip(HudhudTheme t, String label, bool active, VoidCallback onTap) {
+  Widget _filterChip(
+      HudhudTheme t, String label, bool active, VoidCallback onTap) {
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: FilterChip(
@@ -173,13 +179,14 @@ class _HaditsSearchPageState extends ConsumerState<HaditsSearchPage> {
     );
   }
 
-  Widget _buildResults(AsyncValue<HaditsPageResult>? asyncResult, List<ImamData> books) {
+  Widget _buildResults(
+      AsyncValue<HaditsPageResult>? asyncResult, List<ImamData> books) {
     final t = context.hudhud;
 
     if (asyncResult == null) {
-      return const WorshipEmptyView(
-        title: 'Mulai Pencarian Hadits',
-        message: 'Ketik minimal 3 huruf untuk mencari hadits (contoh: "niat", "sabar", "ilmu").',
+      return WorshipEmptyView(
+        title: i18n('hadits.mulai_pencarian_hadits'),
+        message: i18n('hadits.ketik_minimal_3_huruf_untuk'),
         icon: LucideIcons.search,
       );
     }
@@ -188,8 +195,9 @@ class _HaditsSearchPageState extends ConsumerState<HaditsSearchPage> {
       data: (result) {
         if (result.items.isEmpty) {
           return WorshipEmptyView(
-            title: 'Hadits Tidak Ditemukan',
-            message: 'Tidak ada hadits yang cocok dengan "$_submitted". Coba kata kunci lain atau pilih Semua Kitab.',
+            title: i18n('hadits.hadits_tidak_ditemukan'),
+            message: i18n('hadits.tidak_ada_hadits_yang_cocok',
+                args: {'_submitted': '$_submitted'}),
             icon: LucideIcons.searchX,
           );
         }
@@ -200,7 +208,8 @@ class _HaditsSearchPageState extends ConsumerState<HaditsSearchPage> {
               child: Row(
                 children: [
                   Text(
-                    'Ditemukan ${result.pagination.total} hadits',
+                    i18n('hadits.ditemukan_hadits',
+                        args: {'total': '${result.pagination.total}'}),
                     style: TextStyle(
                       fontFamily: 'Roboto',
                       fontSize: 12,
@@ -213,7 +222,8 @@ class _HaditsSearchPageState extends ConsumerState<HaditsSearchPage> {
             ),
             Expanded(
               child: ListView.separated(
-                padding: EdgeInsets.fromLTRB(t.spaceLg, 0, t.spaceLg, t.spaceXl),
+                padding:
+                    EdgeInsets.fromLTRB(t.spaceLg, 0, t.spaceLg, t.spaceXl),
                 itemCount: result.items.length,
                 separatorBuilder: (_, __) => const SizedBox(height: 10),
                 itemBuilder: (_, i) => _buildResultCard(result.items[i], books),
@@ -229,19 +239,19 @@ class _HaditsSearchPageState extends ConsumerState<HaditsSearchPage> {
           itemCount: 4,
           separatorBuilder: (_, __) => const SizedBox(height: 10),
           itemBuilder: (_, __) => _buildResultCard(
-            const HaditsData(
+            HaditsData(
               namaTabel: 'bukhari',
               noHdt: 1,
               isiArab: 'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ',
-              isiIndonesia: 'Hasil pencarian hadits sedang dimuat di sini.',
+              isiIndonesia: i18n('hadits.hasil_pencarian_hadits_sedang_dimuat'),
             ),
             books,
           ),
         ),
       ),
       error: (_, __) => WorshipErrorView(
-        title: 'Gagal Mencari Hadits',
-        message: 'Silakan periksa koneksi dan coba beberapa saat lagi.',
+        title: i18n('hadits.gagal_mencari_hadits'),
+        message: i18n('hadits.silakan_periksa_koneksi_dan_coba_2'),
         onRetry: () => ref.invalidate(haditsSearchProvider),
       ),
     );
@@ -277,7 +287,8 @@ class _HaditsSearchPageState extends ConsumerState<HaditsSearchPage> {
               Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       color: t.sand,
                       borderRadius: BorderRadius.circular(t.radiusSm),
@@ -295,7 +306,7 @@ class _HaditsSearchPageState extends ConsumerState<HaditsSearchPage> {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    'No. ${hadits.noHdt}',
+                    i18n('hadits.no', args: {'noHdt': '${hadits.noHdt}'}),
                     style: TextStyle(
                       fontFamily: 'Roboto',
                       fontSize: 12,
@@ -316,7 +327,8 @@ class _HaditsSearchPageState extends ConsumerState<HaditsSearchPage> {
                   textDirection: TextDirection.rtl,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.amiri(fontSize: 18, height: 1.8, color: t.charcoal),
+                  style: GoogleFonts.amiri(
+                      fontSize: 18, height: 1.8, color: t.charcoal),
                 ),
               ),
               const SizedBox(height: 8),

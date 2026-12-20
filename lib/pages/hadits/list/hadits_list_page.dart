@@ -16,6 +16,7 @@ import 'package:masjid_app/providers/hadits_providers.dart';
 import 'package:masjid_app/providers/hadits_ui_settings_provider.dart';
 import 'package:masjid_app/storage/hadits_bookmark_storage.dart';
 import 'package:skeletonizer/skeletonizer.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 class HaditsListPage extends ConsumerStatefulWidget {
   const HaditsListPage({super.key});
@@ -80,7 +81,8 @@ class _HaditsListPageState extends ConsumerState<HaditsListPage> {
 
   void _markRead(HaditsPageResult result, ImamData? book, HaditsBab? bab) {
     if (result.items.isEmpty) return;
-    final key = '$_namaTabel#${bab?.id}#${_queryMulai ?? 0}#${result.pagination.total}';
+    final key =
+        '$_namaTabel#${bab?.id}#${_queryMulai ?? 0}#${result.pagination.total}';
     if (_markedKey == key) return;
     _markedKey = key;
 
@@ -90,7 +92,9 @@ class _HaditsListPageState extends ConsumerState<HaditsListPage> {
       ref.read(haditsBookmarkProvider.notifier).markRead(
             HaditsBookmarkData(
               namaTabel: _namaTabel,
-              longNama: book?.longNama ?? 'Hadits ${_namaTabel.toUpperCase()}',
+              longNama: book?.longNama ??
+                  i18n('hadits.hadits_7',
+                      args: {'_namaTabel': '${_namaTabel.toUpperCase()}'}),
               babIndonesia: bab?.nama,
               noHdt: first.noHdt,
               totalHadits: result.pagination.total,
@@ -115,10 +119,13 @@ class _HaditsListPageState extends ConsumerState<HaditsListPage> {
     }
   }
 
-  void _saveBookmark(HaditsData hadits, int total, ImamData? book, HaditsBab? bab) {
+  void _saveBookmark(
+      HaditsData hadits, int total, ImamData? book, HaditsBab? bab) {
     final data = HaditsBookmarkData(
       namaTabel: _namaTabel,
-      longNama: book?.longNama ?? 'Hadits ${_namaTabel.toUpperCase()}',
+      longNama: book?.longNama ??
+          i18n('hadits.hadits_7',
+              args: {'_namaTabel': '${_namaTabel.toUpperCase()}'}),
       babIndonesia: bab?.nama,
       noHdt: hadits.noHdt,
       totalHadits: total,
@@ -127,20 +134,26 @@ class _HaditsListPageState extends ConsumerState<HaditsListPage> {
     final saved = ref.read(haditsBookmarkProvider.notifier).toggle(data);
     Fluttertoast.showToast(
       msg: saved
-          ? 'Disimpan ke Tanda Baca (No. ${hadits.noHdt})'
-          : 'Tanda Baca dilepas (tetap ada di Riwayat)',
-      backgroundColor: saved ? const Color(0xFFD06A4C) : const Color(0xFF4A5568),
+          ? i18n('hadits.disimpan_ke_tanda_baca_no',
+              args: {'noHdt': '${hadits.noHdt}'})
+          : i18n('hadits.tanda_baca_dilepas_tetap_ada'),
+      backgroundColor:
+          saved ? const Color(0xFFD06A4C) : const Color(0xFF4A5568),
       textColor: Colors.white,
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final books = ref.watch(haditsBooksProvider).valueOrNull ?? const <ImamData>[];
-    final babs = ref.watch(haditsBabProvider(_namaTabel)).valueOrNull ?? const <HaditsBab>[];
+    final books =
+        ref.watch(haditsBooksProvider).valueOrNull ?? const <ImamData>[];
+    final babs = ref.watch(haditsBabProvider(_namaTabel)).valueOrNull ??
+        const <HaditsBab>[];
     final book = _findBook(books);
     final bab = _findBab(babs);
-    final longNama = book?.longNama ?? 'Hadits ${_namaTabel.toUpperCase()}';
+    final longNama = book?.longNama ??
+        i18n('hadits.hadits_7',
+            args: {'_namaTabel': '${_namaTabel.toUpperCase()}'});
 
     final params = HaditsListParams(
       namaTabel: _namaTabel,
@@ -157,7 +170,8 @@ class _HaditsListPageState extends ConsumerState<HaditsListPage> {
       asyncResult.valueOrNull ??
           const HaditsPageResult(
             items: [],
-            pagination: HaditsPagination(page: 1, limit: _limit, total: 0, totalPages: 1),
+            pagination: HaditsPagination(
+                page: 1, limit: _limit, total: 0, totalPages: 1),
           ),
       book,
       bab,
@@ -166,8 +180,9 @@ class _HaditsListPageState extends ConsumerState<HaditsListPage> {
     final subtitle = bab != null
         ? bab.nama
         : (asyncResult.valueOrNull != null
-            ? '${asyncResult.valueOrNull!.pagination.total} Hadits'
-            : 'Memuat hadits...');
+            ? i18n('hadits.hadits_6',
+                args: {'total': '${asyncResult.valueOrNull!.pagination.total}'})
+            : i18n('hadits.memuat_hadits'));
 
     return WorshipReaderScaffold(
       title: longNama,
@@ -176,7 +191,7 @@ class _HaditsListPageState extends ConsumerState<HaditsListPage> {
         IconButton(
           constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
           icon: const Icon(LucideIcons.slidersHorizontal, size: 20),
-          tooltip: 'Lompat / Ganti Kitab',
+          tooltip: i18n('hadits.lompat_ganti_kitab'),
           onPressed: () {
             final pagination = asyncResult.valueOrNull?.pagination;
             showHaditsJumpSheet(
@@ -193,12 +208,13 @@ class _HaditsListPageState extends ConsumerState<HaditsListPage> {
         IconButton(
           constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
           icon: const Icon(LucideIcons.type, size: 20),
-          tooltip: 'Pengaturan Teks',
+          tooltip: i18n('hadits.pengaturan_teks'),
           onPressed: () => HaditsFontSizeModal.show(context),
         ),
       ],
       body: asyncResult.when(
-        data: (result) => _buildBody(result, uiSettings, book, bab, longNama, isLoading: false),
+        data: (result) => _buildBody(result, uiSettings, book, bab, longNama,
+            isLoading: false),
         loading: () => _buildBody(
           HaditsPageResult(
             items: List.generate(
@@ -206,7 +222,8 @@ class _HaditsListPageState extends ConsumerState<HaditsListPage> {
               (i) => HaditsData(
                 noHdt: i + 1,
                 isiArab: 'بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ',
-                isiIndonesia: 'Teks terjemahan hadits sedang dimuat di sini.',
+                isiIndonesia:
+                    i18n('hadits.teks_terjemahan_hadits_sedang_dimuat'),
               ),
             ),
             pagination: const HaditsPagination(
@@ -223,8 +240,8 @@ class _HaditsListPageState extends ConsumerState<HaditsListPage> {
           isLoading: true,
         ),
         error: (_, __) => WorshipErrorView(
-          title: 'Gagal Memuat Hadits',
-          message: 'Silakan periksa koneksi dan coba lagi.',
+          title: i18n('hadits.gagal_memuat_hadits'),
+          message: i18n('hadits.silakan_periksa_koneksi_dan_coba'),
           onRetry: () => ref.invalidate(haditsListProvider(params)),
         ),
       ),
@@ -242,9 +259,9 @@ class _HaditsListPageState extends ConsumerState<HaditsListPage> {
     final t = context.hudhud;
 
     if (!isLoading && result.items.isEmpty) {
-      return const WorshipEmptyView(
-        title: 'Hadits Tidak Ditemukan',
-        message: 'Belum ada data untuk kategori atau nomor ini.',
+      return WorshipEmptyView(
+        title: i18n('hadits.hadits_tidak_ditemukan'),
+        message: i18n('hadits.belum_ada_data_untuk_kategori'),
         icon: LucideIcons.bookOpen,
       );
     }
@@ -253,8 +270,10 @@ class _HaditsListPageState extends ConsumerState<HaditsListPage> {
       enabled: isLoading,
       child: ListView.separated(
         controller: _scrollController,
-        padding: EdgeInsets.fromLTRB(t.spaceLg, t.spaceSm, t.spaceLg, t.spaceXl),
-        itemCount: result.items.length + (result.pagination.totalPages > 1 ? 1 : 0),
+        padding:
+            EdgeInsets.fromLTRB(t.spaceLg, t.spaceSm, t.spaceLg, t.spaceXl),
+        itemCount:
+            result.items.length + (result.pagination.totalPages > 1 ? 1 : 0),
         separatorBuilder: (_, __) => const SizedBox(height: 12),
         itemBuilder: (ctx, i) {
           if (i == result.items.length) {
@@ -283,7 +302,10 @@ class _HaditsListPageState extends ConsumerState<HaditsListPage> {
   ) {
     final t = context.hudhud;
     final isBookmarked = ref.watch(haditsBookmarkProvider).any(
-          (e) => e.namaTabel == _namaTabel && e.noHdt == hadits.noHdt && e.isBookmark,
+          (e) =>
+              e.namaTabel == _namaTabel &&
+              e.noHdt == hadits.noHdt &&
+              e.isBookmark,
         );
 
     return Container(
@@ -299,13 +321,14 @@ class _HaditsListPageState extends ConsumerState<HaditsListPage> {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                   color: t.terracotta,
                   borderRadius: BorderRadius.circular(t.radiusSm),
                 ),
                 child: Text(
-                  'No. ${hadits.noHdt}',
+                  i18n('hadits.no', args: {'noHdt': '${hadits.noHdt}'}),
                   style: const TextStyle(
                     fontFamily: 'Roboto',
                     fontSize: 11,
@@ -317,7 +340,8 @@ class _HaditsListPageState extends ConsumerState<HaditsListPage> {
               if (isBookmarked) ...[
                 const SizedBox(width: 8),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
                     color: t.sand,
                     borderRadius: BorderRadius.circular(t.radiusSm),
@@ -326,10 +350,11 @@ class _HaditsListPageState extends ConsumerState<HaditsListPage> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(LucideIcons.bookmarkCheck, size: 12, color: t.terracotta),
+                      Icon(LucideIcons.bookmarkCheck,
+                          size: 12, color: t.terracotta),
                       const SizedBox(width: 4),
                       Text(
-                        'Disimpan',
+                        i18n('hadits.disimpan'),
                         style: TextStyle(
                           fontFamily: 'Roboto',
                           fontSize: 10,
@@ -345,19 +370,24 @@ class _HaditsListPageState extends ConsumerState<HaditsListPage> {
               IconButton(
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 icon: Icon(
-                  isBookmarked ? LucideIcons.bookmarkCheck : LucideIcons.bookmark,
+                  isBookmarked
+                      ? LucideIcons.bookmarkCheck
+                      : LucideIcons.bookmark,
                   size: 18,
                   color: isBookmarked ? t.terracotta : t.muted,
                 ),
-                tooltip: 'Bookmark',
+                tooltip: i18n('hadits.bookmark'),
                 onPressed: () => _saveBookmark(hadits, total, book, bab),
               ),
               IconButton(
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 icon: Icon(LucideIcons.copy, size: 18, color: t.muted),
-                tooltip: 'Salin Hadits',
+                tooltip: i18n('hadits.salin_hadits'),
                 onPressed: () => WorshipShareHelper.copyItem(
-                  title: '$longNama • No. ${hadits.noHdt}',
+                  title: i18n('hadits.no_2', args: {
+                    'longNama': '$longNama',
+                    'noHdt': '${hadits.noHdt}'
+                  }),
                   arabic: hadits.isiArab,
                   translation: hadits.isiIndonesia,
                 ),
@@ -365,9 +395,12 @@ class _HaditsListPageState extends ConsumerState<HaditsListPage> {
               IconButton(
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 icon: Icon(LucideIcons.share2, size: 18, color: t.muted),
-                tooltip: 'Bagikan Hadits',
+                tooltip: i18n('hadits.bagikan_hadits_2'),
                 onPressed: () => WorshipShareHelper.shareItem(
-                  title: '$longNama • No. ${hadits.noHdt}',
+                  title: i18n('hadits.no_2', args: {
+                    'longNama': '$longNama',
+                    'noHdt': '${hadits.noHdt}'
+                  }),
                   arabic: hadits.isiArab,
                   translation: hadits.isiIndonesia,
                 ),
@@ -399,9 +432,12 @@ class _HaditsListPageState extends ConsumerState<HaditsListPage> {
             icon: Icon(
               LucideIcons.chevronLeft,
               size: 20,
-              color: _currentPage > 1 ? t.charcoal : t.muted.withValues(alpha: 0.4),
+              color: _currentPage > 1
+                  ? t.charcoal
+                  : t.muted.withValues(alpha: 0.4),
             ),
-            onPressed: _currentPage > 1 ? () => _goToPage(_currentPage - 1) : null,
+            onPressed:
+                _currentPage > 1 ? () => _goToPage(_currentPage - 1) : null,
           ),
           const SizedBox(width: 8),
           Container(
