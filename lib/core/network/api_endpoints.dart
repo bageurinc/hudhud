@@ -14,6 +14,8 @@ class ApiEndpoints {
 
   // Auth & Profile
   static const String profile = '/profile';
+  static const String authLogin = '/auth/login';
+  static const String authRegister = '/auth/register';
   static const String fcm = '/fcm';
   static const String fcmSet = '/fcm/set';
   static const String account = '/akun';

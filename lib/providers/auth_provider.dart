@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:masjid_app/core/network/api_endpoints.dart';
+import 'package:masjid_app/core/network/app_exception.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
 import 'package:masjid_app/models/user_model.dart';
 import 'package:masjid_app/providers/api_providers.dart';
@@ -54,6 +55,52 @@ class AuthNotifier extends StateNotifier<AsyncValue<UserModel?>> {
             photo: account.photoUrl ?? '',
           );
 
+      PreferencesService.isLogin = true;
+      PreferencesService.userJson = jsonEncode(user.toJson());
+      state = AsyncValue.data(user);
+    } catch (e, stack) {
+      state = AsyncValue.error(e, stack);
+    }
+  }
+
+  /// Masuk dengan email + kata sandi (POST /auth/login).
+  Future<void> loginEmail({required String email, required String password}) =>
+      _emailAuth(ApiEndpoints.authLogin, {
+        'email': email.trim(),
+        'password': password,
+      });
+
+  /// Daftar akun baru dengan email + kata sandi (POST /auth/register).
+  Future<void> registerEmail({
+    required String name,
+    required String email,
+    required String password,
+  }) =>
+      _emailAuth(ApiEndpoints.authRegister, {
+        'name': name.trim(),
+        'email': email.trim(),
+        'password': password,
+      });
+
+  Future<void> _emailAuth(String path, Map<String, dynamic> body) async {
+    state = const AsyncValue.loading();
+    try {
+      final response =
+          await ref.read(apiClientProvider).post<Map<String, dynamic>>(
+                path,
+                data: body,
+                fromJson: (json) => Map<String, dynamic>.from(json as Map),
+              );
+      final data = response.data;
+      final userJson = data?['user'];
+      if (!response.success || userJson is! Map) {
+        throw ServerException(
+            message: response.message.isNotEmpty
+                ? response.message
+                : 'Belum berhasil. Silakan coba lagi.');
+      }
+      final user = UserModel.fromJson(Map<String, dynamic>.from(userJson));
+      PreferencesService.token = data?['token'] as String?;
       PreferencesService.isLogin = true;
       PreferencesService.userJson = jsonEncode(user.toJson());
       state = AsyncValue.data(user);
