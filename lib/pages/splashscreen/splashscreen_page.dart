@@ -5,6 +5,7 @@ import 'package:masjid_app/components/hudhud_play.dart';
 import 'package:masjid_app/core/audio/app_audio_service.dart';
 import 'package:masjid_app/core/router/app_router.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 /// Splash Hudhud bertema Stitch (gamified).
 ///
@@ -44,7 +45,8 @@ class _SplashscreenPageState extends State<SplashscreenPage>
     _controller =
         AnimationController(vsync: this, duration: SplashscreenPage.duration);
     Animation<double> interval(double a, double b, Curve curve) =>
-        CurvedAnimation(parent: _controller, curve: Interval(a, b, curve: curve));
+        CurvedAnimation(
+            parent: _controller, curve: Interval(a, b, curve: curve));
     _bounce = TweenSequence<double>([
       TweenSequenceItem(tween: Tween(begin: 1, end: 1.06), weight: 1),
       TweenSequenceItem(tween: Tween(begin: 1.06, end: 1), weight: 1),
@@ -115,7 +117,7 @@ class _SplashscreenPageState extends State<SplashscreenPage>
         backgroundColor: HudhudPlay.background,
         body: Semantics(
           container: true,
-          label: 'Hudhud. Teman ibadah, setiap hari.',
+          label: i18n('lainnya.hudhud_teman_ibadah_setiap_hari'),
           child: ExcludeSemantics(
             child: LayoutBuilder(
               builder: (context, c) {
@@ -160,7 +162,7 @@ class _SplashscreenPageState extends State<SplashscreenPage>
                           _rise(
                             _tagline,
                             Text(
-                              'Teman ibadah, setiap hari',
+                              i18n('lainnya.teman_ibadah_setiap_hari'),
                               textAlign: TextAlign.center,
                               style: HudhudPlay.text(15,
                                   weight: FontWeight.w600,

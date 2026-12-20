@@ -1,3 +1,4 @@
+import 'package:masjid_app/core/i18n/i18n.dart';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,6 +20,9 @@ enum QuranBadge {
 
   const QuranBadge(this.label);
   final String label;
+
+  /// Nama lencana dalam bahasa aktif.
+  String get title => tOr('lainnya.quran_badge.$name', label);
 }
 
 /// Progres tilawah lokal: halaman hari ini, putaran khatam, progres per
@@ -79,7 +83,8 @@ class TilawahState {
   /// Hari tilawah beruntun sampai hari ini (atau kemarin).
   int get dayStreak {
     final today = DateTime.parse(date);
-    var d = days.contains(date) ? today : today.subtract(const Duration(days: 1));
+    var d =
+        days.contains(date) ? today : today.subtract(const Duration(days: 1));
     var n = 0;
     while (days.contains(dayKey(d))) {
       n++;
@@ -161,11 +166,8 @@ class TilawahNotifier extends StateNotifier<TilawahState> {
   static String _kPages(String day) => 'hh_pages_$day';
   static String _kReward(String day) => 'hh_tilawah_reward_$day';
 
-  static Set<int> _ints(String? raw) => (raw ?? '')
-      .split(',')
-      .map(int.tryParse)
-      .whereType<int>()
-      .toSet();
+  static Set<int> _ints(String? raw) =>
+      (raw ?? '').split(',').map(int.tryParse).whereType<int>().toSet();
 
   static TilawahState _load(DateTime now) {
     final today = dayKey(now);
@@ -244,10 +246,8 @@ class TilawahNotifier extends StateNotifier<TilawahState> {
     PreferencesService.setString(_kPages(before.date), pages.join(','));
     PreferencesService.setString(_kCycle, cycle.join(','));
     PreferencesService.setInt(_kKhatam, khatam);
-    PreferencesService.setString(
-        _kSurahMax,
-        jsonEncode(
-            {for (final e in surahMax.entries) '${e.key}': e.value}));
+    PreferencesService.setString(_kSurahMax,
+        jsonEncode({for (final e in surahMax.entries) '${e.key}': e.value}));
     PreferencesService.setString(_kDays, (days.toList()..sort()).join(','));
     if (reached) PreferencesService.setBool(_kReward(before.date), true);
 

@@ -6,6 +6,7 @@ import 'package:masjid_app/core/network/app_exception.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
 import 'package:masjid_app/models/user_model.dart';
 import 'package:masjid_app/providers/api_providers.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 class AuthNotifier extends StateNotifier<AsyncValue<UserModel?>> {
   final Ref ref;
@@ -42,7 +43,7 @@ class AuthNotifier extends StateNotifier<AsyncValue<UserModel?>> {
     try {
       if (googleServerClientId.isEmpty) {
         throw ServerException(
-            message: 'Masuk dengan Google belum tersedia. Gunakan email.');
+            message: i18n('lainnya.masuk_dengan_google_belum_tersedia'));
       }
       final google = GoogleSignIn.instance;
       await google.initialize(serverClientId: googleServerClientId);
@@ -50,7 +51,7 @@ class AuthNotifier extends StateNotifier<AsyncValue<UserModel?>> {
       final idToken = account.authentication.idToken;
       if (idToken == null || idToken.isEmpty) {
         throw ServerException(
-            message: 'Google tidak memberikan token. Silakan coba lagi.');
+            message: i18n('lainnya.google_tidak_memberikan_token_silakan'));
       }
       await _emailAuth(ApiEndpoints.authGoogle, {'id_token': idToken});
     } catch (e, stack) {
@@ -92,7 +93,7 @@ class AuthNotifier extends StateNotifier<AsyncValue<UserModel?>> {
         throw ServerException(
             message: response.message.isNotEmpty
                 ? response.message
-                : 'Belum berhasil. Silakan coba lagi.');
+                : i18n('lainnya.belum_berhasil_silakan_coba_lagi'));
       }
       final user = UserModel.fromJson(Map<String, dynamic>.from(userJson));
       PreferencesService.token = data?['token'] as String?;
@@ -109,7 +110,7 @@ class AuthNotifier extends StateNotifier<AsyncValue<UserModel?>> {
     try {
       final guest = UserModel(
         id: 0,
-        name: 'Tamu',
+        name: i18n('lainnya.tamu'),
         email: 'guest@hudhud.app',
         photo: '',
       );

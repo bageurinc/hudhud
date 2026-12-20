@@ -45,7 +45,7 @@ Future<void> main() async {
           try {
             await InAppUpdate.performImmediateUpdate();
             Fluttertoast.showToast(
-                msg: "Silahkah buka ulang aplikasi ...",
+                msg: i18n('lainnya.silahkah_buka_ulang_aplikasi'),
                 toastLength: Toast.LENGTH_LONG,
                 gravity: ToastGravity.CENTER);
           } catch (e) {

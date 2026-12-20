@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:masjid_app/core/router/app_router.dart';
 import 'package:masjid_app/providers/auth_provider.dart';
 import 'package:masjid_app/providers/location_provider.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 class DashboardHeader extends ConsumerWidget {
   const DashboardHeader({super.key});
@@ -66,8 +67,8 @@ class DashboardHeader extends ConsumerWidget {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text(
-                      "Assalamu'alaikum, ",
+                    Text(
+                      i18n('lainnya.assalamu_alaikum'),
                       style: TextStyle(
                         color: Colors.white70,
                         fontSize: 12,
@@ -76,7 +77,7 @@ class DashboardHeader extends ConsumerWidget {
                     ),
                     Flexible(
                       child: Text(
-                        user?.name ?? 'Tamu',
+                        user?.name ?? i18n('lainnya.tamu'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -124,7 +125,7 @@ class DashboardHeader extends ConsumerWidget {
                     const SizedBox(width: 5),
                     _HeaderIconButton(
                       icon: Icons.my_location_rounded,
-                      tooltip: 'Pakai lokasi GPS saya',
+                      tooltip: i18n('lainnya.pakai_lokasi_gps_saya'),
                       onTap: location.loading
                           ? null
                           : () => _detectLocation(context, ref),
@@ -133,7 +134,7 @@ class DashboardHeader extends ConsumerWidget {
                       const SizedBox(width: 4),
                       _HeaderIconButton(
                         icon: Icons.refresh_rounded,
-                        tooltip: 'Kembali ke lokasi default',
+                        tooltip: i18n('lainnya.kembali_ke_lokasi_default'),
                         onTap: () =>
                             ref.read(locationProvider.notifier).reset(),
                       ),

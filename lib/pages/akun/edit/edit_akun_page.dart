@@ -10,6 +10,7 @@ import 'package:masjid_app/models/user_model.dart';
 import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
 import 'package:masjid_app/providers/akun_provider.dart';
 import 'package:masjid_app/providers/auth_provider.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 class EditAkunPage extends ConsumerStatefulWidget {
   const EditAkunPage({super.key});
@@ -62,7 +63,7 @@ class _EditAkunPageState extends ConsumerState<EditAkunPage> {
     if (isLoading) return;
     final name = txtController.text.trim();
     if (name.isEmpty) {
-      showIbadahToast(context, 'Nama tidak boleh kosong');
+      showIbadahToast(context, i18n('lainnya.nama_tidak_boleh_kosong'));
       return;
     }
 
@@ -76,10 +77,10 @@ class _EditAkunPageState extends ConsumerState<EditAkunPage> {
     if (!mounted) return;
     setState(() => isLoading = false);
     if (ok) {
-      showIbadahToast(context, 'Profil berhasil diperbarui');
+      showIbadahToast(context, i18n('lainnya.profil_berhasil_diperbarui'));
       context.pop();
     } else {
-      showIbadahToast(context, 'Gagal menyimpan profil');
+      showIbadahToast(context, i18n('lainnya.gagal_menyimpan_profil'));
     }
   }
 
@@ -114,7 +115,7 @@ class _EditAkunPageState extends ConsumerState<EditAkunPage> {
                     Border(bottom: BorderSide(color: HC.surfaceHigh, width: 2)),
               ),
               child: IbadahTopBar(
-                title: 'Edit Profil',
+                title: i18n('lainnya.edit_profil'),
                 centerTitle: false,
                 backStyle: BackStyle.circle,
                 onBack: () => context.pop(),
@@ -131,7 +132,7 @@ class _EditAkunPageState extends ConsumerState<EditAkunPage> {
                       children: [
                         Semantics(
                           button: true,
-                          label: 'Ubah foto profil',
+                          label: i18n('lainnya.ubah_foto_profil'),
                           child: GestureDetector(
                             onTap: _pickPhoto,
                             child: SizedBox(
@@ -181,7 +182,7 @@ class _EditAkunPageState extends ConsumerState<EditAkunPage> {
                           ),
                         ),
                         const SizedBox(height: 12),
-                        Text('Ketuk foto untuk menggantinya',
+                        Text(i18n('lainnya.ketuk_foto_untuk_menggantinya'),
                             style: hBody(13)),
                       ],
                     ),
@@ -193,13 +194,13 @@ class _EditAkunPageState extends ConsumerState<EditAkunPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text('Data Diri',
+                        Text(i18n('lainnya.data_diri'),
                             style: hLabel(18, HudhudPlay.ink,
                                 weight: FontWeight.w800)),
                         const SizedBox(height: 14),
                         PlayField(
-                          label: 'Nama Lengkap',
-                          hint: 'Masukkan nama kamu',
+                          label: i18n('lainnya.nama_lengkap'),
+                          hint: i18n('lainnya.masukkan_nama_kamu'),
                           icon: Icons.person_outline,
                           controller: txtController,
                           keyboardType: TextInputType.name,
@@ -208,7 +209,7 @@ class _EditAkunPageState extends ConsumerState<EditAkunPage> {
                         ),
                         const SizedBox(height: 14),
                         PlayField(
-                          label: 'Nomor Handphone',
+                          label: i18n('lainnya.nomor_handphone'),
                           hint: '08xxxxxxxxxx',
                           icon: Icons.phone_outlined,
                           controller: phoneController,
@@ -220,14 +221,14 @@ class _EditAkunPageState extends ConsumerState<EditAkunPage> {
                         if (email.isNotEmpty) ...[
                           const SizedBox(height: 14),
                           PlayField(
-                            label: 'Email',
+                            label: i18n('lainnya.email'),
                             hint: '',
                             icon: Icons.mail_outline,
                             controller: _emailController,
                             readOnly: true,
                           ),
                           const SizedBox(height: 6),
-                          Text('Email dipakai untuk masuk dan tidak bisa diubah.',
+                          Text(i18n('lainnya.email_dipakai_untuk_masuk_dan'),
                               style: hBody(12)),
                         ],
                       ],
@@ -235,7 +236,9 @@ class _EditAkunPageState extends ConsumerState<EditAkunPage> {
                   ),
                   const SizedBox(height: 24),
                   PlayButton(
-                    label: isLoading ? 'Menyimpan…' : 'Simpan Perubahan',
+                    label: isLoading
+                        ? i18n('lainnya.menyimpan')
+                        : i18n('lainnya.simpan_perubahan'),
                     height: 52,
                     loading: isLoading,
                     leading: const Icon(Icons.check_rounded,

@@ -405,9 +405,10 @@ class _PrayerSkeleton extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Sholat Berikutnya', style: HudhudPlay.text(12)),
+              Text(i18n('lainnya.sholat_berikutnya'),
+                  style: HudhudPlay.text(12)),
               const SizedBox(height: 8),
-              Text('Ashar 15:12', style: HudhudPlay.text(32)),
+              Text(i18n('lainnya.ashar_15_12'), style: HudhudPlay.text(32)),
               const SizedBox(height: 16),
               const SizedBox(height: 60, width: double.infinity),
               const SizedBox(height: 48, width: double.infinity),

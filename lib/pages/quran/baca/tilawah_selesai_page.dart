@@ -166,7 +166,7 @@ class TilawahSelesaiPage extends ConsumerWidget {
                           const SizedBox(height: 2),
                           Text(
                               i18n('quran.lencana',
-                                  args: {'label': '${badge.label}'}),
+                                  args: {'label': badge.title}),
                               style: HudhudPlay.text(18,
                                   weight: FontWeight.w700, height: 24 / 18)),
                         ],

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:masjid_app/components/hudhud_play.dart';
 import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 /// Bersihkan HTML dari judul artikel (backend mengirim judul ber-tag).
 String cleanArtikelText(String text) {
@@ -99,16 +100,17 @@ class ArtikelCard extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   _cover(),
-                  const Positioned(
+                  Positioned(
                     top: 12,
                     left: 12,
                     child: HPill(
-                      text: 'Artikel Utama',
+                      text: i18n('lainnya.artikel_utama'),
                       bg: HC.tertiaryFixed,
                       fg: HC.onTertiaryFixed,
                       icon: Icons.star_rounded,
                       iconColor: HC.tertiary,
-                      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      padding:
+                          EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     ),
                   ),
                 ],
@@ -129,7 +131,7 @@ class ArtikelCard extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(child: _date()),
-                    Text('Baca', style: hLabel(14, HC.primary)),
+                    Text(i18n('lainnya.baca'), style: hLabel(14, HC.primary)),
                     const SizedBox(width: 2),
                     const Icon(Icons.arrow_forward_rounded,
                         size: 18, color: HC.primary),

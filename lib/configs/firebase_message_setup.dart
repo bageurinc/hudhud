@@ -7,6 +7,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
 import 'package:masjid_app/firebase_options.dart';
 import 'package:open_filex/open_filex.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 late FirebaseMessaging messaging;
 late AndroidNotificationChannel channel;
@@ -148,10 +149,10 @@ class SetupFirebase {
     FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
     if (!kIsWeb) {
-      channel = const AndroidNotificationChannel(
+      channel = AndroidNotificationChannel(
         'high_importance_channel',
-        'High Importance Notifications',
-        description: 'This channel is used for important notifications.',
+        i18n('lainnya.high_importance_notifications'),
+        description: i18n('lainnya.this_channel_is_used_for'),
         importance: Importance.high,
         playSound: true,
       );

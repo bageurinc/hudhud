@@ -639,7 +639,10 @@ class _MissionRow extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
         button: true,
         checked: done,
-        label: '${mission.localizedLabel}, ${mission.xp} XP',
+        label: i18n('lainnya.xp_2', args: {
+          'localizedLabel': '${mission.localizedLabel}',
+          'xp': '${mission.xp}'
+        }),
         excludeSemantics: true,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
@@ -689,7 +692,7 @@ class _MissionRow extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 _Pill(
-                  text: '+${mission.xp} XP',
+                  text: i18n('lainnya.xp_3', args: {'xp': '${mission.xp}'}),
                   bg: BerandaColors.tertiaryFixed,
                   fg: BerandaColors.onTertiaryFixed,
                   padding:
@@ -729,7 +732,7 @@ class QuranJourney {
       return QuranJourney(
         done: const [],
         currentLabel: t('beranda.journey.start_first'),
-        locked: const ['Al-Baqarah 1-10', 'Al-Baqarah 11-20'],
+        locked: ['Al-Baqarah 1-10', i18n('lainnya.al_baqarah_11_20')],
       );
     }
     final total = (totalAyat ?? 0) > 0 ? totalAyat! : 1 << 20;

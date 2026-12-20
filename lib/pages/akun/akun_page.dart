@@ -675,7 +675,10 @@ class _WeekChart extends StatelessWidget {
               decoration: BoxDecoration(
                   color: HC.primaryFixed,
                   borderRadius: BorderRadius.circular(999)),
-              child: Text('${_formatThousands(stats.weekTotal)} XP',
+              child: Text(
+                  i18n('lainnya.xp', args: {
+                    'weekTotal': '${_formatThousands(stats.weekTotal)}'
+                  }),
                   style: hLabel(12, HC.primary)),
             ),
           ]),

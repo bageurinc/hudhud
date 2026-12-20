@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
 import 'package:masjid_app/providers/daily_progress_provider.dart';
 import 'package:masjid_app/providers/tilawah_provider.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 /// XP hadiah `rewardOnce` per awalan kunci (lihat halaman tasbih, doa
 /// harian, dan cari masjid).
@@ -48,10 +49,10 @@ int xpOn(DateTime day, {Iterable<String>? keys}) {
 /// Liga berdasarkan total XP (sementara, sampai papan peringkat Liga
 /// tersinkron dengan server).
 String ligaName(int totalXp) {
-  if (totalXp >= 5000) return 'Liga Berlian';
-  if (totalXp >= 2000) return 'Liga Emas';
-  if (totalXp >= 500) return 'Liga Perak';
-  return 'Liga Perunggu';
+  if (totalXp >= 5000) return i18n('lainnya.liga_berlian');
+  if (totalXp >= 2000) return i18n('lainnya.liga_emas');
+  if (totalXp >= 500) return i18n('lainnya.liga_perak');
+  return i18n('lainnya.liga_perunggu');
 }
 
 class AkunStats {

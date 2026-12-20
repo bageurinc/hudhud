@@ -5,6 +5,7 @@ import 'package:masjid_app/models/artikel_data.dart';
 import 'package:masjid_app/models/artikel_model.dart';
 import 'package:masjid_app/models/pagination_state.dart';
 import 'package:masjid_app/providers/api_providers.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 final artikelTerbaruProvider = FutureProvider<List<ArtikelModel>>((ref) async {
   final apiClient = ref.watch(apiClientProvider);
@@ -13,7 +14,10 @@ final artikelTerbaruProvider = FutureProvider<List<ArtikelModel>>((ref) async {
       ApiEndpoints.artikelTerbaru,
       fromJson: (json) {
         if (json is List) {
-          return json.map((item) => ArtikelModel.fromJson(item as Map<String, dynamic>)).toList();
+          return json
+              .map(
+                  (item) => ArtikelModel.fromJson(item as Map<String, dynamic>))
+              .toList();
         }
         return [];
       },
@@ -60,7 +64,8 @@ final artikelListProvider = FutureProvider<List<ArtikelData>>((ref) async {
 // Infinite Loading Notifier & Provider untuk Artikel
 // ============================================================
 
-class ArtikelInfiniteNotifier extends StateNotifier<PaginationState<ArtikelData>> {
+class ArtikelInfiniteNotifier
+    extends StateNotifier<PaginationState<ArtikelData>> {
   final Ref ref;
   static const int _limit = 10;
 
@@ -96,7 +101,8 @@ class ArtikelInfiniteNotifier extends StateNotifier<PaginationState<ArtikelData>
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        errorMessage: 'Gagal memuat artikel: ${e.toString()}',
+        errorMessage: i18n('lainnya.gagal_memuat_artikel_2',
+            args: {'e': '${e.toString()}'}),
       );
     }
   }
@@ -160,8 +166,8 @@ class ArtikelInfiniteNotifier extends StateNotifier<PaginationState<ArtikelData>
   }
 }
 
-final artikelInfiniteProvider = StateNotifierProvider<
-    ArtikelInfiniteNotifier, PaginationState<ArtikelData>>((ref) {
+final artikelInfiniteProvider = StateNotifierProvider<ArtikelInfiniteNotifier,
+    PaginationState<ArtikelData>>((ref) {
   return ArtikelInfiniteNotifier(ref);
 });
 
@@ -220,14 +226,16 @@ final artikelDetailProvider =
       },
     );
     final lainnya = lainResponse.data ?? [];
-    lainnya.sort(
-        (a, b) => DateTime.parse(b.updatedAt).compareTo(DateTime.parse(a.updatedAt)));
+    lainnya.sort((a, b) =>
+        DateTime.parse(b.updatedAt).compareTo(DateTime.parse(a.updatedAt)));
 
     return ArtikelDetailResult(
       detail: detail,
       lainnya: lainnya,
-      share:
-          '${detail.judul}\n\n${_convertHtmlToText(detail.isi ?? '')}\n\nDibagikan dari aplikasi\n\nHudhud',
+      share: i18n('lainnya.dibagikan_dari_aplikasi_hudhud', args: {
+        'judul': '${detail.judul}',
+        'isi': '${_convertHtmlToText(detail.isi ?? '')}'
+      }),
     );
   } catch (e) {
     return empty;

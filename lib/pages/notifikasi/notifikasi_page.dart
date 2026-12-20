@@ -6,6 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:masjid_app/core/router/app_router.dart';
 import 'package:masjid_app/core/theme/hudhud_theme.dart';
 import 'package:masjid_app/providers/notifikasi_provider.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 class NotifikasiPage extends ConsumerWidget {
   const NotifikasiPage({super.key});
@@ -17,7 +18,7 @@ class NotifikasiPage extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: t.sand,
-      appBar: AppBar(title: const Text('Notifikasi')),
+      appBar: AppBar(title: Text(i18n('lainnya.notifikasi'))),
       body: listAsync.when(
         data: (list) => list.isEmpty
             ? _emptyState(context)
@@ -28,12 +29,15 @@ class NotifikasiPage extends ConsumerWidget {
                 itemBuilder: (context, index) {
                   final item = list[index] as Map<String, dynamic>;
                   final type = item['jenis_notifikasi']?.toString() ?? '';
-                  final createdAt = DateTime.tryParse(item['createdAt']?.toString() ?? '');
+                  final createdAt =
+                      DateTime.tryParse(item['createdAt']?.toString() ?? '');
                   final dateLabel = createdAt == null
                       ? ''
-                      : DateFormat('HH:mm, d MMM yyyy', 'id_ID').format(createdAt);
+                      : DateFormat('HH:mm, d MMM yyyy', 'id_ID')
+                          .format(createdAt);
                   return _NotificationTile(
-                    title: item['judul']?.toString() ?? 'Notifikasi',
+                    title:
+                        item['judul']?.toString() ?? i18n('lainnya.notifikasi'),
                     category: type,
                     dateLabel: dateLabel,
                     onTap: type == 'transaksi'
@@ -57,20 +61,23 @@ class NotifikasiPage extends ConsumerWidget {
                 Icon(LucideIcons.wifiOff, size: 36, color: t.danger),
                 SizedBox(height: t.spaceMd),
                 Text(
-                  'Gagal memuat notifikasi',
+                  i18n('lainnya.gagal_memuat_notifikasi_2'),
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 SizedBox(height: t.spaceSm),
                 Text(
-                  'Periksa koneksi lalu coba kembali.',
+                  i18n('lainnya.periksa_koneksi_lalu_coba_kembali'),
                   textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: t.muted),
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodyMedium
+                      ?.copyWith(color: t.muted),
                 ),
                 SizedBox(height: t.spaceMd),
                 FilledButton.icon(
                   onPressed: () => ref.invalidate(notifikasiListProvider),
                   icon: const Icon(LucideIcons.refreshCw, size: 18),
-                  label: const Text('Coba lagi'),
+                  label: Text(i18n('lainnya.coba_lagi')),
                 ),
               ],
             ),
@@ -90,12 +97,16 @@ class NotifikasiPage extends ConsumerWidget {
           children: [
             Icon(LucideIcons.bellOff, size: 40, color: t.muted),
             SizedBox(height: t.spaceMd),
-            Text('Belum ada notifikasi', style: Theme.of(context).textTheme.titleMedium),
+            Text(i18n('lainnya.belum_ada_notifikasi'),
+                style: Theme.of(context).textTheme.titleMedium),
             SizedBox(height: t.spaceXs),
             Text(
-              'Notifikasi baru akan muncul di sini.',
+              i18n('lainnya.notifikasi_baru_akan_muncul_di'),
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: t.muted),
+              style: Theme.of(context)
+                  .textTheme
+                  .bodyMedium
+                  ?.copyWith(color: t.muted),
             ),
           ],
         ),
@@ -143,7 +154,9 @@ class _NotificationTile extends StatelessWidget {
                   borderRadius: BorderRadius.circular(t.radiusSm),
                 ),
                 child: Icon(
-                  category == 'transaksi' ? LucideIcons.receiptText : LucideIcons.bell,
+                  category == 'transaksi'
+                      ? LucideIcons.receiptText
+                      : LucideIcons.bell,
                   size: 18,
                   color: t.terracotta,
                 ),
@@ -158,7 +171,10 @@ class _NotificationTile extends StatelessWidget {
                       SizedBox(height: t.spaceXs),
                       Text(
                         category,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: t.muted),
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodySmall
+                            ?.copyWith(color: t.muted),
                       ),
                     ],
                   ],
@@ -169,7 +185,10 @@ class _NotificationTile extends StatelessWidget {
                 Text(
                   dateLabel,
                   textAlign: TextAlign.end,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: t.muted),
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodySmall
+                      ?.copyWith(color: t.muted),
                 ),
               if (onTap != null) ...[
                 SizedBox(width: t.spaceXs),
