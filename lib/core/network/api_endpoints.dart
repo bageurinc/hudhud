@@ -1,10 +1,10 @@
 class ApiEndpoints {
   // Base URLs
-  // Default to local/dev or Cloudflare Worker domain via compile-time environment variable
+  // Default: Worker produksi. Untuk dev lokal (wrangler dev), override:
+  //   fvm flutter run --dart-define=API_BASE_URL=http://<ip-lokal>:8787/api/v1
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    // defaultValue: 'https://marbot-api.ginteknologi.workers.dev/api/v1',
-    defaultValue: 'http://192.168.1.6:8787/api/v1',
+    defaultValue: 'https://marbot-api.ginteknologi.workers.dev/api/v1',
   );
 
   static const String mediaBaseUrl = String.fromEnvironment(

@@ -35,7 +35,7 @@ fvm flutter build apk --release  # needs android/key.properties
 
 ### Network (`lib/core/network/`)
 - `ApiClient` — Dio wrapper (`get`/`post`, optional `queryParameters` and `fromJson`), bearer token from `PreferencesService.token`. Returns `ApiResponse<T>`; throws the `AppException` hierarchy.
-- `ApiEndpoints` — every path as a `static const String`; `baseUrl` is `String.fromEnvironment('API_BASE_URL', defaultValue: 'https://api.masjidannimah.id/api/v1')`.
+- `ApiEndpoints` — every path as a `static const String`; `baseUrl` is `String.fromEnvironment('API_BASE_URL', defaultValue: 'https://marbot-api.ginteknologi.workers.dev/api/v1')` (production Worker; override with `--dart-define=API_BASE_URL=...` for local `wrangler dev`).
 - Active Endpoint families: `/quran/*`, `/doa/*`, `/hadits/*`, `/artikel/*`, `/notif`, `/event`, `/waktusolat`.
 - **Cleaned/Deleted Endpoints**: Legacy live stream (`/live`), kajian live/slider, sahabat muazin, invoice/transaksi order (`/transaksi/order`), sedekah, and ruangan endpoints have been removed.
 
