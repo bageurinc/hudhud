@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:masjid_app/components/hudhud_play.dart';
 import 'package:masjid_app/core/quran/mushaf.dart';
 import 'package:masjid_app/core/router/app_router.dart';
+import 'package:masjid_app/core/storage/bookmark_storage.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
 import 'package:masjid_app/core/storage/quran_reading_progress_storage.dart';
 import 'package:masjid_app/models/quran_models.dart';
@@ -234,7 +235,16 @@ class _AlquranPageState extends ConsumerState<AlquranPage> {
       ]);
 
   Widget _mushafList() {
-    // Hanya mushaf teks (teks resmi Kemenag). Mode gambar lama disembunyikan.
+    const items = [
+      ('Standar Indonesia', 'Mushaf Kemenag, 15 baris', AppRoutes.quranPage),
+      ('Mushaf Madinah', 'Rasm Utsmani', AppRoutes.quranPageMadinah),
+      (
+        'Mushaf Tajwid',
+        'Panduan warna kaidah tajwid',
+        AppRoutes.quranPageTajwid
+      ),
+    ];
+    const stores = ['indonesia_saved', 'madinah_saved', 'tajwid_saved'];
     final lastPage = PreferencesService.getInt(kMushafLastPage);
     return _gap([
       SurahTile(
@@ -248,6 +258,22 @@ class _AlquranPageState extends ConsumerState<AlquranPage> {
         trailingIcon: Icons.chevron_right_rounded,
         onTap: () => _open(mushafRoute(lastPage)),
       ),
+      for (final (i, m) in items.indexed)
+        Builder(builder: (_) {
+          final saved = BookmarkStorage(stores[i]).getBookmark();
+          return SurahTile(
+            number: i + 2,
+            name: m.$1,
+            subtitle: saved.index > 0
+                ? 'Lanjut halaman ${saved.index} • ${saved.namaSurat}'
+                : m.$2,
+            arabic: '',
+            style: SurahTileStyle.normal,
+            trailingIcon: Icons.chevron_right_rounded,
+            onTap: () =>
+                _open(saved.index > 0 ? '${m.$3}?page=${saved.index}' : m.$3),
+          );
+        }),
     ]);
   }
 

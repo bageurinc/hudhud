@@ -299,6 +299,7 @@ class _MushafPageState extends ConsumerState<MushafPage> {
                 },
                 onPlay: _togglePlay,
                 onTafsir: () => context.push(tafsirRoute(target.$1, target.$2)),
+                onMode: (route) => context.push(route),
               ),
             ),
           ],
@@ -529,6 +530,7 @@ class _Controls extends StatelessWidget {
     required this.onSlideEnd,
     required this.onPlay,
     required this.onTafsir,
+    required this.onMode,
   });
 
   final int page;
@@ -538,9 +540,40 @@ class _Controls extends StatelessWidget {
   final ValueChanged<double> onSlideEnd;
   final VoidCallback onPlay;
   final VoidCallback onTafsir;
+  final ValueChanged<String> onMode;
 
   @override
   Widget build(BuildContext context) {
+    Widget mode(String label, String? route) {
+      final selected = route == null;
+      return Expanded(
+        child: GestureDetector(
+          onTap: selected ? null : () => onMode(route),
+          child: Container(
+            padding: EdgeInsets.only(bottom: selected ? 3 : 0),
+            decoration: BoxDecoration(
+              color: selected ? const Color(0xFF6E2A15) : Colors.transparent,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Container(
+              height: selected ? 33 : 36,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: selected ? BerandaColors.primary : Colors.white,
+                borderRadius: BorderRadius.circular(999),
+                border: selected
+                    ? null
+                    : Border.all(color: HudhudPlay.outline, width: 2),
+              ),
+              child: Text(label,
+                  style: ligaLabel(14, selected ? Colors.white : HudhudPlay.ink,
+                      weight: FontWeight.w700)),
+            ),
+          ),
+        ),
+      );
+    }
+
     return Container(
       padding: const EdgeInsets.fromLTRB(10, 10, 10, 12),
       decoration: BoxDecoration(
@@ -555,6 +588,15 @@ class _Controls extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          Row(
+            children: [
+              mode('Madinah', null),
+              const SizedBox(width: 6),
+              mode('Indonesia', AppRoutes.quranPage),
+              const SizedBox(width: 6),
+              mode('Tajwid', AppRoutes.quranPageTajwid),
+            ],
+          ),
           Row(
             children: [
               Expanded(

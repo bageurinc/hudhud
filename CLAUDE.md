@@ -45,7 +45,7 @@ fvm flutter run --dart-define=API_BASE_URL=http://<host>:8787/api/v1
 2. **Al-Qur'an** `AlquranPage` (`lib/pages/quran/new_quran/`) — tilawah target, last read, Surah/Juz/Mushaf/Bookmark, verse search.
    - `BacaSurahPage` `/quran/baca/:id?ayat=` → `TilawahSelesaiPage` `/quran/selesai`; progress in `tilawahProvider`. Long-press an ayat to save it.
    - `MushafPage` `/quran/mushaf?hal=` — text-rendered 604-page Madinah layout (`lib/core/quran/mushaf*.dart`).
-   - Image mushaf modes (legacy Marbot page images, origin unrecorded) are hidden: `/quran/perpage`, `/quran/perpage/madinah` and `/quran/perpage/tajwid` redirect to `/quran/mushaf`. Do not link them again unless the images get a recorded source.
+   - Image mushaf modes (page images from the Marbot era, URLs served by `/mushaf/:mode/pages`, images on `nos.wjv-1.neo.id/marbot/quran/`): Standar Indonesia `/quran/perpage` (exact Mushaf Standar Indonesia layout), Madinah `/quran/perpage/madinah`, Tajwid `/quran/perpage/tajwid`. Kept on the owner's decision; their source is not recorded in the repo.
    - `TafsirPage` `/quran/tafsir/:surah/:ayah` (Tafsir Kemenag, +5 XP per ayat), `TersimpanPage` `/tersimpan` (saved Ayat/Doa/Hadits; labels & notes in `AyatBookmarkMetaStore`).
 3. **Ibadah** `IbadahPage` (`lib/pages/ibadah/`) — sholat checklist, dzikir pagi/petang, and entries to Doa Harian `/doa`, Dzikir `/dzikir`, Tasbih `/tasbih`, Kiblat `/kiblat`, Masjid Terdekat `/cari-masjid`, Hadits `/hadits`, Kisah `/kisah`, Pengaturan Adzan `/pengaturan/adzan`.
 4. **Liga** `LigaPage` (`lib/pages/liga/`) — weekly league from `leagueProvider`; Lencana `/liga/lencana`, Tantangan `/liga/tantangan`.
