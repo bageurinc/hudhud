@@ -41,6 +41,17 @@ double distanceToKaaba(double latitude, double longitude) {
 double shortestAngleDelta(double from, double to) =>
     ((to - from + 540) % 360) - 180;
 
+/// Mengubah pembacaan sensor jadi arah hadap dari utara sejati (0..360).
+///
+/// [raw] dari `flutter_compass`: di Android utara magnetik, di iOS sudah utara
+/// sejati. [declination] = selisih utara magnetik ke utara sejati (timur
+/// positif) dan hanya diberikan untuk pembacaan magnetik. Mengembalikan `null`
+/// untuk nilai tidak sah (NaN, atau negatif di iOS saat lokasi belum ada).
+double? trueHeadingFrom(double raw, {double declination = 0}) {
+  if (raw.isNaN || raw.isInfinite || raw < 0) return null;
+  return _normalizeDegrees(raw + declination);
+}
+
 double _normalizeDegrees(double degrees) => (degrees % 360 + 360) % 360;
 
 double _radians(double degrees) => degrees * math.pi / 180;

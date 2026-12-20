@@ -9,6 +9,22 @@ void main() {
     expect(qiblaBearing(40.7128, -74.006), closeTo(58.5, 0.3)); // New York
   });
 
+  test('arah kiblat kota Indonesia dan lainnya', () {
+    expect(qiblaBearing(-5.1477, 119.4327), closeTo(292.5, 0.3)); // Makassar
+    expect(qiblaBearing(-7.2575, 112.7521), closeTo(294.0, 0.3)); // Surabaya
+    expect(qiblaBearing(-2.5337, 140.7181), closeTo(291.3, 0.3)); // Jayapura
+    expect(qiblaBearing(3.5952, 98.6722), closeTo(292.8, 0.3)); // Medan
+    expect(qiblaBearing(-33.8688, 151.2093), closeTo(277.5, 0.3)); // Sydney
+  });
+
+  test('heading: koreksi deklinasi dan nilai tidak sah', () {
+    expect(trueHeadingFrom(350, declination: 15), closeTo(5, 0.001));
+    expect(trueHeadingFrom(10, declination: -15), closeTo(355, 0.001));
+    expect(trueHeadingFrom(90), 90);
+    expect(trueHeadingFrom(-1), isNull);
+    expect(trueHeadingFrom(double.nan), isNull);
+  });
+
   test('selalu dalam rentang 0..360', () {
     for (final lat in [-90.0, -45.0, 0.0, 21.4, 45.0, 89.0]) {
       for (final lng in [-180.0, -90.0, 0.0, 39.8, 106.8, 180.0]) {

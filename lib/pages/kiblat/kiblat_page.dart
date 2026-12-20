@@ -3,7 +3,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform;
 import 'package:flutter_compass/flutter_compass.dart';
+import 'package:geomag/geomag.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
@@ -74,8 +76,17 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
     });
     _compassSub = events.listen(
       (event) {
-        final heading = event.heading;
-        if (!mounted || heading == null) return;
+        final raw = event.heading;
+        if (!mounted || raw == null) return;
+        // Android memberi utara magnetik, iOS sudah utara sejati; kiblat
+        // dihitung dari utara sejati, jadi pembacaan Android dikoreksi dengan
+        // deklinasi di lokasi pengguna.
+        final heading = trueHeadingFrom(raw,
+            declination:
+                defaultTargetPlatform == TargetPlatform.android
+                    ? _declination
+                    : 0);
+        if (heading == null) return;
         final aligned =
             shortestAngleDelta(heading, _bearing).abs() <= _alignedWithin;
         if (aligned && !_aligned) HapticFeedback.mediumImpact();
@@ -97,6 +108,16 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
       ref.read(locationProvider).latitude ?? kDefaultLatitude;
   double get _longitude =>
       ref.read(locationProvider).longitude ?? kDefaultLongitude;
+  double get _declination {
+    try {
+      return GeoMag()
+          .calculate(_latitude, _longitude, 0, DateTime.now())
+          .dec;
+    } catch (_) {
+      return 0;
+    }
+  }
+
   double get _bearing => qiblaBearing(_latitude, _longitude);
 
   String _coords(double lat, double lng) =>
