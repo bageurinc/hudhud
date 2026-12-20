@@ -141,6 +141,21 @@ class DailyProgressNotifier extends StateNotifier<DailyProgress> {
     _addXp(wasDone ? -mission.xp : mission.xp);
   }
 
+  /// Tandai misi selesai (tidak membatalkan bila sudah selesai).
+  void completeMission(String missionId) {
+    _ensureToday();
+    if (state.missionsDone.contains(missionId)) return;
+    final mission = DailyMission.all.where((m) => m.id == missionId);
+    if (mission.isEmpty) return;
+    toggleMission(mission.first);
+  }
+
+  /// XP tambahan (mis. target tilawah tercapai).
+  void addBonusXp(int xp) {
+    _ensureToday();
+    if (xp > 0) _addXp(xp);
+  }
+
   void markPrayer(int prayerId) {
     _ensureToday();
     if (state.prayersDone.contains(prayerId)) return;

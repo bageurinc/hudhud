@@ -24,6 +24,8 @@ import 'package:masjid_app/pages/kiblat/kiblat_page.dart';
 import 'package:masjid_app/pages/notifikasi/detail/detail_notifikasi_page.dart';
 import 'package:masjid_app/pages/notifikasi/notifikasi_page.dart';
 import 'package:masjid_app/pages/onboarding/onboard_page.dart';
+import 'package:masjid_app/pages/quran/baca/baca_surah_page.dart';
+import 'package:masjid_app/pages/quran/baca/tilawah_selesai_page.dart';
 import 'package:masjid_app/pages/quran/halaman/halaman_quran_page.dart';
 import 'package:masjid_app/pages/quran/halaman_madinah/halaman_quran_madinah_page.dart';
 import 'package:masjid_app/pages/quran/halaman_tajwid/halaman_quran_tajwid_page.dart';
@@ -49,6 +51,9 @@ class AppRoutes {
   static const String quranPageMadinah = '/quran/perpage/madinah';
   static const String quranPageTajwid = '/quran/perpage/tajwid';
   static const String quranPengaturan = '/quran/pengaturan';
+  // Pembaca Baca Surah gamified: /quran/baca/18?ayat=24
+  static const String quranBaca = '/quran/baca/:id';
+  static const String quranSelesai = '/quran/selesai';
   static const String doa = '/doa';
   static const String doaDetail = '/doa/:id';
   static const String doaContent = '/doa/:id/:content';
@@ -138,6 +143,23 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.quran,
         builder: (context, state) => AlquranPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.quranBaca,
+        builder: (context, state) => BacaSurahPage(
+          surah: (int.tryParse(state.pathParameters['id'] ?? '') ?? 1)
+              .clamp(1, 114),
+          initialAyat:
+              int.tryParse(state.uri.queryParameters['ayat'] ?? '') ?? 1,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.quranSelesai,
+        builder: (context, state) => TilawahSelesaiPage(
+          args: state.extra is TilawahSelesaiArgs
+              ? state.extra as TilawahSelesaiArgs
+              : const TilawahSelesaiArgs(pages: 0, newBadges: {}),
+        ),
       ),
       GoRoute(
         path: AppRoutes.quranPerAyat,

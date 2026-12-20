@@ -26,7 +26,7 @@ fvm flutter build apk --release  # needs android/key.properties
 - **GoRouter** `go_router` — `MaterialApp.router`, `routerProvider` in `lib/core/router/app_router.dart`. All routes are **flat** (no nested children), so a push never needs a parent page to render a child. `AppRoutes` holds every path as a `static const String`; params are added with `.replaceFirst(':id', value)` or query params.
 - **Bottom Navigation**: 3 Core Tabs (`HomePage`):
   1. `DashboardPage` (Beranda: prayer countdown, Quran quick jump, 8-menu grid, featured articles & daily doa)
-  2. `AlquranPage` (Al-Qur'an: Surah, Juz, Mushaf readers)
+  2. `AlquranPage` (Al-Qur'an gamified: target tilawah, terakhir dibaca, Surah/Juz/Mushaf/Bookmark) → `BacaSurahPage` (`/quran/baca/:id?ayat=`) → `TilawahSelesaiPage` (`/quran/selesai`); progress in `tilawahProvider`
   3. `AkunPage` (`lib/pages/akun/akun_page.dart`: Profile, general settings, Quran preferences, app sharing, app version, logout)
 - Auth gate: `redirect` in `routerProvider` watches `authNotifierProvider` (`lib/providers/auth_provider.dart`) and the `PreferencesService.onboardingCompleted` flag; splash `/splash` and `/onboard` are always allowed.
 
@@ -61,5 +61,6 @@ fvm flutter build apk --release  # needs android/key.properties
   - `location_test.dart`: Default city location ('Jakarta') & GPS fallback
   - `pagination_state_test.dart`: Generic pagination logic
   - `quran_models_test.dart`: Surah and Juz models validation
+  - `tilawah_test.dart`: Mushaf page/juz mapping (`lib/core/quran/`) & tilawah progress (pages, XP, badges, bookmarks)
 - Run `fvm flutter test` before pushing to ensure all 26 tests pass.
 - Run `fvm flutter analyze` to ensure zero compilation or analyzer errors.

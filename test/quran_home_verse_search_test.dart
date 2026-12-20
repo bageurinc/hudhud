@@ -43,7 +43,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Cari ayat dalam surah'));
+    await tester.tap(find.byTooltip('Cari ayat'));
     await tester.pumpAndSettle();
     expect(find.text('Cari ayat'), findsOneWidget);
     expect(find.text('Ganti'), findsOneWidget);
@@ -65,7 +65,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Tutup'));
     await tester.pumpAndSettle();
-    expect(find.text('Cari ayat'), findsNothing);
+    expect(find.text('Ganti'), findsNothing);
     expect(QuranReadingProgressStorage.getLatest()?.ayatNumber, 5);
     expect(tester.takeException(), isNull);
   });

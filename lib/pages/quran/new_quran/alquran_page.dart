@@ -1,20 +1,29 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:masjid_app/components/hudhud_ui.dart';
+import 'package:masjid_app/components/hudhud_play.dart';
+import 'package:masjid_app/core/quran/mushaf.dart';
 import 'package:masjid_app/core/router/app_router.dart';
 import 'package:masjid_app/core/storage/bookmark_storage.dart';
 import 'package:masjid_app/core/storage/quran_reading_progress_storage.dart';
-import 'package:masjid_app/core/theme/hudhud_theme.dart';
-import 'package:masjid_app/models/bookmark_data.dart';
 import 'package:masjid_app/models/quran_models.dart';
+import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
+import 'package:masjid_app/pages/quran/new_quran/quran_play_widgets.dart';
 import 'package:masjid_app/pages/quran/new_quran/quran_verse_search_sheet.dart';
+import 'package:masjid_app/providers/daily_progress_provider.dart';
 import 'package:masjid_app/providers/quran_provider.dart';
-import 'package:skeletonizer/skeletonizer.dart';
+import 'package:masjid_app/providers/tilawah_provider.dart';
+import 'package:masjid_app/storage/quran_storage.dart';
 
+/// Rute pembaca Baca Surah untuk [surah], opsional mulai dari [ayat].
+String bacaSurahRoute(int surah, {int? ayat}) {
+  final base = AppRoutes.quranBaca.replaceFirst(':id', '$surah');
+  return ayat == null || ayat <= 1 ? base : '$base?ayat=$ayat';
+}
+
+enum _QuranTab { surah, juz, mushaf, bookmark }
+
+/// Tab Al-Qur'an gamified (Stitch "Hudhud - Tab Al-Qur'an").
 class AlquranPage extends ConsumerStatefulWidget {
   const AlquranPage({super.key});
 
@@ -22,533 +31,714 @@ class AlquranPage extends ConsumerStatefulWidget {
   ConsumerState<AlquranPage> createState() => _AlquranPageState();
 }
 
-class _AlquranPageState extends ConsumerState<AlquranPage>
-    with SingleTickerProviderStateMixin {
-  final _search = TextEditingController();
-  late final TabController _tabs;
-  final _ayatStore = BookmarkStorage('ayat');
-  final _indonesiaStore = BookmarkStorage('indonesia_saved');
-  final _madinahStore = BookmarkStorage('madinah_saved');
-  final _tajwidStore = BookmarkStorage('tajwid_saved');
-  late BookmarkData _ayat;
-  late BookmarkData _indonesia;
-  late BookmarkData _madinah;
-  late BookmarkData _tajwid;
-  QuranReadingProgress? _progress;
-  String _query = '';
+class _AlquranPageState extends ConsumerState<AlquranPage> {
+  _QuranTab _tab = _QuranTab.surah;
+  Map<String, dynamic> _lastRead = _readLast();
 
-  @override
-  void initState() {
-    super.initState();
-    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-    _tabs = TabController(length: 4, vsync: this);
-    _tabs.addListener(_onTabChanged);
-    _loadBookmarks();
+  /// Bacaan terakhir dari pembaca per ayat; jatuh ke progres lama bila kosong.
+  static Map<String, dynamic> _readLast() {
+    final last = QuranStorage().getLastRead();
+    if ((last['surat'] as int? ?? 0) > 0) return last;
+    final p = QuranReadingProgressStorage.getLatest();
+    if (p == null || p.mode != QuranReadingMode.ayat) return last;
+    return {
+      'namaSurat': p.surahName,
+      'surat': p.surahNumber,
+      'ayat': p.ayatNumber,
+    };
   }
 
-  void _onTabChanged() {
-    if (_tabs.index >= 2) FocusManager.instance.primaryFocus?.unfocus();
-    if (mounted) setState(() {});
+  Future<void> _open(String route) async {
+    await context.push(route);
+    if (!mounted) return;
+    ref.read(tilawahProvider.notifier).refresh();
+    setState(() => _lastRead = _readLast());
   }
 
-  @override
-  void dispose() {
-    _tabs.removeListener(_onTabChanged);
-    _tabs.dispose();
-    _search.dispose();
-    super.dispose();
-  }
-
-  void _loadBookmarks() {
-    _ayat = _ayatStore.getBookmark();
-    _indonesia = _indonesiaStore.getBookmark();
-    _madinah = _madinahStore.getBookmark();
-    _tajwid = _tajwidStore.getBookmark();
-    _progress = QuranReadingProgressStorage.getLatest();
-  }
-
-  Future<void> _open(String route, {bool bookmark = false}) async {
-    await context.push(bookmark ? '$route?bookmarks=true' : route);
-    if (mounted) setState(_loadBookmarks);
-  }
+  int? get _lastSurah => _lastRead['surat'] as int?;
+  int? get _lastAyat => _lastRead['ayat'] as int?;
 
   Future<void> _searchVerses() async {
-    final t = context.hudhud;
-    final progress = _progress;
     final selected = await showModalBottomSheet<QuranVerseSelection>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: t.surface,
+      backgroundColor: HudhudPlay.background,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       clipBehavior: Clip.antiAlias,
-      builder: (_) => QuranVerseSearchSheet(
-        initialSurahId: progress?.mode == QuranReadingMode.ayat
-            ? progress!.surahNumber
-            : null,
-      ),
+      builder: (_) => QuranVerseSearchSheet(initialSurahId: _lastSurah),
     );
     if (selected != null && mounted) {
-      await _open(
-        '${AppRoutes.quranPerAyat}?surah=${selected.surah}&ayat=${selected.ayat}',
+      await _open(bacaSurahRoute(selected.surah, ayat: selected.ayat));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final progress = ref.watch(dailyProgressProvider);
+    final tilawah = ref.watch(tilawahProvider);
+    final surahs = ref.watch(surahListProvider(''));
+    final list = surahs.valueOrNull ?? const <SurahModel>[];
+    SurahModel? lastSurah;
+    for (final s in list) {
+      if (s.id == _lastSurah) lastSurah = s;
+    }
+
+    return ColoredBox(
+      color: HudhudPlay.background,
+      child: SafeArea(
+        bottom: false,
+        child: CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(
+              child: _Header(
+                onSearch: _searchVerses,
+                onBookmarks: () => setState(() => _tab = _QuranTab.bookmark),
+              ),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+              sliver: SliverList.list(children: [
+                QuranStatBar(
+                    streak: progress.streak,
+                    gems: progress.gems,
+                    hearts: progress.hearts),
+                const SizedBox(height: 24),
+                _TargetCard(tilawah: tilawah),
+                const SizedBox(height: 16),
+                _LastReadCard(
+                  surahName: (_lastRead['namaSurat'] as String?)?.isNotEmpty ==
+                          true
+                      ? _lastRead['namaSurat'] as String
+                      : null,
+                  arabic: lastSurah?.asma,
+                  ayat: _lastAyat,
+                  surah: _lastSurah,
+                  onContinue: () => _open(_lastSurah == null
+                      ? bacaSurahRoute(1)
+                      : bacaSurahRoute(_lastSurah!, ayat: _lastAyat)),
+                ),
+                const SizedBox(height: 24),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  clipBehavior: Clip.none,
+                  child: Row(children: [
+                    for (final (i, t) in _QuranTab.values.indexed) ...[
+                      if (i > 0) const SizedBox(width: 8),
+                      TabPill(
+                        label: switch (t) {
+                          _QuranTab.surah => 'Surah',
+                          _QuranTab.juz => 'Juz',
+                          _QuranTab.mushaf => 'Mushaf',
+                          _QuranTab.bookmark => 'Bookmark',
+                        },
+                        active: _tab == t,
+                        onTap: () => setState(() => _tab = t),
+                      ),
+                    ],
+                  ]),
+                ),
+                const SizedBox(height: 24),
+              ]),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              sliver: switch (_tab) {
+                _QuranTab.surah => _surahList(surahs, tilawah),
+                _QuranTab.juz => _juzList(),
+                _QuranTab.mushaf => _mushafList(),
+                _QuranTab.bookmark => _bookmarkList(tilawah, list),
+              },
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
+              sliver: SliverToBoxAdapter(
+                  child: _Achievements(earned: tilawah.badges)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _gap(List<Widget> items) => SliverList.separated(
+        itemCount: items.length,
+        separatorBuilder: (_, __) => const SizedBox(height: 16),
+        itemBuilder: (_, i) => items[i],
+      );
+
+  Widget _surahList(AsyncValue<List<SurahModel>> async, TilawahState tilawah) {
+    return async.when(
+      loading: () => const SliverToBoxAdapter(
+        child: Padding(
+          padding: EdgeInsets.all(32),
+          child: Center(
+              child: CircularProgressIndicator(
+                  color: BerandaColors.primaryContainer)),
+        ),
+      ),
+      error: (_, __) => SliverToBoxAdapter(
+          child: _EmptyCard(
+              icon: Icons.wifi_off_rounded,
+              title: 'Daftar surah belum dimuat',
+              message: 'Periksa koneksi lalu coba lagi.',
+              action: 'Coba lagi',
+              onAction: () => ref.invalidate(surahListProvider('')))),
+      data: (items) => items.isEmpty
+          ? SliverToBoxAdapter(
+              child: _EmptyCard(
+                  icon: Icons.wifi_off_rounded,
+                  title: 'Daftar surah belum dimuat',
+                  message: 'Periksa koneksi lalu coba lagi.',
+                  action: 'Coba lagi',
+                  onAction: () => ref.invalidate(surahListProvider(''))))
+          : SliverList.separated(
+              itemCount: items.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 16),
+              itemBuilder: (_, i) {
+                final s = items[i];
+                final done = tilawah.isSurahDone(s.id);
+                final fraction = tilawah.surahFraction(s.id);
+                return SurahTile(
+                  number: s.id,
+                  name: s.nama,
+                  subtitle:
+                      '${revelationLabel(s.tipe)} • ${s.jumlahAyat} ayat',
+                  arabic: s.asma,
+                  style: s.id == _lastSurah && !done
+                      ? SurahTileStyle.current
+                      : (done ? SurahTileStyle.done : SurahTileStyle.normal),
+                  progress: done ? 1 : fraction,
+                  onTap: () => _open(bacaSurahRoute(s.id,
+                      ayat: s.id == _lastSurah ? _lastAyat : null)),
+                );
+              },
+            ),
+    );
+  }
+
+  Widget _juzList() => _gap([
+        for (final j in kQuranJuzList)
+          SurahTile(
+            number: j.juzNumber,
+            name: j.name,
+            subtitle:
+                '${j.startSurahName} ${j.startAyat} • Halaman ${j.startPage}',
+            arabic: j.arabicName,
+            style: SurahTileStyle.normal,
+            onTap: () =>
+                _open(bacaSurahRoute(j.startSurahNumber, ayat: j.startAyat)),
+          ),
+      ]);
+
+  Widget _mushafList() {
+    const items = [
+      ('Standar Indonesia', 'Mushaf Kemenag, 15 baris', AppRoutes.quranPage),
+      ('Mushaf Madinah', 'Rasm Utsmani', AppRoutes.quranPageMadinah),
+      ('Mushaf Tajwid', 'Panduan warna kaidah tajwid', AppRoutes.quranPageTajwid),
+    ];
+    const stores = ['indonesia_saved', 'madinah_saved', 'tajwid_saved'];
+    return _gap([
+      for (final (i, m) in items.indexed)
+        Builder(builder: (_) {
+          final saved = BookmarkStorage(stores[i]).getBookmark();
+          return SurahTile(
+            number: i + 1,
+            name: m.$1,
+            subtitle: saved.index > 0
+                ? 'Lanjut halaman ${saved.index} • ${saved.namaSurat}'
+                : m.$2,
+            arabic: '',
+            style: SurahTileStyle.normal,
+            trailingIcon: Icons.chevron_right_rounded,
+            onTap: () => _open(saved.index > 0
+                ? '${m.$3}?page=${saved.index}'
+                : m.$3),
+          );
+        }),
+    ]);
+  }
+
+  Widget _bookmarkList(TilawahState tilawah, List<SurahModel> surahs) {
+    if (tilawah.bookmarks.isEmpty) {
+      return SliverToBoxAdapter(
+        child: _EmptyCard(
+          icon: Icons.bookmark_border_rounded,
+          title: 'Belum ada ayat yang ditandai',
+          message: 'Saat membaca, ketuk ikon bookmark pada ayat untuk '
+              'menyimpannya di sini.',
+          action: 'Mulai membaca',
+          onAction: () => setState(() => _tab = _QuranTab.surah),
+        ),
       );
     }
+    final names = {for (final s in surahs) s.id: s};
+    return _gap([
+      for (final key in tilawah.bookmarks.reversed)
+        Builder(builder: (_) {
+          final parts = key.split(':');
+          final surah = int.tryParse(parts.first) ?? 1;
+          final ayat = int.tryParse(parts.last) ?? 1;
+          final s = names[surah];
+          return SurahTile(
+            number: surah,
+            name: '${s?.nama ?? 'Surah $surah'} : $ayat',
+            subtitle: 'Juz ${Mushaf.juzOf(surah, ayat)} • '
+                'Halaman ${Mushaf.pageOf(surah, ayat)}',
+            arabic: s?.asma ?? '',
+            style: SurahTileStyle.current,
+            trailingIcon: Icons.bookmark_rounded,
+            onTap: () => _open(bacaSurahRoute(surah, ayat: ayat)),
+          );
+        }),
+    ]);
   }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({required this.onSearch, required this.onBookmarks});
+  final VoidCallback onSearch;
+  final VoidCallback onBookmarks;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        height: 64,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Row(children: [
+            const Icon(Icons.menu_book_outlined,
+                color: BerandaColors.primary, size: 26),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text("Al-Qur'an",
+                  style: HudhudPlay.text(28,
+                      weight: FontWeight.w800,
+                      height: 34 / 28,
+                      letterSpacing: -0.28)),
+            ),
+            OutlinedCircleButton(
+                icon: Icons.search_rounded,
+                tooltip: 'Cari ayat',
+                onTap: onSearch),
+            const SizedBox(width: 8),
+            OutlinedCircleButton(
+                icon: Icons.bookmark_border_rounded,
+                tooltip: 'Bookmark',
+                onTap: onBookmarks),
+          ]),
+        ),
+      );
+}
+
+class _TargetCard extends StatelessWidget {
+  const _TargetCard({required this.tilawah});
+  final TilawahState tilawah;
 
   @override
   Widget build(BuildContext context) {
-    final t = context.hudhud;
-    return Scaffold(
-      body: NestedScrollView(
-        headerSliverBuilder: (context, innerBoxIsScrolled) => [
-          SliverAppBar(
-            pinned: true,
-            title: const Column(
+    final remaining = tilawah.remaining;
+    final bubble = remaining == 0
+        ? '"Target hari ini tercapai!"'
+        : '"Tinggal $remaining halaman lagi!"';
+    final percent = (tilawah.targetFraction * 100).round();
+    final khatam = (tilawah.khatamFraction * 100).floor();
+    return PlayCard(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Container(
+              width: 80,
+              height: 80,
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                color: BerandaColors.surfaceLow,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: HudhudPlay.outline, width: 2),
+              ),
+              child: Image.asset('assets/img/hudhud/mascot_avatar.png',
+                  fit: BoxFit.cover),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text("Al-Qur'an"),
-                  Text('Baca tenang, lanjutkan mudah',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style:
-                          TextStyle(fontSize: 12, fontWeight: FontWeight.w400)),
-                ]),
-            actions: [
-              HudhudIconButton(
-                  icon: LucideIcons.settings2,
-                  tooltip: 'Pengaturan Al-Qur\'an',
-                  onPressed: () => _open(AppRoutes.quranPengaturan)),
-            ],
-          ),
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                  t.spaceLg, t.spaceSm, t.spaceLg, t.spaceMd),
-              child: Column(
-                children: [
-                  _ContinuePanel(
-                    progress: _progress,
-                    onTap: _continueReading,
-                  ),
-                  if (_tabs.index < 2) ...[
-                    SizedBox(height: t.spaceMd),
-                    TextField(
-                      controller: _search,
-                      onChanged: (value) =>
-                          setState(() => _query = value.trim()),
-                      decoration: InputDecoration(
-                        hintText: _tabs.index == 0
-                            ? 'Cari surah, arti, atau nomor'
-                            : 'Cari juz atau nama surah',
-                        prefixIcon: const Icon(LucideIcons.search),
-                        suffixIcon: _query.isEmpty
-                            ? null
-                            : IconButton(
-                                tooltip: 'Hapus pencarian',
-                                icon: const Icon(LucideIcons.x),
-                                onPressed: () {
-                                  _search.clear();
-                                  setState(() => _query = '');
-                                }),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: BerandaColors.tertiaryFixed,
+                      border: Border.all(
+                          color: BerandaColors.tertiaryFixedDim, width: 2),
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(4),
+                        topRight: Radius.circular(16),
+                        bottomLeft: Radius.circular(16),
+                        bottomRight: Radius.circular(16),
                       ),
                     ),
-                  ],
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton.icon(
-                      onPressed: _searchVerses,
-                      icon: const Icon(LucideIcons.scanSearch, size: 18),
-                      label: const Text('Cari ayat dalam surah'),
-                    ),
+                    child: Text(bubble,
+                        style: quranLabel(12, BerandaColors.onTertiaryFixed)),
                   ),
+                  const SizedBox(height: 8),
+                  Text('Target Tilawah',
+                      style: HudhudPlay.text(18,
+                          weight: FontWeight.w700, height: 24 / 18)),
                 ],
               ),
             ),
-          ),
-          SliverPersistentHeader(
-            pinned: true,
-            delegate: _QuranTabsHeader(
-              color: t.sand,
-              child: TabBar(
-                controller: _tabs,
-                isScrollable: true,
-                tabAlignment: TabAlignment.start,
-                padding: EdgeInsets.symmetric(horizontal: t.spaceLg),
-                labelPadding: EdgeInsets.symmetric(horizontal: t.spaceMd),
-                indicatorSize: TabBarIndicatorSize.label,
-                indicatorColor: t.terracottaDark,
-                labelColor: t.terracottaDark,
-                unselectedLabelColor: t.muted,
-                dividerHeight: 0,
-                tabs: const [
-                  Tab(text: 'Surah'),
-                  Tab(text: 'Juz'),
-                  Tab(text: 'Mushaf'),
-                  Tab(text: 'Tanda baca')
+          ]),
+          const SizedBox(height: 16),
+          Row(children: [
+            Expanded(
+              child: Text(
+                  '${tilawah.pagesReadToday}/${tilawah.target} halaman hari ini',
+                  style: quranLabel(14, HudhudPlay.ink)),
+            ),
+            Text('$percent%', style: quranLabel(12, BerandaColors.primary)),
+          ]),
+          const SizedBox(height: 8),
+          PlayProgressBar(value: tilawah.targetFraction),
+          const SizedBox(height: 12),
+          Row(children: [
+            GoldRing(value: tilawah.khatamFraction, size: 28),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text.rich(
+                TextSpan(children: [
+                  TextSpan(text: 'Khatam ke-${tilawah.khatamRound}: '),
+                  TextSpan(
+                      text: '$khatam%',
+                      style: const TextStyle(
+                          color: HudhudPlay.ink, fontWeight: FontWeight.w800)),
+                ]),
+                style: quranLabel(14, HudhudPlay.inkMuted),
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+              decoration: BoxDecoration(
+                color: BerandaColors.tertiaryFixed,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Text('+$kTilawahTargetXp XP',
+                  style: quranLabel(12, BerandaColors.onTertiaryFixed)),
+            ),
+          ]),
+        ],
+      ),
+    );
+  }
+}
+
+class _LastReadCard extends StatelessWidget {
+  const _LastReadCard({
+    required this.surahName,
+    required this.arabic,
+    required this.ayat,
+    required this.surah,
+    required this.onContinue,
+  });
+
+  final String? surahName;
+  final String? arabic;
+  final int? ayat;
+  final int? surah;
+  final VoidCallback onContinue;
+
+  @override
+  Widget build(BuildContext context) {
+    final has = surahName != null && surah != null && (ayat ?? 0) > 0;
+    return PlayCard(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(has ? 'TERAKHIR DIBACA' : 'MULAI TILAWAH',
+                      style: quranLabel(12, BerandaColors.primary,
+                          letterSpacing: 0.6)),
+                  const SizedBox(height: 4),
+                  Text(has ? 'Surah $surahName' : 'Surah Al-Fatihah',
+                      style: HudhudPlay.text(22,
+                          weight: FontWeight.w700, height: 28 / 22)),
+                  const SizedBox(height: 4),
+                  Text(
+                      has
+                          ? 'ayat $ayat • Juz ${Mushaf.juzOf(surah!, ayat!)}'
+                          : 'ayat 1 • Juz 1',
+                      style: HudhudPlay.text(14,
+                          color: HudhudPlay.inkMuted, height: 20 / 14)),
                 ],
               ),
             ),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+              decoration: BoxDecoration(
+                color: BerandaColors.surfaceLow,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: HudhudPlay.outline, width: 2),
+              ),
+              child: Text(
+                  (arabic ?? '').isNotEmpty
+                      ? arabic!
+                      : (has ? '' : 'الفاتحة'),
+                  textDirection: TextDirection.rtl,
+                  style: arabicStyle(30, height: 1.25)),
+            ),
+          ]),
+          const SizedBox(height: 16),
+          PlayButton(
+            label: has ? 'Lanjut baca' : 'Mulai baca',
+            height: 52,
+            leading: const Icon(Icons.play_arrow_rounded,
+                color: Colors.white, size: 22),
+            gap: 8,
+            onPressed: onContinue,
           ),
         ],
-        body: TabBarView(
-          controller: _tabs,
-          children: [_surahTab(), _juzTab(), _mushafTab(), _bookmarkTab()],
-        ),
-      ),
-    );
-  }
-
-  Future<void> _continueReading() {
-    final progress = _progress;
-    if (progress == null) return _open(AppRoutes.quranPerAyat);
-    switch (progress.mode) {
-      case QuranReadingMode.ayat:
-        return _open(
-            '${AppRoutes.quranPerAyat}?surah=${progress.surahNumber}&ayat=${progress.ayatNumber}');
-      case QuranReadingMode.indonesia:
-        return _open('${AppRoutes.quranPage}?page=${progress.pageNumber}');
-      case QuranReadingMode.madinah:
-        return _open(
-            '${AppRoutes.quranPageMadinah}?page=${progress.pageNumber}');
-      case QuranReadingMode.tajwid:
-        return _open(
-            '${AppRoutes.quranPageTajwid}?page=${progress.pageNumber}');
-    }
-  }
-
-  Widget _surahTab() {
-    final async = ref.watch(surahListProvider(''));
-    return async.when(
-      loading: () => Skeletonizer(
-          child: ListView(
-              children: List.generate(
-                  7,
-                  (_) => const ListTile(
-                      leading: CircleAvatar(),
-                      title: Text('Al-Fatihah'),
-                      subtitle: Text('Pembukaan • 7 ayat'))))),
-      error: (_, __) => HudhudStateView(
-          icon: LucideIcons.wifiOff,
-          title: 'Daftar surah belum dimuat',
-          message: 'Periksa koneksi dan coba kembali.',
-          actionLabel: 'Coba lagi',
-          onAction: () => ref.invalidate(surahListProvider(''))),
-      data: (items) {
-        final q = _query.toLowerCase();
-        final filtered = items
-            .where((e) =>
-                q.isEmpty ||
-                e.nama.toLowerCase().contains(q) ||
-                e.arti.toLowerCase().contains(q) ||
-                '${e.id}' == q)
-            .toList();
-        if (filtered.isEmpty) {
-          return const HudhudStateView(
-              icon: LucideIcons.searchX,
-              title: 'Surah tidak ditemukan',
-              message: 'Coba nama, arti, atau nomor surah yang lain.');
-        }
-        return ListView.separated(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          itemCount: filtered.length,
-          separatorBuilder: (_, __) => const Divider(indent: 56),
-          itemBuilder: (_, index) {
-            final s = filtered[index];
-            return _QuranRow(
-              number: '${s.id}',
-              title: s.nama,
-              subtitle: '${s.arti} • ${s.jumlahAyat} ayat',
-              arabic: s.asma,
-              onTap: () => _open('${AppRoutes.quranPerAyat}?surah=${s.id}'),
-            );
-          },
-        );
-      },
-    );
-  }
-
-  Widget _juzTab() {
-    final q = _query.toLowerCase();
-    final items = kQuranJuzList
-        .where((e) =>
-            q.isEmpty ||
-            e.name.toLowerCase().contains(q) ||
-            e.startSurahName.toLowerCase().contains(q) ||
-            '${e.juzNumber}' == q)
-        .toList();
-    if (items.isEmpty) {
-      return const HudhudStateView(
-          icon: LucideIcons.searchX,
-          title: 'Juz tidak ditemukan',
-          message: 'Coba nomor juz atau nama surah yang lain.');
-    }
-    return ListView.separated(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      itemCount: items.length,
-      separatorBuilder: (_, __) => const Divider(indent: 56),
-      itemBuilder: (_, index) {
-        final j = items[index];
-        return _QuranRow(
-            number: '${j.juzNumber}',
-            title: '${j.name} • ${j.startSurahName}',
-            subtitle: 'Ayat ${j.startAyat} • Halaman ${j.startPage}',
-            arabic: j.arabicName,
-            onTap: () => _open('${AppRoutes.quranPage}?page=${j.startPage}'));
-      },
-    );
-  }
-
-  Widget _mushafTab() {
-    final items = [
-      (
-        'Standar Indonesia',
-        'Mushaf Kemenag, 15 baris',
-        AppRoutes.quranPage,
-      ),
-      ('Mushaf Madinah', 'Rasm Utsmani', AppRoutes.quranPageMadinah),
-      (
-        'Mushaf Tajwid',
-        'Panduan warna kaidah tajwid',
-        AppRoutes.quranPageTajwid,
-      ),
-    ];
-    return ListView.separated(
-      padding: const EdgeInsets.all(16),
-      itemCount: items.length,
-      separatorBuilder: (_, __) => const Divider(),
-      itemBuilder: (_, index) {
-        final item = items[index];
-        return HudhudActionRow(
-          icon: LucideIcons.bookOpen,
-          title: item.$1,
-          subtitle: item.$2,
-          onTap: () => _open(item.$3),
-        );
-      },
-    );
-  }
-
-  Widget _bookmarkTab() {
-    final items = [
-      (
-        'Tilawah per ayat',
-        _ayat.surat > 0 ? '${_ayat.namaSurat} • Ayat ${_ayat.ayat}' : null,
-        AppRoutes.quranPerAyat,
-        _ayat.surat > 0
-      ),
-      (
-        'Mushaf Indonesia',
-        _indonesia.index > 0
-            ? 'Halaman ${_indonesia.index} • ${_indonesia.namaSurat}'
-            : null,
-        AppRoutes.quranPage,
-        _indonesia.index > 0
-      ),
-      (
-        'Mushaf Madinah',
-        _madinah.index > 0
-            ? 'Halaman ${_madinah.index} • ${_madinah.namaSurat}'
-            : null,
-        AppRoutes.quranPageMadinah,
-        _madinah.index > 0
-      ),
-      (
-        'Mushaf Tajwid',
-        _tajwid.index > 0
-            ? '${_tajwid.ayat > 0 ? 'Ayat ${_tajwid.ayat} • ' : ''}Halaman ${_tajwid.index} • ${_tajwid.namaSurat}'
-            : null,
-        AppRoutes.quranPageTajwid,
-        _tajwid.index > 0
-      ),
-    ];
-    final available = items.where((e) => e.$4).toList();
-    if (available.isEmpty) {
-      return HudhudStateView(
-          icon: LucideIcons.bookmark,
-          title: 'Belum ada tanda baca',
-          message:
-              'Saat membaca, tandai ayat atau halaman untuk kembali ke sini.',
-          actionLabel: 'Mulai membaca',
-          onAction: () => _tabs.animateTo(0));
-    }
-    return ListView.separated(
-      padding: const EdgeInsets.all(16),
-      itemCount: available.length,
-      separatorBuilder: (_, __) => const Divider(),
-      itemBuilder: (_, i) => HudhudActionRow(
-          icon: LucideIcons.bookmarkCheck,
-          title: available[i].$1,
-          subtitle: available[i].$2,
-          onTap: () {
-            final item = available[i];
-            if (item.$3 == AppRoutes.quranPerAyat) {
-              _open(item.$3, bookmark: true);
-            } else {
-              final page = switch (item.$3) {
-                AppRoutes.quranPage => _indonesia.index,
-                AppRoutes.quranPageMadinah => _madinah.index,
-                _ => _tajwid.index,
-              };
-              _open('${item.$3}?page=$page');
-            }
-          }),
-    );
-  }
-}
-
-class _QuranTabsHeader extends SliverPersistentHeaderDelegate {
-  const _QuranTabsHeader({required this.color, required this.child});
-
-  final Color color;
-  final PreferredSizeWidget child;
-
-  @override
-  double get minExtent => child.preferredSize.height;
-
-  @override
-  double get maxExtent => child.preferredSize.height;
-
-  @override
-  Widget build(
-          BuildContext context, double shrinkOffset, bool overlapsContent) =>
-      Material(color: color, child: child);
-
-  @override
-  bool shouldRebuild(covariant _QuranTabsHeader oldDelegate) =>
-      color != oldDelegate.color || child != oldDelegate.child;
-}
-
-class _ContinuePanel extends StatelessWidget {
-  const _ContinuePanel({required this.progress, required this.onTap});
-  final QuranReadingProgress? progress;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.hudhud;
-    final hasData = progress != null;
-    final detail = progress?.detail ?? 'Mulai dari Al-Fatihah';
-    final name = progress?.surahName.isNotEmpty == true
-        ? progress!.surahName
-        : "Buka Al-Qur'an";
-    return Material(
-      color: t.terracotta.withValues(alpha: .09),
-      borderRadius: BorderRadius.circular(t.radiusMd),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(t.radiusMd),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 88),
-          child: Padding(
-            padding: EdgeInsets.all(t.spaceMd),
-            child: Row(children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                    color: t.surface,
-                    borderRadius: BorderRadius.circular(t.radiusMd)),
-                child: Icon(LucideIcons.bookOpen,
-                    color: t.terracottaDark, size: 22),
-              ),
-              SizedBox(width: t.spaceMd),
-              Expanded(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                    Text(hasData ? 'Lanjutkan tilawah' : 'Tilawah hari ini',
-                        style: Theme.of(context)
-                            .textTheme
-                            .labelMedium
-                            ?.copyWith(color: t.terracottaDark)),
-                    SizedBox(height: t.spaceXs),
-                    Text(name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleMedium),
-                    Text(detail, style: Theme.of(context).textTheme.bodySmall),
-                  ])),
-              SizedBox(width: t.spaceSm),
-              Icon(LucideIcons.arrowRight, color: t.terracottaDark, size: 20),
-            ]),
-          ),
-        ),
       ),
     );
   }
 }
 
-class _QuranRow extends StatelessWidget {
-  const _QuranRow(
-      {required this.number,
-      required this.title,
-      required this.subtitle,
-      required this.arabic,
-      required this.onTap});
-  final String number;
-  final String title;
+enum SurahTileStyle { normal, done, current }
+
+/// Kartu baris surah/juz dengan bintang nomor.
+class SurahTile extends StatelessWidget {
+  const SurahTile({
+    super.key,
+    required this.number,
+    required this.name,
+    required this.subtitle,
+    required this.arabic,
+    required this.style,
+    required this.onTap,
+    this.progress = 0,
+    this.trailingIcon,
+  });
+
+  final int number;
+  final String name;
   final String subtitle;
   final String arabic;
+  final SurahTileStyle style;
+  final double progress;
+  final IconData? trailingIcon;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final t = context.hudhud;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(t.radiusMd),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 76),
-        child: Padding(
-          padding: EdgeInsets.symmetric(vertical: t.spaceSm),
+    final (fill, border, fg) = switch (style) {
+      SurahTileStyle.done => (
+          BerandaColors.primaryFixed,
+          BerandaColors.primary.withValues(alpha: .4),
+          BerandaColors.onPrimaryFixed
+        ),
+      SurahTileStyle.current => (
+          BerandaColors.tertiaryFixed,
+          BerandaColors.tertiaryFixedDim,
+          BerandaColors.onTertiaryFixed
+        ),
+      SurahTileStyle.normal => (
+          BerandaColors.surfaceContainer,
+          HudhudPlay.outline,
+          HudhudPlay.ink
+        ),
+    };
+    Widget? status;
+    if (trailingIcon != null) {
+      status = Icon(trailingIcon, color: BerandaColors.primary, size: 24);
+    } else if (progress >= 1) {
+      status = Container(
+        width: 32,
+        height: 32,
+        decoration: const BoxDecoration(
+            color: BerandaColors.secondary, shape: BoxShape.circle),
+        child: const Icon(Icons.check_rounded, color: Colors.white, size: 18),
+      );
+    } else if (progress > 0) {
+      status = GoldRing(value: progress);
+    }
+    return Semantics(
+      button: true,
+      label: '$name, $subtitle',
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: PlayCard(
           child: Row(children: [
-            Container(
-              width: 36,
-              height: 36,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                  color: t.amber.withValues(alpha: .18),
-                  borderRadius: BorderRadius.circular(t.radiusMd)),
-              child: Text(number,
-                  style: Theme.of(context)
-                      .textTheme
-                      .labelLarge
-                      ?.copyWith(color: t.terracottaDark)),
-            ),
-            SizedBox(width: t.spaceMd),
+            StarBadge(label: '$number', fill: fill, border: border, fg: fg),
+            const SizedBox(width: 16),
             Expanded(
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                  Text(title,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleSmall),
-                  SizedBox(height: t.spaceXs),
+                      style: HudhudPlay.text(18,
+                          weight: FontWeight.w700, height: 24 / 18)),
                   Text(subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall)
-                ])),
+                      style: HudhudPlay.text(12,
+                          color: HudhudPlay.inkMuted, height: 16 / 12)),
+                ],
+              ),
+            ),
             if (arabic.isNotEmpty) ...[
-              SizedBox(width: t.spaceSm),
+              const SizedBox(width: 8),
               ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 96),
+                constraints: const BoxConstraints(maxWidth: 120),
                 child: Text(arabic,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textDirection: TextDirection.rtl,
-                    style: GoogleFonts.amiriQuran(
-                        fontSize: 20, color: t.charcoal)),
+                    style: arabicStyle(24, height: 1.4)),
               ),
             ],
+            if (status != null) ...[const SizedBox(width: 16), status],
           ]),
         ),
       ),
     );
   }
+}
+
+class _Achievements extends StatelessWidget {
+  const _Achievements({required this.earned});
+  final Set<QuranBadge> earned;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget badge(QuranBadge b) {
+      final got = earned.contains(b);
+      final (fill, border, fg, icon) = switch (b) {
+        QuranBadge.tilawah7 => (
+            BerandaColors.tertiaryFixed,
+            BerandaColors.tertiaryFixedDim,
+            BerandaColors.onTertiaryFixed,
+            Icons.workspace_premium_outlined
+          ),
+        QuranBadge.juz30 => (
+            BerandaColors.secondaryContainer,
+            BerandaColors.secondary.withValues(alpha: .4),
+            BerandaColors.onSecondaryContainer,
+            Icons.verified_outlined
+          ),
+        QuranBadge.hafalMulk => (
+            BerandaColors.tertiaryFixed,
+            BerandaColors.tertiaryFixedDim,
+            BerandaColors.onTertiaryFixed,
+            Icons.psychology_outlined
+          ),
+      };
+      return Expanded(
+        child: Opacity(
+          opacity: got ? 1 : .7,
+          child: PlayCard(
+            color: got ? Colors.white : BerandaColors.surfaceLow,
+            child: Column(children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: got ? fill : QuranColors.surfaceHighest,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                      color: got ? border : HudhudPlay.outline, width: 2),
+                ),
+                child: Icon(got ? icon : Icons.lock_outline_rounded,
+                    size: got ? 26 : 24,
+                    color: got ? fg : HudhudPlay.inkMuted),
+              ),
+              const SizedBox(height: 8),
+              SizedBox(
+                height: 32,
+                child: Text(b.label,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    style: quranLabel(
+                        12, got ? HudhudPlay.ink : HudhudPlay.inkMuted)),
+              ),
+            ]),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text("Pencapaian Qur'an",
+            style:
+                HudhudPlay.text(18, weight: FontWeight.w700, height: 24 / 18)),
+        const SizedBox(height: 8),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              badge(QuranBadge.tilawah7),
+              const SizedBox(width: 16),
+              badge(QuranBadge.juz30),
+              const SizedBox(width: 16),
+              badge(QuranBadge.hafalMulk),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _EmptyCard extends StatelessWidget {
+  const _EmptyCard({
+    required this.icon,
+    required this.title,
+    required this.message,
+    required this.action,
+    required this.onAction,
+  });
+
+  final IconData icon;
+  final String title;
+  final String message;
+  final String action;
+  final VoidCallback onAction;
+
+  @override
+  Widget build(BuildContext context) => PlayCard(
+        padding: const EdgeInsets.all(24),
+        child: Column(children: [
+          Icon(icon, size: 36, color: BerandaColors.primary),
+          const SizedBox(height: 8),
+          Text(title,
+              textAlign: TextAlign.center,
+              style: HudhudPlay.text(18,
+                  weight: FontWeight.w700, height: 24 / 18)),
+          const SizedBox(height: 4),
+          Text(message,
+              textAlign: TextAlign.center,
+              style: HudhudPlay.text(14,
+                  color: HudhudPlay.inkMuted, height: 20 / 14)),
+          const SizedBox(height: 16),
+          PlayButton(
+              label: action,
+              variant: PlayButtonVariant.secondary,
+              uppercase: false,
+              labelSize: 14,
+              onPressed: onAction),
+        ]),
+      );
 }

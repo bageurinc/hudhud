@@ -187,6 +187,11 @@ flutter:
           weight: 700
         - asset: assets/fonts/NunitoSans-800.ttf
           weight: 800
+    - family: Amiri
+      fonts:
+        - asset: assets/fonts/hh_amiri_400.ttf
+        - asset: assets/fonts/hh_amiri_700.ttf
+          weight: 700
   #   - family: Trajan Pro
   #     fonts:
   #       - asset: fonts/TrajanPro.ttf
