@@ -164,7 +164,7 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
                   IconButton(
                     tooltip: i18n('amalan.tentang_arah_kiblat'),
                     onPressed: _showInfo,
-                    icon: const Icon(Icons.info_outline,
+                    icon: Icon(Icons.info_outline,
                         color: HudhudPlay.ink, size: 26),
                   ),
                 ],
@@ -182,7 +182,7 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 16, vertical: 8),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: HudhudPlay.surface,
                           borderRadius: BorderRadius.circular(999),
                           border:
                               Border.all(color: HudhudPlay.outline, width: 2),
@@ -195,7 +195,7 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
                                     dimension: 16,
                                     child: CircularProgressIndicator(
                                         strokeWidth: 2))
-                                : const Icon(Icons.location_on_outlined,
+                                : Icon(Icons.location_on_outlined,
                                     size: 20, color: HC.primary),
                             const SizedBox(width: 8),
                             Flexible(
@@ -346,7 +346,7 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
         children: [
           _infoRow(Icons.straighten, HC.primaryFixed, HC.primary,
               i18n('amalan.jarak_ke_ka_bah_km', args: {'km': '$km'})),
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(vertical: 10),
             child: Divider(height: 2, thickness: 2, color: HC.surfaceHigh),
           ),
@@ -386,7 +386,7 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
   Widget _modeSwitch() => Container(
         padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: HudhudPlay.surface,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(color: HudhudPlay.outline, width: 2),
         ),
@@ -468,7 +468,7 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
                 height: 28,
                 child: Container(
                   decoration: BoxDecoration(
-                    color: HC.secondary,
+                    color: HC.secondaryStrong,
                     shape: BoxShape.circle,
                     border: Border.all(color: Colors.white, width: 3),
                   ),

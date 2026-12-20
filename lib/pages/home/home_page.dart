@@ -66,8 +66,8 @@ class HudhudBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
+        decoration: BoxDecoration(
+          color: HudhudPlay.surface,
           boxShadow: [
             BoxShadow(
                 color: Color(0x0F201A18), blurRadius: 16, offset: Offset(0, -4))
@@ -143,7 +143,7 @@ class _NavItem extends StatelessWidget {
                 ],
               ),
               if (badge)
-                const Positioned(
+                Positioned(
                   top: 0,
                   right: 0,
                   child: SizedBox(

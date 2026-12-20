@@ -57,7 +57,7 @@ class LigaPage extends ConsumerWidget {
                     IconButton(
                       tooltip: i18n('liga.informasi_liga'),
                       onPressed: () => _showInfo(context),
-                      icon: const Icon(Icons.info_outline,
+                      icon: Icon(Icons.info_outline,
                           color: HudhudPlay.inkMuted),
                     ),
                   ],
@@ -80,7 +80,7 @@ class LigaPage extends ConsumerWidget {
                               _Leaderboard(info: info),
                             ],
                       loading: () => [
-                        const PlayCard(
+                        PlayCard(
                           padding: EdgeInsets.all(40),
                           child: Center(
                             child: CircularProgressIndicator(
@@ -107,7 +107,7 @@ class LigaPage extends ConsumerWidget {
   static void _showInfo(BuildContext context) {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: HudhudPlay.surface,
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (context) => SafeArea(
@@ -131,7 +131,7 @@ class LigaPage extends ConsumerWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Padding(
+                      Padding(
                         padding: EdgeInsets.only(top: 6, right: 8),
                         child: Icon(Icons.circle,
                             size: 6, color: HudhudPlay.primary),
@@ -200,7 +200,7 @@ class _LeagueHero extends StatelessWidget {
             icon: Icons.schedule,
             size: 12,
             bg: BerandaColors.tertiaryFixed.withValues(alpha: 0.5),
-            fg: const Color(0xFF5D4200),
+            fg: BerandaColors.onTertiaryFixed,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           ),
           const SizedBox(height: 8),
@@ -315,9 +315,9 @@ class _TierShield extends StatelessWidget {
                     bottom: -4,
                     child: Container(
                       padding: const EdgeInsets.all(2),
-                      decoration: const BoxDecoration(
-                          color: Colors.white, shape: BoxShape.circle),
-                      child: const Icon(Icons.lock_outline,
+                      decoration: BoxDecoration(
+                          color: HudhudPlay.surface, shape: BoxShape.circle),
+                      child: Icon(Icons.lock_outline,
                           size: 12, color: HudhudPlay.inkMuted),
                     ),
                   ),
@@ -411,7 +411,7 @@ class _ZoneDivider extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 1),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: HudhudPlay.surface,
                 borderRadius: BorderRadius.circular(999),
                 border: Border.all(color: color),
               ),
@@ -447,8 +447,8 @@ class _StandingRow extends StatelessWidget {
   final LeagueStanding standing;
   final bool dim;
 
-  static const _avatarCycle = [
-    (BerandaColors.secondaryFixed, Color(0xFF00201B)),
+  static final _avatarCycle = [
+    (BerandaColors.secondaryFixed, BerandaColors.onSecondaryContainer),
     (BerandaColors.surfaceContainer, HudhudPlay.ink),
     (Color(0x99FFDEA6), BerandaColors.onTertiaryFixed),
   ];
@@ -509,7 +509,7 @@ class _StandingRow extends StatelessWidget {
       decoration: s.isMe
           ? BoxDecoration(
               color: BerandaColors.primaryFixed.withValues(alpha: 0.4),
-              border: const Border.symmetric(
+              border: Border.symmetric(
                   horizontal: BorderSide(
                       color: BerandaColors.primaryFixedDim, width: 2)),
             )
@@ -583,11 +583,11 @@ class _GuestLeague extends ConsumerWidget {
         padding: const EdgeInsets.all(24),
         child: Column(
           children: [
-            const Raised(
+            Raised(
               size: 72,
               radius: 20,
               fill: BerandaColors.tertiaryFixedDim,
-              edge: BerandaColors.tertiary,
+              edge: BerandaColors.tertiaryStrong,
               child: Icon(Icons.emoji_events_outlined,
                   size: 36, color: BerandaColors.onTertiaryFixed),
             ),
@@ -625,7 +625,7 @@ class _LeagueError extends StatelessWidget {
         padding: const EdgeInsets.all(24),
         child: Column(
           children: [
-            const Icon(Icons.cloud_off_outlined,
+            Icon(Icons.cloud_off_outlined,
                 size: 40, color: HudhudPlay.inkMuted),
             const SizedBox(height: 12),
             Text(i18n('liga.liga_belum_bisa_dimuat'),
@@ -712,7 +712,7 @@ class _WeeklyChallengeCard extends ConsumerWidget {
                 width: 80,
                 height: 80,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: HudhudPlay.surface,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: HudhudPlay.outline, width: 2),
                 ),

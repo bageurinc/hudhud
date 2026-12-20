@@ -376,7 +376,7 @@ class _BacaSurahPageState extends ConsumerState<BacaSurahPage> {
             child: Stack(children: [
               Positioned.fill(
                 child: async.when(
-                  loading: () => const Center(
+                  loading: () => Center(
                       child: CircularProgressIndicator(
                           color: BerandaColors.primaryContainer)),
                   error: (_, __) => _retry(),
@@ -447,7 +447,7 @@ class _BacaSurahPageState extends ConsumerState<BacaSurahPage> {
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.wifi_off_rounded,
+            Icon(Icons.wifi_off_rounded,
                 size: 36, color: BerandaColors.primary),
             const SizedBox(height: 8),
             Text(i18n('quran.ayat_belum_dimuat'),
@@ -512,7 +512,7 @@ class _ReaderHeader extends StatelessWidget {
           child: Row(children: [
             _btn(
                 i18n('quran.kembali'),
-                const Icon(Icons.arrow_back_rounded, color: HudhudPlay.ink),
+                Icon(Icons.arrow_back_rounded, color: HudhudPlay.ink),
                 onBack),
             const SizedBox(width: 8),
             Expanded(
@@ -570,7 +570,7 @@ class _PagesStrip extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: HudhudPlay.surface,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(color: HudhudPlay.outline, width: 2),
         ),
@@ -595,7 +595,7 @@ class _PagesStrip extends StatelessWidget {
               border: Border.all(color: BerandaColors.tertiaryFixedDim),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.diamond_outlined,
+              Icon(Icons.diamond_outlined,
                   size: 15, color: BerandaColors.tertiary),
               const SizedBox(width: 4),
               Text(
@@ -618,7 +618,7 @@ class _SurahTitleCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: HudhudPlay.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: HudhudPlay.outline, width: 2),
       ),
@@ -740,7 +740,7 @@ class AyatCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: active ? BerandaColors.surfaceLow : Colors.white,
+        color: active ? BerandaColors.surfaceLow : HudhudPlay.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
             color: active ? BerandaColors.primaryContainer : HudhudPlay.outline,
@@ -771,7 +771,7 @@ class AyatCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  const Icon(Icons.graphic_eq_rounded,
+                  Icon(Icons.graphic_eq_rounded,
                       size: 14, color: BerandaColors.onPrimaryFixedVariant),
                   const SizedBox(width: 4),
                   Text(i18n('quran.sedang_diputar'),
@@ -901,7 +901,7 @@ class _BottomDock extends StatelessWidget {
     return Container(
       padding: EdgeInsets.fromLTRB(
           20, 8, 20, 16 + MediaQuery.paddingOf(context).bottom),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.bottomCenter,
           end: Alignment.topCenter,
@@ -917,7 +917,7 @@ class _BottomDock extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: HudhudPlay.surface,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: HudhudPlay.outline, width: 2),
           ),
@@ -930,7 +930,7 @@ class _BottomDock extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(color: HudhudPlay.outline, width: 2),
               ),
-              child: const Icon(Icons.record_voice_over_outlined,
+              child: Icon(Icons.record_voice_over_outlined,
                   size: 20, color: BerandaColors.onTertiaryFixed),
             ),
             const SizedBox(width: 8),

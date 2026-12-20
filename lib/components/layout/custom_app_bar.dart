@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:masjid_app/components/hudhud_play.dart';
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   const CustomAppBar(
@@ -52,8 +53,8 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       case Style.bgFillWhiteA700:
         return Container(
           width: double.infinity,
-          decoration: const BoxDecoration(
-            color: Colors.white,
+          decoration: BoxDecoration(
+            color: HudhudPlay.surface,
           ),
         );
       default:

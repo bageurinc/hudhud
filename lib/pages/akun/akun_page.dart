@@ -16,7 +16,10 @@ import 'package:masjid_app/providers/akun_stats_provider.dart';
 import 'package:masjid_app/providers/auth_provider.dart';
 import 'package:masjid_app/providers/daily_progress_provider.dart';
 import 'package:masjid_app/providers/location_provider.dart';
+import 'package:masjid_app/providers/theme_mode_provider.dart';
 import 'package:masjid_app/providers/tilawah_provider.dart';
+import 'package:masjid_app/components/theme_sheet.dart';
+import 'package:masjid_app/pages/quran/new_quran/quran_play_widgets.dart';
 import 'package:share_plus/share_plus.dart';
 
 /// Nama hari singkat, Senin = indeks 0.
@@ -40,6 +43,8 @@ class AkunPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final themeMode = ref.watch(themeModeProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final user = ref.watch(authNotifierProvider).valueOrNull;
     final version = ref.watch(appVersionProvider).valueOrNull ?? '0.0.0';
     final progress = ref.watch(dailyProgressProvider);
@@ -128,14 +133,19 @@ class AkunPage extends ConsumerWidget {
                     onTap: () => showLanguageSheet(context),
                   ),
                   _SettingRow(
-                    icon: Icons.light_mode_outlined,
+                    icon: themeMode == ThemeMode.dark
+                        ? Icons.dark_mode_outlined
+                        : Icons.light_mode_outlined,
                     iconColor: HC.primary,
                     title: context.t('akun.settings.theme'),
-                    value: context.t('akun.settings.theme_light'),
+                    value: themeModeLabel(context, themeMode),
                     valueSmall: true,
+                    onTap: () => showThemeSheet(context),
                     trailing: _ThemeSwitch(
-                        onTap: () => showIbadahToast(context,
-                            context.t('akun.settings.theme_dark_soon'))),
+                      on: isDark,
+                      onTap: () => ref.read(themeModeProvider.notifier).set(
+                          isDark ? ThemeMode.light : ThemeMode.dark),
+                    ),
                   ),
                   _SettingRow(
                     icon: Icons.track_changes,
@@ -159,12 +169,12 @@ class AkunPage extends ConsumerWidget {
                       label: context.t('akun.logout.button'),
                       uppercase: false,
                       height: 52,
-                      fillColor: Colors.white,
+                      fillColor: HudhudPlay.surface,
                       edgeColor: HC.error,
                       borderColor: HC.error,
                       foregroundColor: HC.error,
                       gap: 8,
-                      leading: const Icon(Icons.logout, color: HC.error),
+                      leading: Icon(Icons.logout, color: HC.error),
                       onPressed: () => _confirmLogout(context, ref),
                     )
                   else
@@ -197,7 +207,7 @@ class AkunPage extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: HudhudPlay.surface,
         title: Text(ctx.t('akun.logout.title'), style: hHeadline(18)),
         content: Text(ctx.t('akun.logout.body'), style: hBody(14)),
         actions: [
@@ -286,7 +296,7 @@ class AkunPage extends ConsumerWidget {
                         icon: Icons.location_on_outlined,
                         label: ctx.t('akun.location.location'),
                         value: loc.name),
-                    const Divider(height: 24, color: HudhudPlay.outline),
+                    Divider(height: 24, color: HudhudPlay.outline),
                     _InfoLine(
                         icon: Icons.calculate_outlined,
                         label: ctx.t('akun.location.method'),
@@ -318,7 +328,7 @@ class AkunPage extends ConsumerWidget {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: HudhudPlay.surface,
         title: Text(ctx.t('akun.about.title'), style: hHeadline(18)),
         content: Text(
           ctx.t('akun.about.body', args: {'version': version}),
@@ -364,8 +374,7 @@ class _Header extends StatelessWidget {
             IconButton(
               tooltip: context.t('common.settings'),
               onPressed: onSettings,
-              icon: const Icon(Icons.settings_outlined,
-                  color: HudhudPlay.inkMuted),
+              icon: Icon(Icons.settings_outlined, color: HudhudPlay.inkMuted),
             ),
           ]),
         ),
@@ -440,7 +449,7 @@ class _ProfileCard extends StatelessWidget {
                       shape: BoxShape.circle,
                       border: Border.all(color: Colors.white, width: 2),
                     ),
-                    child: const Icon(Icons.workspace_premium,
+                    child: Icon(Icons.workspace_premium,
                         size: 16, color: HC.onTertiaryFixed),
                   ),
                 ),
@@ -499,8 +508,7 @@ class _ProfileCard extends StatelessWidget {
                 height: 48,
                 padding: 12,
                 gap: 6,
-                leading:
-                    const Icon(Icons.share, size: 18, color: HudhudPlay.ink),
+                leading: Icon(Icons.share, size: 18, color: HudhudPlay.ink),
                 onPressed: onShare,
               ),
             ),
@@ -622,9 +630,9 @@ class _StatTile extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: HudhudPlay.surface,
           borderRadius: BorderRadius.circular(12),
-          border: const Border(
+          border: Border(
             top: BorderSide(color: HudhudPlay.outline, width: 2),
             left: BorderSide(color: HudhudPlay.outline, width: 2),
             right: BorderSide(color: HudhudPlay.outline, width: 2),
@@ -719,7 +727,7 @@ class _WeekChart extends StatelessWidget {
     final h = xp <= 0 || maxXp <= 0 ? minH : minH + (maxH - minH) * xp / maxXp;
     final color = today
         ? HC.tertiaryFixedDim
-        : (xp > 0 ? HC.primaryContainer : const Color(0xFFECE0DD));
+        : (xp > 0 ? HC.primaryContainer : QuranColors.surfaceHighest);
     return Column(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
@@ -775,14 +783,14 @@ class _FriendsCard extends StatelessWidget {
                   Positioned(
                     left: 28,
                     child: avatar(
-                        const Icon(Icons.person_add_alt_1,
+                        Icon(Icons.person_add_alt_1,
                             size: 16, color: HC.onSecondaryContainer),
                         HC.secondaryContainer),
                   ),
                   Positioned(
                     left: 56,
                     child: avatar(
-                        const Icon(Icons.person_add_alt_1,
+                        Icon(Icons.person_add_alt_1,
                             size: 16, color: HC.onTertiaryFixed),
                         HC.tertiaryFixed),
                   ),
@@ -829,10 +837,10 @@ class _SettingRow extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 8),
         child: Material(
-          color: Colors.white,
+          color: HudhudPlay.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
-            side: const BorderSide(color: HudhudPlay.outline, width: 2),
+            side: BorderSide(color: HudhudPlay.outline, width: 2),
           ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -869,7 +877,7 @@ class _SettingRow extends StatelessWidget {
                   trailing!,
                 ] else ...[
                   const SizedBox(width: 4),
-                  const Icon(Icons.chevron_right, color: HudhudPlay.inkMuted),
+                  Icon(Icons.chevron_right, color: HudhudPlay.inkMuted),
                 ],
               ]),
             ),
@@ -878,33 +886,38 @@ class _SettingRow extends StatelessWidget {
       );
 }
 
-/// Sakelar tema (hanya terang untuk saat ini).
+/// Sakelar cepat Terang ↔ Gelap. Pilihan "Ikuti sistem" ada di lembar tema.
 class _ThemeSwitch extends StatelessWidget {
-  const _ThemeSwitch({required this.onTap});
+  const _ThemeSwitch({required this.on, required this.onTap});
+  final bool on;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => Semantics(
-        toggled: false,
+        toggled: on,
         button: true,
         label: context.t('akun.settings.theme_dark'),
         child: GestureDetector(
           onTap: onTap,
-          child: Container(
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
             width: 48,
             height: 28,
             padding: const EdgeInsets.all(2),
-            alignment: Alignment.centerLeft,
+            alignment: on ? Alignment.centerRight : Alignment.centerLeft,
             decoration: BoxDecoration(
-              color: const Color(0xFFECE0DD),
+              color: on ? HC.primaryContainer : QuranColors.surfaceHighest,
               borderRadius: BorderRadius.circular(999),
-              border: Border.all(color: HudhudPlay.outline, width: 2),
+              border: Border.all(
+                  color: on ? HudhudPlay.primaryEdge : HudhudPlay.outline,
+                  width: 2),
             ),
             child: Container(
               width: 20,
               height: 20,
-              decoration: const BoxDecoration(
-                  color: HC.primaryContainer, shape: BoxShape.circle),
+              decoration: BoxDecoration(
+                  color: on ? Colors.white : HC.primaryContainer,
+                  shape: BoxShape.circle),
             ),
           ),
         ),

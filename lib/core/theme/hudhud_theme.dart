@@ -38,6 +38,19 @@ class HudhudTheme extends ThemeExtension<HudhudTheme> {
     danger: Color(0xFFB6433D),
   );
 
+  static const dark = HudhudTheme(
+    terracotta: Color(0xFFBD5537),
+    terracottaDark: Color(0xFFFFB5A0),
+    amber: Color(0xFFF9BD3D),
+    sand: Color(0xFF1A1210),
+    surface: Color(0xFF271D1A),
+    charcoal: Color(0xFFF1DFDA),
+    muted: Color(0xFFD8C2BC),
+    outline: Color(0xFF53433F),
+    success: Color(0xFF74D8C5),
+    danger: Color(0xFFFFB4AB),
+  );
+
   final Color terracotta;
   final Color terracottaDark;
   final Color amber;

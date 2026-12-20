@@ -51,8 +51,8 @@ String mushafRoute(
       : '${AppRoutes.quranMushaf}?${query.join('&')}';
 }
 
-const _frame = BerandaColors.surfaceLow;
-const _frameLine = BerandaColors.tertiaryFixedDim;
+final _frame = BerandaColors.surfaceLow;
+final _frameLine = BerandaColors.tertiaryFixedDim;
 const _ink = Color(0xFF2B1A14);
 
 /// "12" -> "١٢".
@@ -90,7 +90,7 @@ class _MushafStandarPageState extends ConsumerState<MushafStandarPage> {
   Widget build(BuildContext context) {
     final pages = ref.watch(quranPageListProvider(_edition.asset)).valueOrNull;
     if (pages == null) {
-      return const Scaffold(
+      return Scaffold(
         backgroundColor: HudhudPlay.background,
         body: Center(child: CircularProgressIndicator()),
       );
@@ -339,14 +339,14 @@ class _MushafPageState extends ConsumerState<MushafPage> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 12, vertical: 6),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: HudhudPlay.surface,
                             borderRadius: BorderRadius.circular(999),
                             border:
                                 Border.all(color: HudhudPlay.outline, width: 2),
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.chevron_left,
+                              Icon(Icons.chevron_left,
                                   size: 18, color: HudhudPlay.inkMuted),
                               Expanded(
                                 child: Text(
@@ -355,7 +355,7 @@ class _MushafPageState extends ConsumerState<MushafPage> {
                                     textAlign: TextAlign.center,
                                     style: ligaLabel(12, HudhudPlay.inkMuted)),
                               ),
-                              const Icon(Icons.chevron_right,
+                              Icon(Icons.chevron_right,
                                   size: 18, color: HudhudPlay.inkMuted),
                             ],
                           ),
@@ -442,7 +442,7 @@ class _ImageSheet extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: HudhudPlay.surface,
               borderRadius: BorderRadius.circular(10),
               border: Border.all(color: _frameLine, width: 2),
             ),
@@ -530,7 +530,7 @@ class _MushafSheetState extends ConsumerState<_MushafSheet> {
         padding: const EdgeInsets.all(32),
         child: Column(
           children: [
-            const Icon(Icons.cloud_off_outlined,
+            Icon(Icons.cloud_off_outlined,
                 size: 36, color: HudhudPlay.inkMuted),
             const SizedBox(height: 8),
             Text(i18n('quran.halaman_belum_bisa_dimuat_periksa'),
@@ -550,7 +550,7 @@ class _MushafSheetState extends ConsumerState<_MushafSheet> {
         ),
       ));
     } else if (!ready) {
-      children.add(const Padding(
+      children.add(Padding(
         padding: EdgeInsets.all(48),
         child:
             Center(child: CircularProgressIndicator(color: HudhudPlay.primary)),
@@ -681,7 +681,7 @@ class _SurahBanner extends StatelessWidget {
         child: Row(
           children: [
             Text('$number • $tipe',
-                style: ligaLabel(12, const Color(0xFF5D4200))),
+                style: ligaLabel(12, BerandaColors.onTertiaryFixed)),
             Expanded(
               // Nama surah mengecil di layar sempit, tidak boleh terpotong.
               child: Padding(
@@ -696,7 +696,7 @@ class _SurahBanner extends StatelessWidget {
               ),
             ),
             Text(i18n('quran.ayat_4', args: {'total': '$total'}),
-                style: ligaLabel(12, const Color(0xFF5D4200))),
+                style: ligaLabel(12, BerandaColors.onTertiaryFixed)),
           ],
         ),
       );
@@ -730,7 +730,7 @@ class _Controls extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(10, 10, 10, 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: HudhudPlay.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: HudhudPlay.outline, width: 2),
         boxShadow: const [
@@ -812,7 +812,7 @@ class _Controls extends StatelessWidget {
                   height: 48,
                   padding: 8,
                   gap: 6,
-                  fillColor: BerandaColors.primary,
+                  fillColor: BerandaColors.primaryStrong,
                   edgeColor: const Color(0xFF6E2A15),
                   leading: Icon(
                       playing ? Icons.pause_rounded : Icons.play_arrow_outlined,
@@ -829,7 +829,7 @@ class _Controls extends StatelessWidget {
                   padding: 8,
                   gap: 6,
                   variant: PlayButtonVariant.secondary,
-                  leading: const Icon(Icons.menu_book_outlined,
+                  leading: Icon(Icons.menu_book_outlined,
                       color: HudhudPlay.ink),
                   onPressed: onTafsir,
                 ),
@@ -862,11 +862,11 @@ class _RoundIcon extends StatelessWidget {
             width: 44,
             height: 44,
             padding: const EdgeInsets.only(bottom: 3),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
                 color: HudhudPlay.outline, shape: BoxShape.circle),
             child: Container(
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: HudhudPlay.surface,
                 shape: BoxShape.circle,
                 border: Border.all(color: HudhudPlay.outline, width: 2),
               ),

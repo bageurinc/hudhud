@@ -62,14 +62,14 @@ class HaditsPage extends ConsumerWidget {
                   IconButton(
                     tooltip: i18n('hadits.cari_hadits'),
                     onPressed: () => context.push(AppRoutes.haditsSearch),
-                    icon: const Icon(Icons.search,
+                    icon: Icon(Icons.search,
                         color: HudhudPlay.ink, size: 26),
                   ),
                   IconButton(
                     tooltip: i18n('hadits.hadits_tersimpan'),
                     onPressed: () =>
                         context.push('${AppRoutes.tersimpan}?tab=hadits'),
-                    icon: const Icon(Icons.bookmark_border,
+                    icon: Icon(Icons.bookmark_border,
                         color: HudhudPlay.ink, size: 26),
                   ),
                 ],
@@ -209,7 +209,7 @@ class _HaditsHariIniCard extends ConsumerWidget {
               ),
               HPill(
                 text: i18n('hadits.arbain_no', args: {'no': '$no'}),
-                bg: const Color(0xFFF5EBE7),
+                bg: HC.surfaceHigh,
                 fg: HudhudPlay.inkMuted,
                 size: 12,
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -237,12 +237,12 @@ class _HaditsHariIniCard extends ConsumerWidget {
               constraints: const BoxConstraints(minHeight: 100),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: const Color(0xFFFBEFEB),
+                color: HC.surfaceLow,
                 borderRadius: BorderRadius.circular(16),
               ),
               child: hadits == null
                   ? (result.isLoading
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 24,
                           height: 24,
                           child: CircularProgressIndicator(
@@ -255,7 +255,7 @@ class _HaditsHariIniCard extends ConsumerWidget {
                       textDirection: TextDirection.rtl,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Amiri',
                         fontSize: 24,
                         height: 1.9,
@@ -281,7 +281,7 @@ class _HaditsHariIniCard extends ConsumerWidget {
           Row(
             children: [
               PlayButton.circle(
-                icon: const Icon(Icons.share_outlined,
+                icon: Icon(Icons.share_outlined,
                     color: HudhudPlay.ink, size: 22),
                 height: 42,
                 semanticLabel: i18n('hadits.bagikan_hadits'),
@@ -326,7 +326,7 @@ class _HaditsHariIniCard extends ConsumerWidget {
                   height: 48,
                   labelSize: 14,
                   padding: 6,
-                  fillColor: done ? HudhudPlay.teal : const Color(0xFFA0401F),
+                  fillColor: done ? HC.secondaryStrong : const Color(0xFFA0401F),
                   edgeColor:
                       done ? const Color(0xFF00504A) : const Color(0xFF7A2C12),
                   onPressed: hadits == null || done
@@ -432,16 +432,16 @@ class _KitabStyle {
   final Color fg;
 }
 
-const _styles = <String, _KitabStyle>{
+final _styles = <String, _KitabStyle>{
   'bukhari': _KitabStyle(HudhudPlay.primaryFixed, HudhudPlay.primary),
   'muslim': _KitabStyle(HudhudPlay.tealSoft, HudhudPlay.teal),
   'abudaud': _KitabStyle(HudhudPlay.goldSoft, HudhudPlay.gold),
   'tirmidzi': _KitabStyle(HudhudPlay.primaryFixed, HudhudPlay.primary),
   'nasai': _KitabStyle(HudhudPlay.tealSoft, HudhudPlay.teal),
-  'ibnumajah': _KitabStyle(Color(0xFFF1E7E4), HudhudPlay.inkMuted),
+  'ibnumajah': _KitabStyle(HC.surfaceHigh, HudhudPlay.inkMuted),
 };
 
-const _barColors = <String, Color>{
+final _barColors = <String, Color>{
   'bukhari': Color(0xFFA0401F),
   'muslim': HudhudPlay.teal,
   'abudaud': HudhudPlay.gold,
@@ -558,7 +558,7 @@ class _Bar extends StatelessWidget {
           height: height,
           child: Stack(
             children: [
-              Container(color: const Color(0xFFF5EBE7)),
+              Container(color: HC.surfaceHigh),
               FractionallySizedBox(
                 widthFactor: value,
                 child: Container(
@@ -596,7 +596,7 @@ class _ArbainCard extends StatelessWidget {
       onTap: onTap,
       child: Row(
         children: [
-          const _BookIcon(
+          _BookIcon(
               bg: HudhudPlay.goldSoft, fg: HudhudPlay.gold, size: 44),
           const SizedBox(width: 16),
           Expanded(
@@ -700,7 +700,7 @@ class _KitabRow extends StatelessWidget {
         semanticLabel: book.longNama,
         child: Row(
           children: [
-            const _BookIcon(
+            _BookIcon(
                 bg: Color(0xFFF1E7E4), fg: HudhudPlay.inkMuted, size: 36),
             const SizedBox(width: 14),
             Expanded(
@@ -718,7 +718,7 @@ class _KitabRow extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, color: HudhudPlay.hint),
+            Icon(Icons.chevron_right, color: HudhudPlay.hint),
           ],
         ),
       );

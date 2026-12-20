@@ -18,6 +18,7 @@ import 'package:masjid_app/providers/quran_page_providers.dart';
 import 'package:masjid_app/providers/quran_provider.dart';
 import 'package:masjid_app/core/storage/bookmark_storage.dart';
 import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:masjid_app/components/hudhud_play.dart';
 
 class HalamanQuranTajwidPage extends ConsumerStatefulWidget {
   const HalamanQuranTajwidPage({super.key});
@@ -286,7 +287,7 @@ class _HalamanQuranTajwidPageState
       elevation: 10,
       shadowColor: Colors.black.withValues(alpha: 0.2),
       borderRadius: BorderRadius.circular(18),
-      color: Colors.white,
+      color: HudhudPlay.surface,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(

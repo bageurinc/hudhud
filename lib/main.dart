@@ -12,9 +12,11 @@ import 'package:masjid_app/core/i18n/i18n.dart';
 import 'package:masjid_app/core/notifications/adzan_scheduler.dart';
 import 'package:masjid_app/core/router/app_router.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
+import 'package:masjid_app/core/theme/hudhud_theme_scope.dart';
 import 'package:masjid_app/providers/app_settings_provider.dart';
 import 'package:masjid_app/providers/jadwal_shalat_provider.dart';
 import 'package:masjid_app/providers/location_provider.dart';
+import 'package:masjid_app/providers/theme_mode_provider.dart';
 import 'package:masjid_app/theme.dart';
 
 Future<void> main() async {
@@ -99,14 +101,15 @@ class MyApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'Hudhud',
       routerConfig: router,
-      builder: (context, child) => I18nRebuilder(child: child!),
       supportedLocales: context.supportedLocales,
       localizationsDelegates: context.localizationDelegates,
       locale: context.locale,
       debugShowCheckedModeBanner: false,
       theme: lightTheme(context),
       darkTheme: darkTheme(context),
-      themeMode: ThemeMode.light,
+      themeMode: ref.watch(themeModeProvider),
+      builder: (context, child) =>
+          HudhudThemeScope(child: I18nRebuilder(child: child!)),
     );
   }
 }

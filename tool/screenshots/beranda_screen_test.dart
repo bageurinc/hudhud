@@ -11,6 +11,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'shot_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
 import 'package:masjid_app/models/jadwal_shalat_model.dart';
@@ -100,7 +101,10 @@ void main() {
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(fontFamily: 'NunitoSans', useMaterial3: true),
+        theme: ThemeData(
+            fontFamily: 'NunitoSans',
+            useMaterial3: true,
+            brightness: shotBrightness),
         home: RepaintBoundary(
           key: const ValueKey('shot'),
           child: Scaffold(

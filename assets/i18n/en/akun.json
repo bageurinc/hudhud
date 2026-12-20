@@ -35,7 +35,11 @@
     "theme": "Theme",
     "theme_light": "Light",
     "theme_dark": "Dark theme",
-    "theme_dark_soon": "Dark theme coming soon, insha'Allah",
+    "theme_dark_short": "Dark",
+    "theme_system": "System",
+    "theme_light_desc": "Light cream background, as usual",
+    "theme_dark_desc": "A dark background that is easy on the eyes at night",
+    "theme_system_desc": "Follows your phone's theme setting",
     "daily_target": "Daily Target",
     "about": "About Hudhud",
     "version": "version {version}"

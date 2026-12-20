@@ -18,6 +18,7 @@ class PreferencesService {
   static const String _keyLastReadAyat = 'last_read_ayat';
   static const String _keyLastReadHal = 'last_read_halaman';
   static const String _keyLanguage = 'hh_language';
+  static const String _keyThemeMode = 'hh_theme_mode';
 
   // Auth & User
   static bool get isLogin => _prefs.getBool(_keyIsLogin) ?? false;
@@ -83,6 +84,10 @@ class PreferencesService {
       _prefs.setBool(_keyBismillahAudio, value);
 
   /// Kode bahasa pilihan user (mis. `id`, `en`); null = belum memilih.
+  /// Tema: `light` (default), `dark`, atau `system`.
+  static String get themeMode => _prefs.getString(_keyThemeMode) ?? 'light';
+  static set themeMode(String value) => _prefs.setString(_keyThemeMode, value);
+
   static String? get languageCode => _prefs.getString(_keyLanguage);
   static set languageCode(String? value) {
     if (value == null) {

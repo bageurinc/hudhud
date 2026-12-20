@@ -132,7 +132,7 @@ class _DoaHarianPageState extends ConsumerState<DoaHarianPage> {
                   IconButton(
                     tooltip: i18n('amalan.semua_kategori_doa'),
                     onPressed: () => context.push(AppRoutes.doaKategori),
-                    icon: const Icon(Icons.library_books_outlined,
+                    icon: Icon(Icons.library_books_outlined,
                         color: HudhudPlay.ink),
                   ),
                 ],
@@ -206,14 +206,14 @@ class _DoaHarianPageState extends ConsumerState<DoaHarianPage> {
   Widget _searchField() => Container(
         height: 48,
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: HudhudPlay.surface,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: HudhudPlay.outline, width: 2),
         ),
         child: Row(
           children: [
             const SizedBox(width: 16),
-            const Icon(Icons.search, size: 22, color: HudhudPlay.inkMuted),
+            Icon(Icons.search, size: 22, color: HudhudPlay.inkMuted),
             const SizedBox(width: 12),
             Expanded(
               child: TextField(
@@ -236,7 +236,7 @@ class _DoaHarianPageState extends ConsumerState<DoaHarianPage> {
               IconButton(
                 tooltip: i18n('amalan.hapus_pencarian_2'),
                 onPressed: () => setState(_search.clear),
-                icon: const Icon(Icons.close, color: HudhudPlay.inkMuted),
+                icon: Icon(Icons.close, color: HudhudPlay.inkMuted),
               ),
             const SizedBox(width: 8),
           ],
@@ -253,7 +253,7 @@ class _DoaHarianPageState extends ConsumerState<DoaHarianPage> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
-          color: on ? HC.primaryContainer : Colors.white,
+          color: on ? HC.primaryContainer : HudhudPlay.surface,
           borderRadius: BorderRadius.circular(999),
           border:
               Border.all(color: on ? HC.primary : HudhudPlay.outline, width: 2),
@@ -400,7 +400,7 @@ class _DoaHarianPageState extends ConsumerState<DoaHarianPage> {
     );
   }
 
-  static const _tones = [
+  static final _tones = [
     (HC.secondaryContainer, HC.onSecondaryFixedVariant),
     (HC.tertiaryFixed, HC.tertiary),
     (HC.primaryFixed, HC.primary),
@@ -429,7 +429,7 @@ class _DoaHarianPageState extends ConsumerState<DoaHarianPage> {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
       );
     } else {
-      trailing = const Icon(Icons.chevron_right, color: HudhudPlay.ink);
+      trailing = Icon(Icons.chevron_right, color: HudhudPlay.ink);
     }
     return TactileCard(
       onTap: () => _openDetail(d),

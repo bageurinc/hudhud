@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
 import 'package:masjid_app/pages/kiblat/kiblat_math.dart';
 
 const double _degToRad = math.pi / 180;
@@ -163,7 +164,7 @@ class _KiblatCompassState extends State<KiblatCompass>
                 height: dial * 0.4,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: const Color(0xFFFDF1ED),
+                  color: BerandaColors.surfaceLow,
                   border: Border.all(color: const Color(0xFFDDC0B9), width: 3),
                 ),
                 padding: EdgeInsets.all(dial * 0.025),

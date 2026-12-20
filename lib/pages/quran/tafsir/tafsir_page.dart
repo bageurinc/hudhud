@@ -172,7 +172,7 @@ class _TafsirPageState extends ConsumerState<TafsirPage> {
                             expanded: _expanded,
                             onExpand: () => setState(() => _expanded = true),
                           ),
-                    loading: () => const PlayCard(
+                    loading: () => PlayCard(
                       padding: EdgeInsets.all(40),
                       child: Center(
                           child: CircularProgressIndicator(
@@ -189,8 +189,8 @@ class _TafsirPageState extends ConsumerState<TafsirPage> {
               ),
             ),
             Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
+              decoration: BoxDecoration(
+                color: HudhudPlay.surface,
                 border: Border(
                     top: BorderSide(color: HudhudPlay.outline, width: 2)),
               ),
@@ -213,7 +213,7 @@ class _TafsirPageState extends ConsumerState<TafsirPage> {
                       padding: 10,
                       labelSize: 12,
                       maxLines: 2,
-                      fillColor: BerandaColors.secondary,
+                      fillColor: BerandaColors.secondaryStrong,
                       edgeColor: const Color(0xFF00473E),
                       onPressed: entry == null || _done ? null : _markDone,
                     ),
@@ -255,14 +255,14 @@ class _AyatCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.stars_outlined,
+              Icon(Icons.stars_outlined,
                   color: BerandaColors.primary, size: 28),
               const Spacer(),
               Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: HudhudPlay.surface,
                   borderRadius: BorderRadius.circular(999),
                   border: Border.all(color: BerandaColors.primaryFixedDim),
                 ),
@@ -274,7 +274,7 @@ class _AyatCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           if (a == null)
-            const Padding(
+            Padding(
               padding: EdgeInsets.all(24),
               child: Center(
                   child: CircularProgressIndicator(color: HudhudPlay.primary)),
@@ -364,7 +364,7 @@ class _TafsirCard extends StatelessWidget {
               child: TextButton.icon(
                 onPressed: onExpand,
                 icon:
-                    const Icon(Icons.expand_more, color: BerandaColors.primary),
+                    Icon(Icons.expand_more, color: BerandaColors.primary),
                 label: Text(i18n('quran.baca_selengkapnya'),
                     style: ligaLabel(14, BerandaColors.primary)),
               ),
@@ -431,7 +431,7 @@ class _SourceChip extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 18),
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: selected ? BerandaColors.primary : Colors.white,
+              color: selected ? BerandaColors.primaryStrong : HudhudPlay.surface,
               borderRadius: BorderRadius.circular(999),
               border: selected
                   ? null
@@ -465,7 +465,7 @@ class _CircleIcon extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: HudhudPlay.surface,
               shape: BoxShape.circle,
               border: Border.all(color: HudhudPlay.outline, width: 2),
             ),

@@ -102,7 +102,7 @@ class _PengaturanAdzanPageState extends ConsumerState<PengaturanAdzanPage> {
                       : i18n('amalan.menit_sebelumnya', args: {'m': '$m'}),
                   style: hLabel(16, HudhudPlay.ink)),
               trailing: m == current
-                  ? const Icon(Icons.check, color: HC.secondary)
+                  ? Icon(Icons.check, color: HC.secondary)
                   : null,
               onTap: () => Navigator.of(ctx).pop(m),
             ),
@@ -134,7 +134,7 @@ class _PengaturanAdzanPageState extends ConsumerState<PengaturanAdzanPage> {
           children: [
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 border:
                     Border(bottom: BorderSide(color: HC.surfaceHigh, width: 2)),
               ),
@@ -207,7 +207,7 @@ class _PengaturanAdzanPageState extends ConsumerState<PengaturanAdzanPage> {
               decoration: BoxDecoration(
                   color: HC.secondaryContainer,
                   borderRadius: BorderRadius.circular(12)),
-              child: const Icon(Icons.notifications_active_outlined,
+              child: Icon(Icons.notifications_active_outlined,
                   color: HC.onSecondaryFixedVariant, size: 24),
             ),
             const SizedBox(width: 12),
@@ -260,7 +260,7 @@ class _PengaturanAdzanPageState extends ConsumerState<PengaturanAdzanPage> {
         ),
       );
 
-  static const _prayerIcons = {
+  static final _prayerIcons = {
     AdzanPrayer.subuh: (Icons.wb_twilight, HC.tertiaryFixed, HC.tertiary),
     AdzanPrayer.dzuhur: (
       Icons.light_mode_outlined,
@@ -441,7 +441,7 @@ class _PengaturanAdzanPageState extends ConsumerState<PengaturanAdzanPage> {
               ),
             ),
             const SizedBox(height: 16),
-            const Divider(height: 2, thickness: 2, color: HC.surfaceHigh),
+            Divider(height: 2, thickness: 2, color: HC.surfaceHigh),
             const SizedBox(height: 12),
             Row(
               children: [
@@ -524,7 +524,7 @@ class _PengaturanAdzanPageState extends ConsumerState<PengaturanAdzanPage> {
                           width: 32,
                           height: 32,
                           decoration: BoxDecoration(
-                            color: active ? HC.primary : Colors.white,
+                            color: active ? HC.primaryStrong : HudhudPlay.surface,
                             shape: BoxShape.circle,
                             border: active
                                 ? null
@@ -585,7 +585,7 @@ class _PengaturanAdzanPageState extends ConsumerState<PengaturanAdzanPage> {
           const SizedBox(height: 8),
           for (final (i, r) in rows.indexed) ...[
             if (i > 0)
-              const Divider(height: 2, thickness: 2, color: HC.surfaceHigh),
+              Divider(height: 2, thickness: 2, color: HC.surfaceHigh),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 10),
               child: Row(
@@ -628,7 +628,7 @@ class _PengaturanAdzanPageState extends ConsumerState<PengaturanAdzanPage> {
               height: 60,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white,
+                color: HudhudPlay.surface,
                 border: Border.all(color: HC.tertiaryFixedDim, width: 2),
               ),
               child: ClipOval(

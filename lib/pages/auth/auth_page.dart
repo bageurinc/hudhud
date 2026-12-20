@@ -109,7 +109,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                     Row(
                       children: [
                         PlayButton.circle(
-                          icon: const Icon(LucideIcons.arrowLeft,
+                          icon: Icon(LucideIcons.arrowLeft,
                               color: HudhudPlay.ink, size: 24),
                           semanticLabel: i18n('lainnya.kembali'),
                           onPressed: _back,
@@ -165,7 +165,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                             labelWeight: FontWeight.w700,
                             height: 50,
                             variant: PlayButtonVariant.secondary,
-                            leading: const Icon(Icons.apple,
+                            leading: Icon(Icons.apple,
                                 color: HudhudPlay.ink, size: 20),
                             onPressed: loading
                                 ? null
@@ -312,7 +312,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(children: [
-                  const Icon(LucideIcons.circleAlert,
+                  Icon(LucideIcons.circleAlert,
                       color: HudhudPlay.danger, size: 20),
                   const SizedBox(width: 8),
                   Expanded(
@@ -359,7 +359,7 @@ class _ModeSwitch extends StatelessWidget {
                   ? BoxDecoration(
                       color: HudhudPlay.primary,
                       borderRadius: BorderRadius.circular(99),
-                      border: const Border(
+                      border: Border(
                         bottom:
                             BorderSide(color: HudhudPlay.primaryEdge, width: 2),
                       ),
@@ -459,15 +459,13 @@ class _OrDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
         children: [
-          const Expanded(
-              child: Divider(color: HudhudPlay.outline, thickness: 2)),
+          Expanded(child: Divider(color: HudhudPlay.outline, thickness: 2)),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Text(label,
                 style: HudhudPlay.text(12, color: HudhudPlay.inkMuted)),
           ),
-          const Expanded(
-              child: Divider(color: HudhudPlay.outline, thickness: 2)),
+          Expanded(child: Divider(color: HudhudPlay.outline, thickness: 2)),
         ],
       );
 }

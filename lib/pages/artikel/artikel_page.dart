@@ -77,7 +77,7 @@ class _ArtikelPageState extends ConsumerState<ArtikelPage> {
             Expanded(
               child: RefreshIndicator(
                 color: HudhudPlay.primary,
-                backgroundColor: Colors.white,
+                backgroundColor: HudhudPlay.surface,
                 onRefresh: () =>
                     ref.read(artikelInfiniteProvider.notifier).refresh(),
                 child: _buildContent(context, state),
@@ -142,7 +142,7 @@ class _ArtikelPageState extends ConsumerState<ArtikelPage> {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.all(20),
-                child: const Center(
+                child: Center(
                   child: SizedBox(
                     width: 24,
                     height: 24,

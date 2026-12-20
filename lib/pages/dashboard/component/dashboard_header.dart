@@ -6,6 +6,7 @@ import 'package:masjid_app/core/router/app_router.dart';
 import 'package:masjid_app/providers/auth_provider.dart';
 import 'package:masjid_app/providers/location_provider.dart';
 import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:masjid_app/components/hudhud_play.dart';
 
 class DashboardHeader extends ConsumerWidget {
   const DashboardHeader({super.key});
@@ -161,7 +162,7 @@ class DashboardHeader extends ConsumerWidget {
                     height: 36,
                     width: 36,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.16),
+                      color: HudhudPlay.surface.withValues(alpha: 0.16),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
@@ -234,7 +235,7 @@ class _HeaderIconButton extends StatelessWidget {
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: Colors.white.withValues(alpha: 0.16),
+        color: HudhudPlay.surface.withValues(alpha: 0.16),
         shape: const CircleBorder(),
         child: InkWell(
           customBorder: const CircleBorder(),

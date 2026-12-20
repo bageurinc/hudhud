@@ -90,17 +90,16 @@ class LigaBackButton extends StatelessWidget {
             width: 40,
             height: 40,
             padding: const EdgeInsets.only(bottom: 3),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
                 color: HudhudPlay.outline, shape: BoxShape.circle),
             child: Container(
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: HudhudPlay.surface,
                 shape: BoxShape.circle,
                 border: Border.all(color: HudhudPlay.outline, width: 2),
               ),
-              child:
-                  const Icon(Icons.arrow_back, size: 20, color: HudhudPlay.ink),
+              child: Icon(Icons.arrow_back, size: 20, color: HudhudPlay.ink),
             ),
           ),
         ),
@@ -113,20 +112,20 @@ class LigaProgressBar extends StatelessWidget {
     super.key,
     required this.value,
     this.height = 14,
-    this.color = BerandaColors.secondary,
-    this.track = BerandaColors.surfaceContainer,
+    this.color,
+    this.track,
   });
 
   final double value;
   final double height;
-  final Color color;
-  final Color track;
+  final Color? color;
+  final Color? track;
 
   @override
   Widget build(BuildContext context) => Container(
         height: height,
         decoration: BoxDecoration(
-          color: track,
+          color: track ?? BerandaColors.surfaceContainer,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(color: HudhudPlay.outline),
         ),
@@ -139,7 +138,7 @@ class LigaProgressBar extends StatelessWidget {
               heightFactor: 1,
               child: Container(
                 decoration: BoxDecoration(
-                  color: color,
+                  color: color ?? BerandaColors.secondary,
                   borderRadius: BorderRadius.circular(999),
                 ),
               ),
@@ -192,7 +191,7 @@ class LigaBadgeTile extends StatelessWidget {
           _circle(c.bg, c.border, Icon(badge.def.icon, size: 24, color: c.fg));
     } else if (locked) {
       circle = _circle(BerandaColors.surfaceHigh, HudhudPlay.outline,
-          const Icon(Icons.lock_outline, size: 24, color: HudhudPlay.inkMuted));
+          Icon(Icons.lock_outline, size: 24, color: HudhudPlay.inkMuted));
     } else {
       circle = Stack(
         clipBehavior: Clip.none,
@@ -228,7 +227,7 @@ class LigaBadgeTile extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: HudhudPlay.surface,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: HudhudPlay.outline, width: 2),
             ),
@@ -302,7 +301,7 @@ class BadgeMedal extends StatelessWidget {
                 width: size * 0.3,
                 height: size * 0.3,
                 decoration: BoxDecoration(
-                  color: BerandaColors.secondary,
+                  color: BerandaColors.secondaryStrong,
                   shape: BoxShape.circle,
                   border: Border.all(color: Colors.white, width: 2),
                 ),

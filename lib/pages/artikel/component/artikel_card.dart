@@ -76,8 +76,7 @@ class ArtikelCard extends StatelessWidget {
   Widget _date() => Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.calendar_today_outlined,
-              size: 14, color: HudhudPlay.hint),
+          Icon(Icons.calendar_today_outlined, size: 14, color: HudhudPlay.hint),
           const SizedBox(width: 5),
           Flexible(
             child: Text(dateLabel,
@@ -133,7 +132,7 @@ class ArtikelCard extends StatelessWidget {
                     Expanded(child: _date()),
                     Text(i18n('lainnya.baca'), style: hLabel(14, HC.primary)),
                     const SizedBox(width: 2),
-                    const Icon(Icons.arrow_forward_rounded,
+                    Icon(Icons.arrow_forward_rounded,
                         size: 18, color: HC.primary),
                   ],
                 ),
@@ -173,7 +172,7 @@ class ArtikelFallbackImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         color: HC.surfaceContainer,
-        child: const Center(
+        child: Center(
           child: Icon(Icons.newspaper_outlined, size: 40, color: HC.primary),
         ),
       );

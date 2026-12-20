@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:intl/intl.dart';
 import 'package:masjid_app/providers/jadwal_shalat_provider.dart';
+import 'package:masjid_app/components/hudhud_play.dart';
 
 class PrayerTimesCard extends ConsumerWidget {
   const PrayerTimesCard({super.key});
@@ -28,7 +29,7 @@ class PrayerTimesCard extends ConsumerWidget {
         return Container(
           margin: const EdgeInsets.only(top: 14),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: HudhudPlay.surface,
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
@@ -198,7 +199,7 @@ class PrayerTimesCard extends ConsumerWidget {
 
               // Bottom Row: 5 Prayer Times List
               Container(
-                color: Colors.white,
+                color: HudhudPlay.surface,
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -264,7 +265,7 @@ class PrayerTimesCard extends ConsumerWidget {
       height: 180,
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: HudhudPlay.surface,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: const Color(0xFFEFE7DE)),
       ),
@@ -284,7 +285,7 @@ class PrayerTimesCard extends ConsumerWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: HudhudPlay.surface,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: Colors.grey.shade300),
       ),

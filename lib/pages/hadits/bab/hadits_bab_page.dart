@@ -10,6 +10,7 @@ import 'package:masjid_app/models/hadist_data.dart';
 import 'package:masjid_app/providers/hadits_providers.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:masjid_app/components/hudhud_play.dart';
 
 class HaditsBabPage extends ConsumerWidget {
   const HaditsBabPage({super.key});
@@ -127,7 +128,7 @@ class HaditsBabPage extends ConsumerWidget {
                 width: 32,
                 height: 32,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
+                  color: HudhudPlay.surface.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(t.radiusSm),
                 ),
                 child: const Center(

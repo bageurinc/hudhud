@@ -142,7 +142,7 @@ class _TasbihPageState extends ConsumerState<TasbihPage> {
                 title: Text(i18n('amalan.target', args: {'o': '$o'}),
                     style: hLabel(16, HudhudPlay.ink)),
                 trailing: o == _s.target
-                    ? const Icon(Icons.check, color: HC.secondary)
+                    ? Icon(Icons.check, color: HC.secondary)
                     : null,
                 onTap: () => Navigator.of(ctx).pop(o),
               ),
@@ -292,7 +292,7 @@ class _TasbihPageState extends ConsumerState<TasbihPage> {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 16, vertical: 8),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: HudhudPlay.surface,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: HudhudPlay.outline, width: 2),
                       ),
@@ -338,7 +338,7 @@ class _TasbihPageState extends ConsumerState<TasbihPage> {
                       labelSize: 18,
                       padding: 12,
                       gap: 8,
-                      leading: const Icon(Icons.history,
+                      leading: Icon(Icons.history,
                           size: 24, color: HudhudPlay.inkMuted),
                       onPressed: _history,
                     ),
@@ -351,8 +351,8 @@ class _TasbihPageState extends ConsumerState<TasbihPage> {
                       height: 56,
                       labelSize: 18,
                       padding: 12,
-                      fillColor: HC.secondary,
-                      edgeColor: HC.onSecondaryFixedVariant,
+                      fillColor: HC.secondaryStrong,
+                      edgeColor: HC.secondaryEdgeStrong,
                       onPressed: _finish,
                       gap: 8,
                       trailing: HPill(
@@ -392,7 +392,7 @@ class _TasbihPageState extends ConsumerState<TasbihPage> {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: active ? HC.primaryFixed : Colors.white,
+              color: active ? HC.primaryFixed : HudhudPlay.surface,
               shape: BoxShape.circle,
               border: Border.all(
                   color: active ? HC.primaryFixedDim : HudhudPlay.outline,
@@ -416,7 +416,7 @@ class _TasbihPageState extends ConsumerState<TasbihPage> {
         padding: const EdgeInsets.symmetric(horizontal: 18),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: on ? HC.primaryContainer : Colors.white,
+          color: on ? HC.primaryContainer : HudhudPlay.surface,
           borderRadius: BorderRadius.circular(999),
           border:
               Border.all(color: on ? HC.primary : HudhudPlay.outline, width: 2),
@@ -429,8 +429,8 @@ class _TasbihPageState extends ConsumerState<TasbihPage> {
 
   Widget _bigButton() => Container(
         padding: const EdgeInsets.only(bottom: 6),
-        decoration: const BoxDecoration(
-          color: HC.primary,
+        decoration: BoxDecoration(
+          color: HC.primaryStrong,
           shape: BoxShape.circle,
         ),
         child: Container(
@@ -465,7 +465,7 @@ class _TasbihPageState extends ConsumerState<TasbihPage> {
         height: 40,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: gold ? HC.tertiaryFixed : Colors.white,
+          color: gold ? HC.tertiaryFixed : HudhudPlay.surface,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
               color: gold ? HC.tertiaryFixedDim : HudhudPlay.outline, width: 2),

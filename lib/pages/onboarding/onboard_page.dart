@@ -317,7 +317,7 @@ class _TargetOption extends StatelessWidget {
                   ),
                 ),
                 if (selected)
-                  const Icon(Icons.check_circle_outline,
+                  Icon(Icons.check_circle_outline,
                       color: HudhudPlay.primaryEdge, size: 22),
               ],
             ),

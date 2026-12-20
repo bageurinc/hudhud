@@ -171,7 +171,7 @@ class _FeaturedCard extends StatelessWidget {
               text: i18n('liga.level_dari',
                   args: {'shownLevel': '$shownLevel', 'levels': '$levels'}),
               bg: BerandaColors.tertiaryFixed,
-              fg: const Color(0xFF5D4200),
+              fg: BerandaColors.onTertiaryFixed,
               border: BerandaColors.tertiaryFixedDim,
               size: 12,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 1),
@@ -186,7 +186,7 @@ class _FeaturedCard extends StatelessWidget {
           Row(
             children: [
               if (badge.earned) ...[
-                const Icon(Icons.check_circle_outline,
+                Icon(Icons.check_circle_outline,
                     size: 18, color: BerandaColors.secondary),
                 const SizedBox(width: 6),
                 Text(
@@ -225,7 +225,7 @@ class _FeaturedCard extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.trending_up,
+                  Icon(Icons.trending_up,
                       size: 18, color: BerandaColors.primary),
                   const SizedBox(width: 8),
                   Flexible(
@@ -330,13 +330,13 @@ class _DiamondEmblem extends StatelessWidget {
                 size: 36, color: earned ? c.fg : HudhudPlay.inkMuted),
           ),
           if (earned) ...[
-            const Positioned(
+            Positioned(
               top: 14,
               right: 22,
               child: Icon(Icons.star_border,
                   size: 16, color: BerandaColors.tertiaryFixedDim),
             ),
-            const Positioned(
+            Positioned(
               bottom: 22,
               left: 24,
               child: Icon(Icons.star_border,
@@ -374,7 +374,7 @@ class _FilterChip extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: selected ? BerandaColors.primaryContainer : Colors.white,
+                color: selected ? BerandaColors.primaryContainer : HudhudPlay.surface,
                 borderRadius: BorderRadius.circular(999),
                 border: selected
                     ? null
@@ -411,7 +411,7 @@ class _BadgeCell extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.fromLTRB(6, 10, 6, 10),
           decoration: BoxDecoration(
-            color: locked ? BerandaColors.surfaceLow : Colors.white,
+            color: locked ? BerandaColors.surfaceLow : HudhudPlay.surface,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: HudhudPlay.outline, width: 2),
           ),

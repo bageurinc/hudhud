@@ -173,7 +173,7 @@ class _AlquranPageState extends ConsumerState<AlquranPage> {
 
   Widget _surahList(AsyncValue<List<SurahModel>> async, TilawahState tilawah) {
     return async.when(
-      loading: () => const SliverToBoxAdapter(
+      loading: () => SliverToBoxAdapter(
         child: Padding(
           padding: EdgeInsets.all(32),
           child: Center(
@@ -318,7 +318,7 @@ class _Header extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Row(children: [
-            const Icon(Icons.menu_book_outlined,
+            Icon(Icons.menu_book_outlined,
                 color: BerandaColors.primary, size: 26),
             const SizedBox(width: 8),
             Expanded(
@@ -425,7 +425,7 @@ class _TargetCard extends StatelessWidget {
                           args: {'khatamRound': '${tilawah.khatamRound}'})),
                   TextSpan(
                       text: '$khatam%',
-                      style: const TextStyle(
+                      style: TextStyle(
                           color: HudhudPlay.ink, fontWeight: FontWeight.w800)),
                 ]),
                 style: quranLabel(14, HudhudPlay.inkMuted),
@@ -584,8 +584,8 @@ class SurahTile extends StatelessWidget {
       status = Container(
         width: 32,
         height: 32,
-        decoration: const BoxDecoration(
-            color: BerandaColors.secondary, shape: BoxShape.circle),
+        decoration: BoxDecoration(
+            color: BerandaColors.secondaryStrong, shape: BoxShape.circle),
         child: const Icon(Icons.check_rounded, color: Colors.white, size: 18),
       );
     } else if (progress > 0) {
@@ -670,7 +670,7 @@ class _Achievements extends StatelessWidget {
         child: Opacity(
           opacity: got ? 1 : .7,
           child: PlayCard(
-            color: got ? Colors.white : BerandaColors.surfaceLow,
+            color: got ? HudhudPlay.surface : BerandaColors.surfaceLow,
             child: Column(children: [
               Container(
                 width: 48,

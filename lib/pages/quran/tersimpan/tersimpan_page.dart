@@ -67,7 +67,7 @@ class _TersimpanPageState extends ConsumerState<TersimpanPage> {
                     IconButton(
                       tooltip: i18n('quran.kembali'),
                       onPressed: () => context.pop(),
-                      icon: const Icon(Icons.arrow_back, color: HudhudPlay.ink),
+                      icon: Icon(Icons.arrow_back, color: HudhudPlay.ink),
                     ),
                     Expanded(
                       child: _searching
@@ -211,7 +211,7 @@ class _Segmented extends StatelessWidget {
         ),
       AyatTag.hafalan => (
           bg: BerandaColors.tertiaryFixed,
-          fg: const Color(0xFF5D4200),
+          fg: BerandaColors.onTertiaryFixed,
           dot: BerandaColors.tertiaryFixedDim
         ),
       AyatTag.renungan => (
@@ -446,7 +446,7 @@ class _AyatSavedCard extends ConsumerWidget {
                   ),
                   PopupMenuButton<String>(
                     tooltip: i18n('quran.pilihan'),
-                    icon: const Icon(Icons.more_vert, color: HudhudPlay.ink),
+                    icon: Icon(Icons.more_vert, color: HudhudPlay.ink),
                     onSelected: (v) {
                       switch (v) {
                         case 'label':
@@ -481,7 +481,7 @@ class _AyatSavedCard extends ConsumerWidget {
                   children: [
                     const SizedBox(height: 8),
                     if (v == null)
-                      const SizedBox(
+                      SizedBox(
                           height: 48,
                           child: Center(
                               child: CircularProgressIndicator(
@@ -513,7 +513,7 @@ class _AyatSavedCard extends ConsumerWidget {
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.edit_outlined,
+                            Icon(Icons.edit_outlined,
                                 size: 16, color: BerandaColors.primary),
                             const SizedBox(width: 10),
                             Expanded(
@@ -548,7 +548,7 @@ Future<void> showAyatSaveSheet(
   final saved = await showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: Colors.white,
+    backgroundColor: HudhudPlay.surface,
     shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
     builder: (context) => StatefulBuilder(
@@ -825,7 +825,7 @@ class _HintCard extends StatelessWidget {
                 width: 64,
                 height: 64,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: HudhudPlay.surface,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: HudhudPlay.outline, width: 2),
                 ),

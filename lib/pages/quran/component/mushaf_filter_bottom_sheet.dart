@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:masjid_app/models/quran_models.dart';
 import 'package:masjid_app/providers/quran_ayat_providers.dart';
 import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:masjid_app/components/hudhud_play.dart';
 
 enum MushafFilterTab { halaman, juz, surah }
 
@@ -18,7 +19,7 @@ Future<void> showMushafFilterBottomSheet({
   return showModalBottomSheet(
     context: context,
     isScrollControlled: true,
-    backgroundColor: Colors.white,
+    backgroundColor: HudhudPlay.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),

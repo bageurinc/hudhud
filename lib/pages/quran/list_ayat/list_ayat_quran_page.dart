@@ -19,6 +19,7 @@ import 'package:masjid_app/providers/quran_ui_settings_provider.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:masjid_app/components/hudhud_play.dart';
 
 class ListAyatQuranPage extends ConsumerStatefulWidget {
   const ListAyatQuranPage({super.key});
@@ -424,7 +425,7 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      backgroundColor: Colors.white,
+      backgroundColor: HudhudPlay.surface,
       builder: (bottomSheetContext) {
         return Consumer(
           builder: (context, ref, _) {
@@ -1207,7 +1208,7 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 8, vertical: 4),
                                 decoration: BoxDecoration(
-                                  color: Colors.white,
+                                  color: HudhudPlay.surface,
                                   borderRadius: BorderRadius.circular(8),
                                   border:
                                       Border.all(color: Colors.grey.shade300),

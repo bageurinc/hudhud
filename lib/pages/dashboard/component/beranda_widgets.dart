@@ -11,28 +11,58 @@ import 'package:masjid_app/providers/daily_progress_provider.dart';
 class BerandaColors {
   BerandaColors._();
 
-  static const primary = Color(0xFF9D3E21);
-  static const primaryContainer = Color(0xFFBD5537);
-  static const primaryFixed = Color(0xFFFFDBD1);
-  static const primaryFixedDim = Color(0xFFFFB5A0);
-  static const onPrimaryFixed = Color(0xFF3B0A00);
-  static const onPrimaryFixedVariant = Color(0xFF80290E);
-  static const secondary = Color(0xFF006B5E);
-  static const onSecondaryFixedVariant = Color(0xFF005046);
-  static const secondaryContainer = Color(0xFF8DF1DE);
-  static const onSecondaryContainer = Color(0xFF006F62);
-  static const secondaryFixed = Color(0xFF90F4E1);
-  static const secondaryFixedDim = Color(0xFF74D8C5);
-  static const tertiary = Color(0xFF785600);
-  static const tertiaryFixed = Color(0xFFFFDEA6);
-  static const tertiaryFixedDim = Color(0xFFF9BD3D);
-  static const onTertiaryFixed = Color(0xFF271900);
-  static const errorContainer = Color(0xFFFFDAD6);
-  static const onErrorContainer = Color(0xFF93000A);
-  static const error = Color(0xFFBA1A1A);
-  static const surfaceLow = Color(0xFFFDF1ED);
-  static const surfaceContainer = Color(0xFFF7EBE8);
-  static const surfaceHigh = Color(0xFFF2E6E2);
+  /// Warna isi tombol/lingkaran berteks putih: tetap gelap di kedua tema
+  /// (di tema gelap, [primary]/[secondary]/[tertiary] jadi terang untuk teks).
+  static const primaryStrong = Color(0xFF9D3E21);
+  static const secondaryStrong = Color(0xFF006B5E);
+  static const tertiaryStrong = Color(0xFF785600);
+  static const primaryEdgeStrong = Color(0xFF3B0A00);
+  static const secondaryEdgeStrong = Color(0xFF005046);
+
+  static Color get primary =>
+      HudhudPlay.dark ? const Color(0xFFFFB5A0) : const Color(0xFF9D3E21);
+  static Color get primaryContainer =>
+      HudhudPlay.dark ? const Color(0xFFBD5537) : const Color(0xFFBD5537);
+  static Color get primaryFixed =>
+      HudhudPlay.dark ? const Color(0xFF5C2414) : const Color(0xFFFFDBD1);
+  static Color get primaryFixedDim =>
+      HudhudPlay.dark ? const Color(0xFF9D3E21) : const Color(0xFFFFB5A0);
+  static Color get onPrimaryFixed =>
+      HudhudPlay.dark ? const Color(0xFFFFDBD1) : const Color(0xFF3B0A00);
+  static Color get onPrimaryFixedVariant =>
+      HudhudPlay.dark ? const Color(0xFFFFB5A0) : const Color(0xFF80290E);
+  static Color get secondary =>
+      HudhudPlay.dark ? const Color(0xFF74D8C5) : const Color(0xFF006B5E);
+  static Color get onSecondaryFixedVariant =>
+      HudhudPlay.dark ? const Color(0xFF90F4E1) : const Color(0xFF005046);
+  static Color get secondaryContainer =>
+      HudhudPlay.dark ? const Color(0xFF005046) : const Color(0xFF8DF1DE);
+  static Color get onSecondaryContainer =>
+      HudhudPlay.dark ? const Color(0xFF8DF1DE) : const Color(0xFF006F62);
+  static Color get secondaryFixed =>
+      HudhudPlay.dark ? const Color(0xFF005046) : const Color(0xFF90F4E1);
+  static Color get secondaryFixedDim =>
+      HudhudPlay.dark ? const Color(0xFF00897A) : const Color(0xFF74D8C5);
+  static Color get tertiary =>
+      HudhudPlay.dark ? const Color(0xFFF9BD3D) : const Color(0xFF785600);
+  static Color get tertiaryFixed =>
+      HudhudPlay.dark ? const Color(0xFF5B4000) : const Color(0xFFFFDEA6);
+  static Color get tertiaryFixedDim =>
+      HudhudPlay.dark ? const Color(0xFFC99A2E) : const Color(0xFFF9BD3D);
+  static Color get onTertiaryFixed =>
+      HudhudPlay.dark ? const Color(0xFFFFDEA6) : const Color(0xFF271900);
+  static Color get errorContainer =>
+      HudhudPlay.dark ? const Color(0xFF93000A) : const Color(0xFFFFDAD6);
+  static Color get onErrorContainer =>
+      HudhudPlay.dark ? const Color(0xFFFFDAD6) : const Color(0xFF93000A);
+  static Color get error =>
+      HudhudPlay.dark ? const Color(0xFFFFB4AB) : const Color(0xFFBA1A1A);
+  static Color get surfaceLow =>
+      HudhudPlay.dark ? const Color(0xFF231917) : const Color(0xFFFDF1ED);
+  static Color get surfaceContainer =>
+      HudhudPlay.dark ? const Color(0xFF2A201D) : const Color(0xFFF7EBE8);
+  static Color get surfaceHigh =>
+      HudhudPlay.dark ? const Color(0xFF352A27) : const Color(0xFFF2E6E2);
 }
 
 TextStyle _label(double size, Color color, {FontWeight w = FontWeight.w700}) =>
@@ -134,7 +164,7 @@ class BerandaHeader extends StatelessWidget {
               decoration: BoxDecoration(
                   color: BerandaColors.primaryFixed,
                   borderRadius: BorderRadius.circular(12)),
-              child: const Icon(Icons.mosque_outlined,
+              child: Icon(Icons.mosque_outlined,
                   size: 22, color: BerandaColors.primary),
             ),
             const SizedBox(width: 8),
@@ -154,14 +184,14 @@ class BerandaHeader extends StatelessWidget {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: HudhudPlay.surface,
                     shape: BoxShape.circle,
                     border: Border.all(color: HudhudPlay.outline, width: 2),
                   ),
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
-                      const Icon(Icons.notifications_outlined,
+                      Icon(Icons.notifications_outlined,
                           size: 22, color: HudhudPlay.ink),
                       Positioned(
                         top: 4,
@@ -249,7 +279,7 @@ class StatBar extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.location_on_outlined,
+                        Icon(Icons.location_on_outlined,
                             size: 16, color: BerandaColors.primary),
                         const SizedBox(width: 4),
                         Flexible(
@@ -416,7 +446,7 @@ class NextPrayerCard extends StatelessWidget {
               TextSpan(text: '${prayerName(next.label)} '),
               TextSpan(
                   text: next.waktu,
-                  style: const TextStyle(color: BerandaColors.primary)),
+                  style: TextStyle(color: BerandaColors.primary)),
             ]),
             style: HudhudPlay.text(32,
                 weight: FontWeight.w800, height: 38 / 32, letterSpacing: -0.64),
@@ -453,11 +483,11 @@ class NextPrayerCard extends StatelessWidget {
               leading: const Icon(Icons.check_circle_outline,
                   size: 20, color: Colors.white),
               fillColor: markTarget != null || !allDone
-                  ? BerandaColors.primary
-                  : BerandaColors.secondary,
+                  ? BerandaColors.primaryStrong
+                  : BerandaColors.secondaryStrong,
               edgeColor: markTarget != null || !allDone
-                  ? BerandaColors.onPrimaryFixed
-                  : BerandaColors.onSecondaryFixedVariant,
+                  ? const Color(0xFF3B0A00)
+                  : const Color(0xFF005046),
               onPressed: markTarget != null ? onMark : (onInfo ?? () {}),
             ),
           ),
@@ -656,7 +686,7 @@ class _MissionRow extends StatelessWidget {
               color: done
                   ? Color.alphaBlend(
                       BerandaColors.secondaryFixed.withValues(alpha: .4),
-                      Colors.white)
+                      HudhudPlay.surface)
                   : BerandaColors.surfaceLow,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
@@ -670,7 +700,7 @@ class _MissionRow extends StatelessWidget {
                   width: 24,
                   height: 24,
                   decoration: BoxDecoration(
-                    color: done ? BerandaColors.secondary : Colors.white,
+                    color: done ? BerandaColors.secondaryStrong : HudhudPlay.surface,
                     borderRadius: BorderRadius.circular(8),
                     border: done
                         ? null
@@ -863,16 +893,16 @@ class _CurrentNode extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: Color.alphaBlend(
-                BerandaColors.primaryFixed.withValues(alpha: .4), Colors.white),
+                BerandaColors.primaryFixed.withValues(alpha: .4), HudhudPlay.surface),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: BerandaColors.primaryFixedDim, width: 2),
           ),
           child: Column(
             children: [
-              const Raised(
+              Raised(
                 size: 64,
                 fill: BerandaColors.primaryContainer,
-                edge: BerandaColors.primary,
+                edge: BerandaColors.primaryStrong,
                 child: Icon(Icons.menu_book_outlined,
                     size: 30, color: Colors.white),
               ),
@@ -889,8 +919,8 @@ class _CurrentNode extends StatelessWidget {
                   padding: 24,
                   labelSize: 14,
                   labelWeight: FontWeight.w700,
-                  fillColor: BerandaColors.primary,
-                  edgeColor: BerandaColors.onPrimaryFixed,
+                  fillColor: BerandaColors.primaryStrong,
+                  edgeColor: BerandaColors.primaryEdgeStrong,
                   semanticLabel: context.t('beranda.journey.start_semantics'),
                   onPressed: onStart,
                 ),
@@ -986,7 +1016,7 @@ class LeagueCard extends StatelessWidget {
   final List<String> initials;
   final VoidCallback onOpen;
 
-  static const _avatarColors = [
+  static final _avatarColors = [
     (BerandaColors.primaryFixed, BerandaColors.onPrimaryFixed),
     (BerandaColors.secondaryContainer, BerandaColors.onSecondaryContainer),
     (BerandaColors.tertiaryFixed, BerandaColors.onTertiaryFixed),
@@ -997,11 +1027,11 @@ class LeagueCard extends StatelessWidget {
   Widget build(BuildContext context) => PlayCard(
         child: Row(
           children: [
-            const Raised(
+            Raised(
               size: 48,
               radius: 16,
               fill: BerandaColors.tertiaryFixedDim,
-              edge: BerandaColors.tertiary,
+              edge: BerandaColors.tertiaryStrong,
               child: Icon(Icons.emoji_events_outlined,
                   size: 26, color: BerandaColors.onTertiaryFixed),
             ),

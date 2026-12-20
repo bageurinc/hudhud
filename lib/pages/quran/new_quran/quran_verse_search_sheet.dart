@@ -393,13 +393,13 @@ class _SearchField extends StatelessWidget {
         fillColor: HudhudPlay.card,
         contentPadding: const EdgeInsets.symmetric(vertical: 14),
         prefixIcon:
-            const Icon(LucideIcons.search, color: HudhudPlay.inkMuted, size: 20),
+            Icon(LucideIcons.search, color: HudhudPlay.inkMuted, size: 20),
         suffixIcon: controller.text.isEmpty
             ? null
             : IconButton(
                 tooltip: clearTooltip,
                 onPressed: onClear,
-                icon: const Icon(LucideIcons.x,
+                icon: Icon(LucideIcons.x,
                     color: HudhudPlay.inkMuted, size: 18),
               ),
         enabledBorder: border(HudhudPlay.outline),
@@ -477,7 +477,7 @@ class _StartView extends StatelessWidget {
       padding: const EdgeInsets.only(top: 32),
       child: Column(
         children: [
-          const PlayIconTile(
+          PlayIconTile(
             icon: LucideIcons.scanSearch,
             color: HudhudPlay.primary,
             background: HudhudPlay.primarySoft,
@@ -508,7 +508,7 @@ class _StartView extends StatelessWidget {
                   labelStyle: HudhudPlay.text(14,
                       weight: FontWeight.w700, color: HudhudPlay.primaryEdge),
                   backgroundColor: HudhudPlay.card,
-                  side: const BorderSide(color: HudhudPlay.outline, width: 2),
+                  side: BorderSide(color: HudhudPlay.outline, width: 2),
                   shape: const StadiumBorder(),
                   onPressed: () => onExample(e),
                 ),
@@ -610,7 +610,7 @@ class _ResultCard extends StatelessWidget {
     return Material(
       color: HudhudPlay.card,
       shape: RoundedRectangleBorder(
-        side: const BorderSide(color: HudhudPlay.outline, width: 2),
+        side: BorderSide(color: HudhudPlay.outline, width: 2),
         borderRadius: BorderRadius.circular(HudhudPlay.radiusCard),
       ),
       clipBehavior: Clip.antiAlias,
@@ -660,7 +660,7 @@ class _ResultCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.right,
                   textDirection: TextDirection.rtl,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'LPMQ',
                     fontSize: 20,
                     height: 1.9,
@@ -698,7 +698,7 @@ List<TextSpan> highlightSpans(String text, String query) {
     if (i > start) spans.add(TextSpan(text: text.substring(start, i)));
     spans.add(TextSpan(
       text: text.substring(i, i + q.length),
-      style: const TextStyle(
+      style: TextStyle(
         fontWeight: FontWeight.w800,
         color: HudhudPlay.ink,
         backgroundColor: HudhudPlay.goldSoft,
@@ -774,7 +774,7 @@ class _SurahPicker extends StatelessWidget {
                   itemBuilder: (context, i) {
                     if (q.isEmpty && i == 0) {
                       return ListTile(
-                        leading: const Icon(LucideIcons.bookOpenText,
+                        leading: Icon(LucideIcons.bookOpenText,
                             color: HudhudPlay.primary),
                         title: Text(context.t('quran_search.all_surah'),
                             style: HudhudPlay.text(16,

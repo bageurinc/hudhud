@@ -110,7 +110,7 @@ class _EditAkunPageState extends ConsumerState<EditAkunPage> {
           children: [
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 border:
                     Border(bottom: BorderSide(color: HC.surfaceHigh, width: 2)),
               ),

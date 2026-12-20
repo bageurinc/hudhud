@@ -138,7 +138,7 @@ class TilawahSelesaiPage extends ConsumerWidget {
                   decoration: BoxDecoration(
                     color: Color.alphaBlend(
                         BerandaColors.tertiaryFixed.withValues(alpha: .55),
-                        Colors.white),
+                        HudhudPlay.surface),
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
                         color: BerandaColors.tertiaryFixedDim, width: 2),
@@ -153,7 +153,7 @@ class TilawahSelesaiPage extends ConsumerWidget {
                         border:
                             Border.all(color: BerandaColors.tertiary, width: 2),
                       ),
-                      child: const Icon(Icons.military_tech_outlined,
+                      child: Icon(Icons.military_tech_outlined,
                           color: BerandaColors.onTertiaryFixed, size: 28),
                     ),
                     const SizedBox(width: 16),
@@ -180,7 +180,7 @@ class TilawahSelesaiPage extends ConsumerWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(top: 2),
                       child: Icon(Icons.format_quote_rounded,
                           color: BerandaColors.primary, size: 22),
@@ -206,8 +206,8 @@ class TilawahSelesaiPage extends ConsumerWidget {
               PlayButton(
                 label: i18n('quran.lanjutkan'),
                 height: 56,
-                fillColor: BerandaColors.secondary,
-                edgeColor: BerandaColors.onSecondaryFixedVariant,
+                fillColor: BerandaColors.secondaryStrong,
+                edgeColor: BerandaColors.secondaryEdgeStrong,
                 onPressed: () => _close(context),
               ),
               const SizedBox(height: 12),
@@ -217,8 +217,8 @@ class TilawahSelesaiPage extends ConsumerWidget {
                 uppercase: false,
                 height: 52,
                 gap: 8,
-                leading: const Icon(Icons.share_outlined,
-                    color: HudhudPlay.ink, size: 22),
+                leading:
+                    Icon(Icons.share_outlined, color: HudhudPlay.ink, size: 22),
                 onPressed: () => WorshipShareHelper.share(
                   text: i18n('quran.alhamdulillah_target_tilawah_hari_ini',
                       args: {
@@ -259,7 +259,7 @@ class _StatCard extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.fromLTRB(8, 12, 8, 12),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: HudhudPlay.surface,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: HudhudPlay.outline, width: 2),
             ),
@@ -294,13 +294,13 @@ class _DayDot extends StatelessWidget {
       _DayState.done => (
           BerandaColors.secondaryContainer,
           BerandaColors.secondaryFixedDim,
-          const Icon(Icons.check_rounded,
-              size: 16, color: BerandaColors.secondary) as Widget
+          Icon(Icons.check_rounded, size: 16, color: BerandaColors.secondary)
+              as Widget
         ),
       _DayState.today => (
           BerandaColors.tertiaryFixedDim,
           BerandaColors.tertiary,
-          const Icon(Icons.local_fire_department_outlined,
+          Icon(Icons.local_fire_department_outlined,
               size: 16, color: BerandaColors.onTertiaryFixed) as Widget
         ),
       _DayState.empty => (
@@ -309,7 +309,7 @@ class _DayDot extends StatelessWidget {
           Container(
               width: 6,
               height: 6,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                   color: HudhudPlay.outline, shape: BoxShape.circle))
         ),
     };

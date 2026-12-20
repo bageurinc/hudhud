@@ -10,10 +10,12 @@ import 'package:masjid_app/providers/daily_progress_provider.dart';
 import 'package:masjid_app/core/i18n/i18n.dart';
 
 /// Teks Arab memakai Amiri yang dibundel (bisa dibaca tanpa internet).
-TextStyle arabicStyle(double size,
-        {Color color = HudhudPlay.ink, double height = 1.9}) =>
+TextStyle arabicStyle(double size, {Color? color, double height = 1.9}) =>
     TextStyle(
-        fontFamily: 'Amiri', fontSize: size, height: height, color: color);
+        fontFamily: 'Amiri',
+        fontSize: size,
+        height: height,
+        color: color ?? HudhudPlay.ink);
 
 /// Sesi dzikir pagi/petang langkah demi langkah (Stitch "Hudhud - Dzikir
 /// Petang"): satu bacaan per layar, penghitung ketuk, lalu lanjut.
@@ -111,8 +113,8 @@ class _DzikirSesiPageState extends ConsumerState<DzikirSesiPage> {
               child: PlayButton(
                 label: i18n('amalan.kembali'),
                 height: 52,
-                fillColor: HC.secondary,
-                edgeColor: HC.onSecondaryFixedVariant,
+                fillColor: HC.secondaryStrong,
+                edgeColor: HC.secondaryEdgeStrong,
                 onPressed: () => Navigator.of(ctx).pop(),
               ),
             ),
@@ -174,7 +176,7 @@ class _DzikirSesiPageState extends ConsumerState<DzikirSesiPage> {
     return Row(
       children: [
         PlayButton.circle(
-          icon: const Icon(Icons.close, color: HudhudPlay.inkMuted, size: 24),
+          icon: Icon(Icons.close, color: HudhudPlay.inkMuted, size: 24),
           onPressed: () => Navigator.of(context).maybePop(),
           height: 40,
           semanticLabel: i18n('amalan.tutup'),
@@ -200,7 +202,7 @@ class _DzikirSesiPageState extends ConsumerState<DzikirSesiPage> {
                         height: 8,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: i <= _index ? HC.secondary : Colors.white,
+                          color: i <= _index ? HC.secondaryStrong : HudhudPlay.surface,
                         ),
                       ),
                   ],
@@ -226,7 +228,7 @@ class _DzikirSesiPageState extends ConsumerState<DzikirSesiPage> {
   Widget _statChip(IconData icon, Color color, String text) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: HudhudPlay.surface,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(color: HudhudPlay.outline, width: 2),
         ),
@@ -288,7 +290,7 @@ class _DzikirSesiPageState extends ConsumerState<DzikirSesiPage> {
                 padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
                 child: Row(
                   children: [
-                    const Icon(Icons.menu_book_outlined,
+                    Icon(Icons.menu_book_outlined,
                         size: 22, color: HC.tertiaryFixedDim),
                     const SizedBox(width: 8),
                     Expanded(
@@ -398,7 +400,7 @@ class _DzikirSesiPageState extends ConsumerState<DzikirSesiPage> {
 
   Widget _bottomBar(bool done) => Container(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: HudhudPlay.background,
           border: Border(top: BorderSide(color: HudhudPlay.outline, width: 2)),
         ),
@@ -418,8 +420,8 @@ class _DzikirSesiPageState extends ConsumerState<DzikirSesiPage> {
               child: PlayButton(
                 label: _last ? i18n('amalan.selesai_2') : i18n('amalan.lanjut'),
                 height: 52,
-                fillColor: HC.secondary,
-                edgeColor: HC.onSecondaryFixedVariant,
+                fillColor: HC.secondaryStrong,
+                edgeColor: HC.secondaryEdgeStrong,
                 onPressed: () => _go(1),
               ),
             ),

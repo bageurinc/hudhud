@@ -44,8 +44,7 @@ class DetailArtikelPage extends ConsumerWidget {
                     IconButton(
                       tooltip: i18n('lainnya.bagikan_artikel'),
                       onPressed: () => _shareDetail(result),
-                      icon: const Icon(Icons.share_outlined,
-                          color: HudhudPlay.ink),
+                      icon: Icon(Icons.share_outlined, color: HudhudPlay.ink),
                     ),
                 ],
               ),
@@ -55,7 +54,7 @@ class DetailArtikelPage extends ConsumerWidget {
                 data: (result) => result.detail.judul.isEmpty
                     ? _missing(context)
                     : _body(context, result),
-                loading: () => const Center(
+                loading: () => Center(
                   child: CircularProgressIndicator(color: HudhudPlay.primary),
                 ),
                 error: (_, __) => _missing(context),

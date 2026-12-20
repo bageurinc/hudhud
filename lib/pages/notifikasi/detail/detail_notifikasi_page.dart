@@ -9,6 +9,7 @@ import 'package:masjid_app/core/router/app_router.dart';
 import 'package:masjid_app/providers/auth_provider.dart';
 import 'package:masjid_app/providers/notifikasi_provider.dart';
 import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:masjid_app/components/hudhud_play.dart';
 
 class DetailNotifikasiPage extends ConsumerWidget {
   const DetailNotifikasiPage({super.key});
@@ -129,7 +130,7 @@ class DetailNotifikasiPage extends ConsumerWidget {
                                     height: 250,
                                     width: screenWidth,
                                     decoration: BoxDecoration(
-                                      color: Colors.white,
+                                      color: HudhudPlay.surface,
                                       borderRadius: BorderRadius.only(
                                         bottomLeft: const Radius.circular(10),
                                         bottomRight: const Radius.circular(10),
@@ -218,8 +219,8 @@ class DetailNotifikasiPage extends ConsumerWidget {
                                 child: Container(
                                   height: 30,
                                   width: 30,
-                                  decoration: const BoxDecoration(
-                                      color: Colors.white,
+                                  decoration: BoxDecoration(
+                                      color: HudhudPlay.surface,
                                       shape: BoxShape.circle),
                                 )),
                             Positioned(
@@ -228,8 +229,8 @@ class DetailNotifikasiPage extends ConsumerWidget {
                                 child: Container(
                                   height: 30,
                                   width: 30,
-                                  decoration: const BoxDecoration(
-                                      color: Colors.white,
+                                  decoration: BoxDecoration(
+                                      color: HudhudPlay.surface,
                                       shape: BoxShape.circle),
                                 )),
                             Positioned(

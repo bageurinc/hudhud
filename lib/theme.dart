@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:masjid_app/components/hudhud_play.dart';
 import 'package:masjid_app/core/theme/hudhud_theme.dart';
 
 class AppColors {
@@ -78,9 +79,10 @@ Color calculateTextColor(Color background) =>
         : Colors.white;
 
 TextTheme loadTextTheme(BuildContext context, String type) {
-  const ink = Color(0xFF2B2523);
-  const muted = Color(0xFF675C57);
-  const base = TextStyle(fontFamily: 'Roboto', color: ink, height: 1.35);
+  final dark = type == 'dark';
+  final ink = dark ? const Color(0xFFF1DFDA) : const Color(0xFF2B2523);
+  final muted = dark ? const Color(0xFFD8C2BC) : const Color(0xFF675C57);
+  final base = TextStyle(fontFamily: 'Roboto', color: ink, height: 1.35);
   return TextTheme(
     displayLarge:
         base.copyWith(fontSize: 40, fontWeight: FontWeight.w700, height: 1.1),
@@ -102,13 +104,14 @@ TextTheme loadTextTheme(BuildContext context, String type) {
   );
 }
 
-bool isDarkMode() => false;
+bool isDarkMode() => HudhudPlay.dark;
 
-ThemeData _theme(BuildContext context) {
-  const tokens = HudhudTheme.light;
+ThemeData _theme(BuildContext context, Brightness brightness) {
+  final dark = brightness == Brightness.dark;
+  final tokens = dark ? HudhudTheme.dark : HudhudTheme.light;
   final scheme = ColorScheme.fromSeed(
     seedColor: tokens.terracotta,
-    brightness: Brightness.light,
+    brightness: brightness,
     primary: tokens.terracotta,
     secondary: tokens.amber,
     surface: tokens.surface,
@@ -117,14 +120,22 @@ ThemeData _theme(BuildContext context) {
   final radius = BorderRadius.circular(tokens.radiusMd);
   return ThemeData(
     useMaterial3: true,
-    brightness: Brightness.light,
+    brightness: brightness,
     scaffoldBackgroundColor: tokens.sand,
     colorScheme: scheme,
     fontFamily: 'Roboto',
-    textTheme: loadTextTheme(context, 'light'),
-    extensions: const [HudhudTheme.light],
-    dividerTheme: const DividerThemeData(
-        color: Color(0xFFE4DCD6), thickness: 1, space: 1),
+    textTheme: loadTextTheme(context, dark ? 'dark' : 'light'),
+    extensions: [tokens],
+    dividerTheme:
+        DividerThemeData(color: tokens.outline, thickness: 1, space: 1),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: tokens.sand,
+      surfaceTintColor: Colors.transparent,
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: tokens.surface,
+      surfaceTintColor: Colors.transparent,
+    ),
     appBarTheme: AppBarTheme(
       elevation: 0,
       scrolledUnderElevation: 0,
@@ -193,5 +204,6 @@ ThemeData _theme(BuildContext context) {
   );
 }
 
-ThemeData lightTheme(BuildContext context) => _theme(context);
-ThemeData darkTheme(BuildContext context) => _theme(context);
+ThemeData lightTheme(BuildContext context) =>
+    _theme(context, Brightness.light);
+ThemeData darkTheme(BuildContext context) => _theme(context, Brightness.dark);

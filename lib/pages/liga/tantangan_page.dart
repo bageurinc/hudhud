@@ -190,8 +190,8 @@ class _Hero extends StatelessWidget {
             clipBehavior: Clip.antiAlias,
             child: Container(
               margin: const EdgeInsets.all(6),
-              decoration: const BoxDecoration(
-                  shape: BoxShape.circle, color: Color(0xFFFFF8F6)),
+              decoration: BoxDecoration(
+                  shape: BoxShape.circle, color: HudhudPlay.background),
               clipBehavior: Clip.antiAlias,
               child: Padding(
                 padding: const EdgeInsets.all(6),
@@ -318,9 +318,9 @@ class _DayDot extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget dot;
     if (done) {
-      dot = const Raised(
+      dot = Raised(
         size: 40,
-        fill: BerandaColors.secondary,
+        fill: BerandaColors.secondaryStrong,
         edge: Color(0xFF00473E),
         child: Icon(Icons.check, color: Colors.white, size: 22),
       );
@@ -376,7 +376,7 @@ class _Keutamaan extends StatelessWidget {
                 border:
                     Border.all(color: BerandaColors.tertiaryFixedDim, width: 2),
               ),
-              child: const Icon(Icons.lightbulb_outline,
+              child: Icon(Icons.lightbulb_outline,
                   color: BerandaColors.onTertiaryFixed),
             ),
             const SizedBox(width: 16),
@@ -449,8 +449,8 @@ class _OtherRow extends StatelessWidget {
     if (!progress.joined) {
       action = _SmallButton(label: i18n('liga.start'), onTap: onJoin);
     } else if (progress.complete) {
-      action = const Icon(Icons.check_circle,
-          color: BerandaColors.secondary, size: 32);
+      action =
+          Icon(Icons.check_circle, color: BerandaColors.secondary, size: 32);
     } else if (canMarkToday) {
       action =
           _SmallButton(label: i18n('liga.tandai'), onTap: onMark, filled: true);
@@ -484,7 +484,7 @@ class _OtherRow extends StatelessWidget {
                 LigaPill(
                   text: i18n('liga.xp', args: {'xp': '${def.xp}'}),
                   bg: BerandaColors.tertiaryFixed,
-                  fg: const Color(0xFF5D4200),
+                  fg: BerandaColors.onTertiaryFixed,
                   size: 12,
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
@@ -524,7 +524,7 @@ class _Participants extends StatelessWidget {
   const _Participants({required this.data});
   final ChallengeParticipants data;
 
-  static const _colors = [
+  static final _colors = [
     (BerandaColors.secondaryFixed, BerandaColors.secondary),
     (BerandaColors.primaryFixed, BerandaColors.primary),
     (BerandaColors.tertiaryFixed, BerandaColors.tertiary),

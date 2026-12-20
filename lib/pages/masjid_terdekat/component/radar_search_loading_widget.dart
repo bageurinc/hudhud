@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:masjid_app/components/hudhud_play.dart';
 
 class RadarPulsePainter extends CustomPainter {
   final double animationValue;
@@ -147,7 +148,7 @@ class _RadarSearchLoadingWidgetState extends State<RadarSearchLoadingWidget>
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: HudhudPlay.surface,
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(

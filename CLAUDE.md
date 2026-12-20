@@ -16,7 +16,7 @@ Design reference: Stitch project https://stitch.withgoogle.com/projects/35487048
 fvm flutter pub get
 fvm flutter run                  # API = production Worker by default
 fvm flutter analyze              # 0 errors, 0 warnings (infos only)
-fvm flutter test                 # 128 tests in test/, all passing
+fvm flutter test                 # 131 tests in test/, all passing
 fvm flutter build apk --release  # needs android/key.properties
 
 # Screenshot a screen to compare with Stitch (writes tool/screenshots/out/)
@@ -101,6 +101,7 @@ fvm flutter run --dart-define=API_BASE_URL=http://<host>:8787/api/v1
 - Stitch design system "Hudhud" (gamified): tokens in `lib/components/hudhud_play.dart` (`HudhudPlay`) and `BerandaColors` (alias `HC`, `lib/pages/dashboard/component/beranda_widgets.dart`): white cards with 2px outline, 3D pill buttons, Nunito Sans everywhere; primary terracotta `#BD5537` (edge `#9D3E21`), background `#FFF8F6`, ink `#201A18`, teal `#006B5E`, gold `#785600`.
 - Legacy palette (`AppColors`, `lib/theme.dart`, older screens): terracotta `#D06A4C`, amber `#ECA843`, sand `#FBF7F2`, charcoal `#2B2523`.
 - `lib/components/partial/settings_tile.dart`: shared tile and card widgets for settings and profile screens.
+- **Tema gelap**: Akun → Tema (switch Terang/Gelap; tap baris = lembar Terang/Gelap/Ikuti sistem, `lib/components/theme_sheet.dart`), disimpan di `hh_theme_mode` lewat `themeModeProvider`. Token `HudhudPlay.*`, `BerandaColors`/`HC`, `QuranColors.surfaceHighest` adalah getter yang membaca `HudhudPlay.dark`; `HudhudThemeScope` (`MaterialApp.builder`) mengisinya dari `Theme.of(context).brightness` dan membangun ulang seluruh pohon saat berganti. Jadi token ini tidak boleh dipakai di ekspresi `const`. Latar kartu pakai `HudhudPlay.surface` (bukan `Colors.white`); isi tombol/lingkaran berteks putih pakai `BerandaColors.primaryStrong`/`secondaryStrong`/`tertiaryStrong` (+ `primaryEdgeStrong`/`secondaryEdgeStrong`), yang tetap gelap di kedua tema. Warna literal `Color(0x…)` di layar lama belum ikut tema. Screenshot gelap: `HH_THEME=dark fvm flutter test tool/screenshots/...`.
 
 ## Testing & Quality Assurance
 - Unit and widget tests in `test/` (27 files): settings & adzan tones (`app_settings_test`), auth/onboarding, beranda, ibadah, doa, dzikir, hadits, kisah, kiblat, location, prayer times, pagination, Quran models/search/scroll/reading progress, tilawah & mushaf mapping, gamification (XP merge, badges, challenges, league), Akun stats, day period, theme, i18n (key parity across languages).

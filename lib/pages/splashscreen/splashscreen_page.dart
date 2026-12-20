@@ -105,7 +105,7 @@ class _SplashscreenPageState extends State<SplashscreenPage>
   Widget build(BuildContext context) {
     const half = SplashscreenPage.badgeSize / 2;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: const SystemUiOverlayStyle(
+      value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: Brightness.dark,
         statusBarBrightness: Brightness.light,

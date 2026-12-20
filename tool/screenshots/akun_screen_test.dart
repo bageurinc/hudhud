@@ -13,7 +13,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'shot_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:masjid_app/components/hudhud_play.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
 import 'package:masjid_app/pages/akun/akun_page.dart';
 import 'package:masjid_app/pages/home/home_page.dart';
@@ -59,6 +61,7 @@ void main() {
           jsonEncode({'id': 1, 'name': 'Gin', 'email': 'gin@hudhud.app'}),
       'location_name': 'Jakarta',
       'daily_target': 5,
+      'hh_theme_mode': HudhudPlay.dark ? 'dark' : 'light',
       'hh_total_xp': 8640,
       'hh_streak_count': 12,
       'hh_streak_day': day(0),
@@ -95,7 +98,10 @@ void main() {
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(fontFamily: 'NunitoSans', useMaterial3: true),
+        theme: ThemeData(
+            fontFamily: 'NunitoSans',
+            useMaterial3: true,
+            brightness: shotBrightness),
         home: RepaintBoundary(
           key: const ValueKey('shot'),
           child: Scaffold(
