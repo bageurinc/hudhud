@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:masjid_app/components/hudhud_play.dart';
 import 'package:masjid_app/components/play_field.dart';
+import 'package:masjid_app/models/user_model.dart';
 import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
 import 'package:masjid_app/providers/akun_provider.dart';
 import 'package:masjid_app/providers/auth_provider.dart';
@@ -32,7 +33,7 @@ class _EditAkunPageState extends ConsumerState<EditAkunPage> {
     super.initState();
     final user = ref.read(authNotifierProvider).valueOrNull;
     txtController.text = user?.name ?? '';
-    phoneController.text = AkunRepository.savedPhone;
+    phoneController.text = AkunRepository.savedPhone(user?.id ?? 0);
     _emailController.text = user?.email ?? '';
   }
 
@@ -82,13 +83,6 @@ class _EditAkunPageState extends ConsumerState<EditAkunPage> {
     }
   }
 
-  static String _initials(String name) {
-    final parts =
-        name.trim().split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList();
-    if (parts.isEmpty) return '?';
-    return parts.take(2).map((e) => e[0].toUpperCase()).join();
-  }
-
   @override
   Widget build(BuildContext context) {
     final user = ref.watch(authNotifierProvider).valueOrNull;
@@ -101,7 +95,7 @@ class _EditAkunPageState extends ConsumerState<EditAkunPage> {
       image = NetworkImage(photo);
     }
     final initials = Center(
-      child: Text(_initials(txtController.text),
+      child: Text(UserModel.initialsOf(txtController.text),
           style: HudhudPlay.text(32,
               weight: FontWeight.w800,
               color: HC.onPrimaryFixed,

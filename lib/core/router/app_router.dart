@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:masjid_app/pages/akun/akun_page.dart';
@@ -96,12 +97,22 @@ class AppRoutes {
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
-  final authState = ref.watch(authNotifierProvider);
+  // Router dibuat sekali saja; perubahan status masuk cukup memicu redirect ulang.
+  // Router baru akan mengulang app dari splash dan membuang halaman terbuka.
+  final authChanged = ValueNotifier(0);
+  // Hanya saat status masuk berubah: refresh karena ganti nama/foto akan
+  // bertabrakan dengan pop() Edit Profil dan mengunci layar.
+  ref.listen(
+      authNotifierProvider.select((a) => (a.isLoading, a.valueOrNull != null)),
+      (_, __) => authChanged.value++);
+  ref.onDispose(authChanged.dispose);
 
   return GoRouter(
     initialLocation: AppRoutes.splash,
+    refreshListenable: authChanged,
     debugLogDiagnostics: false,
     redirect: (context, state) {
+      final authState = ref.read(authNotifierProvider);
       final isLoading = authState.isLoading;
       final isAuthenticated = authState.valueOrNull != null;
       final isSplash = state.matchedLocation == AppRoutes.splash;

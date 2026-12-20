@@ -26,15 +26,17 @@ final appVersionProvider = FutureProvider<String>((ref) async {
 class AkunRepository {
   AkunRepository(this.ref);
 
-  static const String _phoneKey = 'profile_phone';
+  // Per akun, supaya nomor HP tidak muncul di akun lain pada perangkat ini.
+  static String _phoneKey(int userId) => 'profile_phone_$userId';
 
-  static String get savedPhone => PreferencesService.getString(_phoneKey) ?? '';
+  static String savedPhone(int userId) =>
+      PreferencesService.getString(_phoneKey(userId)) ?? '';
 
   final Ref ref;
 
-  /// Unggah foto ke backend (`POST /profile/photo`, disimpan di R2) dan
-  /// kembalikan URL-nya. Backend langsung menyimpan URL itu ke profil.
-  Future<String?> _uploadAvatar(File file, String fileName) async {
+  /// Unggah foto ke backend (`POST /profile/photo`, disimpan di R2). Backend
+  /// langsung menyimpan URL-nya ke profil.
+  Future<bool> _uploadAvatar(File file, String fileName) async {
     final bytes = await file.readAsBytes();
     final lower = fileName.toLowerCase();
     final type = lower.endsWith('.png')
@@ -50,10 +52,7 @@ class AkunRepository {
       },
       body: bytes,
     );
-    if (response.statusCode != 200) return null;
-    final json = jsonDecode(response.body) as Map<String, dynamic>;
-    final data = json['data'];
-    return data is Map ? data['photo'] as String? : null;
+    return response.statusCode == 200;
   }
 
   Future<bool> simpanProfile({
@@ -63,11 +62,10 @@ class AkunRepository {
     String fileName = '',
   }) async {
     try {
-      String photo = '';
-      if (newFile != null) {
-        final uploaded = await _uploadAvatar(newFile, fileName);
-        if (uploaded == null) return false;
-        photo = uploaded;
+      // Unggahan sudah menyimpan foto ke profil; PUT tanpa `photo`
+      // mempertahankannya dan membalas URL terbaru.
+      if (newFile != null && !await _uploadAvatar(newFile, fileName)) {
+        return false;
       }
 
       final currentUser = ref.read(authNotifierProvider).valueOrNull;
@@ -82,7 +80,6 @@ class AkunRepository {
         body: jsonEncode({
           'nama': nama,
           'phone': phone,
-          'photo': photo,
         }),
       );
 
@@ -105,7 +102,7 @@ class AkunRepository {
       PreferencesService.userJson = jsonEncode(updatedUser.toJson());
       // ponytail: UserModel tidak punya field phone, jadi phone disimpan terpisah
       // supaya form edit tetap terisi seperti sebelumnya.
-      await PreferencesService.setString(_phoneKey, phone);
+      await PreferencesService.setString(_phoneKey(updatedUser.id), phone);
       ref.read(authNotifierProvider.notifier).checkAuthStatus();
       return true;
     } catch (e) {

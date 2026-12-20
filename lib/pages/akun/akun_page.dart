@@ -6,6 +6,7 @@ import 'package:masjid_app/components/hudhud_play.dart';
 import 'package:masjid_app/core/gamification/progress_sync.dart';
 import 'package:masjid_app/core/router/app_router.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
+import 'package:masjid_app/models/user_model.dart';
 import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
 import 'package:masjid_app/pages/onboarding/onboard_page.dart';
 import 'package:masjid_app/providers/akun_provider.dart';
@@ -24,20 +25,6 @@ const _hari = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 
 const _shareText = 'Yuk ibadah bareng di Hudhud: tilawah, sholat, dzikir, '
     'dan doa harian jadi lebih semangat.\nhttps://hudhud.app';
-
-String _initials(String name) {
-  final parts = name
-      .replaceAll(RegExp(r'[^\p{L}\p{N}\s]', unicode: true), '')
-      .split(RegExp(r'\s+'))
-      .where((e) => e.isNotEmpty)
-      .toList();
-  if (parts.isEmpty) return 'H';
-  if (parts.length == 1) {
-    final w = parts.first;
-    return (w.length >= 2 ? '${w[0]}${w[w.length - 1]}' : w).toUpperCase();
-  }
-  return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
-}
 
 String _formatThousands(int n) {
   final s = n.toString();
@@ -62,7 +49,7 @@ class AkunPage extends ConsumerWidget {
     final tilawah = ref.watch(tilawahProvider);
     final stats = ref.watch(akunStatsProvider);
     final now = ref.watch(akunClockProvider)();
-    final loggedIn = user != null;
+    final loggedIn = user != null && !user.isGuest;
     final leagueTier = ref.watch(leagueProvider).valueOrNull?.tierName;
 
     final name = loggedIn && user.name.trim().isNotEmpty ? user.name : 'Tamu';
@@ -95,7 +82,7 @@ class AkunPage extends ConsumerWidget {
                     loggedIn: loggedIn,
                     onEdit: loggedIn
                         ? () => context.push(AppRoutes.profileEdit)
-                        : () => context.go(AppRoutes.auth),
+                        : () => _signIn(ref),
                     onShare: () => _share(),
                   ),
                   const SizedBox(height: 16),
@@ -108,7 +95,7 @@ class AkunPage extends ConsumerWidget {
                   const SizedBox(height: 16),
                   _WeekChart(stats: stats),
                   const SizedBox(height: 16),
-                  _FriendsCard(initials: _initials(name), onInvite: _share),
+                  _FriendsCard(initials: UserModel.initialsOf(name), onInvite: _share),
                   const SizedBox(height: 16),
                   _SettingRow(
                     icon: Icons.notifications_active_outlined,
@@ -182,7 +169,7 @@ class AkunPage extends ConsumerWidget {
                       height: 52,
                       gap: 8,
                       leading: const Icon(Icons.login, color: Colors.white),
-                      onPressed: () => context.go(AppRoutes.auth),
+                      onPressed: () => _signIn(ref),
                     ),
                   const SizedBox(height: 16),
                 ],
@@ -196,6 +183,10 @@ class AkunPage extends ConsumerWidget {
 
   static void _share() =>
       SharePlus.instance.share(ShareParams(text: _shareText));
+
+  /// Tamu keluar dari sesi tamu dulu; router lalu membuka halaman Masuk.
+  static void _signIn(WidgetRef ref) =>
+      ref.read(authNotifierProvider.notifier).logout();
 
   Future<void> _confirmLogout(BuildContext context, WidgetRef ref) async {
     final ok = await showDialog<bool>(
@@ -218,7 +209,6 @@ class AkunPage extends ConsumerWidget {
     );
     if (ok != true) return;
     await ref.read(authNotifierProvider.notifier).logout();
-    if (context.mounted) context.go(AppRoutes.auth);
   }
 
   void _showTargetSheet(BuildContext context, WidgetRef ref) {
@@ -403,7 +393,7 @@ class _ProfileCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final initials = Center(
-      child: Text(_initials(name),
+      child: Text(UserModel.initialsOf(name),
           style: HudhudPlay.text(32,
               weight: FontWeight.w800,
               color: HC.onPrimaryFixed,
