@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:masjid_app/core/storage/preferences_service.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 /// Label ayat tersimpan (Stitch "Tersimpan").
 enum AyatTag {
@@ -8,8 +9,9 @@ enum AyatTag {
   hafalan('Hafalan'),
   renungan('Renungan');
 
-  const AyatTag(this.label);
-  final String label;
+  const AyatTag(this._label);
+  final String _label;
+  String get label => tOr('quran.tag.$name', _label);
 
   static AyatTag? parse(Object? v) =>
       AyatTag.values.where((t) => t.name == v).firstOrNull;

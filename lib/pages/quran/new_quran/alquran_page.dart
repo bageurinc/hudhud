@@ -15,6 +15,7 @@ import 'package:masjid_app/providers/daily_progress_provider.dart';
 import 'package:masjid_app/providers/quran_provider.dart';
 import 'package:masjid_app/providers/tilawah_provider.dart';
 import 'package:masjid_app/storage/quran_storage.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 /// Rute pembaca Baca Surah untuk [surah], opsional mulai dari [ayat].
 String bacaSurahRoute(int surah, {int? ayat}) {
@@ -130,10 +131,10 @@ class _AlquranPageState extends ConsumerState<AlquranPage> {
                       if (i > 0) const SizedBox(width: 8),
                       TabPill(
                         label: switch (t) {
-                          _QuranTab.surah => 'Surah',
-                          _QuranTab.juz => 'Juz',
-                          _QuranTab.mushaf => 'Mushaf',
-                          _QuranTab.bookmark => 'Bookmark',
+                          _QuranTab.surah => i18n('quran.surah_3'),
+                          _QuranTab.juz => i18n('quran.juz'),
+                          _QuranTab.mushaf => i18n('quran.mushaf'),
+                          _QuranTab.bookmark => i18n('quran.bookmark'),
                         },
                         active: _tab == t,
                         onTap: () => setState(() => _tab = t),
@@ -183,17 +184,17 @@ class _AlquranPageState extends ConsumerState<AlquranPage> {
       error: (_, __) => SliverToBoxAdapter(
           child: _EmptyCard(
               icon: Icons.wifi_off_rounded,
-              title: 'Daftar surah belum dimuat',
-              message: 'Periksa koneksi lalu coba lagi.',
-              action: 'Coba lagi',
+              title: i18n('quran.daftar_surah_belum_dimuat'),
+              message: i18n('quran.periksa_koneksi_lalu_coba_lagi'),
+              action: i18n('quran.coba_lagi'),
               onAction: () => ref.invalidate(surahListProvider('')))),
       data: (items) => items.isEmpty
           ? SliverToBoxAdapter(
               child: _EmptyCard(
                   icon: Icons.wifi_off_rounded,
-                  title: 'Daftar surah belum dimuat',
-                  message: 'Periksa koneksi lalu coba lagi.',
-                  action: 'Coba lagi',
+                  title: i18n('quran.daftar_surah_belum_dimuat'),
+                  message: i18n('quran.periksa_koneksi_lalu_coba_lagi'),
+                  action: i18n('quran.coba_lagi'),
                   onAction: () => ref.invalidate(surahListProvider(''))))
           : SliverList.separated(
               itemCount: items.length,
@@ -205,7 +206,10 @@ class _AlquranPageState extends ConsumerState<AlquranPage> {
                 return SurahTile(
                   number: s.id,
                   name: s.nama,
-                  subtitle: '${revelationLabel(s.tipe)} • ${s.jumlahAyat} ayat',
+                  subtitle: i18n('quran.ayat_6', args: {
+                    'tipe': '${revelationLabel(s.tipe)}',
+                    'jumlahAyat': '${s.jumlahAyat}'
+                  }),
                   arabic: s.asma,
                   style: s.id == _lastSurah && !done
                       ? SurahTileStyle.current
@@ -224,8 +228,11 @@ class _AlquranPageState extends ConsumerState<AlquranPage> {
           SurahTile(
             number: j.juzNumber,
             name: j.name,
-            subtitle:
-                '${j.startSurahName} ${j.startAyat} • Halaman ${j.startPage}',
+            subtitle: i18n('quran.halaman_4', args: {
+              'startSurahName': '${j.startSurahName}',
+              'startAyat': '${j.startAyat}',
+              'startPage': '${j.startPage}'
+            }),
             arabic: j.arabicName,
             style: SurahTileStyle.normal,
             onTap: () =>
@@ -238,13 +245,14 @@ class _AlquranPageState extends ConsumerState<AlquranPage> {
   Widget _mushafList() {
     final lastPage = PreferencesService.getInt(kMushafLastPage);
     String subtitle(String desc) => lastPage != null
-        ? 'Lanjut halaman $lastPage • audio & tafsir'
-        : '$desc, audio & tafsir';
+        ? i18n('quran.lanjut_halaman_audio_tafsir',
+            args: {'lastPage': '$lastPage'})
+        : i18n('quran.audio_tafsir', args: {'desc': '$desc'});
     return _gap([
       SurahTile(
         number: 1,
         name: MushafEdition.indonesia.title,
-        subtitle: subtitle('Mushaf Kemenag 604 halaman'),
+        subtitle: subtitle(i18n('quran.mushaf_kemenag_604_halaman')),
         arabic: '',
         style: SurahTileStyle.current,
         trailingIcon: Icons.chevron_right_rounded,
@@ -253,7 +261,7 @@ class _AlquranPageState extends ConsumerState<AlquranPage> {
       SurahTile(
         number: 2,
         name: MushafEdition.madinah.title,
-        subtitle: subtitle('Cetakan KFGQPC 604 halaman'),
+        subtitle: subtitle(i18n('quran.cetakan_kfgqpc_604_halaman')),
         arabic: '',
         style: SurahTileStyle.normal,
         trailingIcon: Icons.chevron_right_rounded,
@@ -267,10 +275,9 @@ class _AlquranPageState extends ConsumerState<AlquranPage> {
       return SliverToBoxAdapter(
         child: _EmptyCard(
           icon: Icons.bookmark_border_rounded,
-          title: 'Belum ada ayat yang ditandai',
-          message: 'Saat membaca, ketuk ikon bookmark pada ayat untuk '
-              'menyimpannya di sini.',
-          action: 'Mulai membaca',
+          title: i18n('quran.belum_ada_ayat_yang_ditandai'),
+          message: i18n('quran.saat_membaca_ketuk_ikon_bookmark'),
+          action: i18n('quran.mulai_membaca'),
           onAction: () => setState(() => _tab = _QuranTab.surah),
         ),
       );
@@ -286,8 +293,10 @@ class _AlquranPageState extends ConsumerState<AlquranPage> {
           return SurahTile(
             number: surah,
             name: '${s?.nama ?? 'Surah $surah'} : $ayat',
-            subtitle: 'Juz ${Mushaf.juzOf(surah, ayat)} • '
-                'Halaman ${Mushaf.pageOf(surah, ayat)}',
+            subtitle: i18n('quran.juz_halaman', args: {
+              'ayat': '${Mushaf.juzOf(surah, ayat)}',
+              'ayat2': '${Mushaf.pageOf(surah, ayat)}'
+            }),
             arabic: s?.asma ?? '',
             style: SurahTileStyle.current,
             trailingIcon: Icons.bookmark_rounded,
@@ -313,7 +322,7 @@ class _Header extends StatelessWidget {
                 color: BerandaColors.primary, size: 26),
             const SizedBox(width: 8),
             Expanded(
-              child: Text("Al-Qur'an",
+              child: Text(i18n('quran.al_qur_an'),
                   style: HudhudPlay.text(28,
                       weight: FontWeight.w800,
                       height: 34 / 28,
@@ -321,12 +330,12 @@ class _Header extends StatelessWidget {
             ),
             OutlinedCircleButton(
                 icon: Icons.search_rounded,
-                tooltip: 'Cari ayat',
+                tooltip: i18n('quran.cari_ayat'),
                 onTap: onSearch),
             const SizedBox(width: 8),
             OutlinedCircleButton(
                 icon: Icons.bookmark_border_rounded,
-                tooltip: 'Bookmark',
+                tooltip: i18n('quran.bookmark'),
                 onTap: onBookmarks),
           ]),
         ),
@@ -341,8 +350,8 @@ class _TargetCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final remaining = tilawah.remaining;
     final bubble = remaining == 0
-        ? '"Target hari ini tercapai!"'
-        : '"Tinggal $remaining halaman lagi!"';
+        ? i18n('quran.target_hari_ini_tercapai')
+        : i18n('quran.tinggal_halaman_lagi', args: {'remaining': '$remaining'});
     final percent = (tilawah.targetFraction * 100).round();
     final khatam = (tilawah.khatamFraction * 100).floor();
     return PlayCard(
@@ -386,7 +395,7 @@ class _TargetCard extends StatelessWidget {
                         style: quranLabel(12, BerandaColors.onTertiaryFixed)),
                   ),
                   const SizedBox(height: 8),
-                  Text('Target Tilawah',
+                  Text(i18n('quran.target_tilawah'),
                       style: HudhudPlay.text(18,
                           weight: FontWeight.w700, height: 24 / 18)),
                 ],
@@ -411,7 +420,9 @@ class _TargetCard extends StatelessWidget {
             Expanded(
               child: Text.rich(
                 TextSpan(children: [
-                  TextSpan(text: 'Khatam ke-${tilawah.khatamRound}: '),
+                  TextSpan(
+                      text: i18n('quran.khatam_ke_2',
+                          args: {'khatamRound': '${tilawah.khatamRound}'})),
                   TextSpan(
                       text: '$khatam%',
                       style: const TextStyle(
@@ -426,7 +437,9 @@ class _TargetCard extends StatelessWidget {
                 color: BerandaColors.tertiaryFixed,
                 borderRadius: BorderRadius.circular(999),
               ),
-              child: Text('+$kTilawahTargetXp XP',
+              child: Text(
+                  i18n('quran.xp',
+                      args: {'kTilawahTargetXp': '$kTilawahTargetXp'}),
                   style: quranLabel(12, BerandaColors.onTertiaryFixed)),
             ),
           ]),
@@ -464,18 +477,28 @@ class _LastReadCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(has ? 'TERAKHIR DIBACA' : 'MULAI TILAWAH',
+                  Text(
+                      has
+                          ? i18n('quran.terakhir_dibaca')
+                          : i18n('quran.mulai_tilawah'),
                       style: quranLabel(12, BerandaColors.primary,
                           letterSpacing: 0.6)),
                   const SizedBox(height: 4),
-                  Text(has ? 'Surah $surahName' : 'Surah Al-Fatihah',
+                  Text(
+                      has
+                          ? i18n('quran.surah_5',
+                              args: {'surahName': '$surahName'})
+                          : i18n('quran.surah_al_fatihah'),
                       style: HudhudPlay.text(22,
                           weight: FontWeight.w700, height: 28 / 22)),
                   const SizedBox(height: 4),
                   Text(
                       has
-                          ? 'ayat $ayat • Juz ${Mushaf.juzOf(surah!, ayat!)}'
-                          : 'ayat 1 • Juz 1',
+                          ? i18n('quran.ayat_juz', args: {
+                              'ayat': '$ayat',
+                              'ayat2': '${Mushaf.juzOf(surah!, ayat!)}'
+                            })
+                          : i18n('quran.ayat_1_juz_1'),
                       style: HudhudPlay.text(14,
                           color: HudhudPlay.inkMuted, height: 20 / 14)),
                 ],
@@ -497,7 +520,7 @@ class _LastReadCard extends StatelessWidget {
           ]),
           const SizedBox(height: 16),
           PlayButton(
-            label: has ? 'Lanjut baca' : 'Mulai baca',
+            label: has ? i18n('quran.lanjut_baca') : i18n('quran.mulai_baca'),
             height: 52,
             leading: const Icon(Icons.play_arrow_rounded,
                 color: Colors.white, size: 22),
@@ -679,7 +702,7 @@ class _Achievements extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text("Pencapaian Qur'an",
+        Text(i18n('quran.pencapaian_qur_an'),
             style:
                 HudhudPlay.text(18, weight: FontWeight.w700, height: 24 / 18)),
         const SizedBox(height: 8),

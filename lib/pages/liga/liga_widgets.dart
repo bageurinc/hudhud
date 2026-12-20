@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:masjid_app/components/hudhud_play.dart';
 import 'package:masjid_app/core/gamification/badges.dart';
 import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 /// Gaya teks label Stitch: label-sm 12/16 w700, label-md 14/18 w700,
 /// label-lg 16/20 w800.
@@ -25,16 +26,11 @@ String formatXp(int xp) {
   return b.toString();
 }
 
-const _bulan = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', //
-  'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
-];
-
 /// "2026-12-18" -> "18 Des 2026".
 String formatTanggal(String ymd) {
   final d = DateTime.tryParse(ymd);
   if (d == null) return ymd;
-  return '${d.day} ${_bulan[d.month - 1]} ${d.year}';
+  return '${d.day} ${monthShort(d.month)} ${d.year}';
 }
 
 /// Pil kecil berwarna.
@@ -87,7 +83,7 @@ class LigaBackButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
         button: true,
-        label: 'Kembali',
+        label: i18n('liga.kembali'),
         child: GestureDetector(
           onTap: onPressed,
           child: Container(

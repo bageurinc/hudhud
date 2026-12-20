@@ -11,6 +11,7 @@ import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
 import 'package:masjid_app/pages/liga/liga_widgets.dart';
 import 'package:masjid_app/providers/auth_provider.dart';
 import 'package:masjid_app/providers/gamification_provider.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 /// Tab Liga (Stitch "Hudhud - Liga"): tingkat liga, papan peringkat pekanan,
 /// lencana, dan tantangan pekan ini.
@@ -46,7 +47,7 @@ class LigaPage extends ConsumerWidget {
                   children: [
                     const SizedBox(width: 40),
                     Expanded(
-                      child: Text('Liga',
+                      child: Text(i18n('liga.liga'),
                           textAlign: TextAlign.center,
                           style: HudhudPlay.text(22,
                               weight: FontWeight.w800,
@@ -54,7 +55,7 @@ class LigaPage extends ConsumerWidget {
                               letterSpacing: -0.2)),
                     ),
                     IconButton(
-                      tooltip: 'Informasi Liga',
+                      tooltip: i18n('liga.informasi_liga'),
                       onPressed: () => _showInfo(context),
                       icon: const Icon(Icons.info_outline,
                           color: HudhudPlay.inkMuted),
@@ -116,14 +117,14 @@ class LigaPage extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Cara kerja Liga',
+              Text(i18n('liga.cara_kerja_liga'),
                   style: HudhudPlay.text(18, weight: FontWeight.w800)),
               const SizedBox(height: 12),
-              for (final line in const [
-                'Kumpulkan XP dari target harian, sholat, tilawah, dan tantangan.',
-                'Setiap pekan (Senin–Minggu) kamu bersaing dengan maksimal 30 orang di tingkat yang sama.',
-                '7 teratas naik tingkat. Di grup berisi 10 orang atau lebih, 5 terbawah turun tingkat.',
-                'Tingkat: Perunggu, Perak, Emas, Safir, Berlian.',
+              for (final line in [
+                i18n('liga.kumpulkan_xp_dari_target_harian'),
+                i18n('liga.setiap_pekan_senin_minggu_kamu'),
+                i18n('liga.t_7_teratas_naik_tingkat_di'),
+                i18n('liga.tingkat_perunggu_perak_emas_safir'),
               ])
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
@@ -189,12 +190,13 @@ class _LeagueHero extends StatelessWidget {
           const SizedBox(height: 12),
           Container(height: 2, color: BerandaColors.surfaceContainer),
           const SizedBox(height: 12),
-          Text('Liga ${info.tierName}',
+          Text(i18n('liga.liga_2', args: {'tierName': '${info.tierName}'}),
               style: HudhudPlay.text(18,
                   weight: FontWeight.w700, height: 24 / 18)),
           const SizedBox(height: 4),
           LigaPill(
-            text: 'Berakhir dalam ${info.remaining(now)}',
+            text: i18n('liga.berakhir_dalam',
+                args: {'now': '${info.remaining(now)}'}),
             icon: Icons.schedule,
             size: 12,
             bg: BerandaColors.tertiaryFixed.withValues(alpha: 0.5),
@@ -204,8 +206,11 @@ class _LeagueHero extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             next == null
-                ? 'Pertahankan posisimu di liga tertinggi'
-                : '${info.promoteCount} teratas naik ke Liga $next',
+                ? i18n('liga.pertahankan_posisimu_di_liga_tertinggi')
+                : i18n('liga.teratas_naik_ke_liga', args: {
+                    'promoteCount': '${info.promoteCount}',
+                    'next': '$next'
+                  }),
             style: HudhudPlay.text(12,
                 color: HudhudPlay.inkMuted, height: 16 / 12),
           ),
@@ -357,8 +362,7 @@ class _Leaderboard extends StatelessWidget {
       rows.add(Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
         child: Text(
-          'Grupmu masih sepi. Peserta lain di tingkat yang sama akan muncul '
-          'di sini saat mereka mulai mengumpulkan XP pekan ini.',
+          i18n('liga.grupmu_masih_sepi_peserta_lain'),
           textAlign: TextAlign.center,
           style:
               HudhudPlay.text(12, color: HudhudPlay.inkMuted, height: 16 / 12),
@@ -382,9 +386,13 @@ class _ZoneDivider extends StatelessWidget {
   final Color color;
   final Color bg;
 
-  static final promote = _ZoneDivider('ZONA PROMOSI', BerandaColors.secondary,
+  static _ZoneDivider get promote => _ZoneDivider(
+      i18n('liga.zona_promosi'),
+      BerandaColors.secondary,
       BerandaColors.secondaryFixed.withValues(alpha: 0.2));
-  static final demote = _ZoneDivider('ZONA DEGRADASI', BerandaColors.error,
+  static _ZoneDivider get demote => _ZoneDivider(
+      i18n('liga.zona_degradasi'),
+      BerandaColors.error,
       BerandaColors.errorContainer.withValues(alpha: 0.35));
 
   @override
@@ -534,8 +542,8 @@ class _StandingRow extends StatelessWidget {
                 ),
                 if (s.isMe) ...[
                   const SizedBox(width: 8),
-                  const LigaPill(
-                    text: 'Kamu',
+                  LigaPill(
+                    text: i18n('liga.kamu'),
                     bg: BerandaColors.primary,
                     fg: Colors.white,
                     padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -548,7 +556,7 @@ class _StandingRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          Text('${formatXp(s.xp)} XP',
+          Text(i18n('liga.xp_2', args: {'xp': '${formatXp(s.xp)}'}),
               style: s.isMe
                   ? ligaLabel(16, BerandaColors.primary)
                   : ligaLabel(14, top ? HudhudPlay.ink : HudhudPlay.inkMuted)),
@@ -556,8 +564,11 @@ class _StandingRow extends StatelessWidget {
       ),
     );
     return Semantics(
-      label: 'Peringkat ${s.rank}, ${s.isMe ? 'kamu' : s.name}, '
-          '${s.xp} XP',
+      label: i18n('liga.peringkat_xp', args: {
+        'rank': '${s.rank}',
+        's': '${s.isMe ? 'kamu' : s.name}',
+        'xp': '${s.xp}'
+      }),
       excludeSemantics: true,
       child: Opacity(opacity: dim && !s.isMe ? 0.8 : 1, child: row),
     );
@@ -581,14 +592,12 @@ class _GuestLeague extends ConsumerWidget {
                   size: 36, color: BerandaColors.onTertiaryFixed),
             ),
             const SizedBox(height: 16),
-            Text('Masuk untuk ikut Liga',
+            Text(i18n('liga.masuk_untuk_ikut_liga'),
                 textAlign: TextAlign.center,
                 style: HudhudPlay.text(18, weight: FontWeight.w800)),
             const SizedBox(height: 8),
             Text(
-              'Liga pekanan dan cadangan progres butuh akun. Masuk dengan '
-              'email supaya XP dan streak-mu tersimpan dan tidak hilang saat '
-              'ganti HP.',
+              i18n('liga.liga_pekanan_dan_cadangan_progres'),
               textAlign: TextAlign.center,
               style: HudhudPlay.text(14,
                   color: HudhudPlay.inkMuted, height: 20 / 14),
@@ -597,7 +606,7 @@ class _GuestLeague extends ConsumerWidget {
             SizedBox(
               width: double.infinity,
               child: PlayButton(
-                label: 'Masuk dengan Email',
+                label: i18n('liga.masuk_dengan_email'),
                 onPressed: () =>
                     ref.read(authNotifierProvider.notifier).logout(),
               ),
@@ -619,15 +628,15 @@ class _LeagueError extends StatelessWidget {
             const Icon(Icons.cloud_off_outlined,
                 size: 40, color: HudhudPlay.inkMuted),
             const SizedBox(height: 12),
-            Text('Liga belum bisa dimuat',
+            Text(i18n('liga.liga_belum_bisa_dimuat'),
                 style: HudhudPlay.text(16, weight: FontWeight.w800)),
             const SizedBox(height: 4),
-            Text('Periksa koneksi internet, lalu coba lagi.',
+            Text(i18n('liga.periksa_koneksi_internet_lalu_coba'),
                 textAlign: TextAlign.center,
                 style: HudhudPlay.text(14, color: HudhudPlay.inkMuted)),
             const SizedBox(height: 16),
             PlayButton(
-              label: 'Coba lagi',
+              label: i18n('liga.coba_lagi'),
               variant: PlayButtonVariant.secondary,
               onPressed: onRetry,
             ),
@@ -658,7 +667,7 @@ class _BadgeSection extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: Text('Lencana',
+              child: Text(i18n('liga.lencana'),
                   style: HudhudPlay.text(18,
                       weight: FontWeight.w700, height: 24 / 18)),
             ),
@@ -723,20 +732,20 @@ class _WeeklyChallengeCard extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
-                          child: Text('Tantangan Pekan Ini',
+                          child: Text(i18n('liga.tantangan_pekan_ini'),
                               style: HudhudPlay.text(18,
                                   weight: FontWeight.w700, height: 24 / 18)),
                         ),
                         const SizedBox(width: 8),
                         LigaPill(
-                          text: '+${def.xp} XP',
+                          text: i18n('liga.xp', args: {'xp': '${def.xp}'}),
                           bg: BerandaColors.tertiaryFixed,
                           fg: BerandaColors.onTertiaryFixed,
                         ),
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Text('Baca Surah Al-Mulk 7 malam berturut-turut',
+                    Text(i18n('liga.baca_surah_al_mulk_7'),
                         style: HudhudPlay.text(14,
                             color: HudhudPlay.inkMuted, height: 20 / 14)),
                   ],
@@ -748,8 +757,8 @@ class _WeeklyChallengeCard extends ConsumerWidget {
           Row(
             children: [
               Expanded(
-                child:
-                    Text('Progres', style: ligaLabel(12, HudhudPlay.inkMuted)),
+                child: Text(i18n('liga.progres'),
+                    style: ligaLabel(12, HudhudPlay.inkMuted)),
               ),
               Text('${progress.count}/${def.target} Malam',
                   style: ligaLabel(12, BerandaColors.secondary)),
@@ -759,7 +768,9 @@ class _WeeklyChallengeCard extends ConsumerWidget {
           LigaProgressBar(value: progress.fraction),
           const SizedBox(height: 16),
           PlayButton(
-            label: progress.joined ? 'Lihat Tantangan' : 'Ikut Tantangan',
+            label: progress.joined
+                ? i18n('liga.lihat_tantangan')
+                : i18n('liga.ikut_tantangan'),
             height: 52,
             onPressed: () {
               if (!progress.joined) {

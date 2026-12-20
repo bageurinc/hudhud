@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
 import 'package:masjid_app/pages/quran/halaman_tajwid/model/tajwid_ayah_data.dart';
 import 'package:masjid_app/providers/quran_page_providers.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 class EasyImageViewPager extends StatefulWidget {
   final List<Map<String, dynamic>> imageProviders;
@@ -305,8 +306,7 @@ class EasyImageViewState extends State<EasyImageView> {
                                     child: CircularProgressIndicator(),
                                   ),
                                 ),
-                                errorWidget: (context, url, error) =>
-                                    const SizedBox(
+                                errorWidget: (context, url, error) => SizedBox(
                                   height: 200,
                                   child: Center(
                                     child: Column(
@@ -316,7 +316,9 @@ class EasyImageViewState extends State<EasyImageView> {
                                         Icon(Icons.error_outline,
                                             color: Colors.red, size: 40),
                                         SizedBox(height: 8),
-                                        Text("Gambar tidak bisa dibaca",
+                                        Text(
+                                            i18n(
+                                                'quran.gambar_tidak_bisa_dibaca'),
                                             style: TextStyle(fontSize: 11)),
                                       ],
                                     ),
@@ -393,15 +395,17 @@ class EasyImageViewState extends State<EasyImageView> {
                             placeholder: (context, url) => const Center(
                               child: CircularProgressIndicator(),
                             ),
-                            errorWidget: (context, url, error) => const Column(
+                            errorWidget: (context, url, error) => Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Icon(Icons.error_outline,
                                     color: Colors.red, size: 40),
                                 SizedBox(height: 8),
-                                Text("Gambar tidak bisa dibaca",
+                                Text(i18n('quran.gambar_tidak_bisa_dibaca'),
                                     style: TextStyle(fontSize: 11)),
-                                Text("Ada masalah pada jaringan Anda",
+                                Text(
+                                    i18n(
+                                        'quran.ada_masalah_pada_jaringan_anda'),
                                     style: TextStyle(
                                         fontSize: 11, color: Colors.grey)),
                               ],

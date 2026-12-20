@@ -15,6 +15,7 @@ import 'package:masjid_app/pages/quran/new_quran/quran_play_widgets.dart';
 import 'package:masjid_app/providers/daily_progress_provider.dart';
 import 'package:masjid_app/providers/tafsir_provider.dart';
 import 'package:masjid_app/providers/tilawah_provider.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 /// XP sekali per ayat saat tafsirnya ditandai sudah dipelajari.
 const int kTafsirXp = 5;
@@ -59,9 +60,9 @@ class _TafsirPageState extends ConsumerState<TafsirPage> {
     setState(() {});
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(
-          content: Text('Alhamdulillah, +$kTafsirXp XP. Tafsir ditandai '
-              'sudah dipelajari.')));
+      ..showSnackBar(SnackBar(
+          content: Text(i18n('quran.alhamdulillah_xp_tafsir_ditandai_sudah',
+              args: {'kTafsirXp': '$kTafsirXp'}))));
   }
 
   @override
@@ -71,7 +72,8 @@ class _TafsirPageState extends ConsumerState<TafsirPage> {
     final tilawah = ref.watch(tilawahProvider);
     final d = reading.valueOrNull;
     final total = d?.verses.length ?? Mushaf.verseCount(widget.surah);
-    final name = d?.name ?? 'Surah ${widget.surah}';
+    final name =
+        d?.name ?? i18n('quran.surah_2', args: {'surah': '${widget.surah}'});
     final ayat =
         (d != null && _ayat <= d.verses.length) ? d.verses[_ayat - 1] : null;
     final bookmarked = tilawah.isBookmarked(widget.surah, _ayat);
@@ -92,7 +94,9 @@ class _TafsirPageState extends ConsumerState<TafsirPage> {
                   LigaBackButton(onPressed: () => context.pop()),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text('Tafsir $name : $_ayat',
+                    child: Text(
+                        i18n('quran.tafsir_2',
+                            args: {'v': '$name', '_ayat': '$_ayat'}),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: HudhudPlay.text(18,
@@ -100,14 +104,19 @@ class _TafsirPageState extends ConsumerState<TafsirPage> {
                   ),
                   _CircleIcon(
                     icon: Icons.share_outlined,
-                    label: 'Bagikan tafsir',
+                    label: i18n('quran.bagikan_tafsir'),
                     onTap: ayat == null
                         ? null
                         : () => WorshipShareHelper.share(
-                              text: '${ayat.arab}\n\n"${ayat.arti}"\n'
-                                  '(QS. $name: $_ayat)\n\n'
-                                  '${entry == null ? '' : '${entry.name}:\n${entry.paragraphs.take(2).join('\n\n')}\n\n'}'
-                                  '— dibagikan dari Hudhud',
+                              text: i18n('quran.qs_dibagikan_dari_hudhud_2',
+                                  args: {
+                                    'arab': '${ayat.arab}',
+                                    'arti': '${ayat.arti}',
+                                    'v': '$name',
+                                    '_ayat': '$_ayat',
+                                    'n':
+                                        '${entry == null ? '' : '${entry.name}:\n${entry.paragraphs.take(2).join('\n\n')}\n\n'}'
+                                  }),
                             ),
                   ),
                   const SizedBox(width: 8),
@@ -115,7 +124,9 @@ class _TafsirPageState extends ConsumerState<TafsirPage> {
                     icon: bookmarked
                         ? Icons.bookmark_rounded
                         : Icons.bookmark_border_rounded,
-                    label: bookmarked ? 'Hapus dari tersimpan' : 'Simpan ayat',
+                    label: bookmarked
+                        ? i18n('quran.hapus_dari_tersimpan')
+                        : i18n('quran.simpan_ayat_2'),
                     color: bookmarked ? BerandaColors.primary : null,
                     onTap: () => ref
                         .read(tilawahProvider.notifier)
@@ -153,9 +164,9 @@ class _TafsirPageState extends ConsumerState<TafsirPage> {
                   ],
                   tafsir.when(
                     data: (_) => entry == null
-                        ? const _Message(
+                        ? _Message(
                             icon: Icons.menu_book_outlined,
-                            text: 'Tafsir ayat ini belum tersedia.')
+                            text: i18n('quran.tafsir_ayat_ini_belum_tersedia'))
                         : _TafsirCard(
                             entry: entry,
                             expanded: _expanded,
@@ -169,7 +180,7 @@ class _TafsirPageState extends ConsumerState<TafsirPage> {
                     ),
                     error: (_, __) => _Message(
                       icon: Icons.cloud_off_outlined,
-                      text: 'Tafsir belum bisa dimuat. Periksa koneksi.',
+                      text: i18n('quran.tafsir_belum_bisa_dimuat_periksa'),
                       onRetry: () =>
                           ref.invalidate(tafsirProvider((widget.surah, _ayat))),
                     ),
@@ -187,15 +198,17 @@ class _TafsirPageState extends ConsumerState<TafsirPage> {
               child: Row(
                 children: [
                   _NavButton(
-                    label: '‹ Ayat ${_ayat - 1}',
+                    label:
+                        i18n('quran.ayat_8', args: {'_ayat': '${_ayat - 1}'}),
                     onTap: _ayat > 1 ? () => _go(_ayat - 1) : null,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: PlayButton(
                       label: _done
-                          ? 'Sudah dipelajari ✓'
-                          : 'Sudah dipelajari +$kTafsirXp XP',
+                          ? i18n('quran.sudah_dipelajari')
+                          : i18n('quran.sudah_dipelajari_xp',
+                              args: {'kTafsirXp': '$kTafsirXp'}),
                       height: 52,
                       padding: 10,
                       labelSize: 12,
@@ -207,7 +220,8 @@ class _TafsirPageState extends ConsumerState<TafsirPage> {
                   ),
                   const SizedBox(width: 8),
                   _NavButton(
-                    label: 'Ayat ${_ayat + 1} ›',
+                    label:
+                        i18n('quran.ayat_9', args: {'_ayat': '${_ayat + 1}'}),
                     onTap: _ayat < total ? () => _go(_ayat + 1) : null,
                   ),
                 ],
@@ -252,7 +266,8 @@ class _AyatCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(999),
                   border: Border.all(color: BerandaColors.primaryFixedDim),
                 ),
-                child: Text('QS. $surahName',
+                child: Text(
+                    i18n('quran.qs_6', args: {'surahName': '$surahName'}),
                     style: ligaLabel(12, BerandaColors.primary)),
               ),
             ],
@@ -350,12 +365,13 @@ class _TafsirCard extends StatelessWidget {
                 onPressed: onExpand,
                 icon:
                     const Icon(Icons.expand_more, color: BerandaColors.primary),
-                label: Text('Baca selengkapnya',
+                label: Text(i18n('quran.baca_selengkapnya'),
                     style: ligaLabel(14, BerandaColors.primary)),
               ),
             ),
           if (entry.publisher.isNotEmpty)
-            Text('Sumber: ${entry.publisher}',
+            Text(
+                i18n('quran.sumber', args: {'publisher': '${entry.publisher}'}),
                 style: HudhudPlay.text(12, color: HudhudPlay.hint)),
         ],
       ),
@@ -383,7 +399,7 @@ class _Message extends StatelessWidget {
             if (onRetry != null) ...[
               const SizedBox(height: 12),
               PlayButton(
-                label: 'Coba lagi',
+                label: i18n('quran.coba_lagi'),
                 variant: PlayButtonVariant.secondary,
                 onPressed: onRetry,
               ),

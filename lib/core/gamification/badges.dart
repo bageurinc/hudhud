@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:masjid_app/core/gamification/history.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 enum BadgeCategory {
   sholat('Sholat'),
@@ -8,8 +9,10 @@ enum BadgeCategory {
   dzikir('Dzikir'),
   lainnya('Lainnya');
 
-  const BadgeCategory(this.label);
-  final String label;
+  const BadgeCategory(this._label);
+  final String _label;
+
+  String get label => tOr('liga.category.$name', _label);
 }
 
 /// Gaya warna lencana (sesuai Stitch: emas, hijau tosca, terakota).
@@ -19,20 +22,25 @@ enum BadgeTone { gold, teal, terracotta }
 class BadgeDef {
   const BadgeDef({
     required this.id,
-    required this.title,
+    required String title,
     required this.icon,
     required this.category,
     required this.tone,
     required this.levels,
     required this.describe,
-    this.unit = 'kali',
-  });
+    String unit = 'kali',
+  })  : defaultTitle = title,
+        _unit = unit;
 
   final String id;
 
   /// Satuan progres untuk teks "Tinggal N {unit} lagi".
-  final String unit;
-  final String title;
+  final String _unit;
+  String get unit => tOr('liga.unit.$_unit', _unit);
+
+  /// Judul bahasa Indonesia; [title] mengikuti bahasa aktif.
+  final String defaultTitle;
+  String get title => tOr('liga.badge.$id', defaultTitle);
   final IconData icon;
   final BadgeCategory category;
   final BadgeTone tone;
@@ -148,7 +156,8 @@ class Badges {
     describe: _sholat,
   );
 
-  static String _sholat(int n) => 'Sholat 5 waktu lengkap selama $n hari';
+  static String _sholat(int n) =>
+      i18n('liga.sholat_5_waktu_lengkap_selama', args: {'n': '$n'});
 
   static final all = <BadgeDef>[
     sholat,
@@ -160,7 +169,7 @@ class Badges {
       category: BadgeCategory.quran,
       tone: BadgeTone.teal,
       levels: const [1],
-      describe: (_) => "Selesaikan 30 juz Al-Qur'an",
+      describe: (_) => i18n('liga.selesaikan_30_juz_al_qur'),
     ),
     BadgeDef(
       id: 'dzikir100',
@@ -170,7 +179,8 @@ class Badges {
       category: BadgeCategory.dzikir,
       tone: BadgeTone.terracotta,
       levels: const [100],
-      describe: (n) => 'Selesaikan $n sesi dzikir pagi/petang',
+      describe: (n) =>
+          i18n('liga.selesaikan_sesi_dzikir_pagi_petang', args: {'n': '$n'}),
     ),
     BadgeDef(
       id: 'streak7',
@@ -180,7 +190,8 @@ class Badges {
       category: BadgeCategory.lainnya,
       tone: BadgeTone.gold,
       levels: const [7],
-      describe: (n) => 'Kumpulkan XP $n hari berturut-turut',
+      describe: (n) =>
+          i18n('liga.kumpulkan_xp_hari_berturut_turut', args: {'n': '$n'}),
     ),
     BadgeDef(
       id: 'subuh10',
@@ -190,7 +201,8 @@ class Badges {
       category: BadgeCategory.sholat,
       tone: BadgeTone.teal,
       levels: const [10],
-      describe: (n) => 'Tandai sholat Subuh berjamaah $n kali',
+      describe: (n) =>
+          i18n('liga.tandai_sholat_subuh_berjamaah_kali', args: {'n': '$n'}),
     ),
     BadgeDef(
       id: 'hadits',
@@ -200,7 +212,8 @@ class Badges {
       category: BadgeCategory.lainnya,
       tone: BadgeTone.terracotta,
       levels: const [10],
-      describe: (n) => 'Baca hadits pada $n hari berbeda',
+      describe: (n) =>
+          i18n('liga.baca_hadits_pada_hari_berbeda', args: {'n': '$n'}),
     ),
     BadgeDef(
       id: 'juz30',
@@ -210,7 +223,7 @@ class Badges {
       category: BadgeCategory.quran,
       tone: BadgeTone.teal,
       levels: const [37],
-      describe: (n) => 'Baca tuntas $n surah di Juz 30',
+      describe: (n) => i18n('liga.baca_tuntas_surah_di_juz', args: {'n': '$n'}),
     ),
     BadgeDef(
       id: 'streak30',
@@ -220,7 +233,8 @@ class Badges {
       category: BadgeCategory.lainnya,
       tone: BadgeTone.terracotta,
       levels: const [30],
-      describe: (n) => 'Kumpulkan XP $n hari berturut-turut',
+      describe: (n) =>
+          i18n('liga.kumpulkan_xp_hari_berturut_turut', args: {'n': '$n'}),
     ),
     BadgeDef(
       id: 'sedekah',
@@ -230,7 +244,8 @@ class Badges {
       category: BadgeCategory.lainnya,
       tone: BadgeTone.gold,
       levels: const [4],
-      describe: (n) => 'Tandai sedekah Jumat $n kali',
+      describe: (n) =>
+          i18n('liga.tandai_sedekah_jumat_kali', args: {'n': '$n'}),
     ),
     BadgeDef(
       id: 'khatam3',
@@ -240,7 +255,7 @@ class Badges {
       category: BadgeCategory.quran,
       tone: BadgeTone.teal,
       levels: const [3],
-      describe: (_) => "Khatam Al-Qur'an 3 kali",
+      describe: (_) => i18n('liga.khatam_al_qur_an_3'),
     ),
     BadgeDef(
       id: 'liga_berlian',
@@ -250,7 +265,7 @@ class Badges {
       category: BadgeCategory.lainnya,
       tone: BadgeTone.gold,
       levels: const [4],
-      describe: (_) => 'Naik sampai Liga Berlian',
+      describe: (_) => i18n('liga.naik_sampai_liga_berlian'),
     ),
   ];
 
