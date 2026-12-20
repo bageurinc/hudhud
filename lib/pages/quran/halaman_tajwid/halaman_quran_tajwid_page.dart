@@ -1,3 +1,4 @@
+import 'package:masjid_app/components/hudhud_toast.dart';
 import 'dart:convert';
 
 import 'package:animate_do/animate_do.dart';
@@ -467,7 +468,7 @@ class _HalamanQuranTajwidPageState
                         if (textToCopy.isEmpty) return;
                         Clipboard.setData(ClipboardData(text: textToCopy));
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
+                          HudhudSnackBar(
                             content: Text(
                                 'Ayat ${ayah.ayahNumber} disalin ke clipboard'),
                             duration: const Duration(seconds: 2),
@@ -552,7 +553,7 @@ class _HalamanQuranTajwidPageState
     ));
     setState(() => bookmarked = true);
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
+      HudhudSnackBar(
         content: Text(
             'Tandai terakhir baca: QS. $finalSurahName ayat ${ayah.ayahNumber}'),
         duration: const Duration(seconds: 2),
@@ -706,7 +707,7 @@ class _HalamanQuranTajwidPageState
                         onPressed: () {
                           _toggleBookmark();
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
+                            HudhudSnackBar(
                               content: Text(bookmarked
                                   ? 'Halaman $halSaatIni ditandai'
                                   : 'Tanda halaman $halSaatIni dihapus'),

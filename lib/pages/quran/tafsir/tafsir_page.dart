@@ -1,3 +1,4 @@
+import 'package:masjid_app/components/hudhud_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -59,7 +60,7 @@ class _TafsirPageState extends ConsumerState<TafsirPage> {
     setState(() {});
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(
+      ..showSnackBar(HudhudSnackBar(
           content: Text('Alhamdulillah, +$kTafsirXp XP. Tafsir ditandai '
               'sudah dipelajari.')));
   }

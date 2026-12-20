@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="none">
+<!-- Left & Right Handles -->
+<path d="M10 9.5H6.5C5.39543 9.5 4.5 10.3954 4.5 11.5V14C4.5 16.7614 6.73858 19 9.5 19H11" stroke="#92400E" stroke-linecap="round" stroke-width="2.2"></path>
+<path d="M26 9.5H29.5C30.6046 9.5 31.5 10.3954 31.5 11.5V14C31.5 16.7614 29.2614 19 26.5 19H25" stroke="#92400E" stroke-linecap="round" stroke-width="2.2"></path>
+<!-- Trophy Cup -->
+<path d="M10 7H26V15.5C26 19.9183 22.4183 23.5 18 23.5C13.5817 23.5 10 19.9183 10 15.5V7Z" fill="#FBBF24" stroke="#92400E" stroke-linejoin="round" stroke-width="2"></path>
+<!-- Cup Shading -->
+<path d="M20 7H26V15.5C26 19.5 23.1 22.8 19.3 23.4C20.5 21.5 21.5 18.5 21.5 15.5V7Z" fill="#F59E0B"></path>
+<!-- Specular Highlight -->
+<path d="M13 10V15.5" stroke="#FEF3C7" stroke-linecap="round" stroke-width="2"></path>
+<!-- Center Star -->
+<path d="M18 11L19.1 13.3L21.6 13.6L19.8 15.4L20.2 17.9L18 16.7L15.8 17.9L16.2 15.4L14.4 13.6L16.9 13.3L18 11Z" fill="#FFFBEB" stroke="#92400E" stroke-linejoin="round" stroke-width="1.2"></path>
+<!-- Stem & Base -->
+<path d="M18 23.5V27.5" stroke="#92400E" stroke-width="2.5"></path>
+<rect fill="#D97706" height="4" rx="1.5" stroke="#92400E" stroke-width="2" width="14" x="11" y="27"></rect>
+</svg>

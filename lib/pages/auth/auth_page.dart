@@ -1,3 +1,4 @@
+import 'package:masjid_app/components/hudhud_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -76,7 +77,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
   void _soon(String what) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text('$what segera hadir.')));
+      ..showSnackBar(HudhudSnackBar(content: Text('$what segera hadir.')));
   }
 
   void _back() {

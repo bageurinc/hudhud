@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
 import 'package:masjid_app/models/jadwal_shalat_model.dart';
@@ -7,6 +8,30 @@ import 'package:masjid_app/providers/daily_progress_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  testWidgets('bar statistik memuat lokasi panjang di layar sempit',
+      (tester) async {
+    var tapped = false;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: SizedBox(
+            width: 320,
+            child: StatBar(
+              streak: 0,
+              gems: 0,
+              hearts: 5,
+              location: 'Pasir Jaya, Kota Tangerang',
+              onLocation: () => tapped = true,
+            ),
+          ),
+        ),
+      ),
+    ));
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Pasir Jaya, Kota Tangerang'));
+    expect(tapped, isTrue);
+  });
+
   final items = JadwalShalatModel(
     imsak: '04:20',
     subuh: '04:30',

@@ -1,3 +1,4 @@
+import 'package:masjid_app/components/hudhud_toast.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -402,7 +403,7 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
     final textToCopy =
         '$arabText\n\n${item.arti}\n(QS. $surahNama: ${item.ayat})';
     Clipboard.setData(ClipboardData(text: textToCopy));
-    Fluttertoast.showToast(
+    HudhudToast.showToast(
       msg: 'Ayat ${item.ayat} berhasil disalin',
       toastLength: Toast.LENGTH_SHORT,
       gravity: ToastGravity.BOTTOM,
@@ -693,7 +694,7 @@ class _ListAyatQuranPageState extends ConsumerState<ListAyatQuranPage>
         isLoadingDetail = false;
       });
 
-      Fluttertoast.showToast(
+      HudhudToast.showToast(
           msg: "Ayat Berhasil Ditandai",
           toastLength: Toast.LENGTH_SHORT,
           gravity: ToastGravity.BOTTOM,

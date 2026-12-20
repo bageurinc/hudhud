@@ -26,6 +26,27 @@ Future<void> _masuk(int id, String name) async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  testWidgets('pilihan target harian dapat digulir di layar pendek',
+      (tester) async {
+    await _masuk(1, 'Siti');
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [appVersionProvider.overrideWith((ref) async => '1')],
+      child: const MaterialApp(home: Scaffold(body: AkunPage())),
+    ));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Target Harian'), 300);
+    await tester.tap(find.text('Target Harian'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.scrollUntilVisible(find.text('Intens'), 200,
+        scrollable: find.byType(Scrollable).last);
+    expect(find.text('Intens'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('simpan profil menutup Edit Profil tanpa mengulang app',
       (tester) async {
     await _masuk(1, 'Siti');

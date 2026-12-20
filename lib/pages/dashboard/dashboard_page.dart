@@ -1,3 +1,4 @@
+import 'package:masjid_app/components/hudhud_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -98,7 +99,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage>
         await ref.read(locationProvider.notifier).detect(openSettings: false);
     if (!mounted || message == null) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
+      HudhudSnackBar(
           content: Text(
               context.t('beranda.location_hint', args: {'message': message}))),
     );
@@ -134,7 +135,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage>
       final message = await ref.read(locationProvider.notifier).detect();
       if (mounted && message != null) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(message)));
+            .showSnackBar(HudhudSnackBar(content: Text(message)));
       }
       return;
     }
@@ -271,7 +272,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage>
                 ref.read(dailyProgressProvider.notifier).markPrayer(target.id);
                 ScaffoldMessenger.of(context)
                   ..hideCurrentSnackBar()
-                  ..showSnackBar(SnackBar(
+                  ..showSnackBar(HudhudSnackBar(
                       content: Text(context.t('beranda.prayer.marked', args: {
                     'prayer': prayerName(target.label),
                     'xp': '$kPrayerXp',
@@ -279,7 +280,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage>
               },
               onInfo: () => ScaffoldMessenger.of(context)
                 ..hideCurrentSnackBar()
-                ..showSnackBar(SnackBar(
+                ..showSnackBar(HudhudSnackBar(
                     content: Text(context.t('beranda.prayer.next_info', args: {
                   'prayer': prayerName(info.nextShalat.label),
                   'time': info.nextShalat.waktu,

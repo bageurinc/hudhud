@@ -1,6 +1,6 @@
+import 'package:masjid_app/components/hudhud_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:masjid_app/components/worship/worship_reader_scaffold.dart';
@@ -125,7 +125,7 @@ class _HaditsListPageState extends ConsumerState<HaditsListPage> {
       snippet: _snippet(hadits.isiIndonesia),
     );
     final saved = ref.read(haditsBookmarkProvider.notifier).toggle(data);
-    Fluttertoast.showToast(
+    HudhudToast.showToast(
       msg: saved
           ? 'Disimpan ke Tanda Baca (No. ${hadits.noHdt})'
           : 'Tanda Baca dilepas (tetap ada di Riwayat)',

@@ -1,3 +1,4 @@
+import 'package:masjid_app/components/hudhud_toast.dart';
 import 'dart:async';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -245,7 +246,7 @@ class _MushafPageState extends ConsumerState<MushafPage> {
     } catch (_) {
       if (!mounted) return;
       setState(() => _playing = false);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(HudhudSnackBar(
           content: Text('Audio belum bisa diputar. Periksa koneksi.')));
     }
   }
@@ -310,7 +311,7 @@ class _MushafPageState extends ConsumerState<MushafPage> {
                               .toggleBookmark(target.$1, target.$2);
                           ScaffoldMessenger.of(context)
                             ..hideCurrentSnackBar()
-                            ..showSnackBar(SnackBar(
+                            ..showSnackBar(HudhudSnackBar(
                                 content: Text(added
                                     ? 'Ayat ${target.$2} disimpan.'
                                     : 'Ayat ${target.$2} dihapus dari tersimpan.')));

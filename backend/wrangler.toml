@@ -4,6 +4,7 @@ compatibility_date = "2024-04-05"
 
 [vars]
 ENVIRONMENT = "production"
+GOOGLE_CLIENT_IDS = "62219716035-0bo97vji7iftq1hp0a6b0sohhpivchrn.apps.googleusercontent.com"
 DASHBOARD_ADMIN_PROFILE_URL = "https://api.bablast.id/admin/auth/myprofile"
 
 # Cloudflare D1 Database binding

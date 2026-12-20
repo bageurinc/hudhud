@@ -1,3 +1,4 @@
+import 'package:masjid_app/components/hudhud_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:masjid_app/components/hudhud_play.dart';
@@ -344,9 +345,7 @@ enum BackStyle { plain, circle }
 void showIbadahToast(BuildContext context, String message) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(
-      behavior: SnackBarBehavior.floating,
-      backgroundColor: HudhudPlay.ink,
-      content: Text(message, style: hBody(14, color: Colors.white)),
+    ..showSnackBar(HudhudSnackBar(
+      content: Text(message),
     ));
 }

@@ -1,5 +1,5 @@
+import 'package:masjid_app/components/hudhud_toast.dart';
 import 'dart:io';
-import 'package:fluttertoast/fluttertoast.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class MapLauncherHelper {
@@ -34,7 +34,7 @@ class MapLauncherHelper {
       // Fallback untuk browser biasa
       await launchUrl(googleMapsUrl, mode: LaunchMode.platformDefault);
     } catch (e) {
-      Fluttertoast.showToast(msg: 'Tidak dapat membuka Google Maps');
+      HudhudToast.showToast(msg: 'Tidak dapat membuka Google Maps');
     }
   }
 }

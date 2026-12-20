@@ -1,3 +1,4 @@
+import 'package:masjid_app/components/hudhud_toast.dart';
 import 'dart:io';
 
 import 'package:easy_localization/easy_localization.dart';
@@ -44,7 +45,7 @@ Future<void> main() async {
             UpdateAvailability.updateAvailable) {
           try {
             await InAppUpdate.performImmediateUpdate();
-            Fluttertoast.showToast(
+            HudhudToast.showToast(
                 msg: "Silahkah buka ulang aplikasi ...",
                 toastLength: Toast.LENGTH_LONG,
                 gravity: ToastGravity.CENTER);
@@ -98,6 +99,7 @@ class MyApp extends ConsumerWidget {
 
     return MaterialApp.router(
       title: 'Hudhud',
+      scaffoldMessengerKey: hudhudMessengerKey,
       routerConfig: router,
       supportedLocales: context.supportedLocales,
       localizationsDelegates: context.localizationDelegates,

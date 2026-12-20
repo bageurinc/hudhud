@@ -1,3 +1,4 @@
+import 'package:masjid_app/components/hudhud_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -13,7 +14,7 @@ class DashboardHeader extends ConsumerWidget {
   Future<void> _detectLocation(BuildContext context, WidgetRef ref) async {
     final error = await ref.read(locationProvider.notifier).detect();
     if (error != null && context.mounted) {
-      Fluttertoast.showToast(msg: error, toastLength: Toast.LENGTH_LONG);
+      HudhudToast.showToast(msg: error, toastLength: Toast.LENGTH_LONG);
     }
   }
 

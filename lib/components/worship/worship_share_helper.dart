@@ -1,6 +1,6 @@
+import 'package:masjid_app/components/hudhud_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 import 'package:share_plus/share_plus.dart';
 
 class WorshipShareHelper {
@@ -50,7 +50,7 @@ class WorshipShareHelper {
     String successMessage = 'Teks berhasil disalin',
   }) {
     Clipboard.setData(ClipboardData(text: text));
-    Fluttertoast.showToast(
+    HudhudToast.showToast(
       msg: successMessage,
       backgroundColor: const Color(0xFFD06A4C),
       textColor: Colors.white,

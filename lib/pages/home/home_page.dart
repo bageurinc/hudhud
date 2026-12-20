@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
 import 'package:masjid_app/core/gamification/progress_sync.dart';
 import 'package:masjid_app/core/i18n/i18n.dart';
 import 'package:masjid_app/pages/akun/akun_page.dart';
-import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
 import 'package:masjid_app/pages/dashboard/dashboard_page.dart';
 import 'package:masjid_app/pages/ibadah/ibadah_page.dart';
+import 'package:masjid_app/pages/home/nav_icons.dart';
 import 'package:masjid_app/pages/liga/liga_page.dart';
 import 'package:masjid_app/pages/quran/new_quran/alquran_page.dart';
 import 'package:masjid_app/providers/home_nav_provider.dart';
@@ -44,7 +44,7 @@ class HomePage extends ConsumerWidget {
   }
 }
 
-/// Navigasi bawah 5 tab (Stitch "Hudhud - Beranda").
+/// Navigasi utama lima tab.
 class HudhudBottomNav extends StatelessWidget {
   const HudhudBottomNav(
       {super.key,
@@ -57,37 +57,40 @@ class HudhudBottomNav extends StatelessWidget {
   final bool ligaBadge;
 
   static const _items = [
-    (Icons.home_outlined, 'nav.home'),
-    (Icons.menu_book_outlined, 'nav.quran'),
-    (Icons.mosque_outlined, 'nav.ibadah'),
-    (Icons.emoji_events_outlined, 'nav.league'),
-    (Icons.person_outline, 'nav.account'),
+    ('home', 'nav.home'),
+    ('quran', 'nav.quran'),
+    ('ibadah', 'nav.ibadah'),
+    ('liga', 'nav.league'),
+    ('account', 'nav.account'),
   ];
 
   @override
   Widget build(BuildContext context) => Container(
         decoration: const BoxDecoration(
           color: Colors.white,
+          border: Border(top: BorderSide(color: Color(0xFFE8DFD5), width: 2)),
           boxShadow: [
             BoxShadow(
-                color: Color(0x0F201A18), blurRadius: 16, offset: Offset(0, -4))
+                color: Color(0x0F1C1C19), blurRadius: 20, offset: Offset(0, -6))
           ],
         ),
         child: SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 for (final (i, item) in _items.indexed)
-                  _NavItem(
-                    icon: item.$1,
+                  Expanded(
+                      child: _NavItem(
+                    asset: item.$1,
                     label: context.t(item.$2),
                     active: i == selected,
+                    featured: i == 2,
                     badge: ligaBadge && i == 3,
                     onTap: () => onSelect(i),
-                  ),
+                  )),
               ],
             ),
           ),
@@ -96,67 +99,124 @@ class HudhudBottomNav extends StatelessWidget {
 }
 
 class _NavItem extends StatelessWidget {
-  const _NavItem({
-    required this.icon,
-    required this.label,
-    required this.active,
-    required this.badge,
-    required this.onTap,
-  });
+  const _NavItem(
+      {required this.asset,
+      required this.label,
+      required this.active,
+      required this.featured,
+      required this.badge,
+      required this.onTap});
 
-  final IconData icon;
+  final String asset;
   final String label;
   final bool active;
+  final bool featured;
   final bool badge;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final color = active ? BerandaColors.onPrimaryFixed : HudhudPlay.inkMuted;
+    final color = featured
+        ? const Color(0xFF00685B)
+        : active
+            ? const Color(0xFFB84A27)
+            : const Color(0xFF56423D);
     return Semantics(
       button: true,
       selected: active,
       label: label,
       excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
+      child: InkWell(
         onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          decoration: BoxDecoration(
-            color: active ? BerandaColors.primaryFixed : null,
-            borderRadius: BorderRadius.circular(999),
-          ),
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(icon, size: 22, color: color),
-                  Text(label,
-                      style: HudhudPlay.text(12,
-                          weight: FontWeight.w700,
-                          color: color,
-                          height: 16 / 12,
-                          letterSpacing: 0.24)),
-                ],
-              ),
-              if (badge)
-                const Positioned(
-                  top: 0,
-                  right: 0,
-                  child: SizedBox(
-                    width: 8,
-                    height: 8,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                          color: BerandaColors.error, shape: BoxShape.circle),
-                    ),
-                  ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Stack(clipBehavior: Clip.none, children: [
+              Container(
+                width: featured ? 56 : 48,
+                height: featured ? 56 : 44,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: featured
+                      ? null
+                      : active
+                          ? const Color(0xFFFDF0EB)
+                          : null,
+                  gradient: featured
+                      ? const LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0xFF14B8A6), Color(0xFF008374)],
+                        )
+                      : null,
+                  borderRadius: BorderRadius.circular(16),
+                  border: featured
+                      ? Border.all(color: const Color(0xFF00685B), width: 2)
+                      : active
+                          ? Border.all(color: const Color(0xFFE0704F), width: 2)
+                          : null,
+                  boxShadow: featured
+                      ? const [
+                          BoxShadow(
+                            color: Color(0x4700685B),
+                            blurRadius: 14,
+                            offset: Offset(0, 6),
+                          )
+                        ]
+                      : active
+                          ? const [
+                              BoxShadow(
+                                color: Color(0xFFE0704F),
+                                offset: Offset(0, 2),
+                              )
+                            ]
+                          : null,
                 ),
-            ],
-          ),
+                child: SvgPicture.string(navIcons[asset]!,
+                    width: featured ? 36 : 32, height: featured ? 36 : 32),
+              ),
+              if (featured)
+                Positioned(
+                  top: -3,
+                  right: -3,
+                  child: Container(
+                      width: 14,
+                      height: 14,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFC244),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 2),
+                      )),
+                ),
+              if (badge)
+                Positioned(
+                  top: 1,
+                  right: 2,
+                  child: Container(
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFEF4444),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 2),
+                      )),
+                ),
+            ]),
+            const SizedBox(height: 4),
+            FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  style: TextStyle(
+                      fontFamily: 'NunitoSans',
+                      fontSize: 11,
+                      fontWeight: active || featured
+                          ? FontWeight.w800
+                          : FontWeight.w700,
+                      color: color,
+                      height: 1),
+                )),
+          ]),
         ),
       ),
     );

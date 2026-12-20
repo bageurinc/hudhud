@@ -1,3 +1,4 @@
+import 'package:masjid_app/components/hudhud_toast.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -380,7 +381,7 @@ class _HalamanQuranPageState extends ConsumerState<HalamanQuranPage> {
                         onPressed: () {
                           _toggleBookmark();
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
+                            HudhudSnackBar(
                               content: Text(bookmarked
                                   ? 'Halaman $halSaatIni ditandai'
                                   : 'Tanda halaman $halSaatIni dihapus'),

@@ -1,6 +1,6 @@
+import 'package:masjid_app/components/hudhud_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:masjid_app/core/router/app_router.dart';
@@ -63,7 +63,7 @@ class HaditsLastReadCard extends ConsumerWidget {
                   tooltip: 'Hapus Riwayat',
                   onPressed: () {
                     ref.read(haditsBookmarkProvider.notifier).clearAll();
-                    Fluttertoast.showToast(
+                    HudhudToast.showToast(
                       msg: 'Riwayat dibaca dibersihkan',
                       backgroundColor: const Color(0xFFD06A4C),
                       textColor: Colors.white,

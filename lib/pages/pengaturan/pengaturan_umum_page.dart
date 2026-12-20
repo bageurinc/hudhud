@@ -1,3 +1,4 @@
+import 'package:masjid_app/components/hudhud_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -54,13 +55,13 @@ class _PengaturanUmumPageState extends ConsumerState<PengaturanUmumPage> {
     setState(() => _permissions = status);
 
     if (status.allGood) {
-      Fluttertoast.showToast(msg: t('pengaturan.all_granted'));
+      HudhudToast.showToast(msg: t('pengaturan.all_granted'));
       return;
     }
 
     // Dialog izin tidak bisa muncul lagi (sudah ditolak / dibatasi ROM), jadi
     // user langsung diarahkan ke layar pengaturan sistem yang relevan.
-    Fluttertoast.showToast(
+    HudhudToast.showToast(
       msg: status.pendingCount == 1
           ? t('pengaturan.toast_enable_one')
           : t('pengaturan.toast_enable_many',
@@ -74,7 +75,7 @@ class _PengaturanUmumPageState extends ConsumerState<PengaturanUmumPage> {
   Future<void> _openSystemSettings(PermissionTarget target) async {
     final opened = await NotificationPermissions.openSettingsFor(target);
     if (!opened && mounted) {
-      Fluttertoast.showToast(msg: t('pengaturan.toast_cannot_open'));
+      HudhudToast.showToast(msg: t('pengaturan.toast_cannot_open'));
     }
     await _refreshPermissions();
   }
@@ -85,7 +86,7 @@ class _PengaturanUmumPageState extends ConsumerState<PengaturanUmumPage> {
       final status = await NotificationPermissions.requestAll();
       if (mounted) setState(() => _permissions = status);
       if (!status.allGood) {
-        Fluttertoast.showToast(
+        HudhudToast.showToast(
           msg: t('pengaturan.toast_still_pending',
               args: {'count': '${status.pendingCount}'}),
           toastLength: Toast.LENGTH_LONG,

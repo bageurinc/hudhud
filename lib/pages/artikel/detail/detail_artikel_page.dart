@@ -1,8 +1,8 @@
+import 'package:masjid_app/components/hudhud_toast.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:masjid_app/components/hudhud_ui.dart';
@@ -199,7 +199,7 @@ class DetailArtikelPage extends ConsumerWidget {
           files: [XFile(file)], text: result.share, subject: detail.judul),
     );
     if (shared.status == ShareResultStatus.success) {
-      Fluttertoast.showToast(msg: 'Berhasil dishare');
+      HudhudToast.showToast(msg: 'Berhasil dishare');
     }
   }
 }

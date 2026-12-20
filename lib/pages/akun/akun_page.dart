@@ -220,43 +220,47 @@ class AkunPage extends ConsumerWidget {
     final current = ref.read(dailyProgressProvider).dailyTarget;
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: HudhudPlay.background,
       showDragHandle: true,
       builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(ctx.t('akun.target.title'), style: hHeadline(22)),
-              const SizedBox(height: 4),
-              Text(ctx.t('akun.target.subtitle'), style: hBody(14)),
-              const SizedBox(height: 16),
-              for (final o in DailyTargetOption.all) ...[
-                TactileCard(
-                  borderColor: o.perDay == current
-                      ? HC.primaryContainer
-                      : HudhudPlay.outline,
-                  color: o.perDay == current ? HC.primaryFixed : Colors.white,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                  onTap: () {
-                    PreferencesService.dailyTarget = o.perDay;
-                    ref.read(dailyProgressProvider.notifier).refresh();
-                    Navigator.pop(ctx);
-                  },
-                  child: Row(children: [
-                    Expanded(
-                        child: Text(ctx.t(o.labelKey),
-                            style: hLabel(16, HudhudPlay.ink))),
-                    Text(ctx.t('common.deeds', args: {'count': '${o.perDay}'}),
-                        style: hBody(14)),
-                  ]),
-                ),
-                const SizedBox(height: 8),
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(ctx.t('akun.target.title'), style: hHeadline(22)),
+                const SizedBox(height: 4),
+                Text(ctx.t('akun.target.subtitle'), style: hBody(14)),
+                const SizedBox(height: 16),
+                for (final o in DailyTargetOption.all) ...[
+                  TactileCard(
+                    borderColor: o.perDay == current
+                        ? HC.primaryContainer
+                        : HudhudPlay.outline,
+                    color: o.perDay == current ? HC.primaryFixed : Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 14),
+                    onTap: () {
+                      PreferencesService.dailyTarget = o.perDay;
+                      ref.read(dailyProgressProvider.notifier).refresh();
+                      Navigator.pop(ctx);
+                    },
+                    child: Row(children: [
+                      Expanded(
+                          child: Text(ctx.t(o.labelKey),
+                              style: hLabel(16, HudhudPlay.ink))),
+                      Text(
+                          ctx.t('common.deeds', args: {'count': '${o.perDay}'}),
+                          style: hBody(14)),
+                    ]),
+                  ),
+                  const SizedBox(height: 8),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),
@@ -855,9 +859,12 @@ class _SettingRow extends StatelessWidget {
                 ),
                 if (value != null) ...[
                   const SizedBox(width: 8),
-                  Flexible(
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 100),
                     child: Text(value!,
                         textAlign: TextAlign.end,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: hBody(valueSmall ? 12 : 14)),
                   ),
                 ],

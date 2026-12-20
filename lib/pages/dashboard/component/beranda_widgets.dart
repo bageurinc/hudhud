@@ -231,34 +231,36 @@ class StatBar extends StatelessWidget {
               bg: BerandaColors.primaryFixed,
               fg: BerandaColors.onPrimaryFixedVariant,
             ),
-            const Spacer(),
-            Flexible(
-              flex: 0,
-              child: GestureDetector(
-                onTap: onLocation,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 120),
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: BerandaColors.surfaceContainer,
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(color: HudhudPlay.outline),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.location_on_outlined,
-                            size: 16, color: BerandaColors.primary),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text(location,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: _label(12, HudhudPlay.inkMuted)),
-                        ),
-                      ],
+            const SizedBox(width: 8),
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: GestureDetector(
+                  onTap: onLocation,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 120),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: BerandaColors.surfaceContainer,
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(color: HudhudPlay.outline),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.location_on_outlined,
+                              size: 16, color: BerandaColors.primary),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(location,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: _label(12, HudhudPlay.inkMuted)),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

@@ -1,3 +1,4 @@
+import 'package:masjid_app/components/hudhud_toast.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -212,7 +213,7 @@ class _BacaSurahPageState extends ConsumerState<BacaSurahPage> {
     } catch (_) {
       if (!mounted) return;
       setState(() => _playing = false);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(HudhudSnackBar(
           content: Text('Audio belum bisa diputar. Periksa koneksi.')));
     }
   }
@@ -273,7 +274,7 @@ class _BacaSurahPageState extends ConsumerState<BacaSurahPage> {
     final messenger = ScaffoldMessenger.of(context);
     messenger.hideCurrentSnackBar();
     if (!result.targetJustReached) {
-      messenger.showSnackBar(SnackBar(
+      messenger.showSnackBar(HudhudSnackBar(
         content: Text(result.alreadyRead
             ? 'Halaman $page sudah ditandai hari ini.'
             : 'Halaman $page selesai • '
@@ -309,7 +310,7 @@ class _BacaSurahPageState extends ConsumerState<BacaSurahPage> {
         ref.read(tilawahProvider.notifier).toggleBookmark(widget.surah, ayat);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
+      ..showSnackBar(HudhudSnackBar(
           duration: const Duration(seconds: 2),
           content: Text(added
               ? 'Ayat $ayat disimpan ke Bookmark.'

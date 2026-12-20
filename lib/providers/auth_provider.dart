@@ -32,8 +32,10 @@ class AuthNotifier extends StateNotifier<AsyncValue<UserModel?>> {
   /// OAuth client ID tipe "Web application" di Google Cloud, dipakai sebagai
   /// `aud` ID token dan harus ada di `GOOGLE_CLIENT_IDS` Worker.
   /// Isi lewat `--dart-define=GOOGLE_SERVER_CLIENT_ID=...`.
-  static const String googleServerClientId =
-      String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
+  static const String googleServerClientId = String.fromEnvironment(
+    'GOOGLE_SERVER_CLIENT_ID',
+    defaultValue: '62219716035-0bo97vji7iftq1hp0a6b0sohhpivchrn.apps.googleusercontent.com',
+  );
 
   /// Masuk dengan Google: ID token diverifikasi backend (POST /auth/google),
   /// yang membalas `{ user, token }` seperti login email.

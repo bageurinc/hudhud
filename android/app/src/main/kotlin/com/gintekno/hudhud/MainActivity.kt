@@ -1,4 +1,4 @@
-package com.example.masjid_app
+package com.gintekno.hudhud
 
 import android.content.Intent
 import android.net.Uri
