@@ -29,10 +29,43 @@ check() {
   echo "OK   $path"
 }
 
+# POST JSON; lolos jika kode HTTP termasuk salah satu dari $3 (dipisah koma)
+# dan respons memuat $4. Tidak di-retry agar tidak membuat data ganda.
+post() {
+  local path="$1" data="$2" codes="$3" expect="$4"
+  local body code
+  body=$(curl -sS -m 20 -w '\n%{http_code}' -H 'Content-Type: application/json' \
+    -X POST --data "$data" "$BASE$path" 2>&1) || true
+  code="${body##*$'\n'}"
+  body="${body%$'\n'*}"
+  if [[ ",$codes," != *",$code,"* ]]; then
+    echo "FAIL POST $path -> HTTP $code (harap $codes)"; echo "$body" | head -c 500; echo
+    fail=1; return
+  fi
+  if [ -n "$expect" ] && ! grep -q -- "$expect" <<<"$body"; then
+    echo "FAIL POST $path -> $code tapi tidak memuat '$expect'"; echo "$body" | head -c 500; echo
+    fail=1; return
+  fi
+  echo "OK   POST $path ($code)"
+}
+
 # path                         teks yang wajib ada di respons
 check "/"                       '"status":"online"'
 check "/api/v1/quran/surah"     ''
 check "/api/v1/doa/category"    ''
 check "/api/v1/waktusolat"      ''
+
+# Auth email: akun uji tetap (dibuat sekali, 409 di run berikutnya), lalu login.
+SMOKE_EMAIL="${SMOKE_EMAIL:-smoke-test@hudhud.invalid}"
+SMOKE_PASSWORD="${SMOKE_PASSWORD:-smoke-test-hudhud-2026}"
+post "/api/v1/auth/register" \
+  "{\"name\":\"Smoke Test\",\"email\":\"$SMOKE_EMAIL\",\"password\":\"$SMOKE_PASSWORD\"}" \
+  "201,409" ''
+post "/api/v1/auth/login" \
+  "{\"email\":\"$SMOKE_EMAIL\",\"password\":\"$SMOKE_PASSWORD\"}" \
+  "200" '"token":"'
+post "/api/v1/auth/login" \
+  "{\"email\":\"$SMOKE_EMAIL\",\"password\":\"salah-$SMOKE_PASSWORD\"}" \
+  "401" ''
 
 exit $fail
