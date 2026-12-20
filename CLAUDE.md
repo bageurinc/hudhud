@@ -27,7 +27,7 @@ fvm flutter build apk --release  # needs android/key.properties
 - **Bottom Navigation**: 3 Core Tabs (`HomePage`):
   1. `DashboardPage` (Beranda: prayer countdown, Quran quick jump, 8-menu grid, featured articles & daily doa)
   2. `AlquranPage` (Al-Qur'an gamified: target tilawah, terakhir dibaca, Surah/Juz/Mushaf/Bookmark) → `BacaSurahPage` (`/quran/baca/:id?ayat=`) → `TilawahSelesaiPage` (`/quran/selesai`); progress in `tilawahProvider`
-  3. `AkunPage` (`lib/pages/akun/akun_page.dart`: Profile, general settings, Quran preferences, app sharing, app version, logout)
+  3. `AkunPage` (`lib/pages/akun/akun_page.dart`, Stitch "Hudhud - Akun": profile + liga/level, stats grid, weekly XP chart from `akunStatsProvider` (`lib/providers/akun_stats_provider.dart`, recomputed from local daily history), invite friends, settings list incl. Pengaturan Adzan, logout). Screenshot: `fvm flutter test tool/screenshots/akun_screen_test.dart`
 - Auth gate: `redirect` in `routerProvider` watches `authNotifierProvider` (`lib/providers/auth_provider.dart`) and the `PreferencesService.onboardingCompleted` flag; splash `/splash` and `/onboard` are always allowed.
 
 ### Providers (`lib/providers/`)

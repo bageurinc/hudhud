@@ -1,15 +1,52 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:masjid_app/components/hudhud_ui.dart';
+import 'package:masjid_app/components/hudhud_play.dart';
 import 'package:masjid_app/core/router/app_router.dart';
-import 'package:masjid_app/core/theme/hudhud_theme.dart';
+import 'package:masjid_app/core/storage/preferences_service.dart';
+import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
+import 'package:masjid_app/pages/onboarding/onboard_page.dart';
 import 'package:masjid_app/providers/akun_provider.dart';
+import 'package:masjid_app/providers/akun_stats_provider.dart';
 import 'package:masjid_app/providers/auth_provider.dart';
+import 'package:masjid_app/providers/daily_progress_provider.dart';
 import 'package:masjid_app/providers/location_provider.dart';
+import 'package:masjid_app/providers/tilawah_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+const _bulan = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', //
+  'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'
+];
+const _hari = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+
+const _shareText = 'Yuk ibadah bareng di Hudhud: tilawah, sholat, dzikir, '
+    'dan doa harian jadi lebih semangat.\nhttps://hudhud.app';
+
+String _initials(String name) {
+  final parts =
+      name.trim().split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList();
+  if (parts.isEmpty) return 'H';
+  if (parts.length == 1) {
+    final w = parts.first;
+    return (w.length >= 2 ? '${w[0]}${w[w.length - 1]}' : w).toUpperCase();
+  }
+  return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+}
+
+String _formatThousands(int n) {
+  final s = n.toString();
+  final b = StringBuffer();
+  for (var i = 0; i < s.length; i++) {
+    if (i > 0 && (s.length - i) % 3 == 0) b.write('.');
+    b.write(s[i]);
+  }
+  return b.toString();
+}
+
+/// Tab Akun (Stitch "Hudhud - Akun"): profil, statistik, aktivitas XP
+/// pekan ini, undang teman, pengaturan, dan keluar.
 class AkunPage extends ConsumerWidget {
   const AkunPage({super.key});
 
@@ -17,212 +54,861 @@ class AkunPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authNotifierProvider).valueOrNull;
     final version = ref.watch(appVersionProvider).valueOrNull ?? '0.0.0';
-    final location = ref.watch(locationProvider).name;
-    final t = context.hudhud;
+    final progress = ref.watch(dailyProgressProvider);
+    final tilawah = ref.watch(tilawahProvider);
+    final stats = ref.watch(akunStatsProvider);
+    final now = ref.watch(akunClockProvider)();
     final loggedIn = user != null;
 
-    return Scaffold(
-      backgroundColor: t.sand,
-      appBar: AppBar(
-        title: const Text('Akun'),
-      ),
-      body: ListView(
-        padding: EdgeInsets.fromLTRB(t.spaceLg, t.spaceSm, t.spaceLg, t.spaceXl),
-        children: [
-          _ProfileHeader(
-            name: user?.name ?? 'Tamu',
-            email: user?.email ?? 'Masuk untuk menyimpan profilmu',
-            photo: user?.photo ?? '',
-            location: location,
-            onTap: loggedIn
-                ? () => context.push(AppRoutes.profileEdit)
-                : () => context.go(AppRoutes.auth),
-          ),
-          SizedBox(height: t.spaceLg),
-          const HudhudSectionHeader(title: 'Pengaturan'),
-          SizedBox(height: t.spaceSm),
-          _Group(children: [
-            HudhudActionRow(
-                icon: LucideIcons.slidersHorizontal,
-                title: 'Pengaturan umum',
-                subtitle: 'Adzan, izin lokasi, dan baterai',
-                onTap: () => context.push(AppRoutes.pengaturanUmum)),
-            HudhudActionRow(
-                icon: LucideIcons.bookOpen,
-                title: "Pengaturan Al-Qur'an",
-                subtitle: 'Teks, terjemahan, dan qari',
-                onTap: () => context.push(AppRoutes.quranPengaturan)),
-          ]),
-          SizedBox(height: t.spaceLg),
-          const HudhudSectionHeader(title: 'Tentang Hudhud'),
-          SizedBox(height: t.spaceSm),
-          _Group(children: [
-            HudhudActionRow(
-                icon: LucideIcons.share2,
-                title: 'Bagikan aplikasi',
-                onTap: () => SharePlus.instance.share(ShareParams(
-                    text:
-                        'Hudhud — pendamping ibadah harian\nhttps://hudhud.app'))),
-            HudhudActionRow(
-                icon: LucideIcons.info,
-                title: 'Versi aplikasi',
-                trailing: Text(version,
-                    style: Theme.of(context).textTheme.bodySmall)),
-          ]),
-          SizedBox(height: t.spaceXl),
-          if (loggedIn)
-            OutlinedButton.icon(
-              onPressed: () async {
-                await ref.read(authNotifierProvider.notifier).logout();
-                if (context.mounted) context.go(AppRoutes.auth);
-              },
-              icon: const Icon(LucideIcons.logOut, size: 18),
-              label: const Text('Keluar'),
-              style: OutlinedButton.styleFrom(
-                minimumSize: Size(double.infinity, t.controlHeight),
-                foregroundColor: t.danger,
-                side: BorderSide(color: t.danger.withValues(alpha: .3)),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(t.radiusMd)),
-              ),
-            )
-          else
-            FilledButton.icon(
-              onPressed: () => context.go(AppRoutes.auth),
-              icon: const Icon(LucideIcons.logIn, size: 18),
-              label: const Text('Masuk ke Hudhud'),
-              style: FilledButton.styleFrom(
-                minimumSize: Size(double.infinity, t.controlHeight),
-                backgroundColor: t.terracotta,
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(t.radiusMd)),
+    final name = loggedIn && user.name.trim().isNotEmpty ? user.name : 'Tamu';
+    final handle = loggedIn && user.email.contains('@')
+        ? '@${user.email.split('@').first.toLowerCase()}'
+        : 'Belum masuk';
+    final joined = joinedAt(now);
+    final subtitle =
+        '$handle • Bergabung ${_bulan[joined.month - 1]} ${joined.year}';
+
+    return ColoredBox(
+      color: HudhudPlay.background,
+      child: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            _Header(onSettings: () => context.push(AppRoutes.pengaturanUmum)),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+                children: [
+                  _ProfileCard(
+                    name: name,
+                    subtitle: subtitle,
+                    photo: user?.photo ?? '',
+                    liga: ligaName(progress.totalXp),
+                    level: progress.level,
+                    loggedIn: loggedIn,
+                    onEdit: loggedIn
+                        ? () => context.push(AppRoutes.profileEdit)
+                        : () => context.go(AppRoutes.auth),
+                    onShare: () => _share(),
+                  ),
+                  const SizedBox(height: 16),
+                  _StatsGrid(
+                    streak: progress.streak,
+                    totalXp: progress.totalXp,
+                    khatam: tilawah.khatamDone,
+                    prayerPercent: stats.prayerPercent,
+                  ),
+                  const SizedBox(height: 16),
+                  _WeekChart(stats: stats),
+                  const SizedBox(height: 16),
+                  _FriendsCard(initials: _initials(name), onInvite: _share),
+                  const SizedBox(height: 16),
+                  _SettingRow(
+                    icon: Icons.notifications_active_outlined,
+                    iconColor: HC.primary,
+                    title: 'Pengaturan Adzan & Notifikasi',
+                    onTap: () => context.push(AppRoutes.pengaturanAdzan),
+                  ),
+                  _SettingRow(
+                    icon: Icons.location_on_outlined,
+                    iconColor: HC.secondary,
+                    title: 'Lokasi & Metode Perhitungan Sholat',
+                    onTap: () => _showLocationSheet(context, ref),
+                  ),
+                  _SettingRow(
+                    icon: Icons.menu_book_outlined,
+                    iconColor: HC.primary,
+                    title: "Preferensi Al-Qur'an",
+                    subtitle: 'font Arab, terjemahan, qari',
+                    onTap: () => context.push(AppRoutes.quranPengaturan),
+                  ),
+                  _SettingRow(
+                    icon: Icons.language,
+                    iconColor: HC.tertiary,
+                    title: 'Bahasa',
+                    value: 'Indonesia',
+                    onTap: () => showIbadahToast(
+                        context, 'Bahasa lain segera hadir, insyaAllah'),
+                  ),
+                  _SettingRow(
+                    icon: Icons.light_mode_outlined,
+                    iconColor: HC.primary,
+                    title: 'Tema',
+                    value: 'Terang',
+                    valueSmall: true,
+                    trailing: _ThemeSwitch(
+                        onTap: () => showIbadahToast(
+                            context, 'Tema gelap segera hadir, insyaAllah')),
+                  ),
+                  _SettingRow(
+                    icon: Icons.track_changes,
+                    iconColor: HC.secondary,
+                    title: 'Target Harian',
+                    value: '${progress.dailyTarget} amalan',
+                    onTap: () => _showTargetSheet(context, ref),
+                  ),
+                  _SettingRow(
+                    icon: Icons.info_outline,
+                    iconColor: HudhudPlay.inkMuted,
+                    title: 'Tentang Hudhud',
+                    subtitle: 'versi $version',
+                    onTap: () => _showAbout(context, version),
+                  ),
+                  const SizedBox(height: 8),
+                  if (loggedIn)
+                    PlayButton(
+                      label: 'Keluar',
+                      uppercase: false,
+                      height: 52,
+                      fillColor: Colors.white,
+                      edgeColor: HC.error,
+                      borderColor: HC.error,
+                      foregroundColor: HC.error,
+                      gap: 8,
+                      leading: const Icon(Icons.logout, color: HC.error),
+                      onPressed: () => _confirmLogout(context, ref),
+                    )
+                  else
+                    PlayButton(
+                      label: 'Masuk ke Hudhud',
+                      uppercase: false,
+                      height: 52,
+                      gap: 8,
+                      leading: const Icon(Icons.login, color: Colors.white),
+                      onPressed: () => context.go(AppRoutes.auth),
+                    ),
+                  const SizedBox(height: 16),
+                ],
               ),
             ),
-        ],
+          ],
+        ),
       ),
     );
   }
-}
 
-class _ProfileHeader extends StatelessWidget {
-  const _ProfileHeader({
-    required this.name,
-    required this.email,
-    required this.photo,
-    required this.location,
-    required this.onTap,
-  });
+  static void _share() =>
+      SharePlus.instance.share(ShareParams(text: _shareText));
 
-  final String name;
-  final String email;
-  final String photo;
-  final String location;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.hudhud;
-    return Container(
-      decoration: BoxDecoration(
-        color: t.surface,
-        borderRadius: BorderRadius.circular(t.radiusMd),
-        border: Border.all(color: t.outline),
+  Future<void> _confirmLogout(BuildContext context, WidgetRef ref) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Colors.white,
+        title: Text('Keluar dari akun?', style: hHeadline(18)),
+        content: Text(
+            'Progres di perangkat ini tetap tersimpan. Kamu bisa masuk lagi kapan saja.',
+            style: hBody(14)),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text('Batal', style: hLabel(14, HudhudPlay.inkMuted))),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text('Keluar', style: hLabel(14, HC.error))),
+        ],
       ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(t.radiusMd),
-          child: Padding(
-            padding: EdgeInsets.all(t.spaceMd),
-            child: Row(
-              children: [
-                ClipOval(
-                  child: photo.isEmpty
-                      ? Container(
-                          width: 52,
-                          height: 52,
-                          color: t.terracotta.withValues(alpha: .12),
-                          child: Icon(LucideIcons.userRound,
-                              color: t.terracotta, size: 24))
-                      : Image.network(photo,
-                          width: 52,
-                          height: 52,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => Container(
-                              width: 52,
-                              height: 52,
-                              color: t.terracotta.withValues(alpha: .12),
-                              child: Icon(LucideIcons.userRound,
-                                  color: t.terracotta, size: 24))),
+    );
+    if (ok != true) return;
+    await ref.read(authNotifierProvider.notifier).logout();
+    if (context.mounted) context.go(AppRoutes.auth);
+  }
+
+  void _showTargetSheet(BuildContext context, WidgetRef ref) {
+    final current = ref.read(dailyProgressProvider).dailyTarget;
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: HudhudPlay.background,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Target Harian', style: hHeadline(22)),
+              const SizedBox(height: 4),
+              Text('Berapa amalan yang ingin kamu selesaikan setiap hari?',
+                  style: hBody(14)),
+              const SizedBox(height: 16),
+              for (final o in DailyTargetOption.all) ...[
+                TactileCard(
+                  borderColor: o.perDay == current
+                      ? HC.primaryContainer
+                      : HudhudPlay.outline,
+                  color: o.perDay == current ? HC.primaryFixed : Colors.white,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  onTap: () {
+                    PreferencesService.dailyTarget = o.perDay;
+                    ref.read(dailyProgressProvider.notifier).refresh();
+                    Navigator.pop(ctx);
+                  },
+                  child: Row(children: [
+                    Expanded(
+                        child:
+                            Text(o.label, style: hLabel(16, HudhudPlay.ink))),
+                    Text('${o.perDay} amalan', style: hBody(14)),
+                  ]),
                 ),
-                SizedBox(width: t.spaceMd),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(name,
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleMedium
-                              ?.copyWith(fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 2),
-                      Text(email,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodySmall
-                              ?.copyWith(color: t.muted)),
-                      const SizedBox(height: 4),
-                      Row(children: [
-                        Icon(LucideIcons.mapPin, size: 13, color: t.terracotta),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text(location,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodySmall
-                                  ?.copyWith(color: t.muted)),
-                        ),
-                      ]),
-                    ],
-                  ),
-                ),
-                Icon(LucideIcons.chevronRight, color: t.muted, size: 19),
+                const SizedBox(height: 8),
               ],
-            ),
+            ],
           ),
         ),
       ),
     );
   }
-}
 
-class _Group extends StatelessWidget {
-  const _Group({required this.children});
-  final List<Widget> children;
+  void _showLocationSheet(BuildContext context, WidgetRef ref) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: HudhudPlay.background,
+      showDragHandle: true,
+      builder: (ctx) => Consumer(builder: (ctx, ref, _) {
+        final loc = ref.watch(locationProvider);
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Lokasi & Metode', style: hHeadline(22)),
+                const SizedBox(height: 16),
+                PlayCard(
+                  radius: 12,
+                  child: Column(children: [
+                    _InfoLine(
+                        icon: Icons.location_on_outlined,
+                        label: 'Lokasi',
+                        value: loc.name),
+                    const Divider(height: 24, color: HudhudPlay.outline),
+                    const _InfoLine(
+                        icon: Icons.calculate_outlined,
+                        label: 'Metode',
+                        value: 'Kemenag RI'),
+                  ]),
+                ),
+                const SizedBox(height: 16),
+                PlayButton(
+                  label: 'Perbarui lokasi (GPS)',
+                  uppercase: false,
+                  loading: loc.loading,
+                  gap: 8,
+                  leading: const Icon(Icons.my_location, color: Colors.white),
+                  onPressed: () async {
+                    final err =
+                        await ref.read(locationProvider.notifier).detect();
+                    if (err != null && ctx.mounted) showIbadahToast(ctx, err);
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      }),
+    );
+  }
 
-  @override
-  Widget build(BuildContext context) {
-    final t = context.hudhud;
-    return Container(
-      decoration: BoxDecoration(
-        color: t.surface,
-        borderRadius: BorderRadius.circular(t.radiusMd),
-        border: Border.all(color: t.outline),
-      ),
-      child: Column(
-        children: [
-          for (var i = 0; i < children.length; i++) ...[
-            children[i],
-            if (i < children.length - 1)
-              Divider(height: 1, indent: 52, color: t.outline),
-          ]
+  void _showAbout(BuildContext context, String version) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Colors.white,
+        title: Text('Tentang Hudhud', style: hHeadline(18)),
+        content: Text(
+          'Hudhud adalah teman ibadah harian: Al-Qur\'an, jadwal sholat, '
+          'kiblat, dzikir, doa, dan hadits.\n\nVersi $version',
+          style: hBody(14),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              showLicensePage(
+                  context: context,
+                  applicationName: 'Hudhud',
+                  applicationVersion: version);
+            },
+            child: Text('Lisensi', style: hLabel(14, HudhudPlay.inkMuted)),
+          ),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text('Tutup', style: hLabel(14, HC.primary))),
         ],
       ),
     );
   }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({required this.onSettings});
+  final VoidCallback onSettings;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        height: 64,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Row(children: [
+            Expanded(
+              child: Text('Akun',
+                  style: hHeadline(22).copyWith(
+                      fontWeight: FontWeight.w800, letterSpacing: -0.3)),
+            ),
+            IconButton(
+              tooltip: 'Pengaturan',
+              onPressed: onSettings,
+              icon: const Icon(Icons.settings_outlined,
+                  color: HudhudPlay.inkMuted),
+            ),
+          ]),
+        ),
+      );
+}
+
+class _ProfileCard extends StatelessWidget {
+  const _ProfileCard({
+    required this.name,
+    required this.subtitle,
+    required this.photo,
+    required this.liga,
+    required this.level,
+    required this.loggedIn,
+    required this.onEdit,
+    required this.onShare,
+  });
+
+  final String name;
+  final String subtitle;
+  final String photo;
+  final String liga;
+  final int level;
+  final bool loggedIn;
+  final VoidCallback onEdit;
+  final VoidCallback onShare;
+
+  @override
+  Widget build(BuildContext context) {
+    final initials = Center(
+      child: Text(_initials(name),
+          style: HudhudPlay.text(32,
+              weight: FontWeight.w800,
+              color: HC.onPrimaryFixed,
+              height: 38 / 32,
+              letterSpacing: -0.64)),
+    );
+    return PlayCard(
+      radius: 12,
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        children: [
+          SizedBox(
+            width: 96,
+            height: 96,
+            child: Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.center,
+              children: [
+                Container(
+                  width: 96,
+                  height: 96,
+                  decoration: BoxDecoration(
+                    color: HC.primaryFixed,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: HC.tertiaryFixedDim, width: 4),
+                  ),
+                  child: ClipOval(
+                    child: photo.isEmpty
+                        ? initials
+                        : Image.network(photo,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => initials),
+                  ),
+                ),
+                Positioned(
+                  top: -12,
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: HC.tertiaryFixedDim,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 2),
+                    ),
+                    child: const Icon(Icons.workspace_premium,
+                        size: 16, color: HC.onTertiaryFixed),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(name,
+              textAlign: TextAlign.center,
+              style: hHeadline(22).copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 2),
+          Text(subtitle, textAlign: TextAlign.center, style: hBody(14)),
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            alignment: WrapAlignment.center,
+            children: [
+              _Badge(
+                icon: Icons.emoji_events,
+                text: liga,
+                bg: HC.tertiaryFixed,
+                fg: HC.onTertiaryFixed,
+                border: HC.tertiaryFixedDim,
+              ),
+              _Badge(
+                icon: Icons.military_tech,
+                text: 'Level $level',
+                bg: HC.secondaryContainer,
+                fg: HC.onSecondaryContainer,
+                border: HC.secondaryFixedDim,
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
+          Row(children: [
+            Expanded(
+              child: PlayButton(
+                label: loggedIn ? 'Edit Profil' : 'Masuk',
+                uppercase: false,
+                height: 48,
+                padding: 12,
+                gap: 6,
+                leading: Icon(loggedIn ? Icons.edit_outlined : Icons.login,
+                    size: 18, color: Colors.white),
+                onPressed: onEdit,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: PlayButton(
+                label: 'Bagikan',
+                uppercase: false,
+                variant: PlayButtonVariant.secondary,
+                height: 48,
+                padding: 12,
+                gap: 6,
+                leading:
+                    const Icon(Icons.share, size: 18, color: HudhudPlay.ink),
+                onPressed: onShare,
+              ),
+            ),
+          ]),
+        ],
+      ),
+    );
+  }
+}
+
+class _Badge extends StatelessWidget {
+  const _Badge({
+    required this.icon,
+    required this.text,
+    required this.bg,
+    required this.fg,
+    required this.border,
+  });
+
+  final IconData icon;
+  final String text;
+  final Color bg;
+  final Color fg;
+  final Color border;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: border, width: 2),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, size: 14, color: fg),
+          const SizedBox(width: 6),
+          Text(text, style: hLabel(12, fg)),
+        ]),
+      );
+}
+
+class _StatsGrid extends StatelessWidget {
+  const _StatsGrid({
+    required this.streak,
+    required this.totalXp,
+    required this.khatam,
+    required this.prayerPercent,
+  });
+
+  final int streak;
+  final int totalXp;
+  final int khatam;
+  final int prayerPercent;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget row(Widget a, Widget b) => IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: a),
+              const SizedBox(width: 8),
+              Expanded(child: b),
+            ],
+          ),
+        );
+    return Column(children: [
+      row(
+        _StatTile(
+            icon: Icons.local_fire_department,
+            bg: HC.primaryFixed,
+            fg: HC.primary,
+            value: '$streak hari',
+            label: 'Streak aktif'),
+        _StatTile(
+            icon: Icons.diamond,
+            bg: HC.tertiaryFixed,
+            fg: HC.tertiary,
+            value: _formatThousands(totalXp),
+            label: 'Total XP'),
+      ),
+      const SizedBox(height: 8),
+      row(
+        _StatTile(
+            icon: Icons.menu_book,
+            bg: HC.secondaryContainer,
+            fg: HC.secondary,
+            value: '${khatam}x Khatam',
+            label: "Al-Qur'an"),
+        _StatTile(
+            icon: Icons.schedule,
+            bg: HC.secondaryContainer,
+            fg: HC.secondary,
+            value: '$prayerPercent%',
+            label: 'Sholat 7 hari terakhir'),
+      ),
+    ]);
+  }
+}
+
+class _StatTile extends StatelessWidget {
+  const _StatTile({
+    required this.icon,
+    required this.bg,
+    required this.fg,
+    required this.value,
+    required this.label,
+  });
+
+  final IconData icon;
+  final Color bg;
+  final Color fg;
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: const Border(
+            top: BorderSide(color: HudhudPlay.outline, width: 2),
+            left: BorderSide(color: HudhudPlay.outline, width: 2),
+            right: BorderSide(color: HudhudPlay.outline, width: 2),
+            bottom: BorderSide(color: HudhudPlay.outline, width: 4),
+          ),
+        ),
+        child: Row(children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+                color: bg, borderRadius: BorderRadius.circular(12)),
+            child: Icon(icon, color: fg, size: 24),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(value, style: hHeadline(18)),
+                Text(label, style: hBody(12)),
+              ],
+            ),
+          ),
+        ]),
+      );
+}
+
+class _WeekChart extends StatelessWidget {
+  const _WeekChart({required this.stats});
+  final AkunStats stats;
+
+  @override
+  Widget build(BuildContext context) {
+    final maxXp = stats.weekXp.fold<int>(0, (a, b) => a > b ? a : b);
+    return PlayCard(
+      radius: 12,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            Expanded(child: Text('Aktivitas Pekan Ini', style: hHeadline(18))),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                  color: HC.primaryFixed,
+                  borderRadius: BorderRadius.circular(999)),
+              child: Text('${_formatThousands(stats.weekTotal)} XP',
+                  style: hLabel(12, HC.primary)),
+            ),
+          ]),
+          const SizedBox(height: 16),
+          Semantics(
+            label: 'XP pekan ini: ${[
+              for (var i = 0; i < 7; i++) '${_hari[i]} ${stats.weekXp[i]}'
+            ].join(', ')}',
+            excludeSemantics: true,
+            child: SizedBox(
+              height: 128,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    for (var i = 0; i < 7; i++) ...[
+                      if (i > 0) const SizedBox(width: 4),
+                      Expanded(child: _bar(i, maxXp)),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _bar(int i, int maxXp) {
+    const minH = 24.0, maxH = 96.0;
+    final xp = stats.weekXp[i];
+    final today = i == stats.todayIndex;
+    final h = xp <= 0 || maxXp <= 0 ? minH : minH + (maxH - minH) * xp / maxXp;
+    final color = today
+        ? HC.tertiaryFixedDim
+        : (xp > 0 ? HC.primaryContainer : const Color(0xFFECE0DD));
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: [
+        Container(
+          height: h,
+          constraints: const BoxConstraints(maxWidth: 28),
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(_hari[i],
+            style: hLabel(12, today ? HC.tertiary : HudhudPlay.inkMuted)),
+      ],
+    );
+  }
+}
+
+class _FriendsCard extends StatelessWidget {
+  const _FriendsCard({required this.initials, required this.onInvite});
+  final String initials;
+  final VoidCallback onInvite;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget avatar(Widget child, Color bg) => Container(
+          width: 36,
+          height: 36,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: bg,
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white, width: 2),
+          ),
+          child: child,
+        );
+    return PlayCard(
+      radius: 12,
+      child: Row(children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Teman', style: hHeadline(18)),
+              const SizedBox(height: 8),
+              SizedBox(
+                height: 36,
+                width: 92,
+                child: Stack(children: [
+                  avatar(Text(initials, style: hLabel(12, HC.onPrimaryFixed)),
+                      HC.primaryFixed),
+                  Positioned(
+                    left: 28,
+                    child: avatar(
+                        const Icon(Icons.person_add_alt_1,
+                            size: 16, color: HC.onSecondaryContainer),
+                        HC.secondaryContainer),
+                  ),
+                  Positioned(
+                    left: 56,
+                    child: avatar(
+                        const Icon(Icons.person_add_alt_1,
+                            size: 16, color: HC.onTertiaryFixed),
+                        HC.tertiaryFixed),
+                  ),
+                ]),
+              ),
+              const SizedBox(height: 8),
+              Text('Ajak teman ibadah bareng', style: hBody(14)),
+            ],
+          ),
+        ),
+        const SizedBox(width: 16),
+        PlayButton(
+            label: 'Undang', height: 48, padding: 24, onPressed: onInvite),
+      ]),
+    );
+  }
+}
+
+class _SettingRow extends StatelessWidget {
+  const _SettingRow({
+    required this.icon,
+    required this.iconColor,
+    required this.title,
+    this.subtitle,
+    this.value,
+    this.valueSmall = false,
+    this.trailing,
+    this.onTap,
+  });
+
+  final IconData icon;
+  final Color iconColor;
+  final String title;
+  final String? subtitle;
+  final String? value;
+  final bool valueSmall;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Material(
+          color: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: const BorderSide(color: HudhudPlay.outline, width: 2),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap == null
+                ? null
+                : () {
+                    HapticFeedback.selectionClick();
+                    onTap!();
+                  },
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(children: [
+                Icon(icon, color: iconColor, size: 24),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: hLabel(14, HudhudPlay.ink)),
+                      if (subtitle != null) Text(subtitle!, style: hBody(12)),
+                    ],
+                  ),
+                ),
+                if (value != null) ...[
+                  const SizedBox(width: 8),
+                  Text(value!, style: hBody(valueSmall ? 12 : 14)),
+                ],
+                if (trailing != null) ...[
+                  const SizedBox(width: 8),
+                  trailing!,
+                ] else ...[
+                  const SizedBox(width: 4),
+                  const Icon(Icons.chevron_right, color: HudhudPlay.inkMuted),
+                ],
+              ]),
+            ),
+          ),
+        ),
+      );
+}
+
+/// Sakelar tema (hanya terang untuk saat ini).
+class _ThemeSwitch extends StatelessWidget {
+  const _ThemeSwitch({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        toggled: false,
+        button: true,
+        label: 'Tema gelap',
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            width: 48,
+            height: 28,
+            padding: const EdgeInsets.all(2),
+            alignment: Alignment.centerLeft,
+            decoration: BoxDecoration(
+              color: const Color(0xFFECE0DD),
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: HudhudPlay.outline, width: 2),
+            ),
+            child: Container(
+              width: 20,
+              height: 20,
+              decoration: const BoxDecoration(
+                  color: HC.primaryContainer, shape: BoxShape.circle),
+            ),
+          ),
+        ),
+      );
+}
+
+class _InfoLine extends StatelessWidget {
+  const _InfoLine(
+      {required this.icon, required this.label, required this.value});
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) => Row(children: [
+        Icon(icon, color: HC.secondary, size: 22),
+        const SizedBox(width: 12),
+        Text(label, style: hBody(14)),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(value,
+              textAlign: TextAlign.end,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: hLabel(14, HudhudPlay.ink)),
+        ),
+      ]);
 }

@@ -85,6 +85,8 @@ class PreferencesService {
   }
 
   // Generic helpers
+  /// Semua kunci yang tersimpan (mis. untuk merangkum riwayat XP).
+  static Set<String> get keys => _prefs.getKeys();
   static String? getString(String key) => _prefs.getString(key);
   static Future<bool> setString(String key, String value) => _prefs.setString(key, value);
   static bool? getBool(String key) => _prefs.getBool(key);

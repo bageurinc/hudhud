@@ -107,6 +107,7 @@ class PlayButton extends StatefulWidget {
     this.padding = 20,
     this.gap = 12,
     this.trailing,
+    this.borderColor,
   });
 
   /// Tombol bulat (mis. tombol kembali) berisi [leading].
@@ -130,6 +131,7 @@ class PlayButton extends StatefulWidget {
         padding = 0,
         gap = 0,
         trailing = null,
+        borderColor = null,
         circle = true;
 
   final String label;
@@ -163,6 +165,9 @@ class PlayButton extends StatefulWidget {
   /// Widget setelah label (mis. pil "+10 XP").
   final Widget? trailing;
 
+  /// Bingkai 2px kustom (mis. tombol Keluar merah).
+  final Color? borderColor;
+
   @override
   State<PlayButton> createState() => _PlayButtonState();
 }
@@ -184,11 +189,13 @@ class _PlayButtonState extends State<PlayButton> {
         widget.fillColor ?? (primary ? HudhudPlay.primary : HudhudPlay.card);
     final edgeColor = widget.edgeColor ??
         (primary ? HudhudPlay.primaryEdge : HudhudPlay.outline);
-    final border = primary
-        ? (widget.outlinedPrimary
-            ? Border.all(color: HudhudPlay.primaryEdge, width: 2)
-            : null)
-        : Border.all(color: HudhudPlay.outline, width: 2);
+    final border = widget.borderColor != null
+        ? Border.all(color: widget.borderColor!, width: 2)
+        : primary
+            ? (widget.outlinedPrimary
+                ? Border.all(color: HudhudPlay.primaryEdge, width: 2)
+                : null)
+            : Border.all(color: HudhudPlay.outline, width: 2);
     final fg =
         widget.foregroundColor ?? (primary ? Colors.white : HudhudPlay.ink);
     final edge = _pressed ? 0.0 : _edge;

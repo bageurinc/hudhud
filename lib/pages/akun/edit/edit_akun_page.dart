@@ -107,7 +107,8 @@ class _EditAkunPageState extends ConsumerState<EditAkunPage> {
         ),
       ),
       body: ListView(
-        padding: EdgeInsets.fromLTRB(t.spaceLg, t.spaceMd, t.spaceLg, t.spaceXl),
+        padding:
+            EdgeInsets.fromLTRB(t.spaceLg, t.spaceMd, t.spaceLg, t.spaceXl),
         children: [
           Center(
             child: Semantics(
