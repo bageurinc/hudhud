@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
 
 /// Kategori chip di layar Doa Harian.
@@ -22,22 +23,27 @@ enum DoaHarianKategori {
 class DoaHarian {
   const DoaHarian({
     required this.id,
-    required this.judul,
+    required String judul,
     required this.arab,
     required this.latin,
-    required this.arti,
-    required this.sumber,
+    required String arti,
+    required String sumber,
     required this.kategori,
     required this.icon,
     required this.tone,
-  });
+  })  : _judul = judul,
+        _arti = arti,
+        _sumber = sumber;
 
   final String id;
-  final String judul;
+  final String _judul;
+  final String _arti;
+  final String _sumber;
+  String get judul => tOr('doa_harian.${id}_judul', _judul);
+  String get arti => tOr('doa_harian.${id}_arti', _arti);
+  String get sumber => tOr('doa_harian.${id}_sumber', _sumber);
   final String arab;
   final String latin;
-  final String arti;
-  final String sumber;
   final DoaHarianKategori kategori;
   final IconData icon;
 

@@ -56,7 +56,8 @@ String haditsQuote(String indo) {
 /// jelas: lebih baik tanpa label daripada label yang keliru.
 String? haditsGrade(String indo) {
   final t = indo.toLowerCase();
-  if (t.contains('lemah') ||
+  if (t.contains('weak') ||
+      t.contains('lemah') ||
       t.contains('dha’if') ||
       t.contains("dha'if") ||
       t.contains('dhaif') ||

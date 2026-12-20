@@ -43,4 +43,11 @@ void main() {
     expect(formatRibuan(7008), '7.008');
     expect(formatRibuan(1234567), '1.234.567');
   });
+
+  test('haditsQuote dan haditsGrade bekerja untuk teks Inggris', () {
+    const en = 'On the authority of Abu Hurayrah: A man said to the Prophet, '
+        '“Counsel me,” so he said, “Do not become angry.” [Al-Bukhari]';
+    expect(haditsQuote(en), 'Do not become angry.');
+    expect(haditsGrade(en), 'Shahih');
+  });
 }

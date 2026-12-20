@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:masjid_app/core/network/api_endpoints.dart';
 import 'package:masjid_app/models/hadist_data.dart';
 import 'package:masjid_app/providers/api_providers.dart';
+import 'package:masjid_app/providers/quran_provider.dart';
 import 'package:masjid_app/storage/hadits_bookmark_storage.dart';
 
 // ============================================================
@@ -68,10 +69,12 @@ class HaditsListParams {
 final haditsListProvider =
     FutureProvider.family<HaditsPageResult, HaditsListParams>((ref, params) async {
   final apiClient = ref.watch(apiClientProvider);
+  final lang = ref.watch(quranLangProvider);
   try {
     final response = await apiClient.get<List<dynamic>>(
       '${ApiEndpoints.haditsDetail}/${params.namaTabel}',
       queryParameters: {
+        ...quranLangParam(lang),
         'page': params.page,
         'limit': params.limit,
         if (params.mulai != null) 'mulai': params.mulai,
@@ -161,11 +164,13 @@ final haditsSearchProvider =
     pagination: HaditsPagination(page: 1, limit: 20, total: 0, totalPages: 0),
   );
   if (params.q.length < 3) return empty;
+  final lang = ref.watch(quranLangProvider);
 
   try {
     final response = await apiClient.get<List<dynamic>>(
       ApiEndpoints.haditsSearch,
       queryParameters: {
+        ...quranLangParam(lang),
         'q': params.q,
         'page': params.page,
         'limit': params.limit,

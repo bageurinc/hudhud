@@ -59,7 +59,9 @@ void main() {
           'noHdt': i,
           'savedAt': 1000 + i,
           'snippet': i == 12
-              ? 'Di antara kebaikan Islam seseorang adalah meninggalkan perkara yang tidak bermanfaat baginya'
+              ? (Platform.environment['HH_LANG'] == 'en'
+                  ? 'Part of the perfection of someone’s Islam is his leaving that which does not concern him'
+                  : 'Di antara kebaikan Islam seseorang adalah meninggalkan perkara yang tidak bermanfaat baginya')
               : null,
         },
       for (var i = 1; i <= 300; i += 3)
@@ -93,7 +95,9 @@ void main() {
     final books = _fixture('hadits_kitab.json')
         .map((e) => ImamData.fromMap(Map<String, dynamic>.from(e as Map)))
         .toList();
-    final hadits = _fixture('hadits_arbain_16.json')
+    final hadits = _fixture(Platform.environment['HH_LANG'] == 'en'
+            ? 'hadits_arbain_16_en.json'
+            : 'hadits_arbain_16.json')
         .map((e) => HaditsData.fromMap(Map<String, dynamic>.from(e as Map)))
         .toList();
 

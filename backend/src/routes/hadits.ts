@@ -58,6 +58,13 @@ hadits.get('/bab/:id', async (c) => {
 // ponytail: LIKE scan; kalau p95 > 300ms baru pertimbangkan FTS5
 // (D1 mendukung FTS5, tapi tanpa tokenizer Indonesia ia hanya menambah kecepatan).
 // ============================================================
+// ?lang=en: terjemahan Inggris dari hadits_en bila ada, kalau tidak Indonesia. Nama kolom tetap Isi_Indonesia agar app tidak berubah.
+const konten = (c: { req: { query: (k: string) => string | undefined } }) =>
+  c.req.query('lang') === 'en'
+    ? `(SELECT k.id, k.namaTabel, k.NoHdt, k.Isi_Arab, COALESCE(e.Isi_Inggris, k.Isi_Indonesia) AS Isi_Indonesia
+          FROM hadits_konten k LEFT JOIN hadits_en e ON e.namaTabel = k.namaTabel AND e.NoHdt = k.NoHdt)`
+    : 'hadits_konten';
+
 hadits.get('/search', async (c) => {
   const raw = (c.req.query('q') || '').trim();
   const page = Math.max(1, parseInt(c.req.query('page') || '1', 10));
@@ -85,12 +92,12 @@ hadits.get('/search', async (c) => {
 
   try {
     const [{ total }] = (await c.env.DB.prepare(
-      `SELECT COUNT(*) as total FROM hadits_konten WHERE ${where}`
+      `SELECT COUNT(*) as total FROM ${konten(c)} WHERE ${where}`
     ).bind(...binds).all()).results as any[];
 
     const { results } = await c.env.DB.prepare(
       `SELECT namaTabel, NoHdt, Isi_Arab, Isi_Indonesia
-         FROM hadits_konten
+         FROM ${konten(c)}
         WHERE ${where}
         ORDER BY namaTabel ASC, NoHdt ASC
         LIMIT ? OFFSET ?`
@@ -256,12 +263,12 @@ hadits.get('/detail/:id', async (c) => {
 
   try {
     const [{ total }] = (await c.env.DB.prepare(
-      `SELECT COUNT(*) as total FROM hadits_konten WHERE ${where}`
+      `SELECT COUNT(*) as total FROM ${konten(c)} WHERE ${where}`
     ).bind(...binds).all()).results as any[];
 
     const { results } = await c.env.DB.prepare(
       `SELECT NoHdt, Isi_Arab, Isi_Indonesia
-         FROM hadits_konten
+         FROM ${konten(c)}
         WHERE ${where}
         ORDER BY NoHdt ASC
         LIMIT ? OFFSET ?`
