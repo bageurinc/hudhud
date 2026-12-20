@@ -121,7 +121,7 @@ void main() {
 
   testWidgets('pengaturan_umum', (tester) async {
     await _shot(tester, 'pengaturan_umum', const PengaturanUmumPage(),
-        height: 1180);
+        height: 1256);
   });
 
   testWidgets('artikel', (tester) async {

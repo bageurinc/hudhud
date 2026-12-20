@@ -84,5 +84,6 @@
     "minutes": "{m}m left",
     "under_minute": "<1m left"
   },
-  "xp": "+{xp} XP"
+  "xp": "+{xp} XP",
+  "back": "Back"
 }

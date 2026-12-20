@@ -9,13 +9,14 @@ import 'package:masjid_app/core/i18n/i18n.dart';
 import 'package:masjid_app/core/notifications/adzan_scheduler.dart';
 import 'package:masjid_app/core/notifications/notification_permissions.dart';
 import 'package:masjid_app/core/router/app_router.dart';
+import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
 import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
 import 'package:masjid_app/providers/app_settings_provider.dart';
 import 'package:masjid_app/providers/jadwal_shalat_provider.dart';
 
 /// Halaman pengaturan umum: audio, notifikasi adzan, dan izin sistem yang
-/// dibutuhkan supaya alarm adzan benar-benar terjadwal. Tidak ada desain
-/// Stitch khusus; gayanya mengikuti layar Pengaturan Adzan.
+/// dibutuhkan supaya alarm adzan benar-benar terjadwal. Mengikuti desain
+/// Stitch "Pengaturan Umum - Hudhud".
 class PengaturanUmumPage extends ConsumerStatefulWidget {
   const PengaturanUmumPage({super.key});
 
@@ -211,49 +212,69 @@ class _PengaturanUmumPageState extends ConsumerState<PengaturanUmumPage> {
   Widget build(BuildContext context) {
     final settings = ref.watch(appSettingsProvider);
     final notifier = ref.read(appSettingsProvider.notifier);
+    final status = _permissions;
 
     return Scaffold(
       backgroundColor: HudhudPlay.background,
       body: SafeArea(
         child: Column(
           children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              decoration: BoxDecoration(
-                border:
-                    Border(bottom: BorderSide(color: HC.surfaceHigh, width: 2)),
-              ),
-              child: IbadahTopBar(
-                title: context.t('pengaturan.title'),
-                centerTitle: false,
-                backStyle: BackStyle.circle,
-                onBack: () => context.pop(),
-              ),
-            ),
+            _Header(onBack: () => context.pop()),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+                padding: const EdgeInsets.fromLTRB(16, 20, 16, 40),
                 children: [
-                  _SectionTitle(context.t('pengaturan.language')),
+                  _SectionHeading(
+                    icon: Icons.language,
+                    bg: _primaryFill,
+                    fg: Colors.white,
+                    edge: _primaryEdge,
+                    title: context.t('pengaturan.language'),
+                    subtitle: context.t('pengaturan.language_sub'),
+                  ),
                   const SizedBox(height: 12),
-                  PlayCard(
-                    padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
-                    child: _TapRow(
-                      icon: Icons.language,
-                      title: context.t('pengaturan.app_language'),
-                      trailing: currentLanguageName(context),
-                      onTap: () => showLanguageSheet(context),
+                  _Card(
+                    onTap: () => showLanguageSheet(context),
+                    child: Row(
+                      children: [
+                        _Tile(
+                          icon: Icons.translate,
+                          bg: HC.primaryFixed,
+                          fg: HC.primary,
+                          edge: HC.primaryFixedDim,
+                          size: 40,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(context.t('pengaturan.app_language'),
+                              style: _title),
+                        ),
+                        _ValuePill(
+                          text: currentLanguageName(context),
+                          bg: HC.primaryFixed,
+                          fg: HC.onPrimaryFixedVariant,
+                          size: 12,
+                          chevron: 18,
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: 24),
-                  _SectionTitle(context.t('pengaturan.audio')),
+                  _SectionHeading(
+                    icon: Icons.music_note,
+                    bg: _goldFill,
+                    fg: _goldInk,
+                    edge: HC.tertiaryStrong,
+                    title: context.t('pengaturan.audio'),
+                    subtitle: context.t('pengaturan.audio_sub'),
+                  ),
                   const SizedBox(height: 12),
-                  PlayCard(
-                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                  _Card(
                     child: _SwitchRow(
-                      icon: Icons.music_note_outlined,
-                      iconBg: HC.tertiaryFixed,
-                      iconFg: HC.tertiary,
+                      icon: Icons.music_note,
+                      tileBg: HC.tertiaryFixed,
+                      tileFg: HC.tertiary,
+                      tileEdge: HC.tertiaryFixedDim,
                       title: context.t('pengaturan.bismillah'),
                       subtitle: context.t('pengaturan.bismillah_sub'),
                       value: settings.bismillahAudioEnabled,
@@ -261,26 +282,34 @@ class _PengaturanUmumPageState extends ConsumerState<PengaturanUmumPage> {
                     ),
                   ),
                   const SizedBox(height: 24),
-                  _SectionTitle(context.t('pengaturan.adzan')),
+                  _SectionHeading(
+                    icon: Icons.notifications_active,
+                    bg: HC.secondaryStrong,
+                    fg: Colors.white,
+                    edge: HC.secondaryEdgeStrong,
+                    title: context.t('pengaturan.adzan'),
+                    subtitle: context.t('pengaturan.adzan_section_sub'),
+                  ),
                   const SizedBox(height: 12),
-                  PlayCard(
-                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+                  _Card(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         _SwitchRow(
-                          icon: Icons.notifications_active_outlined,
-                          iconBg: HC.secondaryContainer,
-                          iconFg: HC.onSecondaryFixedVariant,
+                          icon: Icons.notifications_active,
+                          tileBg: HC.secondaryFixed,
+                          tileFg: HC.onSecondaryFixedVariant,
+                          tileEdge: HC.secondaryFixedDim,
                           title: context.t('pengaturan.adzan'),
                           subtitle: context.t('pengaturan.adzan_sub'),
                           value: settings.adzanEnabled,
                           onChanged: _toggleAdzan,
                         ),
                         if (settings.adzanEnabled) ...[
-                          const _Divider(),
+                          _rule(),
                           Text(context.t('pengaturan.choose_prayers'),
-                              style: hLabel(14, HudhudPlay.ink)),
+                              style: hLabel(12, HudhudPlay.ink,
+                                  weight: FontWeight.w800)),
                           const SizedBox(height: 10),
                           Wrap(
                             spacing: 8,
@@ -297,44 +326,79 @@ class _PengaturanUmumPageState extends ConsumerState<PengaturanUmumPage> {
                               );
                             }).toList(),
                           ),
-                          const _Divider(),
-                          _TapRow(
+                          _rule(),
+                          _SubRow(
                             icon: Icons.schedule,
+                            iconColor: HC.primary,
                             title: context.t('pengaturan.remind'),
-                            trailing: settings.adzanRemindMinutes == 0
-                                ? context.t('pengaturan.remind_none')
-                                : context.t('pengaturan.remind_minutes', args: {
-                                    'count': '${settings.adzanRemindMinutes}'
-                                  }),
                             onTap: _showRemindPicker,
+                            trailing: _ValuePill(
+                              text: settings.adzanRemindMinutes == 0
+                                  ? context.t('pengaturan.remind_none')
+                                  : context
+                                      .t('pengaturan.remind_minutes', args: {
+                                      'count': '${settings.adzanRemindMinutes}'
+                                    }),
+                              bg: HC.primaryFixed,
+                              fg: HC.onPrimaryFixedVariant,
+                              size: 11,
+                              chevron: 15,
+                            ),
                           ),
-                          const _Divider(),
-                          _SwitchRow(
-                            icon: Icons.volume_up_outlined,
+                          const SizedBox(height: 10),
+                          _SubRow(
+                            icon: Icons.volume_up,
+                            iconColor: HC.secondary,
                             title: context.t('pengaturan.sound'),
-                            value: settings.adzanSound,
-                            onChanged: (v) => notifier.setAdzanSound(v),
+                            trailing: HSwitch(
+                              value: settings.adzanSound,
+                              label: context.t('pengaturan.sound'),
+                              onChanged: (v) => notifier.setAdzanSound(v),
+                            ),
                           ),
-                          const _Divider(),
-                          _SwitchRow(
+                          const SizedBox(height: 10),
+                          _SubRow(
                             icon: Icons.vibration,
+                            iconColor: HC.tertiary,
                             title: context.t('pengaturan.vibrate'),
-                            value: settings.adzanVibrate,
-                            onChanged: (v) => notifier.setAdzanVibrate(v),
+                            trailing: HSwitch(
+                              value: settings.adzanVibrate,
+                              label: context.t('pengaturan.vibrate'),
+                              onChanged: (v) => notifier.setAdzanVibrate(v),
+                            ),
                           ),
-                          const _Divider(),
-                          _TapRow(
+                          const SizedBox(height: 10),
+                          _SubRow(
                             icon: Icons.tune,
+                            iconColor: HC.primary,
                             title: context.t('pengaturan.per_prayer_sound'),
                             onTap: () =>
                                 context.push(AppRoutes.pengaturanAdzan),
+                            trailing: Icon(Icons.chevron_right,
+                                size: 18, color: HudhudPlay.inkMuted),
                           ),
                         ],
                       ],
                     ),
                   ),
                   const SizedBox(height: 24),
-                  _SectionTitle(context.t('pengaturan.permissions')),
+                  _SectionHeading(
+                    icon: Icons.verified_user,
+                    bg: HC.primaryContainer,
+                    fg: Colors.white,
+                    edge: _primaryEdge,
+                    title: context.t('pengaturan.permissions'),
+                    subtitle: context.t('pengaturan.permissions_sub'),
+                    trailing: _CountBadge(
+                      text: status == null
+                          ? '…'
+                          : context.t('pengaturan.perm_count', args: {
+                              'done': '${3 - status.pendingCount}',
+                              'total': '3',
+                            }),
+                      ok: status?.allGood == true,
+                    ),
+                  ),
                   const SizedBox(height: 12),
                   _permissionCard(),
                 ],
@@ -346,43 +410,32 @@ class _PengaturanUmumPageState extends ConsumerState<PengaturanUmumPage> {
     );
   }
 
+  Widget _rule() => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        child: Divider(
+            height: 1,
+            thickness: 1,
+            color: HudhudPlay.outline.withValues(alpha: 0.6)),
+      );
+
   Widget _permissionCard() {
     final status = _permissions;
-    final allGood = status?.allGood == true;
-
-    return PlayCard(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+    return _Card(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Align(
-            alignment: Alignment.centerLeft,
-            child: HPill(
-              text: status == null
-                  ? context.t('pengaturan.checking')
-                  : allGood
-                      ? context.t('pengaturan.all_granted')
-                      : context.t('pengaturan.pending',
-                          args: {'count': '${status.pendingCount}'}),
-              icon: allGood ? Icons.check_circle : Icons.error_outline,
-              bg: allGood ? HC.secondaryContainer : HC.tertiaryFixed,
-              fg: allGood ? HC.onSecondaryFixedVariant : HC.onTertiaryFixed,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            ),
-          ),
-          const SizedBox(height: 6),
           _permissionRow(
             title: context.t('pengaturan.perm_notifications'),
             granted: status?.notifications == PermissionLevel.granted,
             onTap: () => _openSystemSettings(PermissionTarget.notifications),
           ),
-          const _Divider(margin: 0),
+          const SizedBox(height: 8),
           _permissionRow(
             title: context.t('pengaturan.perm_exact_alarm'),
             granted: status?.exactAlarm == PermissionLevel.granted,
             onTap: () => _openSystemSettings(PermissionTarget.exactAlarm),
           ),
-          const _Divider(margin: 0),
+          const SizedBox(height: 8),
           _permissionRow(
             title: context.t('pengaturan.perm_battery'),
             granted: status?.batteryOptimization == PermissionLevel.granted,
@@ -390,27 +443,25 @@ class _PengaturanUmumPageState extends ConsumerState<PengaturanUmumPage> {
             onTap: () =>
                 _openSystemSettings(PermissionTarget.batteryOptimization),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           Row(
             children: [
               Expanded(
                 child: PlayButton(
-                  label: context.t('pengaturan.enable_all'),
-                  height: 46,
+                  label: context.t('pengaturan.enable_all').toUpperCase(),
+                  height: 48,
                   labelSize: 14,
-                  leading: const Icon(Icons.verified_user_outlined,
-                      color: Colors.white, size: 20),
+                  leading: const Icon(Icons.verified_user,
+                      color: Colors.white, size: 18),
                   gap: 8,
                   padding: 12,
                   onPressed: _requestAllPermissions,
                 ),
               ),
               const SizedBox(width: 10),
-              PlayButton.circle(
-                icon: Icon(Icons.help_outline, color: HudhudPlay.ink, size: 22),
-                height: 46,
-                semanticLabel: context.t('pengaturan.autostart_how'),
-                onPressed: _showAutostartHint,
+              _HelpButton(
+                label: context.t('pengaturan.autostart_how'),
+                onTap: _showAutostartHint,
               ),
             ],
           ),
@@ -430,40 +481,52 @@ class _PengaturanUmumPageState extends ConsumerState<PengaturanUmumPage> {
         : blocked
             ? context.t('pengaturan.open_settings_short')
             : context.t('pengaturan.not_granted');
+    final tone = granted ? HC.secondaryStrong : HC.error;
     return InkWell(
       onTap: granted ? null : onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: granted
+              ? HC.secondaryFixed.withValues(alpha: 0.3)
+              : HC.errorContainer.withValues(alpha: 0.5),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: tone.withValues(alpha: 0.3)),
+        ),
         child: Row(
           children: [
-            Icon(
-              granted
-                  ? Icons.check_circle
-                  : blocked
-                      ? Icons.error_outline
-                      : Icons.cancel_outlined,
-              size: 22,
-              color: granted
-                  ? HC.secondary
-                  : blocked
-                      ? HC.tertiary
-                      : HC.error,
+            Container(
+              width: 24,
+              height: 24,
+              decoration: BoxDecoration(
+                  color: granted ? HC.secondaryStrong : HC.error,
+                  borderRadius: BorderRadius.circular(8)),
+              child: Icon(granted ? Icons.check : Icons.close,
+                  size: 15,
+                  color: granted || !HudhudPlay.dark
+                      ? Colors.white
+                      : HC.errorContainer),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 10),
             Expanded(
-                child: Text(title, style: hBody(15, color: HudhudPlay.ink))),
-            HPill(
-              text: label,
-              bg: granted ? HC.secondaryContainer : HC.surfaceHigh,
-              fg: granted ? HC.onSecondaryFixedVariant : HudhudPlay.inkMuted,
-            ),
-            if (!granted)
-              Padding(
-                padding: EdgeInsets.only(left: 4),
-                child:
-                    Icon(Icons.chevron_right, size: 20, color: HudhudPlay.hint),
+                child: Text(title,
+                    style:
+                        hLabel(14, HudhudPlay.ink, weight: FontWeight.w700))),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+              decoration: BoxDecoration(
+                color: granted ? HC.secondaryFixed : HC.errorContainer,
+                borderRadius: BorderRadius.circular(999),
               ),
+              child: Text(label,
+                  style: hLabel(
+                      11,
+                      granted
+                          ? HC.onSecondaryFixedVariant
+                          : HC.onErrorContainer,
+                      weight: FontWeight.w800)),
+            ),
           ],
         ),
       ),
@@ -471,130 +534,383 @@ class _PengaturanUmumPageState extends ConsumerState<PengaturanUmumPage> {
   }
 }
 
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
-  final String text;
+// Isi tombol Stitch (primary/secondary) tetap gelap di kedua tema.
+const _primaryFill = BerandaColors.primaryStrong;
+const _primaryEdge = Color(0xFF80290E);
+const _goldFill = Color(0xFFFFC244);
+const _goldInk = Color(0xFF271900);
 
-  @override
-  Widget build(BuildContext context) => Text(text, style: hHeadline(18));
-}
+TextStyle get _title =>
+    hLabel(14, HudhudPlay.ink, weight: FontWeight.w800, height: 20 / 14);
 
-class _Divider extends StatelessWidget {
-  const _Divider({this.margin = 8});
-  final double margin;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: EdgeInsets.symmetric(vertical: margin),
-        child: Divider(height: 2, thickness: 2, color: HC.surfaceHigh),
-      );
-}
-
-class _IconTile extends StatelessWidget {
-  const _IconTile({required this.icon, required this.bg, required this.fg});
-  final IconData icon;
-  final Color bg;
-  final Color fg;
+/// Bilah atas Stitch: tombol kembali 3D, judul + subjudul, lencana "Sistem".
+class _Header extends StatelessWidget {
+  const _Header({required this.onBack});
+  final VoidCallback onBack;
 
   @override
   Widget build(BuildContext context) => Container(
-        width: 40,
-        height: 40,
-        decoration:
-            BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)),
-        child: Icon(icon, color: fg, size: 22),
-      );
-}
-
-class _SwitchRow extends StatelessWidget {
-  const _SwitchRow({
-    required this.icon,
-    required this.title,
-    required this.value,
-    required this.onChanged,
-    this.subtitle,
-    this.iconBg,
-    this.iconFg,
-  });
-
-  final IconData icon;
-  final String title;
-  final String? subtitle;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-  final Color? iconBg;
-  final Color? iconFg;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: HudhudPlay.background,
+          border: Border(
+              bottom: BorderSide(
+                  color: HudhudPlay.outline.withValues(alpha: 0.6), width: 2)),
+        ),
         child: Row(
           children: [
-            if (iconBg != null)
-              _IconTile(icon: icon, bg: iconBg!, fg: iconFg!)
-            else
-              SizedBox(
+            Semantics(
+              button: true,
+              label: context.t('common.back'),
+              child: GestureDetector(
+                onTap: onBack,
+                child: Container(
                   width: 40,
-                  child: Icon(icon, size: 22, color: HudhudPlay.inkMuted)),
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: HudhudPlay.surface,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border(
+                      top: BorderSide(color: HudhudPlay.outline, width: 2),
+                      left: BorderSide(color: HudhudPlay.outline, width: 2),
+                      right: BorderSide(color: HudhudPlay.outline, width: 2),
+                      bottom: BorderSide(color: HudhudPlay.outline, width: 4),
+                    ),
+                  ),
+                  child:
+                      Icon(Icons.arrow_back, size: 20, color: HudhudPlay.ink),
+                ),
+              ),
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title,
-                      style: subtitle == null
-                          ? hBody(15, color: HudhudPlay.ink)
-                          : hLabel(16, HudhudPlay.ink,
-                              weight: FontWeight.w800)),
-                  if (subtitle != null) ...[
-                    const SizedBox(height: 2),
-                    Text(subtitle!, style: hBody(13)),
-                  ],
+                  Text(context.t('pengaturan.title'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: HudhudPlay.text(20,
+                          weight: FontWeight.w800,
+                          color: HudhudPlay.ink,
+                          height: 28 / 20)),
+                  Text(context.t('pengaturan.subtitle'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: HudhudPlay.text(11,
+                          weight: FontWeight.w600,
+                          color: HudhudPlay.inkMuted,
+                          height: 14 / 11)),
                 ],
               ),
             ),
-            const SizedBox(width: 8),
-            HSwitch(value: value, label: title, onChanged: onChanged),
+            const SizedBox(width: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: HC.secondaryFixed,
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(
+                    color: HC.secondaryStrong.withValues(alpha: 0.3)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.tune, size: 15, color: HC.onSecondaryFixedVariant),
+                  const SizedBox(width: 4),
+                  Text(context.t('pengaturan.badge'),
+                      style: hLabel(11, HC.onSecondaryFixedVariant,
+                          weight: FontWeight.w800, height: 14 / 11)),
+                ],
+              ),
+            ),
           ],
         ),
       );
 }
 
-class _TapRow extends StatelessWidget {
-  const _TapRow({
+class _SectionHeading extends StatelessWidget {
+  const _SectionHeading({
     required this.icon,
+    required this.bg,
+    required this.fg,
+    required this.edge,
     required this.title,
-    required this.onTap,
+    required this.subtitle,
     this.trailing,
   });
 
   final IconData icon;
+  final Color bg;
+  final Color fg;
+  final Color edge;
   final String title;
-  final String? trailing;
+  final String subtitle;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        children: [
+          _Tile(icon: icon, bg: bg, fg: fg, edge: edge, size: 36),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: _title),
+                Text(subtitle,
+                    style: hBody(11, color: HudhudPlay.inkMuted)
+                        .copyWith(height: 14 / 11)),
+              ],
+            ),
+          ),
+          if (trailing != null) ...[const SizedBox(width: 8), trailing!],
+        ],
+      );
+}
+
+/// Kotak ikon 3D dengan tepi bawah 4px.
+class _Tile extends StatelessWidget {
+  const _Tile({
+    required this.icon,
+    required this.bg,
+    required this.fg,
+    required this.edge,
+    required this.size,
+  });
+
+  final IconData icon;
+  final Color bg;
+  final Color fg;
+  final Color edge;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(12),
+          border: Border(bottom: BorderSide(color: edge, width: 4)),
+        ),
+        child: Icon(icon, color: fg, size: size >= 44 ? 22 : 20),
+      );
+}
+
+/// Kartu putih ber-border 2px; [onTap] menambah tepi bawah 4px ala tombol.
+class _Card extends StatelessWidget {
+  const _Card({required this.child, this.onTap});
+  final Widget child;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final side = BorderSide(color: HudhudPlay.outline, width: 2);
+    final box = Container(
+      padding: EdgeInsets.symmetric(
+          horizontal: 16, vertical: onTap == null ? 16 : 14),
+      decoration: BoxDecoration(
+        color: HudhudPlay.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: onTap == null
+            ? Border.fromBorderSide(side)
+            : Border(
+                top: side,
+                left: side,
+                right: side,
+                bottom: BorderSide(color: HudhudPlay.outline, width: 4)),
+      ),
+      child: child,
+    );
+    return onTap == null
+        ? box
+        : GestureDetector(
+            behavior: HitTestBehavior.opaque, onTap: onTap, child: box);
+  }
+}
+
+class _ValuePill extends StatelessWidget {
+  const _ValuePill({
+    required this.text,
+    required this.bg,
+    required this.fg,
+    required this.size,
+    required this.chevron,
+  });
+
+  final String text;
+  final Color bg;
+  final Color fg;
+  final double size;
+  final double chevron;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: EdgeInsets.fromLTRB(size == 12 ? 12 : 10, 4, 6, 4),
+        decoration:
+            BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(text,
+                style:
+                    hLabel(size, fg, weight: FontWeight.w800, height: 16 / 12)),
+            Icon(Icons.chevron_right, size: chevron, color: fg),
+          ],
+        ),
+      );
+}
+
+class _CountBadge extends StatelessWidget {
+  const _CountBadge({required this.text, required this.ok});
+  final String text;
+  final bool ok;
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = ok ? HC.onSecondaryFixedVariant : HC.onErrorContainer;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+      decoration: BoxDecoration(
+        color: ok ? HC.secondaryFixed : HC.errorContainer,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(
+                color: ok ? HC.secondary : HC.error, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 4),
+          Text(text,
+              style: hLabel(11, fg, weight: FontWeight.w800, height: 14 / 11)),
+        ],
+      ),
+    );
+  }
+}
+
+class _SwitchRow extends StatelessWidget {
+  const _SwitchRow({
+    required this.icon,
+    required this.tileBg,
+    required this.tileFg,
+    required this.tileEdge,
+    required this.title,
+    required this.subtitle,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final IconData icon;
+  final Color tileBg;
+  final Color tileFg;
+  final Color tileEdge;
+  final String title;
+  final String subtitle;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        children: [
+          _Tile(icon: icon, bg: tileBg, fg: tileFg, edge: tileEdge, size: 44),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: _title),
+                Text(subtitle,
+                    style: hBody(11, color: HudhudPlay.inkMuted)
+                        .copyWith(height: 14 / 11)),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          HSwitch(value: value, label: title, onChanged: onChanged),
+        ],
+      );
+}
+
+/// Baris dalam kartu Notifikasi Adzan: latar lembut, border 1px.
+class _SubRow extends StatelessWidget {
+  const _SubRow({
+    required this.icon,
+    required this.iconColor,
+    required this.title,
+    required this.trailing,
+    this.onTap,
+  });
+
+  final IconData icon;
+  final Color iconColor;
+  final String title;
+  final Widget trailing;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final row = Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: HC.surfaceLow,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: HudhudPlay.outline.withValues(alpha: 0.7)),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 20, color: iconColor),
+          const SizedBox(width: 10),
+          Expanded(
+              child: Text(title,
+                  style: hLabel(14, HudhudPlay.ink, weight: FontWeight.w700))),
+          const SizedBox(width: 8),
+          trailing,
+        ],
+      ),
+    );
+    return onTap == null
+        ? row
+        : GestureDetector(
+            behavior: HitTestBehavior.opaque, onTap: onTap, child: row);
+  }
+}
+
+class _HelpButton extends StatelessWidget {
+  const _HelpButton({required this.label, required this.onTap});
+  final String label;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => InkWell(
+  Widget build(BuildContext context) {
+    final side = BorderSide(color: HudhudPlay.outline, width: 2);
+    return Semantics(
+      button: true,
+      label: label,
+      child: GestureDetector(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Row(
-            children: [
-              SizedBox(
-                  width: 40,
-                  child: Icon(icon, size: 22, color: HudhudPlay.inkMuted)),
-              const SizedBox(width: 12),
-              Expanded(
-                  child: Text(title, style: hBody(15, color: HudhudPlay.ink))),
-              if (trailing != null)
-                Text(trailing!, style: hLabel(14, HC.primary)),
-              const SizedBox(width: 4),
-              Icon(Icons.chevron_right, color: HudhudPlay.hint),
-            ],
+        child: Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: HC.surfaceLow,
+            borderRadius: BorderRadius.circular(12),
+            border: Border(
+                top: side,
+                left: side,
+                right: side,
+                bottom: BorderSide(color: HudhudPlay.outline, width: 4)),
           ),
+          child: Icon(Icons.help_outline, size: 20, color: HudhudPlay.inkMuted),
         ),
-      );
+      ),
+    );
+  }
 }
 
 class _OptionTile extends StatelessWidget {
@@ -609,7 +925,9 @@ class _OptionTile extends StatelessWidget {
   Widget build(BuildContext context) => TactileCard(
         radius: 12,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        color: selected ? HC.primaryFixed.withValues(alpha: 0.5) : Colors.white,
+        color: selected
+            ? HC.primaryFixed.withValues(alpha: 0.5)
+            : HudhudPlay.surface,
         borderColor: selected ? HudhudPlay.primary : HudhudPlay.outline,
         onTap: onTap,
         semanticLabel: label,
@@ -637,24 +955,37 @@ class _PrayerChip extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => TactileCard(
-        radius: 999,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-        color: active ? HC.primaryFixed : Colors.white,
-        borderColor: active ? HudhudPlay.primary : HudhudPlay.outline,
-        onTap: onTap,
-        semanticLabel:
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        selected: active,
+        label:
             '$label ${context.t(active ? 'pengaturan.chip_on' : 'pengaturan.chip_off')}',
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (active) ...[
-              Icon(Icons.check, size: 16, color: HC.primary),
-              const SizedBox(width: 4),
-            ],
-            Text(label,
-                style: hLabel(14, active ? HC.primary : HudhudPlay.inkMuted)),
-          ],
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            padding: EdgeInsets.fromLTRB(14, 6, 14, active ? 2 : 6),
+            decoration: BoxDecoration(
+              color: active ? _primaryFill : HC.surfaceLow,
+              borderRadius: BorderRadius.circular(999),
+              border: active
+                  ? const Border(
+                      bottom: BorderSide(color: _primaryEdge, width: 4))
+                  : Border.all(color: HudhudPlay.outline, width: 2),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (active) ...[
+                  const Icon(Icons.check, size: 15, color: Colors.white),
+                  const SizedBox(width: 4),
+                ],
+                Text(label,
+                    style: hLabel(
+                        12, active ? Colors.white : HudhudPlay.inkMuted,
+                        weight: active ? FontWeight.w800 : FontWeight.w700)),
+              ],
+            ),
+          ),
         ),
       );
 }

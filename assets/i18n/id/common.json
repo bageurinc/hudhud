@@ -84,5 +84,6 @@
     "minutes": "{m}m lagi",
     "under_minute": "<1m lagi"
   },
-  "xp": "+{xp} XP"
+  "xp": "+{xp} XP",
+  "back": "Kembali"
 }
