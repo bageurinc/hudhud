@@ -68,4 +68,18 @@ post "/api/v1/auth/login" \
   "{\"email\":\"$SMOKE_EMAIL\",\"password\":\"salah-$SMOKE_PASSWORD\"}" \
   "401" ''
 
+# Gamifikasi: tanpa token harus 401; dengan token akun uji harus 200.
+# Hanya GET (akun uji tidak mengirim XP, jadi tidak ikut papan Liga sebenarnya).
+code=$(curl -sS -m 20 -o /dev/null -w '%{http_code}' "$BASE/api/v1/league" 2>&1) || true
+if [ "$code" = "401" ]; then echo "OK   /api/v1/league tanpa token (401)"; else echo "FAIL /api/v1/league tanpa token -> $code (harap 401)"; fail=1; fi
+TOKEN=$(curl -sS -m 20 -H 'Content-Type: application/json' -X POST \
+  --data "{\"email\":\"$SMOKE_EMAIL\",\"password\":\"$SMOKE_PASSWORD\"}" \
+  "$BASE/api/v1/auth/login" | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
+for path in /api/v1/progress /api/v1/league; do
+  body=$(curl -sS -m 20 -w '\n%{http_code}' -H "Authorization: Bearer $TOKEN" "$BASE$path" 2>&1) || true
+  code="${body##*$'\n'}"
+  if [ "$code" = "200" ] && grep -q '"tier_name"' <<<"$body"; then echo "OK   $path (login)"; else
+    echo "FAIL $path (login) -> HTTP $code"; echo "${body%$'\n'*}" | head -c 500; echo; fail=1; fi
+done
+
 exit $fail

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:masjid_app/core/gamification/progress_sync.dart';
 import 'package:masjid_app/components/hudhud_play.dart';
 import 'package:masjid_app/core/router/app_router.dart';
 import 'package:masjid_app/models/jadwal_shalat_model.dart';
@@ -163,6 +164,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage>
     final location = ref.watch(locationProvider);
     final user = ref.watch(authNotifierProvider).valueOrNull;
     final progress = ref.watch(dailyProgressProvider);
+    final league = ref.watch(leagueProvider).valueOrNull;
     final lastRead = QuranStorage().getLastRead();
     final journey = QuranJourney.fromLastRead(
       surah: lastRead['namaSurat'] as String?,
@@ -329,11 +331,19 @@ class _DashboardPageState extends ConsumerState<DashboardPage>
                     QuickAccess(items: quick),
                     const SizedBox(height: 16),
                     LeagueCard(
-                      message: progress.totalXp > 0
-                          ? 'Kamu punya ${progress.totalXp} XP. Ayo naik ke Liga Emas!'
-                          : 'Kumpulkan XP untuk masuk Liga pekan ini',
+                      message: league == null
+                          ? (progress.totalXp > 0
+                              ? 'Kamu punya ${progress.totalXp} XP. Masuk untuk ikut Liga pekan ini!'
+                              : 'Kumpulkan XP untuk masuk Liga pekan ini')
+                          : 'Peringkat #${league.rank} di Liga ${league.tierName} '
+                              '· ${league.weeklyXp} XP pekan ini',
                       initials: [
-                        _initials(fullName.isEmpty ? firstName : fullName)
+                        if (league != null)
+                          for (final s in league.standings
+                              .where((s) => !s.isMe)
+                              .take(3))
+                            s.initials,
+                        _initials(fullName.isEmpty ? firstName : fullName),
                       ],
                       onOpen: () => _goTab(BottomBarEnum.liga),
                     ),

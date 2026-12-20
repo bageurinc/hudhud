@@ -187,6 +187,10 @@ class AdzanScheduler {
       await at('20:00', 0, 'Puasa Kamis', 'Besok Kamis, yuk niat puasa sunnah.',
           weekday: DateTime.wednesday);
     }
+    if (settings.isExtraOn(ExtraReminder.mulk)) {
+      await at('21:00', 0, 'Al-Mulk Malam Ini',
+          'Baca Surah Al-Mulk sebelum tidur untuk tantangan pekan ini.');
+    }
   }
 
   static Future<void> cancelAll() async {

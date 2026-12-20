@@ -36,8 +36,13 @@ fvm flutter build apk --release  # needs android/key.properties
 ### Network (`lib/core/network/`)
 - `ApiClient` — Dio wrapper (`get`/`post`, optional `queryParameters` and `fromJson`), bearer token from `PreferencesService.token`. Returns `ApiResponse<T>`; throws the `AppException` hierarchy.
 - `ApiEndpoints` — every path as a `static const String`; `baseUrl` is `String.fromEnvironment('API_BASE_URL', defaultValue: 'https://marbot-api.ginteknologi.workers.dev/api/v1')` (production Worker; override with `--dart-define=API_BASE_URL=...` for local `wrangler dev`).
-- Active Endpoint families: `/quran/*`, `/doa/*`, `/hadits/*`, `/artikel/*`, `/notif`, `/event`, `/waktusolat`.
+- Active Endpoint families: `/quran/*`, `/doa/*`, `/hadits/*`, `/artikel/*`, `/notif`, `/event`, `/waktusolat`, `/auth/*`, `/progress` (GET/PUT, needs JWT), `/league`.
 - **Cleaned/Deleted Endpoints**: Legacy live stream (`/live`), kajian live/slider, sahabat muazin, invoice/transaksi order (`/transaksi/order`), sedekah, and ruangan endpoints have been removed.
+
+### Gamification (`lib/core/gamification/`)
+- XP, streak, missions and prayers are stored locally per day (`DailyProgressNotifier`, keys `hh_*_<yyyy-mm-dd>`); `ProgressSync` (`progressSyncProvider`, watched by `HomePage`) pulls `GET /progress` once per login and merges (max/union), then pushes `PUT /progress` a few seconds after each change. Guests (no JWT) stay local-only.
+- `leagueProvider` reads `GET /league` (cached in prefs for offline). Liga tab: `lib/pages/liga/` (Liga, Lencana `/liga/lencana`, Tantangan `/liga/tantangan`).
+- Badges (`badges.dart`) and weekly challenges (`challenges.dart`) are computed from local day history.
 
 ### Storage (`lib/core/storage/`)
 - `preferences_service.dart`: `shared_preferences` facade for auth token, onboarding status, and general preferences.
@@ -62,5 +67,6 @@ fvm flutter build apk --release  # needs android/key.properties
   - `pagination_state_test.dart`: Generic pagination logic
   - `quran_models_test.dart`: Surah and Juz models validation
   - `tilawah_test.dart`: Mushaf page/juz mapping (`lib/core/quran/`) & tilawah progress (pages, XP, badges, bookmarks)
+  - `gamification_test.dart`: XP per day, server progress merge, badges, weekly challenges, league model (`lib/core/gamification/`)
 - Run `fvm flutter test` before pushing to ensure all 26 tests pass.
 - Run `fvm flutter analyze` to ensure zero compilation or analyzer errors.

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:masjid_app/components/hudhud_play.dart';
+import 'package:masjid_app/core/gamification/progress_sync.dart';
 import 'package:masjid_app/pages/akun/akun_page.dart';
 import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
 import 'package:masjid_app/pages/dashboard/dashboard_page.dart';
@@ -23,6 +24,8 @@ class HomePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Sinkron XP/streak/Liga ke server selama shell utama terbuka.
+    ref.watch(progressSyncProvider);
     final selected =
         ref.watch(homeBottomNavIndexProvider).clamp(0, _pages.length - 1);
     return Scaffold(

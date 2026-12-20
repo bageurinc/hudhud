@@ -74,6 +74,26 @@ class ApiClient {
     }
   }
 
+  Future<ApiResponse<T>> put<T>(
+    String path, {
+    dynamic data,
+    Map<String, dynamic>? queryParameters,
+    T Function(dynamic json)? fromJson,
+  }) async {
+    try {
+      final response = await _dio.put(
+        path,
+        data: data,
+        queryParameters: queryParameters,
+      );
+      return _handleResponse<T>(response, fromJson);
+    } on DioException catch (e) {
+      throw _handleDioError(e);
+    } catch (e) {
+      throw AppException(message: e.toString());
+    }
+  }
+
   ApiResponse<T> _handleResponse<T>(
     Response response,
     T Function(dynamic json)? fromJson,

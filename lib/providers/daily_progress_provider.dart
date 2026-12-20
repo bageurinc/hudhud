@@ -29,9 +29,13 @@ class DailyProgress {
     required this.totalXp,
     required this.streak,
     required this.dailyTarget,
+    this.acts = const {},
   });
 
   final String date;
+
+  /// Aktivitas khusus hari ini untuk tantangan (mis. `mulk`, `subuh_jamaah`).
+  final Set<String> acts;
   final Set<String> missionsDone;
 
   /// Id sholat (1 Subuh … 5 Isya, sesuai `JadwalShalatModel.toItems`).
@@ -50,6 +54,24 @@ class DailyProgress {
       (dailyTarget - amalanDone).clamp(0, dailyTarget).toInt();
 
   bool isMissionDone(String id) => missionsDone.contains(id);
+  bool hasAct(String act) => acts.contains(act);
+
+  DailyProgress copyWith({
+    Set<String>? missionsDone,
+    Set<int>? prayersDone,
+    int? totalXp,
+    int? streak,
+    Set<String>? acts,
+  }) =>
+      DailyProgress(
+        date: date,
+        missionsDone: missionsDone ?? this.missionsDone,
+        prayersDone: prayersDone ?? this.prayersDone,
+        totalXp: totalXp ?? this.totalXp,
+        streak: streak ?? this.streak,
+        dailyTarget: dailyTarget,
+        acts: acts ?? this.acts,
+      );
   bool isPrayerDone(int id) => prayersDone.contains(id);
 }
 
@@ -68,6 +90,15 @@ class DailyProgressNotifier extends StateNotifier<DailyProgress> {
   static const _kStreakDay = 'hh_streak_day';
   static String _kMissions(String day) => 'hh_missions_$day';
   static String _kPrayers(String day) => 'hh_prayers_$day';
+
+  /// XP yang didapat pada tanggal [day] (untuk XP pekanan Liga).
+  static String kDayXp(String day) => 'hh_xp_day_$day';
+  static String kActs(String day) => 'hh_acts_$day';
+  static const kXp = _kXp;
+  static const kStreak = _kStreak;
+  static const kStreakDay = _kStreakDay;
+  static String kMissions(String day) => _kMissions(day);
+  static String kPrayers(String day) => _kPrayers(day);
 
   static Set<String> _readSet(String key) {
     final raw = PreferencesService.getString(key) ?? '';
@@ -89,6 +120,7 @@ class DailyProgressNotifier extends StateNotifier<DailyProgress> {
       totalXp: PreferencesService.getInt(_kXp) ?? 0,
       streak: streak,
       dailyTarget: PreferencesService.dailyTarget,
+      acts: _readSet(kActs(today)),
     );
   }
 
@@ -102,6 +134,12 @@ class DailyProgressNotifier extends StateNotifier<DailyProgress> {
   void _addXp(int delta) {
     final xp = (state.totalXp + delta).clamp(0, 1 << 30).toInt();
     PreferencesService.setInt(_kXp, xp);
+    final dayKeyXp = kDayXp(state.date);
+    PreferencesService.setInt(
+        dayKeyXp,
+        ((PreferencesService.getInt(dayKeyXp) ?? 0) + delta)
+            .clamp(0, 1 << 30)
+            .toInt());
     var streak = state.streak;
     if (delta > 0) {
       final now = _clock();
@@ -114,14 +152,7 @@ class DailyProgressNotifier extends StateNotifier<DailyProgress> {
         PreferencesService.setString(_kStreakDay, today);
       }
     }
-    state = DailyProgress(
-      date: state.date,
-      missionsDone: state.missionsDone,
-      prayersDone: state.prayersDone,
-      totalXp: xp,
-      streak: streak,
-      dailyTarget: state.dailyTarget,
-    );
+    state = state.copyWith(totalXp: xp, streak: streak);
   }
 
   void toggleMission(DailyMission mission) {
@@ -130,14 +161,7 @@ class DailyProgressNotifier extends StateNotifier<DailyProgress> {
     final wasDone = !done.add(mission.id);
     if (wasDone) done.remove(mission.id);
     PreferencesService.setString(_kMissions(state.date), done.join(','));
-    state = DailyProgress(
-      date: state.date,
-      missionsDone: done,
-      prayersDone: state.prayersDone,
-      totalXp: state.totalXp,
-      streak: state.streak,
-      dailyTarget: state.dailyTarget,
-    );
+    state = state.copyWith(missionsDone: done);
     _addXp(wasDone ? -mission.xp : mission.xp);
   }
 
@@ -147,14 +171,7 @@ class DailyProgressNotifier extends StateNotifier<DailyProgress> {
     if (!state.prayersDone.contains(prayerId)) return;
     final done = {...state.prayersDone}..remove(prayerId);
     PreferencesService.setString(_kPrayers(state.date), done.join(','));
-    state = DailyProgress(
-      date: state.date,
-      missionsDone: state.missionsDone,
-      prayersDone: done,
-      totalXp: state.totalXp,
-      streak: state.streak,
-      dailyTarget: state.dailyTarget,
-    );
+    state = state.copyWith(prayersDone: done);
     _addXp(-kPrayerXp);
   }
 
@@ -189,19 +206,23 @@ class DailyProgressNotifier extends StateNotifier<DailyProgress> {
       PreferencesService.getBool('hh_reward_${key}_${dayKey(_clock())}') ??
       false;
 
+  /// Catat aktivitas tantangan hari ini (sekali per hari).
+  /// Mengembalikan `false` bila sudah tercatat.
+  bool markAct(String act) {
+    _ensureToday();
+    if (state.acts.contains(act)) return false;
+    final acts = {...state.acts, act};
+    PreferencesService.setString(kActs(state.date), acts.join(','));
+    state = state.copyWith(acts: acts);
+    return true;
+  }
+
   void markPrayer(int prayerId) {
     _ensureToday();
     if (state.prayersDone.contains(prayerId)) return;
     final done = {...state.prayersDone, prayerId};
     PreferencesService.setString(_kPrayers(state.date), done.join(','));
-    state = DailyProgress(
-      date: state.date,
-      missionsDone: state.missionsDone,
-      prayersDone: done,
-      totalXp: state.totalXp,
-      streak: state.streak,
-      dailyTarget: state.dailyTarget,
-    );
+    state = state.copyWith(prayersDone: done);
     _addXp(kPrayerXp);
   }
 }

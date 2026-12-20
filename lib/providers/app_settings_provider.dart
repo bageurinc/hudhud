@@ -38,7 +38,10 @@ class ExtraReminder {
   static const String dzikir = 'dzikir';
   static const String tilawah = 'tilawah';
   static const String puasa = 'puasa';
-  static const List<String> all = [beforeEnd, dzikir, tilawah, puasa];
+
+  /// Pengingat tantangan Al-Mulk, 21:00 (diatur dari layar Tantangan).
+  static const String mulk = 'mulk';
+  static const List<String> all = [beforeEnd, dzikir, tilawah, puasa, mulk];
 }
 
 /// Pilihan pengingat sebelum adzan, dalam menit. 0 = tidak ada pengingat.
@@ -67,6 +70,7 @@ class AppSettings {
       ExtraReminder.dzikir: true,
       ExtraReminder.tilawah: false,
       ExtraReminder.puasa: false,
+      ExtraReminder.mulk: false,
     },
     this.adzanEnabled = false,
     this.adzanPrayers = const {

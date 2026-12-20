@@ -116,3 +116,22 @@ npx wrangler d1 execute masjid-db --local --file=./seeds/07_kisah.sql
 Gunakan `--remote` sebagai pengganti `--local` untuk database Cloudflare **setelah** memeriksa isi seed dan migrasinya. API aplikasi: `GET /api/v1/kisah/kategori`, `GET /api/v1/kisah?page=1&limit=10&kategori=para-nabi`, dan `GET /api/v1/kisah/:id`. Hanya kisah berstatus `published` yang dapat dibaca publik.
 
 Editor berada di portal Hudhud dashboard admin pada `/hudhud/kisah`. API editor memakai token dashboard: `GET /api/v1/cms/kisah/kategori`, `GET/POST /api/v1/cms/kisah`, `GET/PUT /api/v1/cms/kisah/:id`, `POST /api/v1/cms/kisah/:id/publish`, dan `POST /api/v1/cms/kisah/:id/unpublish`. Penerbitan memerlukan judul, isi, rujukan, dan `editorial_reviewed: true`; waktu pemeriksaan tercatat di `reviewed_at`.
+
+## Gamifikasi: XP, streak, dan Liga
+
+Migrasi `0005_gamifikasi.sql` menambah tabel `user_progress`, `user_days`, dan `league_members`.
+Semua endpoint di bawah wajib `Authorization: Bearer <token>` dari `/auth/login` atau `/auth/register`.
+
+| Endpoint | Isi |
+| --- | --- |
+| `GET /api/v1/progress` | XP total, streak, `stats`, catatan harian 400 hari terakhir (`xp`, `missions`, `prayers`, `acts`), ringkasan Liga |
+| `PUT /api/v1/progress` | Kirim keadaan lokal: `{ total_xp, streak, streak_day, stats, days: [...] }` (maks 62 hari, XP harian maks 2000) |
+| `GET /api/v1/league` | Grup Liga pekan ini: tier, sisa waktu, papan peringkat (nama disingkat, tanpa email) |
+| `GET /api/v1/progress/challenge/:id` | Jumlah peserta tantangan pekan ini (klien menandai lewat `stats.ch_<id>` = Senin yyyymmdd) |
+
+Aturan Liga (`src/helpers/league.ts`): pekan Senin 00:00 WIB s.d. Minggu, XP pekanan = jumlah `user_days.xp`
+pada pekan itu, grup maks 30 orang per tier. Saat pengguna masuk pekan baru, tier dihitung dari hasil pekan
+terakhirnya: 7 teratas (XP > 0) naik, 5 terbawah turun bila grup berisi minimal 10 orang.
+Tier: Perunggu, Perak, Emas, Safir, Berlian. Akun `@hudhud.invalid` (smoke test) tidak tampil di papan orang lain.
+
+Uji lokal: `echo 'JWT_SECRET=dev' > .dev.vars && npx wrangler d1 migrations apply masjid-db --local && npm run dev`.

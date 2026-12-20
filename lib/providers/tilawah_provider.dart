@@ -133,7 +133,8 @@ class PageMarkResult {
 }
 
 class TilawahNotifier extends StateNotifier<TilawahState> {
-  TilawahNotifier({DateTime Function()? clock, this.onXp, this.onFirstPage})
+  TilawahNotifier(
+      {DateTime Function()? clock, this.onXp, this.onFirstPage, this.onSurahs})
       : _clock = clock ?? DateTime.now,
         super(_load((clock ?? DateTime.now)()));
 
@@ -144,6 +145,12 @@ class TilawahNotifier extends StateNotifier<TilawahState> {
 
   /// Dipanggil saat halaman pertama hari ini dibaca (misi harian Qur'an).
   final void Function()? onFirstPage;
+
+  /// Dipanggil dengan surah-surah di halaman yang baru ditandai
+  /// (mis. tantangan Al-Mulk).
+  final void Function(Set<int> surahs)? onSurahs;
+
+  static const kKhatamDone = _kKhatam;
 
   static const _kTarget = 'hh_tilawah_target';
   static const _kKhatam = 'hh_khatam_done';
@@ -254,6 +261,7 @@ class TilawahNotifier extends StateNotifier<TilawahState> {
     );
 
     if (before.pagesToday.isEmpty) onFirstPage?.call();
+    onSurahs?.call({for (final seg in Mushaf.segments(p)) seg.surah});
     if (reached) onXp?.call(kTilawahTargetXp);
 
     return PageMarkResult(
@@ -282,5 +290,8 @@ final tilawahProvider =
   return TilawahNotifier(
     onXp: daily.addBonusXp,
     onFirstPage: () => daily.completeMission('quran'),
+    onSurahs: (surahs) {
+      if (surahs.contains(67)) daily.markAct('mulk');
+    },
   );
 });
