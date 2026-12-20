@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:masjid_app/components/partial/settings_tile.dart';
 import 'package:masjid_app/pages/kiblat/kiblat_math.dart';
 
 const double _degToRad = math.pi / 180;
@@ -114,239 +113,179 @@ class _KiblatCompassState extends State<KiblatCompass>
       builder: (context, _) {
         final heading = _drawn.value;
         final aligned = _isAligned;
-
-        return Stack(
-          fit: StackFit.expand,
-          children: [
-            // Piringan mata angin berputar berlawanan arah hadap perangkat.
-            Transform.rotate(
-              angle: -heading * _degToRad,
-              child: CustomPaint(painter: _DialPainter(aligned: aligned)),
-            ),
-            // Jarum kiblat: sudut sebenarnya dikurangi arah hadap perangkat.
-            Transform.rotate(
-              angle: (widget.qiblaBearing - heading) * _degToRad,
-              child: CustomPaint(
-                painter: _QiblaPainter(glow: _glow.value, aligned: aligned),
-              ),
-            ),
-            Center(
-              child: Container(
-                width: 18,
-                height: 18,
+        return LayoutBuilder(builder: (context, c) {
+          final size = c.biggest.shortestSide;
+          final dial = size * 0.86;
+          return Stack(
+            alignment: Alignment.center,
+            children: [
+              // Lingkar luar teal (menyala saat tepat menghadap kiblat).
+              Container(
+                width: size,
+                height: size,
                 decoration: BoxDecoration(
-                  color: Colors.white,
                   shape: BoxShape.circle,
-                  border: Border.all(
-                    color: aligned ? kTileGold : kTileAccent,
-                    width: 2.5,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: kTileAccent.withValues(alpha: 0.18),
-                      blurRadius: 6,
-                    ),
-                  ],
+                  color: Color.lerp(const Color(0xFFC9F4EA),
+                      const Color(0xFFA6EFDF), aligned ? _glow.value : 0),
                 ),
               ),
-            ),
-          ],
-        );
+              // Piringan mata angin berputar berlawanan arah hadap perangkat.
+              SizedBox.square(
+                dimension: dial,
+                child: Transform.rotate(
+                  angle: -heading * _degToRad,
+                  child: CustomPaint(painter: _DialPainter(heading: heading)),
+                ),
+              ),
+              // Jarum kiblat: sudut sebenarnya dikurangi arah hadap perangkat.
+              SizedBox.square(
+                dimension: dial,
+                child: Transform.rotate(
+                  angle: (widget.qiblaBearing - heading) * _degToRad,
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                          child: CustomPaint(painter: _NeedlePainter())),
+                      Align(
+                        alignment: const Alignment(0, -0.66),
+                        child: Transform.rotate(
+                          angle: -(widget.qiblaBearing - heading) * _degToRad,
+                          child: _Kaaba(size: dial * 0.11),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              // Maskot di tengah.
+              Container(
+                width: dial * 0.4,
+                height: dial * 0.4,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: const Color(0xFFFDF1ED),
+                  border: Border.all(color: const Color(0xFFDDC0B9), width: 3),
+                ),
+                padding: EdgeInsets.all(dial * 0.025),
+                child: ClipOval(
+                  child: Image.asset('assets/img/hudhud/mascot_avatar.png',
+                      fit: BoxFit.cover),
+                ),
+              ),
+            ],
+          );
+        });
       },
     );
   }
 }
 
-/// Piringan kompas: cincin, garis derajat, dan huruf mata angin.
+/// Ikon Ka'bah kecil di ujung jarum.
+class _Kaaba extends StatelessWidget {
+  const _Kaaba({required this.size});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: const Color(0xFF201A18),
+          borderRadius: BorderRadius.circular(size * 0.22),
+          border: Border.all(color: const Color(0xFFF9BD3D), width: 2.5),
+        ),
+        alignment: const Alignment(0, -0.2),
+        child: Container(
+          width: size * 0.55,
+          height: size * 0.14,
+          decoration: BoxDecoration(
+            color: const Color(0xFFF9BD3D),
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+      );
+}
+
+/// Piringan kompas: bingkai, garis tiap 30°, dan huruf N/E/S/W yang tetap
+/// tegak saat piringan berputar.
 class _DialPainter extends CustomPainter {
-  const _DialPainter({required this.aligned});
+  _DialPainter({required this.heading});
+  final double heading;
 
-  final bool aligned;
-
-  static const Map<String, double> _cardinals = {
-    'U': 0,
-    'T': 90,
-    'S': 180,
-    'B': 270,
-  };
+  static const _outline = Color(0xFFDDC0B9);
+  static const _ink = Color(0xFF56423D);
+  static const _primary = Color(0xFF9D3E21);
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = math.min(size.width, size.height) / 2;
-
+    final center = size.center(Offset.zero);
+    final radius = size.shortestSide / 2;
     canvas.drawCircle(center, radius, Paint()..color = Colors.white);
     canvas.drawCircle(
-      center,
-      radius - 1,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.6
-        ..color = aligned ? kTileAccent : kTileBorder,
-    );
-    canvas.drawCircle(
-      center,
-      radius * 0.84,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.8
-        ..color = const Color(0xFFEAF1EF),
-    );
-
-    for (var degrees = 0; degrees < 360; degrees += 5) {
-      final isCardinal = degrees % 45 == 0;
-      final isMedium = degrees % 15 == 0;
-      final length = isCardinal
-          ? radius * 0.09
-          : isMedium
-              ? radius * 0.055
-              : radius * 0.03;
-      final direction = degrees * _degToRad - math.pi / 2;
-
-      final outer = Offset(
-        center.dx + math.cos(direction) * (radius - 7),
-        center.dy + math.sin(direction) * (radius - 7),
-      );
-      final inner = Offset(
-        center.dx + math.cos(direction) * (radius - 7 - length),
-        center.dy + math.sin(direction) * (radius - 7 - length),
-      );
-
-      canvas.drawLine(
-        inner,
-        outer,
+        center,
+        radius - 4,
         Paint()
-          ..strokeWidth = isCardinal ? 1.8 : 1
-          ..strokeCap = StrokeCap.round
-          ..color = isCardinal ? kTileTextDark : const Color(0xFFC9D6D2),
-      );
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 7
+          ..color = _outline);
+
+    final tick = Paint()
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 3;
+    for (var deg = 0; deg < 360; deg += 30) {
+      final a = deg * _degToRad - math.pi / 2;
+      final dir = Offset(math.cos(a), math.sin(a));
+      final cardinal = deg % 90 == 0;
+      final outer = radius - (cardinal ? 2 : 14);
+      final inner = radius - (cardinal ? 26 : 30);
+      tick.color = cardinal ? (deg == 0 ? _ink : _ink) : _outline;
+      canvas.drawLine(center + dir * inner, center + dir * outer, tick);
     }
 
-    _cardinals.forEach((label, degrees) {
-      final isNorth = degrees == 0;
-      final painter = TextPainter(
+    const labels = {0: 'N', 90: 'E', 180: 'S', 270: 'W'};
+    labels.forEach((deg, text) {
+      final a = deg * _degToRad - math.pi / 2;
+      final pos = center + Offset(math.cos(a), math.sin(a)) * (radius - 44);
+      final tp = TextPainter(
         text: TextSpan(
-          text: label,
+          text: text,
           style: TextStyle(
-            color: isNorth ? kTileGold : kTileTextMuted,
+            fontFamily: 'NunitoSans',
             fontSize: radius * 0.13,
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w800,
+            color: deg == 0 ? _primary : _ink,
           ),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
-
-      final direction = degrees * _degToRad - math.pi / 2;
-      final position = Offset(
-        center.dx + math.cos(direction) * radius * 0.70,
-        center.dy + math.sin(direction) * radius * 0.70,
-      );
-      painter.paint(
-        canvas,
-        position - Offset(painter.width / 2, painter.height / 2),
-      );
+      canvas.save();
+      canvas.translate(pos.dx, pos.dy);
+      canvas.rotate(heading * _degToRad);
+      tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
+      canvas.restore();
     });
   }
 
   @override
-  bool shouldRepaint(covariant _DialPainter oldDelegate) =>
-      oldDelegate.aligned != aligned;
+  bool shouldRepaint(_DialPainter old) => old.heading != heading;
 }
 
-/// Jarum penunjuk kiblat beserta lambang Ka'bah di ujungnya.
-///
-/// Digambar menghadap atas; pemutaran ke arah sebenarnya dilakukan oleh
-/// [Transform.rotate] di [KiblatCompass].
-class _QiblaPainter extends CustomPainter {
-  const _QiblaPainter({required this.glow, required this.aligned});
-
-  final double glow;
-  final bool aligned;
-
+/// Jarum terakota dari tengah ke arah kiblat (ke atas sebelum diputar).
+class _NeedlePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = math.min(size.width, size.height) / 2;
-
-    if (aligned) {
-      canvas.drawCircle(
-        center,
-        radius,
-        Paint()
-          ..shader = RadialGradient(
-            colors: [
-              kTileAccent.withValues(alpha: 0),
-              kTileAccent.withValues(alpha: 0.06 + 0.12 * glow),
-            ],
-          ).createShader(Rect.fromCircle(center: center, radius: radius)),
-      );
-    }
-
-    final tip = Offset(center.dx, center.dy - radius * 0.62);
-    final baseY = center.dy - radius * 0.06;
-    final halfWidth = radius * 0.032;
-
-    final needle = Path()
-      ..moveTo(tip.dx, tip.dy)
-      ..lineTo(center.dx + halfWidth, baseY)
-      ..lineTo(center.dx - halfWidth, baseY)
-      ..close();
-
-    canvas.drawPath(
-      needle,
+    final c = size.center(Offset.zero);
+    final r = size.shortestSide / 2;
+    canvas.drawLine(
+      c,
+      c - Offset(0, r * 0.62),
       Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [kTileAccent, Color(0xFFD06A4C)],
-        ).createShader(Rect.fromPoints(tip, Offset(center.dx, baseY))),
-    );
-    canvas.drawCircle(tip, radius * 0.024, Paint()..color = kTileGold);
-
-    _paintKaaba(canvas, Offset(center.dx, center.dy - radius * 0.79), radius);
-  }
-
-  /// Lambang Ka'bah sederhana: kotak hitam berpita emas.
-  void _paintKaaba(Canvas canvas, Offset center, double radius) {
-    final side = radius * 0.24;
-    final body = RRect.fromRectAndRadius(
-      Rect.fromCenter(center: center, width: side, height: side),
-      Radius.circular(side * 0.22),
-    );
-
-    canvas.drawRRect(body, Paint()..color = const Color(0xFF16181A));
-
-    canvas.save();
-    canvas.clipRRect(body);
-    canvas.drawRect(
-      Rect.fromLTWH(
-        body.left,
-        center.dy - side * 0.18,
-        side,
-        side * 0.15,
-      ),
-      Paint()..color = kTileGold,
-    );
-    canvas.drawRect(
-      Rect.fromCenter(
-        center: Offset(center.dx, center.dy + side * 0.20),
-        width: side * 0.24,
-        height: side * 0.34,
-      ),
-      Paint()..color = kTileGold,
-    );
-    canvas.restore();
-
-    canvas.drawRRect(
-      body,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2
-        ..color = Colors.white,
+        ..color = const Color(0xFFBD5537)
+        ..strokeWidth = 8
+        ..strokeCap = StrokeCap.round,
     );
   }
 
   @override
-  bool shouldRepaint(covariant _QiblaPainter oldDelegate) =>
-      oldDelegate.glow != glow || oldDelegate.aligned != aligned;
+  bool shouldRepaint(_NeedlePainter old) => false;
 }

@@ -141,6 +141,23 @@ class DailyProgressNotifier extends StateNotifier<DailyProgress> {
     _addXp(wasDone ? -mission.xp : mission.xp);
   }
 
+  /// Batalkan tanda sholat hari ini (XP ikut dikurangi).
+  void unmarkPrayer(int prayerId) {
+    _ensureToday();
+    if (!state.prayersDone.contains(prayerId)) return;
+    final done = {...state.prayersDone}..remove(prayerId);
+    PreferencesService.setString(_kPrayers(state.date), done.join(','));
+    state = DailyProgress(
+      date: state.date,
+      missionsDone: state.missionsDone,
+      prayersDone: done,
+      totalXp: state.totalXp,
+      streak: state.streak,
+      dailyTarget: state.dailyTarget,
+    );
+    _addXp(-kPrayerXp);
+  }
+
   /// Tandai misi selesai (tidak membatalkan bila sudah selesai).
   void completeMission(String missionId) {
     _ensureToday();
@@ -155,6 +172,22 @@ class DailyProgressNotifier extends StateNotifier<DailyProgress> {
     _ensureToday();
     if (xp > 0) _addXp(xp);
   }
+
+  /// Beri XP sekali per hari untuk [key] (mis. tasbih, check-in masjid).
+  /// Mengembalikan `false` bila hadiah hari ini sudah diambil.
+  bool rewardOnce(String key, int xp) {
+    _ensureToday();
+    final k = 'hh_reward_${key}_${state.date}';
+    if (PreferencesService.getBool(k) ?? false) return false;
+    PreferencesService.setBool(k, true);
+    _addXp(xp);
+    return true;
+  }
+
+  /// Apakah hadiah [key] hari ini sudah diambil.
+  bool rewarded(String key) =>
+      PreferencesService.getBool('hh_reward_${key}_${dayKey(_clock())}') ??
+      false;
 
   void markPrayer(int prayerId) {
     _ensureToday();
@@ -176,3 +209,26 @@ class DailyProgressNotifier extends StateNotifier<DailyProgress> {
 final dailyProgressProvider =
     StateNotifierProvider<DailyProgressNotifier, DailyProgress>(
         (ref) => DailyProgressNotifier());
+
+/// Sholat wajib yang ditandai pada tanggal [day] (riwayat lokal).
+Set<int> prayersDoneOn(DateTime day) {
+  final raw = PreferencesService.getString('hh_prayers_${dayKey(day)}') ?? '';
+  return raw.split(',').map(int.tryParse).whereType<int>().toSet();
+}
+
+/// Hari beruntun dengan 5 sholat wajib lengkap, berakhir hari ini (atau
+/// kemarin bila hari ini belum lengkap).
+int prayerStreak(DateTime today, {Set<int>? todayDone}) {
+  bool full(DateTime d, int offset) =>
+      (offset == 0 && todayDone != null ? todayDone : prayersDoneOn(d))
+          .containsAll(const {1, 2, 3, 4, 5});
+  var offset = full(today, 0) ? 0 : 1;
+  var count = 0;
+  while (count < 366) {
+    final d = today.subtract(Duration(days: offset));
+    if (!full(d, offset)) break;
+    count++;
+    offset++;
+  }
+  return count;
+}

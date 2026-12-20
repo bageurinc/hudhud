@@ -29,6 +29,18 @@ class AdzanPrayer {
   }
 }
 
+/// Tipe pengingat per waktu sholat di layar Adzan & Notifikasi.
+enum AdzanMode { adzan, bunyi, senyap }
+
+/// Pengingat tambahan di luar waktu sholat.
+class ExtraReminder {
+  static const String beforeEnd = 'before_end';
+  static const String dzikir = 'dzikir';
+  static const String tilawah = 'tilawah';
+  static const String puasa = 'puasa';
+  static const List<String> all = [beforeEnd, dzikir, tilawah, puasa];
+}
+
 /// Pilihan pengingat sebelum adzan, dalam menit. 0 = tidak ada pengingat.
 const List<int> kAdzanRemindOptions = [0, 5, 10, 15, 30];
 
@@ -40,7 +52,22 @@ class AppSettings {
   final bool adzanVibrate;
   final bool bismillahAudioEnabled;
 
+  /// Prayer key -> 'adzan' | 'bunyi' (Senyap = [adzanPrayers] false).
+  final Map<String, String> adzanSounds;
+  final String adzanVoice;
+  final bool adzanSubuhSpecial;
+  final Map<String, bool> extraReminders;
+
   const AppSettings({
+    this.adzanSounds = const {},
+    this.adzanVoice = 'makkah',
+    this.adzanSubuhSpecial = true,
+    this.extraReminders = const {
+      ExtraReminder.beforeEnd: true,
+      ExtraReminder.dzikir: true,
+      ExtraReminder.tilawah: false,
+      ExtraReminder.puasa: false,
+    },
     this.adzanEnabled = false,
     this.adzanPrayers = const {
       AdzanPrayer.subuh: true,
@@ -57,6 +84,13 @@ class AppSettings {
 
   bool isPrayerOn(String key) => adzanPrayers[key] ?? false;
 
+  AdzanMode modeOf(String key) {
+    if (!isPrayerOn(key)) return AdzanMode.senyap;
+    return adzanSounds[key] == 'bunyi' ? AdzanMode.bunyi : AdzanMode.adzan;
+  }
+
+  bool isExtraOn(String key) => extraReminders[key] ?? false;
+
   AppSettings copyWith({
     bool? adzanEnabled,
     Map<String, bool>? adzanPrayers,
@@ -64,8 +98,16 @@ class AppSettings {
     bool? adzanSound,
     bool? adzanVibrate,
     bool? bismillahAudioEnabled,
+    Map<String, String>? adzanSounds,
+    String? adzanVoice,
+    bool? adzanSubuhSpecial,
+    Map<String, bool>? extraReminders,
   }) {
     return AppSettings(
+      adzanSounds: adzanSounds ?? this.adzanSounds,
+      adzanVoice: adzanVoice ?? this.adzanVoice,
+      adzanSubuhSpecial: adzanSubuhSpecial ?? this.adzanSubuhSpecial,
+      extraReminders: extraReminders ?? this.extraReminders,
       adzanEnabled: adzanEnabled ?? this.adzanEnabled,
       adzanPrayers: adzanPrayers ?? this.adzanPrayers,
       adzanRemindMinutes: adzanRemindMinutes ?? this.adzanRemindMinutes,
@@ -87,6 +129,10 @@ class AppSettingsNotifier extends StateNotifier<AppSettings> {
   static const String _kAdzanRemind = 'notif_adzan_remind';
   static const String _kAdzanSound = 'notif_adzan_sound';
   static const String _kAdzanVibrate = 'notif_adzan_vibrate';
+  static const String _kSoundPrefix = 'notif_adzan_sound_';
+  static const String _kVoice = 'notif_adzan_voice';
+  static const String _kSubuhSpecial = 'notif_adzan_subuh_special';
+  static const String _kExtraPrefix = 'notif_extra_';
 
   void _load() {
     final prayers = <String, bool>{
@@ -94,7 +140,19 @@ class AppSettingsNotifier extends StateNotifier<AppSettings> {
         key: PreferencesService.getBool('$_kAdzanPrayerPrefix$key') ?? true,
     };
 
+    const defaults = AppSettings();
     state = AppSettings(
+      adzanSounds: {
+        for (final key in AdzanPrayer.all)
+          key: PreferencesService.getString('$_kSoundPrefix$key') ?? 'adzan',
+      },
+      adzanVoice: PreferencesService.getString(_kVoice) ?? 'makkah',
+      adzanSubuhSpecial: PreferencesService.getBool(_kSubuhSpecial) ?? true,
+      extraReminders: {
+        for (final key in ExtraReminder.all)
+          key: PreferencesService.getBool('$_kExtraPrefix$key') ??
+              defaults.isExtraOn(key),
+      },
       adzanEnabled: PreferencesService.getBool(_kAdzanEnabled) ?? false,
       adzanPrayers: prayers,
       adzanRemindMinutes: PreferencesService.getInt(_kAdzanRemind) ?? 0,
@@ -119,6 +177,33 @@ class AppSettingsNotifier extends StateNotifier<AppSettings> {
     prayers[key] = value;
     state = state.copyWith(adzanPrayers: prayers);
     await PreferencesService.setBool('$_kAdzanPrayerPrefix$key', value);
+  }
+
+  /// Atur tipe pengingat satu waktu sholat (Adzan / Bunyi / Senyap).
+  Future<void> setMode(String key, AdzanMode mode) async {
+    await setPrayer(key, mode != AdzanMode.senyap);
+    if (mode == AdzanMode.senyap) return;
+    final sounds = Map<String, String>.from(state.adzanSounds);
+    sounds[key] = mode.name;
+    state = state.copyWith(adzanSounds: sounds);
+    await PreferencesService.setString('$_kSoundPrefix$key', mode.name);
+  }
+
+  Future<void> setVoice(String voice) async {
+    state = state.copyWith(adzanVoice: voice);
+    await PreferencesService.setString(_kVoice, voice);
+  }
+
+  Future<void> setSubuhSpecial(bool value) async {
+    state = state.copyWith(adzanSubuhSpecial: value);
+    await PreferencesService.setBool(_kSubuhSpecial, value);
+  }
+
+  Future<void> setExtra(String key, bool value) async {
+    final extras = Map<String, bool>.from(state.extraReminders);
+    extras[key] = value;
+    state = state.copyWith(extraReminders: extras);
+    await PreferencesService.setBool('$_kExtraPrefix$key', value);
   }
 
   Future<void> setRemindMinutes(int minutes) async {

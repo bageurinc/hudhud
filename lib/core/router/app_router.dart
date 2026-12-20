@@ -11,7 +11,10 @@ import 'package:masjid_app/pages/doa/content/doa_content_page.dart';
 import 'package:masjid_app/pages/doa/detail/detail_doa_page.dart';
 import 'package:masjid_app/pages/doa/doa_page.dart';
 import 'package:masjid_app/pages/pengaturan/pengaturan_umum_page.dart';
-import 'package:masjid_app/pages/dzikir/dzikir_page.dart';
+import 'package:masjid_app/pages/dzikir/dzikir_sesi_page.dart';
+import 'package:masjid_app/pages/doa/doa_harian_page.dart';
+import 'package:masjid_app/pages/tasbih/tasbih_page.dart';
+import 'package:masjid_app/pages/pengaturan/pengaturan_adzan_page.dart';
 import 'package:masjid_app/pages/hadits/bab/hadits_bab_page.dart';
 import 'package:masjid_app/pages/hadits/hadits_page.dart';
 import 'package:masjid_app/pages/hadits/list/hadits_list_page.dart';
@@ -79,6 +82,9 @@ class AppRoutes {
   static const String profile = '/profile';
   static const String profileEdit = '/akun/edit';
   static const String pengaturanUmum = '/pengaturan/umum';
+  static const String pengaturanAdzan = '/pengaturan/adzan';
+  static const String tasbih = '/tasbih';
+  static const String doaKategori = '/doa/kategori';
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -187,7 +193,19 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.doa,
+        builder: (context, state) => const DoaHarianPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.doaKategori,
         builder: (context, state) => const DoaPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.tasbih,
+        builder: (context, state) => const TasbihPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.pengaturanAdzan,
+        builder: (context, state) => const PengaturanAdzanPage(),
       ),
       GoRoute(
         path: AppRoutes.doaDetail,
@@ -199,7 +217,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.dzikir,
-        builder: (context, state) => const DzikirPage(),
+        builder: (context, state) => DzikirSesiPage(
+            waktu: state.uri.queryParameters['waktu'] ??
+                DzikirSesiPage.defaultWaktu(DateTime.now())),
       ),
       GoRoute(
         path: AppRoutes.hadits,
@@ -228,7 +248,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.kiblat,
-        builder: (context, state) => KiblatPage(),
+        builder: (context, state) => const KiblatPage(),
       ),
       GoRoute(
         path: AppRoutes.cariMasjid,

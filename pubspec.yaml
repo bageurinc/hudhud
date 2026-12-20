@@ -172,6 +172,9 @@ flutter:
     - family: DMSerifDisplay
       fonts:
         - asset: assets/fonts/DMSerifDisplay-Regular.ttf
+    - family: Amiri
+      fonts:
+        - asset: assets/fonts/HudhudArabic-Amiri.ttf
     - family: Roboto
       fonts:
         - asset: assets/fonts/Roboto-Regular.ttf

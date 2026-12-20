@@ -4,30 +4,33 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_compass/flutter_compass.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fluttertoast/fluttertoast.dart';
-import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:masjid_app/core/theme/hudhud_theme.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:masjid_app/components/hudhud_play.dart';
+import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
 import 'package:masjid_app/pages/kiblat/kiblat_compass.dart';
 import 'package:masjid_app/pages/kiblat/kiblat_math.dart';
 import 'package:masjid_app/providers/location_provider.dart';
 
-/// Halaman arah kiblat: kompas yang mengikuti arah hadap HP, dengan jarum
-/// menunjuk ke Ka'bah.
+/// Arah Kiblat (Stitch "Hudhud - Kiblat"): kompas dengan maskot di tengah,
+/// jarum ke Ka'bah, info jarak, dan mode peta.
 class KiblatPage extends ConsumerStatefulWidget {
-  const KiblatPage({super.key});
+  const KiblatPage({super.key, this.debugHeading, this.debugAccuracy});
+
+  /// Untuk tes/screenshot: arah hadap tetap tanpa sensor.
+  final double? debugHeading;
+  final double? debugAccuracy;
 
   @override
   ConsumerState<KiblatPage> createState() => _KiblatPageState();
 }
 
+enum _Mode { kompas, peta }
+
 class _KiblatPageState extends ConsumerState<KiblatPage> {
-  static const double _defaultLatitude = -6.2088;
-  static const double _defaultLongitude = 106.8456;
   static const double _alignedWithin = 5;
   static const Duration _compassTimeout = Duration(seconds: 4);
-  static const double _calibrationThreshold = 15;
 
   StreamSubscription<CompassEvent>? _compassSub;
   Timer? _timeoutTimer;
@@ -35,11 +38,19 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
   double? _accuracy;
   bool _compassMissing = false;
   bool _aligned = false;
+  _Mode _mode = _Mode.kompas;
 
   @override
   void initState() {
     super.initState();
-    _listenCompass();
+    if (widget.debugHeading != null) {
+      _heading = widget.debugHeading;
+      _accuracy = widget.debugAccuracy ?? 5;
+      _aligned =
+          shortestAngleDelta(_heading!, _bearing).abs() <= _alignedWithin;
+    } else {
+      _listenCompass();
+    }
   }
 
   @override
@@ -50,6 +61,8 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
   }
 
   void _listenCompass() {
+    _compassSub?.cancel();
+    _timeoutTimer?.cancel();
     final events = FlutterCompass.events;
     if (events == null) {
       _compassMissing = true;
@@ -62,7 +75,8 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
       (event) {
         final heading = event.heading;
         if (!mounted || heading == null) return;
-        final aligned = shortestAngleDelta(heading, _bearing).abs() <= _alignedWithin;
+        final aligned =
+            shortestAngleDelta(heading, _bearing).abs() <= _alignedWithin;
         if (aligned && !_aligned) HapticFeedback.mediumImpact();
         _timeoutTimer?.cancel();
         setState(() {
@@ -78,258 +92,444 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
     );
   }
 
-  double get _latitude => ref.read(locationProvider).latitude ?? _defaultLatitude;
-  double get _longitude => ref.read(locationProvider).longitude ?? _defaultLongitude;
+  double get _latitude =>
+      ref.read(locationProvider).latitude ?? kDefaultLatitude;
+  double get _longitude =>
+      ref.read(locationProvider).longitude ?? kDefaultLongitude;
   double get _bearing => qiblaBearing(_latitude, _longitude);
 
-  Future<void> _detectLocation() async {
-    final error = await ref.read(locationProvider.notifier).detect();
-    if (error != null && mounted) {
-      Fluttertoast.showToast(msg: error, toastLength: Toast.LENGTH_LONG);
+  String _coords(double lat, double lng) =>
+      '${lat.abs().toStringAsFixed(2)}°${lat < 0 ? 'S' : 'N'} '
+      '${lng.abs().toStringAsFixed(2)}°${lng < 0 ? 'W' : 'E'}';
+
+  (String, Color, Color) get _accuracyPill {
+    if (_compassMissing) {
+      return ('Kompas tidak tersedia', HC.tertiaryFixed, HC.onTertiaryFixed);
     }
+    final a = _accuracy;
+    if (a == null) {
+      return ('Membaca sensor…', HC.surfaceHigh, HudhudPlay.inkMuted);
+    }
+    if (a <= 15) {
+      return (
+        'Akurasi tinggi',
+        HC.secondaryContainer,
+        HC.onSecondaryFixedVariant
+      );
+    }
+    if (a <= 30) {
+      return ('Akurasi sedang', HC.tertiaryFixed, HC.onTertiaryFixed);
+    }
+    return ('Perlu kalibrasi', HC.errorContainer, HC.onErrorContainer);
   }
 
   @override
   Widget build(BuildContext context) {
-    final t = context.hudhud;
     final location = ref.watch(locationProvider);
-    final bearing = _bearing;
-    final distance = distanceToKaaba(_latitude, _longitude);
-    final dialSize = math.min(MediaQuery.sizeOf(context).width - 48, 300.0);
-    final needsCalibration = _accuracy != null &&
-        _accuracy! > _calibrationThreshold &&
-        !_compassMissing;
+    final lat = location.latitude ?? kDefaultLatitude;
+    final lng = location.longitude ?? kDefaultLongitude;
+    final bearing = qiblaBearing(lat, lng);
+    final distance = distanceToKaaba(lat, lng);
+    final (accText, accBg, accFg) = _accuracyPill;
+    final dial = math.min(MediaQuery.sizeOf(context).width - 92, 300.0);
 
     return Scaffold(
-      backgroundColor: t.sand,
-      appBar: AppBar(
-        title: const Text('Arah Kiblat'),
-        leading: IconButton(
-          tooltip: 'Kembali',
-          constraints: BoxConstraints(minWidth: t.controlHeight, minHeight: t.controlHeight),
-          onPressed: () => context.pop(),
-          icon: const Icon(LucideIcons.arrowLeft),
-        ),
-      ),
-      body: SingleChildScrollView(
-        physics: const ClampingScrollPhysics(),
-        padding: EdgeInsets.only(bottom: t.spaceXl),
+      backgroundColor: HudhudPlay.background,
+      body: SafeArea(
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(t.spaceLg, t.spaceSm, t.spaceLg, t.spaceMd),
-              child: Text(
-                '${location.name}${location.isGps ? '' : ' (perkiraan)'}',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: t.muted),
-                textAlign: TextAlign.center,
+            Container(
+              color: HC.surfaceLow,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: IbadahTopBar(
+                title: 'Arah Kiblat',
+                actions: [
+                  IconButton(
+                    tooltip: 'Tentang arah kiblat',
+                    onPressed: _showInfo,
+                    icon: const Icon(Icons.info_outline,
+                        color: HudhudPlay.ink, size: 26),
+                  ),
+                ],
               ),
             ),
-            _statusPill(context),
-            SizedBox(height: t.spaceMd),
-            Center(
-              child: SizedBox.square(
-                dimension: dialSize,
-                child: KiblatCompass(
-                  qiblaBearing: bearing,
-                  heading: _compassMissing ? null : _heading,
-                  alignedWithin: _alignedWithin,
-                ),
-              ),
-            ),
-            SizedBox(height: t.spaceMd),
-            _stats(context, bearing, distance),
-            SizedBox(height: t.spaceMd),
-            _locationCard(context, location),
-            if (needsCalibration) ...[
-              SizedBox(height: t.spaceMd),
-              _calibrationCard(context),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _statusPill(BuildContext context) {
-    final t = context.hudhud;
-    final (icon, text, color) = switch ((_compassMissing, _aligned)) {
-      (true, _) => (
-          LucideIcons.compass,
-          'Kompas HP tidak tersedia — arahkan bagian atas HP ke utara, lalu ikuti jarum',
-          t.amber,
-        ),
-      (false, true) => (LucideIcons.circleCheck, 'Tepat menghadap kiblat', t.success),
-      _ => (LucideIcons.rotateCw, 'Putar HP perlahan sampai jarum emas tepat di atas', t.muted),
-    };
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: t.spaceLg),
-      child: Container(
-        constraints: BoxConstraints(minHeight: t.controlHeight),
-        padding: EdgeInsets.symmetric(horizontal: t.spaceMd, vertical: t.spaceSm),
-        decoration: BoxDecoration(
-          color: t.surface,
-          borderRadius: BorderRadius.circular(t.radiusMd),
-          border: Border.all(color: t.outline),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, size: 20, color: color),
-            SizedBox(width: t.spaceSm),
             Expanded(
-              child: Text(
-                text,
-                style: TextStyle(fontFamily: 'Roboto', color: t.charcoal, height: 1.4),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _stats(BuildContext context, double bearing, double distance) {
-    final t = context.hudhud;
-    final delta = _heading == null ? null : shortestAngleDelta(_heading!, bearing).abs();
-    final values = [
-      ('Derajat Kiblat', '${bearing.toStringAsFixed(1)}°'),
-      ('Selisih', delta == null ? '—' : '${delta.toStringAsFixed(1)}°'),
-      ("Jarak Ka'bah", '${distance.toStringAsFixed(0)} km'),
-    ];
-    return Container(
-      margin: EdgeInsets.symmetric(horizontal: t.spaceLg),
-      padding: EdgeInsets.symmetric(vertical: t.spaceMd),
-      decoration: BoxDecoration(
-        color: t.surface,
-        borderRadius: BorderRadius.circular(t.radiusMd),
-        border: Border.all(color: t.outline),
-      ),
-      child: Row(
-        children: [
-          for (var i = 0; i < values.length; i++) ...[
-            if (i > 0) Container(width: 1, height: 32, color: t.outline),
-            Expanded(
-              child: Column(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
                 children: [
-                  Text(values[i].$2, style: TextStyle(fontFamily: 'Roboto', fontSize: 16, fontWeight: FontWeight.w700, color: t.terracottaDark)),
-                  SizedBox(height: t.spaceXs),
-                  Text(values[i].$1, maxLines: 2, textAlign: TextAlign.center, style: TextStyle(fontFamily: 'Roboto', fontSize: 12, color: t.muted)),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: GestureDetector(
+                      onTap: location.loading ? null : _detectLocation,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(999),
+                          border:
+                              Border.all(color: HudhudPlay.outline, width: 2),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            location.loading
+                                ? const SizedBox.square(
+                                    dimension: 16,
+                                    child: CircularProgressIndicator(
+                                        strokeWidth: 2))
+                                : const Icon(Icons.location_on_outlined,
+                                    size: 20, color: HC.primary),
+                            const SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                '${location.name} • ${_coords(lat, lng)}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: hLabel(14, HudhudPlay.ink),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: accBg,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                                color: accFg, shape: BoxShape.circle),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(accText, style: hLabel(14, accFg)),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  if (_mode == _Mode.kompas)
+                    Center(
+                      child: SizedBox.square(
+                        dimension: dial,
+                        child: KiblatCompass(
+                          qiblaBearing: bearing,
+                          heading: _compassMissing ? null : _heading,
+                          alignedWithin: _alignedWithin,
+                        ),
+                      ),
+                    )
+                  else
+                    _map(lat, lng, dial),
+                  const SizedBox(height: 12),
+                  Center(
+                    child: Text('${bearing.round()}°',
+                        style: HudhudPlay.text(40,
+                            weight: FontWeight.w800,
+                            height: 1.1,
+                            letterSpacing: -1)),
+                  ),
+                  const SizedBox(height: 8),
+                  Center(child: _statusPill(bearing)),
+                  const SizedBox(height: 24),
+                  _infoCard(distance),
+                  const SizedBox(height: 16),
+                  _tipCard(),
+                  const SizedBox(height: 20),
+                  _modeSwitch(),
+                  const SizedBox(height: 12),
+                  PlayButton(
+                    label: 'Kalibrasi',
+                    height: 56,
+                    labelSize: 18,
+                    leading:
+                        const Icon(Icons.sync, color: Colors.white, size: 24),
+                    onPressed: _calibrate,
+                  ),
                 ],
               ),
             ),
           ],
-        ],
+        ),
       ),
     );
   }
 
-  Widget _locationCard(BuildContext context, SavedLocation location) {
-    final t = context.hudhud;
+  Widget _statusPill(double bearing) {
+    final String text;
+    final Color bg;
+    final Color fg;
+    if (_compassMissing || _heading == null) {
+      text = 'Arahkan atas HP ke ${bearing.round()}° dari utara';
+      bg = HC.surfaceHigh;
+      fg = HudhudPlay.inkMuted;
+    } else if (_aligned) {
+      text = 'Sudah menghadap kiblat';
+      bg = HC.secondaryContainer;
+      fg = HC.onSecondaryFixedVariant;
+    } else {
+      final delta = shortestAngleDelta(_heading!, bearing);
+      text = 'Putar ke ${delta > 0 ? 'kanan' : 'kiri'} ${delta.abs().round()}°';
+      bg = HC.primaryFixed;
+      fg = HC.onPrimaryFixedVariant;
+    }
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: t.spaceLg),
-      decoration: BoxDecoration(
-        color: t.surface,
-        borderRadius: BorderRadius.circular(t.radiusMd),
-        border: Border.all(color: t.outline),
-      ),
-      child: Column(
+      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 8),
+      decoration:
+          BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          _locationAction(
-            context,
-            icon: LucideIcons.locateFixed,
-            title: location.isGps ? 'Perbarui Lokasi GPS' : 'Pakai Lokasi GPS',
-            subtitle: location.isGps ? location.name : 'Arah kiblat sementara dihitung dari perkiraan lokasi masjid',
-            trailing: location.loading ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)) : null,
-            onTap: location.loading ? null : _detectLocation,
-          ),
-          if (location.isGps) ...[
-            Divider(height: 1, color: t.outline),
-            _locationAction(
-              context,
-              icon: LucideIcons.mosque,
-              title: 'Kembali ke Lokasi Masjid',
-              subtitle: 'Hitung ulang dari koordinat masjid',
-              onTap: () => ref.read(locationProvider.notifier).reset(),
-            ),
+          Text(text, style: hLabel(16, fg, weight: FontWeight.w700)),
+          if (_aligned && !_compassMissing && _heading != null) ...[
+            const SizedBox(width: 6),
+            Icon(Icons.check, size: 20, color: fg),
           ],
         ],
       ),
     );
   }
 
-  Widget _locationAction(
-    BuildContext context, {
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required VoidCallback? onTap,
-    Widget? trailing,
-  }) {
-    final t = context.hudhud;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(t.radiusMd),
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: t.controlHeight),
-          child: Padding(
-            padding: EdgeInsets.all(t.spaceMd),
-            child: Row(
-              children: [
-                Icon(icon, size: 20, color: t.terracotta),
-                SizedBox(width: t.spaceMd),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(title, style: TextStyle(fontFamily: 'Roboto', fontWeight: FontWeight.w600, color: t.charcoal)),
-                      SizedBox(height: t.spaceXs),
-                      Text(subtitle, style: TextStyle(fontFamily: 'Roboto', color: t.muted, height: 1.35)),
-                    ],
+  Widget _infoRow(IconData icon, Color bg, Color fg, String text) => Row(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+                color: bg, borderRadius: BorderRadius.circular(8)),
+            child: Icon(icon, size: 22, color: fg),
+          ),
+          const SizedBox(width: 12),
+          Expanded(child: Text(text, style: hBody(14, color: HudhudPlay.ink))),
+        ],
+      );
+
+  Widget _infoCard(double distance) {
+    final km = distance
+        .round()
+        .toString()
+        .replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => '.');
+    return PlayCard(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        children: [
+          _infoRow(Icons.straighten, HC.primaryFixed, HC.primary,
+              "Jarak ke Ka'bah $km km"),
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 10),
+            child: Divider(height: 2, thickness: 2, color: HC.surfaceHigh),
+          ),
+          _infoRow(Icons.wb_sunny_outlined, HC.tertiaryFixed, HC.tertiary,
+              "Matahari di atas Ka'bah: 28 Mei & 16 Juli"),
+        ],
+      ),
+    );
+  }
+
+  Widget _tipCard() => PlayCard(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: HC.surfaceLow,
+                border: Border.all(color: HudhudPlay.outline, width: 2),
+              ),
+              child: ClipOval(
+                child: Image.asset('assets/img/hudhud/mascot_avatar.png',
+                    fit: BoxFit.cover),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                  'Jauhkan HP dari benda logam & kalibrasi dengan gerakan angka 8',
+                  style: hBody(15)),
+            ),
+          ],
+        ),
+      );
+
+  Widget _modeSwitch() => Container(
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: HudhudPlay.outline, width: 2),
+        ),
+        child: Row(
+          children: [
+            for (final (mode, icon, label) in [
+              (_Mode.kompas, Icons.explore_outlined, 'Kompas'),
+              (_Mode.peta, Icons.map_outlined, 'Peta'),
+            ])
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  selected: _mode == mode,
+                  child: GestureDetector(
+                    onTap: () => setState(() => _mode = mode),
+                    child: Container(
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: _mode == mode
+                            ? HC.primaryFixed
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(icon, size: 20, color: HudhudPlay.ink),
+                          const SizedBox(width: 8),
+                          Text(label,
+                              style: hLabel(16, HudhudPlay.ink,
+                                  weight: _mode == mode
+                                      ? FontWeight.w800
+                                      : FontWeight.w600)),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
-                trailing ?? (onTap == null ? const SizedBox.shrink() : Icon(LucideIcons.chevronRight, size: 18, color: t.muted)),
-              ],
-            ),
+              ),
+          ],
+        ),
+      );
+
+  Widget _map(double lat, double lng, double size) {
+    final me = LatLng(lat, lng);
+    const kaaba = LatLng(kKaabaLatitude, kKaabaLongitude);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        height: size,
+        decoration: BoxDecoration(
+          color: HC.surfaceContainer,
+          border: Border.all(color: HudhudPlay.outline, width: 2),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: FlutterMap(
+          options: MapOptions(
+            initialCameraFit: CameraFit.coordinates(
+                coordinates: [me, kaaba], padding: const EdgeInsets.all(32)),
+            backgroundColor: HC.surfaceContainer,
           ),
+          children: [
+            TileLayer(
+              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+              userAgentPackageName: 'app.hudhud.companion',
+            ),
+            PolylineLayer(polylines: [
+              Polyline(
+                points: [me, kaaba],
+                strokeWidth: 4,
+                color: HC.primaryContainer,
+                pattern: const StrokePattern.dotted(),
+              ),
+            ]),
+            MarkerLayer(markers: [
+              Marker(
+                point: me,
+                width: 28,
+                height: 28,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: HC.secondary,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 3),
+                  ),
+                ),
+              ),
+              Marker(
+                point: kaaba,
+                width: 32,
+                height: 32,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: HudhudPlay.ink,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: HC.tertiaryFixedDim, width: 3),
+                  ),
+                ),
+              ),
+            ]),
+          ],
         ),
       ),
     );
   }
 
-  Widget _calibrationCard(BuildContext context) {
-    final t = context.hudhud;
-    return Container(
-      margin: EdgeInsets.symmetric(horizontal: t.spaceLg),
-      constraints: BoxConstraints(minHeight: t.controlHeight),
-      padding: EdgeInsets.all(t.spaceMd),
-      decoration: BoxDecoration(
-        color: t.surface,
-        borderRadius: BorderRadius.circular(t.radiusMd),
-        border: Border.all(color: t.outline),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(LucideIcons.rotate3d, size: 20, color: t.amber),
-          SizedBox(width: t.spaceSm),
-          Expanded(
+  Future<void> _detectLocation() async {
+    final error = await ref.read(locationProvider.notifier).detect();
+    if (error != null && mounted) showIbadahToast(context, error);
+  }
+
+  void _calibrate() {
+    setState(() {
+      _heading = null;
+      _accuracy = null;
+      _compassMissing = false;
+    });
+    _listenCompass();
+    _sheet(
+      'Kalibrasi kompas',
+      'Pegang HP mendatar, jauhkan dari logam atau magnet, lalu gerakkan '
+          'membentuk angka 8 beberapa kali sampai akurasi menjadi tinggi.',
+    );
+  }
+
+  void _showInfo() => _sheet(
+        'Tentang arah kiblat',
+        'Arah dihitung dari koordinatmu ke Ka\'bah (21.42°N 39.83°E) dengan '
+            'rumus lingkaran besar, diukur dari utara sejati. Ketuk lokasi di '
+            'atas untuk memakai GPS. Saat matahari tepat di atas Ka\'bah '
+            '(sekitar 28 Mei dan 16 Juli), bayangan benda tegak menunjuk '
+            'kebalikan arah kiblat.',
+      );
+
+  void _sheet(String title, String body) => showModalBottomSheet<void>(
+        context: context,
+        backgroundColor: HudhudPlay.background,
+        shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+        builder: (ctx) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Kalibrasi kompas', style: TextStyle(fontFamily: 'Roboto', fontWeight: FontWeight.w600, color: t.charcoal)),
-                SizedBox(height: t.spaceXs),
-                Text(
-                  'Akurasi kompas masih rendah. Jauhkan HP dari logam atau magnet, lalu gerakkan membentuk angka 8 beberapa kali.',
-                  style: TextStyle(fontFamily: 'Roboto', color: t.muted, height: 1.45),
+                Text(title, style: hHeadline(22)),
+                const SizedBox(height: 8),
+                Text(body, style: hBody(16)),
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  child: PlayButton(
+                    label: 'Mengerti',
+                    height: 52,
+                    onPressed: () => Navigator.of(ctx).pop(),
+                  ),
                 ),
               ],
             ),
           ),
-        ],
-      ),
-    );
-  }
+        ),
+      );
 }

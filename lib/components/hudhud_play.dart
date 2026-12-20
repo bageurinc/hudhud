@@ -106,6 +106,7 @@ class PlayButton extends StatefulWidget {
     this.foregroundColor,
     this.padding = 20,
     this.gap = 12,
+    this.trailing,
   });
 
   /// Tombol bulat (mis. tombol kembali) berisi [leading].
@@ -128,6 +129,7 @@ class PlayButton extends StatefulWidget {
         foregroundColor = null,
         padding = 0,
         gap = 0,
+        trailing = null,
         circle = true;
 
   final String label;
@@ -157,6 +159,9 @@ class PlayButton extends StatefulWidget {
 
   /// Jarak ikon dan label.
   final double gap;
+
+  /// Widget setelah label (mis. pil "+10 XP").
+  final Widget? trailing;
 
   @override
   State<PlayButton> createState() => _PlayButtonState();
@@ -216,6 +221,10 @@ class _PlayButtonState extends State<PlayButton> {
                         letterSpacing: widget.uppercase ? 0.4 : 0),
                   ),
                 ),
+              if (widget.trailing != null) ...[
+                SizedBox(width: widget.gap),
+                widget.trailing!,
+              ],
             ],
           );
 

@@ -20,6 +20,7 @@ class AdzanScheduler {
 
   static const int _adzanIdBase = 7100;
   static const int _remindIdBase = 7200;
+  static const int _extraIdBase = 7400;
 
   static final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
@@ -84,6 +85,8 @@ class AdzanScheduler {
 
     if (!settings.adzanEnabled) return;
 
+    await _scheduleExtras(jadwal, settings);
+
     final times = <String, String>{
       AdzanPrayer.subuh: jadwal.subuh,
       AdzanPrayer.dzuhur: jadwal.dzuhur,
@@ -106,13 +109,14 @@ class AdzanScheduler {
       await _schedule(
         id: _adzanIdBase + index,
         title: 'Waktu Sholat $label',
-        body: 'Telah masuk waktu sholat $label untuk wilayah Masjid An-Ni\'mah',
+        body: 'Telah masuk waktu sholat $label. Yuk tunaikan sholat.',
         at: _nextInstanceOf(hour, minute),
         payload: 'adzan:${entry.key}',
       );
 
       if (settings.adzanRemindMinutes > 0) {
-        final remindAt = _minusMinutes(hour, minute, settings.adzanRemindMinutes);
+        final remindAt =
+            _minusMinutes(hour, minute, settings.adzanRemindMinutes);
         await _schedule(
           id: _remindIdBase + index,
           title: 'Menuju $label',
@@ -125,11 +129,74 @@ class AdzanScheduler {
     }
   }
 
+  /// Pengingat tambahan: sebelum waktu sholat habis, dzikir pagi/petang,
+  /// tilawah 20:00, dan puasa Senin-Kamis (malam sebelumnya).
+  static Future<void> _scheduleExtras(
+      JadwalShalatModel jadwal, AppSettings settings) async {
+    (int, int)? hm(String v) {
+      final p = v.split(':');
+      if (p.length != 2) return null;
+      final h = int.tryParse(p[0]);
+      final m = int.tryParse(p[1]);
+      return (h == null || m == null) ? null : (h, m);
+    }
+
+    var id = _extraIdBase;
+    Future<void> at(String time, int plus, String title, String body,
+        {int? weekday}) async {
+      final t = hm(time);
+      if (t == null) return;
+      final s = _minusMinutes(t.$1, t.$2, -plus);
+      await _schedule(
+        id: id++,
+        title: title,
+        body: body,
+        at: weekday == null
+            ? _nextInstanceOf(s.$1, s.$2)
+            : _nextWeekday(weekday, s.$1, s.$2),
+        payload: 'extra',
+        weekly: weekday != null,
+      );
+    }
+
+    if (settings.isExtraOn(ExtraReminder.beforeEnd)) {
+      // Waktu habis = masuk waktu berikutnya; ingatkan 15 menit sebelumnya.
+      final ends = [
+        ('Subuh', jadwal.terbit),
+        ('Dzuhur', jadwal.ashar),
+        ('Ashar', jadwal.maghrib),
+        ('Maghrib', jadwal.isya),
+      ];
+      for (final (label, end) in ends) {
+        await at(end, -15, 'Waktu $label hampir habis',
+            'Sudah sholat $label? Tinggal 15 menit lagi.');
+      }
+    }
+    if (settings.isExtraOn(ExtraReminder.dzikir)) {
+      await at(jadwal.subuh, 30, 'Dzikir Pagi', 'Yuk baca dzikir pagi. +10 XP');
+      await at(
+          jadwal.ashar, 15, 'Dzikir Petang', 'Yuk baca dzikir petang. +10 XP');
+    }
+    if (settings.isExtraOn(ExtraReminder.tilawah)) {
+      await at('20:00', 0, 'Tilawah Harian',
+          "Luangkan waktu membaca Al-Qur'an malam ini.");
+    }
+    if (settings.isExtraOn(ExtraReminder.puasa)) {
+      await at('20:00', 0, 'Puasa Senin', 'Besok Senin, yuk niat puasa sunnah.',
+          weekday: DateTime.sunday);
+      await at('20:00', 0, 'Puasa Kamis', 'Besok Kamis, yuk niat puasa sunnah.',
+          weekday: DateTime.wednesday);
+    }
+  }
+
   static Future<void> cancelAll() async {
     if (kIsWeb) return;
     for (var i = 0; i < AdzanPrayer.all.length; i++) {
       await _plugin.cancel(_adzanIdBase + i);
       await _plugin.cancel(_remindIdBase + i);
+    }
+    for (var i = 0; i < 12; i++) {
+      await _plugin.cancel(_extraIdBase + i);
     }
   }
 
@@ -163,7 +230,10 @@ class AdzanScheduler {
     required String body,
     required tz.TZDateTime at,
     required String payload,
+    bool weekly = false,
   }) async {
+    final match =
+        weekly ? DateTimeComponents.dayOfWeekAndTime : DateTimeComponents.time;
     try {
       await _plugin.zonedSchedule(
         id,
@@ -174,7 +244,7 @@ class AdzanScheduler {
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         uiLocalNotificationDateInterpretation:
             UILocalNotificationDateInterpretation.absoluteTime,
-        matchDateTimeComponents: DateTimeComponents.time,
+        matchDateTimeComponents: match,
         payload: payload,
       );
     } on PlatformException catch (e) {
@@ -190,7 +260,7 @@ class AdzanScheduler {
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         uiLocalNotificationDateInterpretation:
             UILocalNotificationDateInterpretation.absoluteTime,
-        matchDateTimeComponents: DateTimeComponents.time,
+        matchDateTimeComponents: match,
         payload: payload,
       );
     }
@@ -210,6 +280,14 @@ class AdzanScheduler {
       scheduled = scheduled.add(const Duration(days: 1));
     }
     return scheduled;
+  }
+
+  static tz.TZDateTime _nextWeekday(int weekday, int hour, int minute) {
+    var at = _nextInstanceOf(hour, minute);
+    while (at.weekday != weekday) {
+      at = at.add(const Duration(days: 1));
+    }
+    return at;
   }
 
   static (int, int) _minusMinutes(int hour, int minute, int delta) {
