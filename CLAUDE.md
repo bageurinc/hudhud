@@ -16,7 +16,7 @@ Design reference: Stitch project https://stitch.withgoogle.com/projects/35487048
 fvm flutter pub get
 fvm flutter run                  # API = production Worker by default
 fvm flutter analyze              # 0 errors, 0 warnings (infos only)
-fvm flutter test                 # 120 tests in test/, all passing
+fvm flutter test                 # 124 tests in test/, all passing
 fvm flutter build apk --release  # needs android/key.properties
 
 # Screenshot a screen to compare with Stitch (writes tool/screenshots/out/)
@@ -43,7 +43,7 @@ fvm flutter run --dart-define=API_BASE_URL=http://<host>:8787/api/v1
 
 ### Bottom navigation: 5 tabs (`HomePage`, `lib/pages/home/home_page.dart`, `HudhudBottomNav`)
 1. **Beranda** `DashboardPage` — prayer countdown, Hudhud companion by time of day (`lib/core/companion/`), Quran journey, menu grid, articles, daily doa.
-2. **Al-Qur'an** `AlquranPage` (`lib/pages/quran/new_quran/`) — tilawah target, last read, Surah/Juz/Mushaf/Bookmark, verse search.
+2. **Al-Qur'an** `AlquranPage` (`lib/pages/quran/new_quran/`) — tilawah target, last read, Surah/Juz/Mushaf/Bookmark, verse search (`QuranVerseSearchSheet`: whole Qur'an via `quranSearchProvider` → `GET /quran/search`, 20 per page loaded on scroll, optional surah filter; Arabic letters are matched locally inside the chosen surah ignoring harakat; strings in `assets/i18n/*/quran_search.json`).
    - `BacaSurahPage` `/quran/baca/:id?ayat=` → `TilawahSelesaiPage` `/quran/selesai`; progress in `tilawahProvider`. Long-press an ayat to save it.
    - Mushaf: two image editions in the Stitch Mushaf layout, both 604 pages on the shared `Mushaf` mapping (`lib/core/quran/mushaf*.dart`, drives audio, tafsir, bookmarks, XP and the shared last page `kMushafLastPage`): `MushafEdition.indonesia` = **Mushaf Standar Indonesia** (images from the Marbot era on `nos.wjv-1.neo.id/marbot/quran/`, source not recorded, kept on the owner's decision; the official LPMQ master needs a request + tashih, postponed by the owner, drafts in project files `lpmq/`) and `MushafEdition.madinah` = **Mushaf Madinah KFGQPC**, rendered from KFGQPC's official page fonts by `backend/tools/mushaf_madinah` (workflow `mushaf-madinah-r2.yml`) into R2 `mushaf/madinah/NNN.webp` (font licence: free to use and distribute, no sale, no modification). `MushafStandarPage` (`/quran/mushaf?hal=&mode=madinah`, `lib/pages/quran/mushaf/mushaf_page.dart`) wraps `MushafPage(images:, edition:, onEdition:)`; the Madinah/Indonesia pills in the bottom panel switch edition on the same page. `/quran/perpage/madinah` goes to the Madinah edition; `/quran/perpage` and `/quran/perpage/tajwid` to Indonesia. The text mushaf (`MushafPage` without images) stays in code.
    - `TafsirPage` `/quran/tafsir/:surah/:ayah` (Tafsir Kemenag, +5 XP per ayat), `TersimpanPage` `/tersimpan` (saved Ayat/Doa/Hadits; labels & notes in `AyatBookmarkMetaStore`).

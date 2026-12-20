@@ -69,7 +69,7 @@ class _AlquranPageState extends ConsumerState<AlquranPage> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       clipBehavior: Clip.antiAlias,
-      builder: (_) => QuranVerseSearchSheet(initialSurahId: _lastSurah),
+      builder: (_) => const QuranVerseSearchSheet(),
     );
     if (selected != null && mounted) {
       await _open(bacaSurahRoute(selected.surah, ayat: selected.ayat));

@@ -28,6 +28,7 @@ class ApiEndpoints {
   // Al-Qur'an
   static const String quranSurah = '/quran/surah';
   static const String quranDetail = '/quran/surah'; // + /:id
+  static const String quranSearch = '/quran/search'; // ?q=&surah=&page=
   static const String quranRandom = '/quran/random-surah';
   static const String quranJuz = '/quran/juz'; // + /:id — mushaf page images
   static const String mushaf = '/mushaf'; // + /:mode/pages, /:sequence/ayahs
