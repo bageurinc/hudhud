@@ -195,6 +195,8 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
                       GestureDetector(
                         onTap: location.loading ? null : _detectLocation,
                         child: Container(
+                          constraints: BoxConstraints(
+                              maxWidth: MediaQuery.sizeOf(context).width - 32),
                           padding: const EdgeInsets.symmetric(
                               horizontal: 14, vertical: 6),
                           decoration: BoxDecoration(
@@ -214,13 +216,14 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
                                   : Icon(Icons.location_on,
                                       size: 17, color: HC.primary),
                               const SizedBox(width: 6),
-                              Text(
+                              Flexible(
+                                  child: Text(
                                 '${location.name} • ${_coords(lat, lng)}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: hLabel(12, HudhudPlay.ink,
                                     weight: FontWeight.w800, height: 16 / 12),
-                              ),
+                              )),
                             ],
                           ),
                         ),
