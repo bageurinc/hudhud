@@ -20,6 +20,10 @@ int _rewardXpFor(String key) {
 /// misi harian, sholat yang ditandai, bonus target tilawah, dan hadiah harian.
 int xpOn(DateTime day, {Iterable<String>? keys}) {
   final d = dayKey(day);
+  // XP harian yang tercatat langsung (termasuk bonus tantangan dan hasil
+  // sinkron dari server) lebih akurat daripada hitung ulang.
+  final recorded = PreferencesService.getInt(DailyProgressNotifier.kDayXp(d));
+  if (recorded != null) return recorded;
   var xp = 0;
   final missions = (PreferencesService.getString('hh_missions_$d') ?? '')
       .split(',')

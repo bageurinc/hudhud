@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:masjid_app/components/hudhud_play.dart';
+import 'package:masjid_app/core/gamification/progress_sync.dart';
 import 'package:masjid_app/core/router/app_router.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
 import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
@@ -59,6 +60,7 @@ class AkunPage extends ConsumerWidget {
     final stats = ref.watch(akunStatsProvider);
     final now = ref.watch(akunClockProvider)();
     final loggedIn = user != null;
+    final leagueTier = ref.watch(leagueProvider).valueOrNull?.tierName;
 
     final name = loggedIn && user.name.trim().isNotEmpty ? user.name : 'Tamu';
     final handle = loggedIn && user.email.contains('@')
@@ -83,7 +85,9 @@ class AkunPage extends ConsumerWidget {
                     name: name,
                     subtitle: subtitle,
                     photo: user?.photo ?? '',
-                    liga: ligaName(progress.totalXp),
+                    liga: leagueTier == null
+                        ? ligaName(progress.totalXp)
+                        : 'Liga $leagueTier',
                     level: progress.level,
                     loggedIn: loggedIn,
                     onEdit: loggedIn
