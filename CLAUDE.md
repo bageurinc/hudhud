@@ -4,73 +4,91 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-**Hudhud** (package `masjid_app`, directory `marbot`) — Islamic daily companion app (Quran, Prayer times, Hadits, Doa, Dzikir) with an international vision, rebranded from the legacy single-mosque app. Riverpod + GoRouter + Firebase. Flutter managed via FVM (`.fvm/fvm_config.json`, `.fvmrc`) — **ALWAYS use FVM (`fvm flutter ...`, `fvm dart ...`)**; never invoke a global Flutter SDK directly here.
+**Hudhud** (Dart package `masjid_app`) — gamified Islamic daily companion app (Al-Qur'an, waktu sholat & adzan, Hadits, Doa, Dzikir, Liga XP) with an international vision, rebranded from the legacy single-mosque app "Marbot". Riverpod + GoRouter + Firebase, backed by a Cloudflare Worker in `backend/`. Flutter managed via FVM (`.fvmrc`, channel `stable`) — **ALWAYS use FVM (`fvm flutter ...`, `fvm dart ...`)**; never invoke a global Flutter SDK directly here.
 
-Dart package name is `masjid_app`, so every import is `package:masjid_app/...` regardless of directory name. Android `applicationId`/`namespace`: `com.example.masjid_app` (`android/app/build.gradle.kts`).
+The Flutter app lives at the repository root (there is no `marbot/` subfolder). Every import is `package:masjid_app/...`. Android `applicationId`/`namespace`: `com.example.masjid_app` (`android/app/build.gradle.kts`). There is no Xcode project in the repo yet (`ios/` holds only `Runner/` resources); generate it with `fvm flutter create --platforms=ios .` before an iOS build.
+
+Design reference: Stitch project https://stitch.withgoogle.com/projects/3548704855569719006 (exports in the project files under `stitch/`, side-by-side comparisons under `screenshots/`).
 
 ## Commands
 
 ```bash
-cd marbot
 fvm flutter pub get
-fvm flutter run
-fvm flutter analyze              # 0 errors; clean lint status
-fvm flutter test                 # 26/26 unit tests passing
+fvm flutter run                  # API = production Worker by default
+fvm flutter analyze              # 0 errors, 0 warnings (infos only)
+fvm flutter test                 # 103 tests in test/, all passing
 fvm flutter build apk --release  # needs android/key.properties
+
+# Screenshot a screen to compare with Stitch (writes tool/screenshots/out/)
+fvm flutter test tool/screenshots/<name>_test.dart
+
+# Backend
+cd backend && npm ci && npm run dev   # wrangler dev on :8787
+fvm flutter run --dart-define=API_BASE_URL=http://<host>:8787/api/v1
 ```
+
+## Working rules (from the project owner)
+
+- Gin works alone: no pull requests. Commit and push straight to `main`; run `fvm flutter test` (and `analyze`) before pushing.
+- UI: after finishing each page, run the app, screenshot it and compare side by side with the same Stitch screen; fix layout, colour, font, size, icon and text differences before the next page, and include the comparison when reporting.
+- Backend: every schema change ships a D1 migration in `backend/migrations/`. Test new endpoints with `wrangler dev` before pushing. After pushing, watch the `deploy-backend.yml` run to the end and check the changed endpoints on the production Worker.
 
 ## Architecture
 
-### State + navigation (current stack)
-- **Riverpod** `flutter_riverpod` — `ProviderScope` in `main.dart`. Pages are `ConsumerWidget` / `ConsumerStatefulWidget`; local widget state stays in `State` (controllers, `setState`), server state lives in providers.
-- **GoRouter** `go_router` — `MaterialApp.router`, `routerProvider` in `lib/core/router/app_router.dart`. All routes are **flat** (no nested children), so a push never needs a parent page to render a child. `AppRoutes` holds every path as a `static const String`; params are added with `.replaceFirst(':id', value)` or query params.
-- **Bottom Navigation**: 3 Core Tabs (`HomePage`):
-  1. `DashboardPage` (Beranda: prayer countdown, Quran quick jump, 8-menu grid, featured articles & daily doa)
-  2. `AlquranPage` (Al-Qur'an gamified: target tilawah, terakhir dibaca, Surah/Juz/Mushaf/Bookmark) → `BacaSurahPage` (`/quran/baca/:id?ayat=`) → `TilawahSelesaiPage` (`/quran/selesai`); progress in `tilawahProvider`. Extra Al-Qur'an screens (Stitch): `MushafPage` (`/quran/mushaf?hal=`, text-rendered 604-page Madinah mushaf, `lib/pages/quran/mushaf/`), `TafsirPage` (`/quran/tafsir/:surah/:ayah`, Tafsir Kemenag from `GET /quran/tafsir`, +5 XP per ayat), `TersimpanPage` (`/tersimpan`, saved Ayat/Doa/Hadits; ayat labels & notes in `AyatBookmarkMetaStore`; long-press an ayat in `BacaSurahPage` to save). Screenshot: `fvm flutter test tool/screenshots/quran_extra_screens_test.dart`
-  3. `AkunPage` (`lib/pages/akun/akun_page.dart`, Stitch "Hudhud - Akun": profile + liga/level, stats grid, weekly XP chart from `akunStatsProvider` (`lib/providers/akun_stats_provider.dart`, recomputed from local daily history), invite friends, settings list incl. Pengaturan Adzan, logout). Screenshot: `fvm flutter test tool/screenshots/akun_screen_test.dart`
-- Auth gate: `redirect` in `routerProvider` watches `authNotifierProvider` (`lib/providers/auth_provider.dart`) and the `PreferencesService.onboardingCompleted` flag; splash `/splash` and `/onboard` are always allowed.
+### State + navigation
+- **Riverpod** `flutter_riverpod` — `ProviderScope` in `main.dart`. Pages are `ConsumerWidget` / `ConsumerStatefulWidget`; local widget state stays in `State`, server state lives in providers.
+- **GoRouter** — `MaterialApp.router`, `routerProvider` in `lib/core/router/app_router.dart`. All routes are **flat** (no nested children). `AppRoutes` holds every path as a `static const String`; params via `.replaceFirst(':id', value)` or query params.
+- Auth gate: `redirect` in `routerProvider` watches `authNotifierProvider` (`lib/providers/auth_provider.dart`) and `PreferencesService.onboardingCompleted`; `/splash` and `/onboard` are always allowed. Onboarding and Masuk/Daftar follow the Stitch auth screens (`lib/pages/onboarding/`, `lib/pages/auth/`).
+
+### Bottom navigation: 5 tabs (`HomePage`, `lib/pages/home/home_page.dart`, `HudhudBottomNav`)
+1. **Beranda** `DashboardPage` — prayer countdown, Hudhud companion by time of day (`lib/core/companion/`), Quran journey, menu grid, articles, daily doa.
+2. **Al-Qur'an** `AlquranPage` (`lib/pages/quran/new_quran/`) — tilawah target, last read, Surah/Juz/Mushaf/Bookmark, verse search.
+   - `BacaSurahPage` `/quran/baca/:id?ayat=` → `TilawahSelesaiPage` `/quran/selesai`; progress in `tilawahProvider`. Long-press an ayat to save it.
+   - `MushafPage` `/quran/mushaf?hal=` — text-rendered 604-page Madinah layout (`lib/core/quran/mushaf*.dart`).
+   - Image mushaf modes (legacy): Standar Indonesia `/quran/perpage`, Madinah `/quran/perpage/madinah`, Tajwid `/quran/perpage/tajwid`; page images + ayat coordinates from `/mushaf`.
+   - `TafsirPage` `/quran/tafsir/:surah/:ayah` (Tafsir Kemenag, +5 XP per ayat), `TersimpanPage` `/tersimpan` (saved Ayat/Doa/Hadits; labels & notes in `AyatBookmarkMetaStore`).
+3. **Ibadah** `IbadahPage` (`lib/pages/ibadah/`) — sholat checklist, dzikir pagi/petang, and entries to Doa Harian `/doa`, Dzikir `/dzikir`, Tasbih `/tasbih`, Kiblat `/kiblat`, Masjid Terdekat `/cari-masjid`, Hadits `/hadits`, Kisah `/kisah`, Pengaturan Adzan `/pengaturan/adzan`.
+4. **Liga** `LigaPage` (`lib/pages/liga/`) — weekly league from `leagueProvider`; Lencana `/liga/lencana`, Tantangan `/liga/tantangan`.
+5. **Akun** `AkunPage` (`lib/pages/akun/`) — profile + league tier/level, stats grid, weekly XP chart (`akunStatsProvider`), invite friends, settings list, logout.
 
 ### Providers (`lib/providers/`)
-`api_providers.dart` exposes `apiClientProvider`; nearly every other provider is a `FutureProvider` / `FutureProvider.family` that watches it and returns `[]` or an empty model on failure (pages then render placeholders). Family params that need value equality are small classes with `==`/`hashCode` (e.g. `DoaListParams`, `HaditsBabParams`).
+`api_providers.dart` exposes `apiClientProvider`; most providers are `FutureProvider` / `FutureProvider.family` that watch it and return `[]` or an empty model on failure (pages render placeholders). Family params that need value equality are small classes with `==`/`hashCode` (e.g. `DoaListParams`, `HaditsBabParams`).
 
 ### Network (`lib/core/network/`)
 - `ApiClient` — Dio wrapper (`get`/`post`, optional `queryParameters` and `fromJson`), bearer token from `PreferencesService.token`. Returns `ApiResponse<T>`; throws the `AppException` hierarchy.
-- `ApiEndpoints` — every path as a `static const String`; `baseUrl` is `String.fromEnvironment('API_BASE_URL', defaultValue: 'https://marbot-api.ginteknologi.workers.dev/api/v1')` (production Worker; override with `--dart-define=API_BASE_URL=...` for local `wrangler dev`).
-- Active Endpoint families: `/quran/*`, `/doa/*`, `/hadits/*`, `/artikel/*`, `/notif`, `/event`, `/waktusolat`, `/auth/*`, `/progress` (GET/PUT, needs JWT), `/league`, `/quran/tafsir/:surah/:ayah`.
-- **Cleaned/Deleted Endpoints**: Legacy live stream (`/live`), kajian live/slider, sahabat muazin, invoice/transaksi order (`/transaksi/order`), sedekah, and ruangan endpoints have been removed.
+- `ApiEndpoints` — every path as a `static const String`; `baseUrl` is `String.fromEnvironment('API_BASE_URL', defaultValue: 'https://marbot-api.ginteknologi.workers.dev/api/v1')`.
+
+### Backend (`backend/`, Cloudflare Worker + D1 + R2, Hono)
+- Routes under `/api/v1` (`backend/src/index.ts`): `/waktusolat`, `/quran` (surah, juz, random, `tafsir/:surah/:ayah`), `/mushaf`, `/doa` (category, list, detail, dzikir), `/hadits`, `/artikel`, `/kisah`, `/profile`, `/auth` (login/register, JWT), `/progress` (GET/PUT, JWT), `/league`, `/event`, `/notif`, `/fcm`, plus `/cms/*` for doa, artikel, kisah and mushaf; `/media/*` streams from R2.
+- Removed for good: live stream, kajian live/slider, sahabat muazin, transaksi/invoice, sedekah, ruangan.
+- Schema: `backend/schema.sql` + incremental migrations `backend/migrations/000N_*.sql` (latest `0006_tafsir.sql`). Seeds in `backend/seeds/`, import scripts in `backend/tools/`.
+- **Auto deploy**: a push to `main` that touches `backend/**` runs `.github/workflows/deploy-backend.yml`: typecheck + dry-run build + migrations on an empty local DB, then `d1 migrations apply --remote`, `wrangler deploy`, sync `JWT_SECRET`, and `tools/smoke_test.sh` against the production Worker. Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `JWT_SECRET`.
 
 ### Gamification (`lib/core/gamification/`)
 - XP, streak, missions and prayers are stored locally per day (`DailyProgressNotifier`, keys `hh_*_<yyyy-mm-dd>`); `ProgressSync` (`progressSyncProvider`, watched by `HomePage`) pulls `GET /progress` once per login and merges (max/union), then pushes `PUT /progress` a few seconds after each change. Guests (no JWT) stay local-only.
-- `leagueProvider` reads `GET /league` (cached in prefs for offline). Liga tab: `lib/pages/liga/` (Liga, Lencana `/liga/lencana`, Tantangan `/liga/tantangan`).
-- Badges (`badges.dart`) and weekly challenges (`challenges.dart`) are computed from local day history.
+- `leagueProvider` reads `GET /league` (cached in prefs for offline). Badges (`badges.dart`) and weekly challenges (`challenges.dart`) are computed from local day history.
+
+### Adzan & notifications (`lib/core/notifications/`)
+- `AdzanScheduler` schedules local notifications from the day's prayer times (`flutter_local_notifications`, exact alarms with inexact fallback). `AdzanTone.of(settings, prayer)` picks the sound per prayer from the Pengaturan Adzan modes: **Adzan** (real adzan audio), **Bunyi** (system sound), **Senyap** (off); Subuh uses the Subuh adzan when "Adzan Subuh khusus" is on.
+- Android channel sounds are fixed once created, so each sound has its own channel: `adzan_voice_v1` (`res/raw/adzan.ogg`), `adzan_subuh_voice_v1` (`res/raw/adzan_subuh.ogg`), `adzan_daily_channel` (system sound, reminders and Bunyi). To change a sound, add a new channel id. `res/raw/keep.xml` stops release shrinking from dropping them.
+- iOS plays at most 30 s, so `ios/Runner/adzan*.caf` hold the opening of each adzan; add them to the Runner target once the Xcode project exists.
+- Source, licence and attribution of each adzan recording are in `assets/sounds/ADZAN-SOURCES.md` (main adzan: CC0; Subuh adzan: legacy file, licence not yet recorded, replace before public release). Only add audio whose licence allows redistribution in an app, and record it there.
 
 ### Storage (`lib/core/storage/`)
-- `preferences_service.dart`: `shared_preferences` facade for auth token, onboarding status, and general preferences.
-- `bookmark_storage.dart`: Quran bookmark and last-read persistence across Ayat and Mushaf readers (Indonesia, Madinah, Tajwid).
+- `preferences_service.dart`: `shared_preferences` facade for token, onboarding status and settings.
+- `bookmark_storage.dart`, `quran_reading_progress_storage.dart`: bookmarks and last read across the ayat and mushaf readers.
 
 ### Teks Al-Qur'an
-- Ayat text comes from `/quran/surah/:id` (imported from equran.id v2, Mushaf Standar Indonesia, Hafs). Never edit, strip or normalize it: every mark (incl. ruku' sign U+08D6) must render.
+- Ayat text comes from `/quran/surah/:id` (imported by `backend/tools/import_quran.mjs` from equran.id v2: Mushaf Standar Indonesia, riwayat Hafs). Never edit, strip or normalize it: every mark (incl. ruku' sign U+08D6) must render.
 - All ayat text uses the official LPMQ font `LPMQ` (`assets/fonts/LPMQ-IsepMisbah.ttf`, see `LPMQ-README.txt`) via `QuranColors.arabicFont` / `arabicStyle()`. Amiri stays for doa/dzikir only.
+- Tashih: the app has no Surat Tanda Tashih yet. Materials for the LPMQ application (requirements, text sources, screens that show Qur'an text, open gaps): https://claude.ai/artifact/MeSoYx9VMXFswhW4J56Tmm. Update its screen list when a new screen shows ayat text.
 
-### UI & Theme (Hudhud Palette)
-- **Theme Concept**: Eurasian Hoopoe (Burung Hudhud) color system:
-  - `AppColors.appPrimary` / `kTileAccent`: `#D06A4C` (Hudhud Warm Terracotta / Cinnamon)
-  - `AppColors.appPrimary2` / `kTileGold`: `#ECA843` (Crest Amber Gold)
-  - `AppColors.surface` / `kTilePageBg`: `#FBF7F2` (Warm Sand Off-White)
-  - `AppColors.textDark` / `kTileTextDark`: `#2B2523` (Deep Charcoal)
-  - Gradient Headers: `[Color(0xFFD06A4C), Color(0xFFB85639), Color(0xFF8C3B24)]`
-- `lib/theme.dart`: Centralized `lightTheme` and `darkTheme`.
-- `lib/components/partial/settings_tile.dart`: Shared tile and card widgets for settings and profile screens.
+### UI & Theme
+- Stitch design system "Hudhud" (gamified): tokens in `lib/components/hudhud_play.dart` (`HudhudPlay`) and `BerandaColors` (alias `HC`, `lib/pages/dashboard/component/beranda_widgets.dart`): white cards with 2px outline, 3D pill buttons, Nunito Sans everywhere; primary terracotta `#BD5537` (edge `#9D3E21`), background `#FFF8F6`, ink `#201A18`, teal `#006B5E`, gold `#785600`.
+- Legacy palette (`AppColors`, `lib/theme.dart`, older screens): terracotta `#D06A4C`, amber `#ECA843`, sand `#FBF7F2`, charcoal `#2B2523`.
+- `lib/components/partial/settings_tile.dart`: shared tile and card widgets for settings and profile screens.
 
 ## Testing & Quality Assurance
-- Automated tests are in `test/`:
-  - `app_settings_test.dart`: Adzan scheduler & prayer notification settings
-  - `hadits_models_test.dart`: Hadits data parsing & bookmark storage
-  - `kiblat_test.dart`: Qibla bearing calculation & distance math
-  - `location_test.dart`: Default city location ('Jakarta') & GPS fallback
-  - `pagination_state_test.dart`: Generic pagination logic
-  - `quran_models_test.dart`: Surah and Juz models validation
-  - `tilawah_test.dart`: Mushaf page/juz mapping (`lib/core/quran/`) & tilawah progress (pages, XP, badges, bookmarks)
-  - `gamification_test.dart`: XP per day, server progress merge, badges, weekly challenges, league model (`lib/core/gamification/`)
-- Run `fvm flutter test` before pushing to ensure all 26 tests pass.
-- Run `fvm flutter analyze` to ensure zero compilation or analyzer errors.
+- Unit and widget tests in `test/` (24 files): settings & adzan tones (`app_settings_test`), auth/onboarding, beranda, ibadah, doa, dzikir, hadits, kisah, kiblat, location, prayer times, pagination, Quran models/search/scroll/reading progress, tilawah & mushaf mapping, gamification (XP merge, badges, challenges, league), Akun stats, day period, theme.
+- Screenshot harness in `tool/screenshots/` (fixtures in `tool/screenshots/fixtures/`).
+- Run `fvm flutter test` and `fvm flutter analyze` before every push.

@@ -35,8 +35,9 @@ class _PengaturanAdzanPageState extends ConsumerState<PengaturanAdzanPage> {
   String? _playing;
 
   static const _voices = [
-    _Voice('makkah', 'Makkah', 'assets/sounds/adzan.mp3'),
-    _Voice('subuh', 'Adzan Subuh', 'assets/sounds/adzan_subuh.mp3'),
+    // Rekaman berlisensi bebas, lihat assets/sounds/ADZAN-SOURCES.md.
+    // Adzan Subuh diputar lewat sakelar "Adzan Subuh khusus" di bawah.
+    _Voice('makkah', 'Aaqib Azeez', 'assets/sounds/adzan.mp3'),
     _Voice('madinah', 'Madinah', null),
     _Voice('mishary', 'Mishary', null),
   ];

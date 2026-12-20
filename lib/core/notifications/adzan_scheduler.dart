@@ -6,17 +6,53 @@ import 'package:masjid_app/providers/app_settings_provider.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
+/// Suara notifikasi yang dipakai satu waktu sholat.
+enum AdzanTone {
+  /// Adzan lengkap (`res/raw/adzan.ogg`, iOS `adzan.caf`).
+  adzan,
+
+  /// Adzan Subuh dengan "Ash-shalatu khairum minan naum"
+  /// (`res/raw/adzan_subuh.ogg`, iOS `adzan_subuh.caf`).
+  adzanSubuh,
+
+  /// Bunyi notifikasi bawaan HP.
+  bunyi,
+
+  /// Tidak ada notifikasi.
+  none;
+
+  /// Pilih suara untuk [prayer] dari pengaturan (mode per waktu sholat dan
+  /// sakelar "Adzan Subuh khusus").
+  static AdzanTone of(AppSettings settings, String prayer) {
+    switch (settings.modeOf(prayer)) {
+      case AdzanMode.senyap:
+        return AdzanTone.none;
+      case AdzanMode.bunyi:
+        return AdzanTone.bunyi;
+      case AdzanMode.adzan:
+        return prayer == AdzanPrayer.subuh && settings.adzanSubuhSpecial
+            ? AdzanTone.adzanSubuh
+            : AdzanTone.adzan;
+    }
+  }
+}
+
 /// Penjadwal notifikasi adzan harian (lokal, tanpa server).
 ///
-/// ponytail: suara adzan masih memakai suara notifikasi bawaan; kalau
-/// `android/app/src/main/res/raw/adzan.mp3` sudah tersedia, ganti
-/// [_adzanSound] menjadi `RawResourceAndroidNotificationSound('adzan')`.
+/// Suara adzan asli dipasang sebagai suara notifikasi. Di Android suara
+/// channel tidak bisa diganti setelah dibuat, jadi tiap suara punya channel
+/// sendiri. Sumber dan lisensi rekaman: `assets/sounds/ADZAN-SOURCES.md`.
 class AdzanScheduler {
   AdzanScheduler._();
 
+  /// Channel lama (bunyi bawaan): dipakai untuk mode Bunyi dan pengingat.
   static const String _channelId = 'adzan_daily_channel';
-  static const String _channelName = 'Notifikasi Adzan';
-  static const String _channelDesc = 'Pengingat waktu sholat harian';
+  static const String _channelName = 'Pengingat Sholat';
+  static const String _channelDesc =
+      'Pengingat sebelum waktu sholat, dzikir, tilawah, dan mode Bunyi';
+
+  static const String _adzanChannelId = 'adzan_voice_v1';
+  static const String _subuhChannelId = 'adzan_subuh_voice_v1';
 
   static const int _adzanIdBase = 7100;
   static const int _remindIdBase = 7200;
@@ -27,19 +63,42 @@ class AdzanScheduler {
 
   static bool _ready = false;
 
-  static const AndroidNotificationDetails _adzanDetails =
-      AndroidNotificationDetails(
-    _channelId,
-    _channelName,
-    channelDescription: _channelDesc,
-    importance: Importance.max,
-    priority: Priority.high,
-    playSound: true,
-    enableVibration: true,
-    audioAttributesUsage: AudioAttributesUsage.alarm,
-    category: AndroidNotificationCategory.alarm,
-    fullScreenIntent: true,
-  );
+  /// Detail notifikasi untuk satu suara. Suara adzan memakai audio alarm
+  /// supaya tetap terdengar walau volume notifikasi kecil.
+  static NotificationDetails _details(AdzanTone tone) {
+    final voice = tone == AdzanTone.adzan || tone == AdzanTone.adzanSubuh;
+    final raw = tone == AdzanTone.adzanSubuh ? 'adzan_subuh' : 'adzan';
+    return NotificationDetails(
+      android: voice
+          ? AndroidNotificationDetails(
+              tone == AdzanTone.adzanSubuh ? _subuhChannelId : _adzanChannelId,
+              tone == AdzanTone.adzanSubuh ? 'Adzan Subuh' : 'Adzan',
+              channelDescription: 'Suara adzan saat masuk waktu sholat',
+              importance: Importance.max,
+              priority: Priority.high,
+              playSound: true,
+              sound: RawResourceAndroidNotificationSound(raw),
+              enableVibration: true,
+              audioAttributesUsage: AudioAttributesUsage.alarm,
+              category: AndroidNotificationCategory.alarm,
+              fullScreenIntent: true,
+            )
+          : const AndroidNotificationDetails(
+              _channelId,
+              _channelName,
+              channelDescription: _channelDesc,
+              importance: Importance.max,
+              priority: Priority.high,
+              playSound: true,
+              enableVibration: true,
+            ),
+      // iOS memutar maksimal 30 detik, jadi berkas .caf berisi potongan awal.
+      iOS: DarwinNotificationDetails(
+        presentSound: true,
+        sound: voice ? '$raw.caf' : null,
+      ),
+    );
+  }
 
   static Future<void> init({String timeZoneId = 'Asia/Jakarta'}) async {
     if (kIsWeb) return;
@@ -70,6 +129,22 @@ class AdzanScheduler {
         playSound: true,
       ),
     );
+    for (final (id, name, raw) in const [
+      (_adzanChannelId, 'Adzan', 'adzan'),
+      (_subuhChannelId, 'Adzan Subuh', 'adzan_subuh'),
+    ]) {
+      await android?.createNotificationChannel(
+        AndroidNotificationChannel(
+          id,
+          name,
+          description: 'Suara adzan saat masuk waktu sholat',
+          importance: Importance.max,
+          playSound: true,
+          sound: RawResourceAndroidNotificationSound(raw),
+          audioAttributesUsage: AudioAttributesUsage.alarm,
+        ),
+      );
+    }
   }
 
   /// Selaraskan jadwal notifikasi dengan pengaturan yang tersimpan.
@@ -96,7 +171,8 @@ class AdzanScheduler {
     };
 
     for (final entry in times.entries) {
-      if (!settings.isPrayerOn(entry.key)) continue;
+      final tone = AdzanTone.of(settings, entry.key);
+      if (tone == AdzanTone.none) continue;
       final parts = entry.value.split(':');
       if (parts.length != 2) continue;
       final hour = int.tryParse(parts[0]);
@@ -112,6 +188,7 @@ class AdzanScheduler {
         body: 'Telah masuk waktu sholat $label. Yuk tunaikan sholat.',
         at: _nextInstanceOf(hour, minute),
         payload: 'adzan:${entry.key}',
+        tone: tone,
       );
 
       if (settings.adzanRemindMinutes > 0) {
@@ -205,6 +282,7 @@ class AdzanScheduler {
   }
 
   /// Notifikasi uji coba supaya pengguna langsung melihat hasil pengaturannya.
+  /// Dengan [sound] = true, suara adzan asli ikut diputar.
   static Future<void> showTestNotification({required bool sound}) async {
     if (kIsWeb) return;
     await init();
@@ -212,16 +290,19 @@ class AdzanScheduler {
       7300,
       'Notifikasi Adzan Aktif',
       'Notifikasi adzan akan muncul setiap waktu sholat.',
-      NotificationDetails(
-        android: AndroidNotificationDetails(
-          _channelId,
-          _channelName,
-          channelDescription: _channelDesc,
-          importance: Importance.max,
-          priority: Priority.high,
-          playSound: sound,
-        ),
-      ),
+      sound
+          ? _details(AdzanTone.adzan)
+          : const NotificationDetails(
+              android: AndroidNotificationDetails(
+                _channelId,
+                _channelName,
+                channelDescription: _channelDesc,
+                importance: Importance.max,
+                priority: Priority.high,
+                playSound: false,
+              ),
+              iOS: DarwinNotificationDetails(presentSound: false),
+            ),
       payload: 'adzan_test',
     );
   }
@@ -235,7 +316,9 @@ class AdzanScheduler {
     required tz.TZDateTime at,
     required String payload,
     bool weekly = false,
+    AdzanTone tone = AdzanTone.bunyi,
   }) async {
+    final details = _details(tone);
     final match =
         weekly ? DateTimeComponents.dayOfWeekAndTime : DateTimeComponents.time;
     try {
@@ -244,7 +327,7 @@ class AdzanScheduler {
         title,
         body,
         at,
-        const NotificationDetails(android: _adzanDetails),
+        details,
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         uiLocalNotificationDateInterpretation:
             UILocalNotificationDateInterpretation.absoluteTime,
@@ -260,7 +343,7 @@ class AdzanScheduler {
         title,
         body,
         at,
-        const NotificationDetails(android: _adzanDetails),
+        details,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         uiLocalNotificationDateInterpretation:
             UILocalNotificationDateInterpretation.absoluteTime,

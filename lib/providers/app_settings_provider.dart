@@ -150,7 +150,11 @@ class AppSettingsNotifier extends StateNotifier<AppSettings> {
         for (final key in AdzanPrayer.all)
           key: PreferencesService.getString('$_kSoundPrefix$key') ?? 'adzan',
       },
-      adzanVoice: PreferencesService.getString(_kVoice) ?? 'makkah',
+      // Pilihan suara 'subuh' lama sudah dilebur ke sakelar Adzan Subuh khusus.
+      adzanVoice: switch (PreferencesService.getString(_kVoice)) {
+        null || 'subuh' => 'makkah',
+        final v => v,
+      },
       adzanSubuhSpecial: PreferencesService.getBool(_kSubuhSpecial) ?? true,
       extraReminders: {
         for (final key in ExtraReminder.all)

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:masjid_app/core/notifications/adzan_scheduler.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
 import 'package:masjid_app/providers/app_settings_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -39,5 +40,26 @@ void main() {
     for (final key in AdzanPrayer.all) {
       expect(AdzanPrayer.label(key), isNotEmpty);
     }
+  });
+
+  test('suara notifikasi mengikuti mode per waktu sholat', () async {
+    final notifier = AppSettingsNotifier();
+    var s = notifier.state;
+    expect(AdzanTone.of(s, AdzanPrayer.dzuhur), AdzanTone.adzan);
+    expect(AdzanTone.of(s, AdzanPrayer.subuh), AdzanTone.adzanSubuh);
+
+    await notifier.setSubuhSpecial(false);
+    await notifier.setMode(AdzanPrayer.ashar, AdzanMode.bunyi);
+    await notifier.setMode(AdzanPrayer.isya, AdzanMode.senyap);
+    s = notifier.state;
+    expect(AdzanTone.of(s, AdzanPrayer.subuh), AdzanTone.adzan);
+    expect(AdzanTone.of(s, AdzanPrayer.ashar), AdzanTone.bunyi);
+    expect(AdzanTone.of(s, AdzanPrayer.isya), AdzanTone.none);
+  });
+
+  test('pilihan suara lama "subuh" dibaca sebagai suara utama', () async {
+    SharedPreferences.setMockInitialValues({'notif_adzan_voice': 'subuh'});
+    await PreferencesService.init();
+    expect(AppSettingsNotifier().state.adzanVoice, 'makkah');
   });
 }

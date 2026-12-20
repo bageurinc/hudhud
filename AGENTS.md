@@ -17,6 +17,6 @@
 ### Architecture & Standards
 - **State Management**: Riverpod (`flutter_riverpod`).
 - **Navigation**: Flat routes with GoRouter (`go_router`) in `lib/core/router/app_router.dart`.
-- **Bottom Navigation**: 3 Core Tabs — `[Beranda, Al-Qur'an, Akun]`.
-- **Quality Gates**: Every change must pass `fvm flutter test` (26 unit tests) and `fvm flutter analyze` with zero errors.
+- **Bottom Navigation**: 5 Core Tabs — `[Beranda, Al-Qur'an, Ibadah, Liga, Akun]`.
+- **Quality Gates**: Every change must pass `fvm flutter test` (all tests in `test/`) and `fvm flutter analyze` with zero errors.
 - **Storage**: Clean storage services under `lib/core/storage/` (e.g. `bookmark_storage.dart`, `preferences_service.dart`).
