@@ -203,12 +203,16 @@ class SetupFirebase {
     }
 
     messaging = FirebaseMessaging.instance;
-    await messaging.subscribeToTopic("all");
+    // Jangan di-await: saat FCM tidak terjangkau, plugin mencoba ulang tanpa
+    // batas dan runApp() tidak pernah jalan (app macet di splash).
+    unawaited(messaging
+        .subscribeToTopic("all")
+        .catchError((e) => debugPrint('Gagal subscribe topic: $e')));
 
-    messaging.getToken().then((value) async {
+    unawaited(messaging.getToken().then<void>((value) {
       PreferencesService.fcmToken = value;
       debugPrint('token firebase: $value');
-    });
+    }).catchError((e) => debugPrint('Gagal ambil token FCM: $e')));
 
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
       final notification = message.notification;

@@ -383,13 +383,17 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
                 children: [
                   Text('Sholat Berikutnya',
                       style: hLabel(12, HC.onPrimaryFixedVariant)),
-                  Text('${next.nextShalat.label} ${next.nextShalat.waktu}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: hHeadline(22, color: HC.onPrimaryFixed)),
+                  // Jam sholat tidak boleh terpotong di layar sempit.
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                        '${next.nextShalat.label} ${next.nextShalat.waktu}',
+                        style: hHeadline(22, color: HC.onPrimaryFixed)),
+                  ),
                 ],
               ),
             ),
+            const SizedBox(width: 8),
             HPill(
               text: shortRemaining(next.timeRemaining),
               icon: Icons.schedule,

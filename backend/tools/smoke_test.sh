@@ -55,6 +55,21 @@ check "/api/v1/quran/surah"     ''
 check "/api/v1/doa/category"    ''
 check "/api/v1/waktusolat"      ''
 check "/api/v1/quran/tafsir/1/1"  '"source":"kemenag"'
+check "/api/v1/waktusolat?latitude=-6.2088&longitude=106.8456&tz=Asia/Jakarta" '"timezone":"Asia/Jakarta"'
+
+# Tanpa login: ubah profil, buat akun lewat /profile, dan CMS harus ditolak.
+status() {
+  local method="$1" path="$2" expect="$3"
+  local code
+  code=$(curl -sS -m 20 -o /dev/null -w '%{http_code}' -X "$method" -H 'Content-Type: application/json' \
+    --data '{}' "$BASE$path" 2>&1) || true
+  if [[ ",$expect," == *",$code,"* ]]; then echo "OK   $method $path ($code)"; else
+    echo "FAIL $method $path -> HTTP $code (harap $expect)"; fail=1; fi
+}
+status PUT  /api/v1/profile/1 401
+status POST /api/v1/profile   "401,503"
+status POST /api/v1/cms/doa   "401,503"
+status POST /api/v1/cms/artikel "401,503"
 
 # Auth email: akun uji tetap (dibuat sekali, 409 di run berikutnya), lalu login.
 SMOKE_EMAIL="${SMOKE_EMAIL:-smoke-test@hudhud.invalid}"
@@ -76,6 +91,11 @@ if [ "$code" = "401" ]; then echo "OK   /api/v1/league tanpa token (401)"; else 
 TOKEN=$(curl -sS -m 20 -H 'Content-Type: application/json' -X POST \
   --data "{\"email\":\"$SMOKE_EMAIL\",\"password\":\"$SMOKE_PASSWORD\"}" \
   "$BASE/api/v1/auth/login" | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
+# Dengan token pengguna biasa, CMS tetap harus ditolak.
+code=$(curl -sS -m 20 -o /dev/null -w '%{http_code}' -X POST -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' --data '{}' "$BASE/api/v1/cms/doa" 2>&1) || true
+if [ "$code" = "401" ] || [ "$code" = "503" ]; then echo "OK   /api/v1/cms/doa token pengguna ($code)"; else
+  echo "FAIL /api/v1/cms/doa token pengguna -> $code (harap 401)"; fail=1; fi
 for path in /api/v1/progress /api/v1/league; do
   body=$(curl -sS -m 20 -w '\n%{http_code}' -H "Authorization: Bearer $TOKEN" "$BASE$path" 2>&1) || true
   code="${body##*$'\n'}"

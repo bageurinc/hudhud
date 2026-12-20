@@ -26,7 +26,9 @@ class LeagueStanding {
 
   /// "Aisyah R." -> "AR", "Hasan" -> "H".
   String get initials {
-    final parts = name.replaceAll('.', '').split(RegExp(r'\s+'))
+    final parts = name
+        .replaceAll(RegExp(r'[^\p{L}\p{N}\s]', unicode: true), '')
+        .split(RegExp(r'\s+'))
       ..removeWhere((e) => e.isEmpty);
     if (parts.isEmpty) return '?';
     return parts.take(2).map((p) => p[0].toUpperCase()).join();

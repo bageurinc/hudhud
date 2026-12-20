@@ -1,8 +1,9 @@
-import { Hono } from 'hono';
+import { Context, Hono } from 'hono';
 import { sign } from 'hono/jwt';
 import { Env } from '../types/env';
 import { apiResponse } from '../helpers/response';
 import { hashPassword, verifyPassword } from '../helpers/password';
+import { GoogleTokenError, verifyGoogleIdToken, JwksFetcher, fetchGoogleJwks } from '../helpers/google';
 
 const auth = new Hono<{ Bindings: Env }>();
 
@@ -34,21 +35,19 @@ auth.post('/register', async (c) => {
     const existing = await c.env.DB.prepare('SELECT id, password_hash FROM users WHERE email = ?')
       .bind(email)
       .first<{ id: number; password_hash: string | null }>();
-    if (existing?.password_hash) {
-      return apiResponse(c, 409, false, 'Email sudah terdaftar. Silakan masuk.', null);
+    if (existing) {
+      // Termasuk akun Google tanpa kata sandi: kata sandi tidak boleh dipasang
+      // oleh orang yang hanya tahu emailnya. Pemiliknya masuk lewat Google.
+      const message = existing.password_hash
+        ? 'Email sudah terdaftar. Silakan masuk.'
+        : 'Email ini terdaftar lewat Google. Silakan masuk dengan Google.';
+      return apiResponse(c, 409, false, message, null);
     }
 
     const hash = await hashPassword(password);
-    if (existing) {
-      // Akun lama (mis. dari Google) belum punya kata sandi: tambahkan.
-      await c.env.DB.prepare(
-        'UPDATE users SET name = ?, password_hash = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?'
-      ).bind(name, hash, existing.id).run();
-    } else {
-      await c.env.DB.prepare('INSERT INTO users (name, email, photo, password_hash) VALUES (?, ?, ?, ?)')
-        .bind(name, email, '', hash)
-        .run();
-    }
+    await c.env.DB.prepare('INSERT INTO users (name, email, photo, password_hash) VALUES (?, ?, ?, ?)')
+      .bind(name, email, '', hash)
+      .run();
 
     const user = await c.env.DB.prepare('SELECT id, name as nama, email, photo FROM users WHERE email = ?')
       .bind(email)
@@ -87,5 +86,62 @@ auth.post('/login', async (c) => {
     return apiResponse(c, 500, false, 'Gagal masuk', null);
   }
 });
+
+/** Bisa diganti di tes. */
+export const googleKeys: { fetch: JwksFetcher } = { fetch: fetchGoogleJwks };
+
+/**
+ * Masuk dengan Google: body { id_token }. Token diverifikasi ke kunci publik Google
+ * dan aud harus salah satu GOOGLE_CLIENT_IDS. Membalas { user, token } seperti /login.
+ */
+export const googleLogin = async (c: Context<{ Bindings: Env }>) => {
+  const audiences = (c.env.GOOGLE_CLIENT_IDS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+  if (audiences.length === 0) return apiResponse(c, 503, false, 'Masuk dengan Google belum dikonfigurasi', null);
+
+  const body = await c.req.json().catch(() => ({}));
+  const idToken = String(body?.id_token ?? body?.idToken ?? '');
+  if (!idToken) return apiResponse(c, 401, false, 'Token Google diperlukan', null);
+
+  let g;
+  try {
+    g = await verifyGoogleIdToken(idToken, audiences, googleKeys.fetch);
+  } catch (e) {
+    if (e instanceof GoogleTokenError) return apiResponse(c, 401, false, 'Token Google tidak valid', null);
+    console.error('auth/google jwks failed', e);
+    return apiResponse(c, 503, false, 'Layanan Google tidak tersedia, coba lagi', null);
+  }
+
+  try {
+    const db = c.env.DB;
+    const cols = 'SELECT id, name as nama, email, photo, google_id FROM users';
+    let user = await db.prepare(`${cols} WHERE google_id = ?`).bind(g.sub).first<UserRow & { google_id: string | null }>();
+    if (!user) {
+      const byEmail = await db.prepare(`${cols} WHERE email = ?`).bind(g.email).first<UserRow & { google_id: string | null }>();
+      if (byEmail?.google_id && byEmail.google_id !== g.sub) {
+        return apiResponse(c, 409, false, 'Email ini sudah terhubung ke akun Google lain', null);
+      }
+      if (byEmail) {
+        // Google sudah memverifikasi email ini, jadi akun dengan email sama boleh ditautkan.
+        await db.prepare(
+          "UPDATE users SET google_id = ?, photo = CASE WHEN COALESCE(photo, '') = '' THEN ? ELSE photo END, updated_at = CURRENT_TIMESTAMP WHERE id = ?"
+        ).bind(g.sub, g.picture, byEmail.id).run();
+      } else {
+        await db.prepare('INSERT INTO users (google_id, name, email, photo) VALUES (?, ?, ?, ?)')
+          .bind(g.sub, g.name || 'Pengguna', g.email, g.picture)
+          .run();
+      }
+      user = await db.prepare(`${cols} WHERE google_id = ?`).bind(g.sub).first<UserRow & { google_id: string | null }>();
+    }
+    if (!user) return apiResponse(c, 500, false, 'Gagal masuk dengan Google', null);
+    const token = await issueToken(c, user);
+    return apiResponse(c, 200, true, 'Berhasil masuk', { user: publicUser(user), token });
+  } catch (e) {
+    console.error('auth/google failed', e);
+    return apiResponse(c, 500, false, 'Gagal masuk dengan Google', null);
+  }
+};
+
+// POST /api/v1/auth/google  { id_token }
+auth.post('/google', googleLogin);
 
 export default auth;

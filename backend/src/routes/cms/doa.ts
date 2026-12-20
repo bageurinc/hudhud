@@ -1,10 +1,10 @@
 import { Hono } from 'hono';
 import { Env } from '../../types/env';
 import { apiResponse } from '../../helpers/response';
-import { adminAuth } from '../../middleware/adminAuth';
+import { dashboardAdminAuth } from '../../middleware/dashboardAdminAuth';
 
 const cmsDoa = new Hono<{ Bindings: Env }>();
-cmsDoa.use('*', adminAuth);
+cmsDoa.use('*', dashboardAdminAuth);
 
 // ── Kategori ──
 

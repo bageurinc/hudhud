@@ -21,14 +21,17 @@
     "d1:import:hadits:v2:d1-only": "node tools/import_hadits_v2.mjs all --d1-only",
     "d1:import:quran": "node tools/import_quran.mjs",
     "d1:import:quran:sql-only": "node tools/import_quran.mjs --sql-only",
-    "r2:create": "wrangler r2 bucket create masjid-media"
+    "r2:create": "wrangler r2 bucket create masjid-media",
+    "test": "vitest run"
   },
   "dependencies": {
+    "adhan": "^4.4.6",
     "hono": "^4.2.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20240405.0",
     "typescript": "^5.4.5",
+    "vitest": "^3.2.7",
     "wrangler": "^3.50.0"
   }
 }

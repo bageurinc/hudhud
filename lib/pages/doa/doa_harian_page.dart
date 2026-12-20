@@ -210,7 +210,10 @@ class _DoaHarianPageState extends ConsumerState<DoaHarianPage> {
                 style: hBody(14, color: HudhudPlay.ink),
                 decoration: InputDecoration(
                   isCollapsed: true,
+                  filled: false,
                   border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
                   hintText: 'Cari doa...',
                   hintStyle: hBody(14, color: HudhudPlay.hint),
                 ),
@@ -301,10 +304,10 @@ class _DoaHarianPageState extends ConsumerState<DoaHarianPage> {
                   fg: HC.onTertiaryFixed,
                   padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 ),
-              const Spacer(),
-              Flexible(
-                flex: 0,
+              const SizedBox(width: 8),
+              Expanded(
                 child: Text(d.sumber,
+                    textAlign: TextAlign.end,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: hLabel(12, HudhudPlay.inkMuted)),
