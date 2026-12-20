@@ -2,7 +2,7 @@
 
 Workflow: `.github/workflows/release-android.yml`. Jalan saat tag `v*` didorong, atau manual (Actions → Release Android → Run workflow, pilih track). Urutannya: `flutter analyze`, `flutter test`, build AAB bertanda tangan, upload ke track **internal** (default). `versionName` diambil dari `pubspec.yaml`, `versionCode` = `1000 + nomor run` (selalu naik).
 
-Rilis: ubah `version:` di `pubspec.yaml`, commit, lalu `git tag v0.1.6 && git push origin v0.1.6`.
+Rilis: ubah `version:` di `pubspec.yaml`, commit, lalu `git tag v0.0.2 && git push origin v0.0.2`.
 
 ## Yang harus Gin kerjakan sendiri
 
