@@ -1,144 +1,271 @@
-import { Hono } from 'hono';
+import { Context, Hono, Next } from 'hono';
 import { Env } from '../types/env';
 import { apiResponse } from '../helpers/response';
-import { fillSurahTafsir, TAFSIR_SOURCES } from '../helpers/tafsir';
+import { ensureSurahTafsir, TAFSIR_SOURCES } from '../helpers/tafsir';
+import {
+  ayahAudioUrl,
+  intIn,
+  JUZ_START_PAGES_MADINAH,
+  JUZ_STARTS,
+  juzOf,
+  likePattern,
+  searchKey,
+} from '../helpers/quran';
 
 const quran = new Hono<{ Bindings: Env }>();
 
-// GET /api/v1/quran/surah
-quran.get('/surah', async (c) => {
-  const search = c.req.query('search') || '';
-  try {
-    let query =
-      'SELECT id, nama, asma, asma as arab, jumlah_ayat as ayat, tipe, tipe as type, arti FROM surah';
-    let params: any[] = [];
-    if (search) {
-      query += ' WHERE nama LIKE ? OR arti LIKE ?';
-      params.push(`%${search}%`, `%${search}%`);
-    }
-    query += ' ORDER BY id ASC';
+// Teks Al-Qur'an tidak berubah di antara impor: simpan di cache edge sehari.
+const CACHE_CONTROL = 'public, max-age=86400, s-maxage=86400';
 
-    const stmt = c.env.DB.prepare(query);
-    const { results } = params.length > 0 ? await stmt.bind(...params).all() : await stmt.all();
-    return apiResponse(c, 200, true, 'Success', results || []);
-  } catch (e: any) {
-    return apiResponse(c, 200, true, 'Success', []);
+/** Cache edge (Cache API) untuk GET yang berhasil. Tanpa Cache API (tes) langsung lewat. */
+const edgeCache = async (c: Context<{ Bindings: Env }>, next: Next) => {
+  const cache: Cache | undefined = (globalThis as any).caches?.default;
+  if (!cache || c.req.method !== 'GET') return next();
+  const key = new Request(c.req.url, { method: 'GET' });
+  const hit = await cache.match(key);
+  // Salinan dengan header yang bisa diubah (CORS ditambahkan sesudahnya).
+  if (hit) return new Response(hit.body, hit);
+  await next();
+  if (c.res.status === 200 && c.res.headers.get('Cache-Control') === CACHE_CONTROL) {
+    const put = cache.put(key, c.res.clone());
+    try {
+      c.executionCtx.waitUntil(put);
+    } catch {
+      await put;
+    }
+  }
+};
+quran.use('*', edgeCache);
+
+type SurahRow = { id: number; nama: string; asma: string; jumlah_ayat: number; tipe: string; arti: string | null; audio_url: string | null };
+
+/** 114 surah, dibaca sekali per isolate (data statis). */
+let surahCache: SurahRow[] | null = null;
+const allSurah = async (db: D1Database): Promise<SurahRow[]> => {
+  if (surahCache) return surahCache;
+  const { results } = await db
+    .prepare('SELECT id, nama, asma, jumlah_ayat, tipe, arti, audio_url FROM surah ORDER BY id')
+    .all<SurahRow>();
+  const rows = results ?? [];
+  if (rows.length === 114) surahCache = rows;
+  return rows;
+};
+/** Untuk tes: kosongkan cache isolate. */
+export const resetQuranCache = () => {
+  surahCache = null;
+};
+
+/** Urutan global ayat pertama tiap surah (Al-Fatihah:1 = 1). */
+const firstGlobalIndex = (surahs: SurahRow[], id: number) =>
+  surahs.filter((s) => s.id < id).reduce((n, s) => n + s.jumlah_ayat, 0) + 1;
+
+const surahListItem = (s: SurahRow) => ({
+  id: s.id,
+  nama: s.nama,
+  asma: s.asma,
+  arab: s.asma,
+  ayat: s.jumlah_ayat,
+  tipe: s.tipe,
+  type: s.tipe,
+  arti: s.arti ?? '',
+});
+
+const fail = (c: Context, where: string, e: unknown) => {
+  console.error(`quran/${where} failed`, e);
+  return apiResponse(c, 500, false, "Gagal memuat data Al-Qur'an", null);
+};
+
+// GET /api/v1/quran/surah?search= — daftar surah; cari nama latin (toleran ejaan:
+// "al baqarah", "yaa siin") atau arti ("sapi").
+quran.get('/surah', async (c) => {
+  try {
+    const surahs = await allSurah(c.env.DB);
+    const raw = (c.req.query('search') ?? '').trim();
+    const key = searchKey(raw);
+    const lower = raw.toLowerCase();
+    const list = raw
+      ? surahs.filter(
+          (s) =>
+            String(s.id) === raw ||
+            (key && searchKey(s.nama).includes(key)) ||
+            (key && searchKey(s.nama.replace(/^(al|an|ar|as|asy|at|az|ad)[-\s']/i, '')).startsWith(key)) ||
+            (s.arti ?? '').toLowerCase().includes(lower)
+        )
+      : surahs;
+    c.header('Cache-Control', CACHE_CONTROL);
+    return apiResponse(c, 200, true, 'Success', list.map(surahListItem));
+  } catch (e) {
+    return fail(c, 'surah', e);
   }
 });
 
-// GET /api/v1/quran/surah/:id
+type AyatRow = { ayat: number; arab: string; latin: string | null; terjemahan: string; audio_url: string | null };
+
+// GET /api/v1/quran/surah/:id — meta surah + semua ayat.
+// Bentuk respons dipertahankan untuk app (list/verses, name.*, text.*, translation.*).
 quran.get('/surah/:id', async (c) => {
-  const id = c.req.param('id');
+  const id = intIn(c.req.param('id'), 1, 114);
+  if (!id) return apiResponse(c, 404, false, 'Surah tidak ditemukan', null);
   try {
-    const surah = await c.env.DB.prepare('SELECT * FROM surah WHERE id = ?').bind(id).first();
-    if (!surah) {
-      return apiResponse(c, 404, false, 'Surah tidak ditemukan', null);
-    }
+    const surahs = await allSurah(c.env.DB);
+    const surah = surahs.find((s) => s.id === id);
+    if (!surah) return apiResponse(c, 404, false, 'Surah tidak ditemukan', null);
+    const { results } = await c.env.DB.prepare(
+      `SELECT nomor_ayat AS ayat, teks_arab AS arab, teks_latin AS latin, terjemahan, audio_url
+         FROM ayat WHERE surah_id = ? ORDER BY nomor_ayat`
+    )
+      .bind(id)
+      .all<AyatRow>();
+    const ayats = results ?? [];
+    if (ayats.length === 0) return apiResponse(c, 404, false, 'Ayat surah ini belum tersedia', null);
 
-    const { results: ayats } = await c.env.DB.prepare(
-      'SELECT surah_id as surat, nomor_ayat as ayat, teks_arab as arab, teks_latin as latin_karakter, terjemahan, audio_url FROM ayat WHERE surah_id = ? ORDER BY nomor_ayat ASC'
-    ).bind(id).all();
-
-    const formattedAyats = (ayats || []).map((a: any) => {
-      const audioUrl = a.audio_url ||
-        `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${a.surat}${String(a.ayat).padStart(3, '0')}.mp3`;
+    const base = firstGlobalIndex(surahs, id);
+    const verses = ayats.map((a) => {
+      const audio = a.audio_url || ayahAudioUrl(id, a.ayat);
+      const latin = a.latin ?? '';
       return {
-        surat: a.surat,
+        surat: id,
         ayat: a.ayat,
+        juz: juzOf(id, a.ayat),
         arab: a.arab,
-        latin_karakter: a.latin_karakter,
+        latin_karakter: latin,
         arti: { text: a.terjemahan },
-        audio: {
-          'ar.alafasy': audioUrl,
-          primary: audioUrl,
-        },
-        number: {
-          inSurah: a.ayat,
-          inQuran: a.ayat,
-        },
-        text: {
-          arab: a.arab,
-          transliteration: {
-            en: a.latin_karakter,
-            id: a.latin_karakter,
-          },
-        },
-        translation: {
-          id: a.terjemahan,
-        },
+        audio: { 'ar.alafasy': audio, primary: audio },
+        number: { inSurah: a.ayat, inQuran: base + a.ayat - 1 },
+        text: { arab: a.arab, transliteration: { en: latin, id: latin } },
+        translation: { id: a.terjemahan },
       };
     });
 
+    c.header('Cache-Control', CACHE_CONTROL);
     return apiResponse(c, 200, true, 'Success', {
       ...surah,
-      numberOfVerses: (surah as any).jumlah_ayat || formattedAyats.length,
+      arti: surah.arti ?? '',
+      numberOfVerses: surah.jumlah_ayat,
       name: {
-        short: (surah as any).asma,
-        transliteration: {
-          id: (surah as any).nama,
-          en: (surah as any).nama,
-        },
-        translation: {
-          id: (surah as any).arti,
-        },
+        short: surah.asma,
+        transliteration: { id: surah.nama, en: surah.nama },
+        translation: { id: surah.arti ?? '' },
       },
-      list: formattedAyats,
-      verses: formattedAyats,
+      prev: id > 1 ? surahListItem(surahs[id - 2] ?? surah) : null,
+      next: id < 114 ? surahListItem(surahs[id] ?? surah) : null,
+      list: verses,
+      verses,
     });
-  } catch (e: any) {
-    return apiResponse(c, 404, false, 'Surah tidak ditemukan', null);
+  } catch (e) {
+    return fail(c, 'surah/:id', e);
   }
 });
 
-// GET /api/v1/quran/surah/:id/:ayah
+// GET /api/v1/quran/surah/:id/:ayah — satu ayat.
 quran.get('/surah/:id/:ayah', async (c) => {
-  const surahId = c.req.param('id');
-  const ayahNum = c.req.param('ayah');
+  const id = intIn(c.req.param('id'), 1, 114);
+  const ayah = intIn(c.req.param('ayah'), 1, 286);
+  if (!id || !ayah) return apiResponse(c, 404, false, 'Ayat tidak ditemukan', null);
   try {
-    const ayat = await c.env.DB.prepare(
-      'SELECT surah_id as surat, nomor_ayat as ayat, teks_arab as arab, teks_latin as latin_karakter, terjemahan, audio_url FROM ayat WHERE surah_id = ? AND nomor_ayat = ?'
-    ).bind(surahId, ayahNum).first();
-
-    if (!ayat) {
-      return apiResponse(c, 404, false, 'Ayat tidak ditemukan', null);
-    }
-
+    const a = await c.env.DB.prepare(
+      `SELECT nomor_ayat AS ayat, teks_arab AS arab, teks_latin AS latin, terjemahan, audio_url
+         FROM ayat WHERE surah_id = ? AND nomor_ayat = ?`
+    )
+      .bind(id, ayah)
+      .first<AyatRow>();
+    if (!a) return apiResponse(c, 404, false, 'Ayat tidak ditemukan', null);
+    const audio = a.audio_url || ayahAudioUrl(id, ayah);
+    c.header('Cache-Control', CACHE_CONTROL);
     return apiResponse(c, 200, true, 'Success', {
-      ...ayat,
-      arti: { text: (ayat as any).terjemahan },
-      audio: {
-        'ar.alafasy':
-          (ayat as any).audio_url ||
-          `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${surahId}${String(ayahNum).padStart(3, '0')}.mp3`,
-      },
+      surat: id,
+      ayat: ayah,
+      juz: juzOf(id, ayah),
+      arab: a.arab,
+      latin_karakter: a.latin ?? '',
+      terjemahan: a.terjemahan,
+      arti: { text: a.terjemahan },
+      audio_url: audio,
+      audio: { 'ar.alafasy': audio, primary: audio },
     });
-  } catch (e: any) {
-    return apiResponse(c, 404, false, 'Ayat tidak ditemukan', null);
+  } catch (e) {
+    return fail(c, 'surah/:id/:ayah', e);
+  }
+});
+
+const SEARCH_MIN = 3;
+const SEARCH_MAX_LIMIT = 50;
+
+// GET /api/v1/quran/search?q=&surah=&page=&limit= — cari ayat di terjemahan dan latin.
+// "2:255" atau "2 255" langsung ke ayat itu.
+quran.get('/search', async (c) => {
+  const q = (c.req.query('q') ?? '').trim().slice(0, 100);
+  const page = intIn(c.req.query('page') ?? '1', 1, 1000) ?? 1;
+  const limit = intIn(c.req.query('limit') ?? '20', 1, SEARCH_MAX_LIMIT) ?? 20;
+  const surahParam = c.req.query('surah');
+  const surah = surahParam ? intIn(surahParam, 1, 114) : null;
+  if (surahParam && !surah) return apiResponse(c, 422, false, 'Nomor surah tidak valid', null);
+
+  const ref = /^(\d{1,3})\s*[:\s.]\s*(\d{1,3})$/.exec(q);
+  try {
+    const surahs = await allSurah(c.env.DB);
+    const names = new Map(surahs.map((s) => [s.id, s.nama]));
+    let where: string;
+    let binds: unknown[];
+    if (ref) {
+      where = 'surah_id = ? AND nomor_ayat = ?';
+      binds = [Number(ref[1]), Number(ref[2])];
+    } else {
+      if (q.length < SEARCH_MIN) {
+        return apiResponse(c, 200, true, 'Kata kunci minimal 3 huruf', [], { page, limit, total: 0, totalPages: 0 });
+      }
+      const p = likePattern(q);
+      where = "(terjemahan LIKE ? ESCAPE '\\' OR teks_latin LIKE ? ESCAPE '\\')";
+      binds = [p, p];
+      if (surah) {
+        where += ' AND surah_id = ?';
+        binds.push(surah);
+      }
+    }
+    const total =
+      (await c.env.DB.prepare(`SELECT COUNT(*) AS n FROM ayat WHERE ${where}`).bind(...binds).first<{ n: number }>())?.n ?? 0;
+    const { results } = await c.env.DB.prepare(
+      `SELECT surah_id AS surat, nomor_ayat AS ayat, teks_arab AS arab, teks_latin AS latin, terjemahan
+         FROM ayat WHERE ${where} ORDER BY surah_id, nomor_ayat LIMIT ? OFFSET ?`
+    )
+      .bind(...binds, limit, (page - 1) * limit)
+      .all<{ surat: number; ayat: number; arab: string; latin: string | null; terjemahan: string }>();
+    c.header('Cache-Control', CACHE_CONTROL);
+    return apiResponse(
+      c,
+      200,
+      true,
+      'Success',
+      (results ?? []).map((r) => ({
+        surat: r.surat,
+        nama_surat: names.get(r.surat) ?? '',
+        ayat: r.ayat,
+        juz: juzOf(r.surat, r.ayat),
+        arab: r.arab,
+        latin: r.latin ?? '',
+        terjemahan: r.terjemahan,
+      })),
+      { page, limit, total, totalPages: Math.ceil(total / limit) }
+    );
+  } catch (e) {
+    return fail(c, 'search', e);
   }
 });
 
 // GET /api/v1/quran/tafsir/:surah/:ayah — Tafsir Kemenag satu ayat.
 quran.get('/tafsir/:surah/:ayah', async (c) => {
-  const surah = Number(c.req.param('surah'));
-  const ayah = Number(c.req.param('ayah'));
-  if (!Number.isInteger(surah) || surah < 1 || surah > 114 || !Number.isInteger(ayah) || ayah < 1 || ayah > 286) {
-    return apiResponse(c, 422, false, 'Nomor surah/ayat tidak valid', null);
-  }
+  const surah = intIn(c.req.param('surah'), 1, 114);
+  const ayah = intIn(c.req.param('ayah'), 1, 286);
+  if (!surah || !ayah) return apiResponse(c, 422, false, 'Nomor surah/ayat tidak valid', null);
   try {
-    const find = () =>
-      c.env.DB.prepare("SELECT text FROM tafsir WHERE surah = ? AND ayah = ? AND source = 'kemenag'")
-        .bind(surah, ayah)
-        .first<{ text: string }>();
-    let row = await find();
-    if (!row) {
-      const any = await c.env.DB.prepare('SELECT 1 AS x FROM tafsir WHERE surah = ? LIMIT 1').bind(surah).first();
-      if (!any) {
-        await fillSurahTafsir(c.env.DB, surah);
-        row = await find();
-      }
-    }
+    const meta = (await allSurah(c.env.DB)).find((s) => s.id === surah);
+    if (!meta || ayah > meta.jumlah_ayat) return apiResponse(c, 404, false, 'Ayat tidak ditemukan', null);
+    await ensureSurahTafsir(c.env.DB, surah, meta.jumlah_ayat);
+    const row = await c.env.DB.prepare("SELECT text FROM tafsir WHERE surah = ? AND ayah = ? AND source = 'kemenag'")
+      .bind(surah, ayah)
+      .first<{ text: string }>();
     if (!row) return apiResponse(c, 404, false, 'Tafsir ayat ini belum tersedia', null);
-    c.header('Cache-Control', 'public, max-age=86400');
+    c.header('Cache-Control', CACHE_CONTROL);
     return apiResponse(c, 200, true, 'Success', {
       surah,
       ayah,
@@ -150,54 +277,66 @@ quran.get('/tafsir/:surah/:ayah', async (c) => {
   }
 });
 
-// GET /api/v1/quran/random-surah
+// GET /api/v1/quran/random-surah — satu ayat acak (tidak di-cache).
 quran.get('/random-surah', async (c) => {
   try {
-    const randomAyat = await c.env.DB.prepare(`
-      SELECT s.nama as surat, a.nomor_ayat, a.teks_arab as arab, a.terjemahan as indonesia
-      FROM ayat a
-      JOIN surah s ON a.surah_id = s.id
-      ORDER BY RANDOM() LIMIT 1
-    `).first();
-
-    if (randomAyat) {
-      return apiResponse(c, 200, true, 'Success', randomAyat);
-    }
-
-    return apiResponse(c, 200, true, 'Success', {
-      surat: 'Al-Fatihah',
-      nomor_ayat: 1,
-      arab: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
-      indonesia: 'Dengan nama Allah Yang Maha Pengasih, Maha Penyayang.',
-    });
-  } catch (e: any) {
-    return apiResponse(c, 200, true, 'Success', {
-      surat: 'Al-Fatihah',
-      nomor_ayat: 1,
-      arab: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
-      indonesia: 'Dengan nama Allah Yang Maha Pengasih, Maha Penyayang.',
-    });
+    const row = await c.env.DB.prepare(
+      `SELECT s.nama AS surat, a.surah_id AS surah, a.nomor_ayat, a.teks_arab AS arab, a.terjemahan AS indonesia
+         FROM ayat a JOIN surah s ON s.id = a.surah_id
+        WHERE a.id >= (SELECT MIN(id) FROM ayat) + ABS(RANDOM()) % (SELECT MAX(id) - MIN(id) + 1 FROM ayat)
+        ORDER BY a.id LIMIT 1`
+    ).first();
+    if (!row) return apiResponse(c, 404, false, 'Ayat belum tersedia', null);
+    c.header('Cache-Control', 'no-store');
+    return apiResponse(c, 200, true, 'Success', row);
+  } catch (e) {
+    return fail(c, 'random', e);
   }
 });
 
-// Pemetaan standar 30 Juz ke halaman awal mushaf (1–604)
-const JUZ_START_PAGES: Record<number, number> = {
-  1: 1, 2: 22, 3: 42, 4: 62, 5: 82, 6: 102, 7: 121, 8: 142, 9: 162, 10: 182,
-  11: 201, 12: 222, 13: 242, 14: 262, 15: 282, 16: 302, 17: 322, 18: 342, 19: 362, 20: 382,
-  21: 402, 22: 422, 23: 442, 24: 462, 25: 482, 26: 502, 27: 522, 28: 542, 29: 562, 30: 582,
+const juzInfo = (juz: number, surahs: SurahRow[]) => {
+  const [startSurah, startAyat] = JUZ_STARTS[juz - 1];
+  let endSurah = 114;
+  let endAyat = surahs.find((s) => s.id === 114)?.jumlah_ayat ?? 6;
+  if (juz < 30) {
+    const [ns, na] = JUZ_STARTS[juz];
+    endSurah = na > 1 ? ns : ns - 1;
+    endAyat = na > 1 ? na - 1 : surahs.find((s) => s.id === endSurah)?.jumlah_ayat ?? 0;
+  }
+  const name = (id: number) => surahs.find((s) => s.id === id)?.nama ?? '';
+  return {
+    id: juz,
+    juz,
+    start: { surah: startSurah, ayat: startAyat, nama: name(startSurah) },
+    end: { surah: endSurah, ayat: endAyat, nama: name(endSurah) },
+    // Halaman awal di mushaf Madinah 604 halaman (field lama).
+    hal: JUZ_START_PAGES_MADINAH[juz - 1],
+    surat: name(startSurah),
+  };
 };
+
+// GET /api/v1/quran/juz — 30 juz dengan awal dan akhirnya.
+quran.get('/juz', async (c) => {
+  try {
+    const surahs = await allSurah(c.env.DB);
+    c.header('Cache-Control', CACHE_CONTROL);
+    return apiResponse(c, 200, true, 'Success', Array.from({ length: 30 }, (_, i) => juzInfo(i + 1, surahs)));
+  } catch (e) {
+    return fail(c, 'juz', e);
+  }
+});
 
 // GET /api/v1/quran/juz/:juz
 quran.get('/juz/:juz', async (c) => {
-  const juz = parseInt(c.req.param('juz'), 10);
-  const hal = JUZ_START_PAGES[juz] || 1;
-  return apiResponse(c, 200, true, 'Success', {
-    id: juz,
-    juz,
-    hal,
-    surat: `Juz ${juz}`,
-    message: `Data juz ${juz}`,
-  });
+  const juz = intIn(c.req.param('juz'), 1, 30);
+  if (!juz) return apiResponse(c, 404, false, 'Juz tidak ditemukan', null);
+  try {
+    const surahs = await allSurah(c.env.DB);
+    c.header('Cache-Control', CACHE_CONTROL);
+    return apiResponse(c, 200, true, 'Success', juzInfo(juz, surahs));
+  } catch (e) {
+    return fail(c, 'juz/:juz', e);
+  }
 });
 
 export default quran;

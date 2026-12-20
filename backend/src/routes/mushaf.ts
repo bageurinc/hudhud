@@ -12,6 +12,7 @@ mushaf.get('/:mode/pages', async (c) => {
     const { results } = await c.env.DB.prepare(
       'SELECT sequence AS id, page_number AS hal, surah_name AS surat, image_url AS file FROM mushaf_pages WHERE mode = ? ORDER BY sequence ASC'
     ).bind(mode).all();
+    c.header('Cache-Control', 'public, max-age=3600');
     return apiResponse(c, 200, true, 'Success', results ?? []);
   } catch {
     return apiResponse(c, 503, false, 'Data mushaf belum tersedia');

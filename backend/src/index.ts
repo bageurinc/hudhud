@@ -96,6 +96,13 @@ app.get('/media/*', async (c) => {
   }
 });
 
+// Galat yang lolos dari rute: JSON 500 yang seragam, detailnya hanya di log.
+app.onError((err, c) => {
+  console.error('unhandled', c.req.method, c.req.path, err);
+  return c.json({ success: false, code: 500, message: 'Terjadi kesalahan pada server', data: {} }, 500);
+});
+app.notFound((c) => c.json({ success: false, code: 404, message: 'Alamat tidak ditemukan', data: {} }, 404));
+
 // Register API v1 to Main App
 app.route('/api/v1', api);
 

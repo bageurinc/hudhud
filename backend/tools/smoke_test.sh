@@ -55,6 +55,10 @@ check "/api/v1/quran/surah"     ''
 check "/api/v1/doa/category"    ''
 check "/api/v1/waktusolat"      ''
 check "/api/v1/quran/tafsir/1/1"  '"source":"kemenag"'
+check "/api/v1/quran/surah?search=al%20baqarah" '"nama":"Al-Baqarah"'
+check "/api/v1/quran/surah/114"   '"inQuran":6236'
+check "/api/v1/quran/search?q=2:255" '"ayat":255'
+check "/api/v1/quran/juz/30"      '"end":{"surah":114'
 check "/api/v1/waktusolat?latitude=-6.2088&longitude=106.8456&tz=Asia/Jakarta" '"timezone":"Asia/Jakarta"'
 
 # Tanpa login: ubah profil, buat akun lewat /profile, dan CMS harus ditolak.
