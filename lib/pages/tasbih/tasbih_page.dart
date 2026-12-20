@@ -8,6 +8,7 @@ import 'package:masjid_app/pages/dzikir/dzikir_sesi_page.dart';
 import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
 import 'package:masjid_app/pages/tasbih/tasbih_store.dart';
 import 'package:masjid_app/providers/daily_progress_provider.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 /// Tasbih digital (Stitch "Hudhud - Tasbih"): ketuk di mana saja,
 /// 33 butir per putaran, target harian, dan riwayat.
@@ -60,20 +61,23 @@ class _TasbihPageState extends ConsumerState<TasbihPage> {
 
   void _reset() {
     _update(_s.copyWith(count: 0));
-    showIbadahToast(context, 'Hitungan putaran direset');
+    showIbadahToast(context, i18n('amalan.hitungan_putaran_direset'));
   }
 
   void _finish() {
     final ok = ref.read(dailyProgressProvider.notifier).rewardOnce(_xpKey, _xp);
     if (_total == 0) {
-      showIbadahToast(context, 'Mulai berdzikir dulu, ketuk lingkarannya.');
+      showIbadahToast(
+          context, i18n('amalan.mulai_berdzikir_dulu_ketuk_lingkarannya'));
       return;
     }
     showIbadahToast(
         context,
         ok
-            ? 'Alhamdulillah, $_total dzikir hari ini. +$_xp XP'
-            : 'Tersimpan: $_total dzikir hari ini.');
+            ? i18n('amalan.alhamdulillah_dzikir_hari_ini_xp',
+                args: {'_total': '$_total', '_xp': '$_xp'})
+            : i18n('amalan.tersimpan_dzikir_hari_ini',
+                args: {'_total': '$_total'}));
     Navigator.of(context).maybePop();
   }
 
@@ -91,9 +95,9 @@ class _TasbihPageState extends ConsumerState<TasbihPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Riwayat Tasbih', style: hHeadline(22)),
+              Text(i18n('amalan.riwayat_tasbih'), style: hHeadline(22)),
               const SizedBox(height: 4),
-              Text('Total dzikir per hari, 14 hari terakhir', style: hBody(14)),
+              Text(i18n('amalan.total_dzikir_per_hari_14'), style: hBody(14)),
               const SizedBox(height: 12),
               for (final (day, total) in items.take(7))
                 Padding(
@@ -107,7 +111,7 @@ class _TasbihPageState extends ConsumerState<TasbihPage> {
                         Expanded(
                           child: Text(
                               dayKey(day) == dayKey(DateTime.now())
-                                  ? 'Hari ini'
+                                  ? i18n('amalan.hari_ini')
                                   : '${day.day}/${day.month}/${day.year}',
                               style: hLabel(14, HudhudPlay.ink)),
                         ),
@@ -135,7 +139,8 @@ class _TasbihPageState extends ConsumerState<TasbihPage> {
           children: [
             for (final o in options)
               ListTile(
-                title: Text('Target $o', style: hLabel(16, HudhudPlay.ink)),
+                title: Text(i18n('amalan.target', args: {'o': '$o'}),
+                    style: hLabel(16, HudhudPlay.ink)),
                 trailing: o == _s.target
                     ? const Icon(Icons.check, color: HC.secondary)
                     : null,
@@ -160,20 +165,22 @@ class _TasbihPageState extends ConsumerState<TasbihPage> {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
               child: IbadahTopBar(
-                title: 'Tasbih',
+                title: i18n('amalan.tasbih'),
                 backStyle: BackStyle.circle,
                 actions: [
                   _roundToggle(
                     icon: Icons.vibration,
                     active: _s.vibrate,
-                    label: _s.vibrate ? 'Matikan getar' : 'Nyalakan getar',
+                    label: _s.vibrate
+                        ? i18n('amalan.matikan_getar')
+                        : i18n('amalan.nyalakan_getar'),
                     onTap: () => _update(_s.copyWith(vibrate: !_s.vibrate)),
                   ),
                   const SizedBox(width: 12),
                   _roundToggle(
                     icon: Icons.refresh,
                     active: false,
-                    label: 'Reset putaran',
+                    label: i18n('amalan.reset_putaran'),
                     onTap: _reset,
                   ),
                 ],
@@ -220,8 +227,10 @@ class _TasbihPageState extends ConsumerState<TasbihPage> {
                 onTap: _tap,
                 child: Semantics(
                   button: true,
-                  label:
-                      'Ketuk untuk menghitung, ${_s.count} dari ${TasbihSnapshot.perRound}',
+                  label: i18n('amalan.ketuk_untuk_menghitung_dari', args: {
+                    'count': '${_s.count}',
+                    'perRound': '${TasbihSnapshot.perRound}'
+                  }),
                   child: LayoutBuilder(builder: (context, c) {
                     final side = math
                         .min(c.maxWidth - 120, c.maxHeight - 48)
@@ -241,7 +250,8 @@ class _TasbihPageState extends ConsumerState<TasbihPage> {
                           ),
                         ),
                         const SizedBox(height: 16),
-                        Text('Ketuk di mana saja', style: hBody(14)),
+                        Text(i18n('amalan.ketuk_di_mana_saja'),
+                            style: hBody(14)),
                       ],
                     );
                   }),
@@ -252,14 +262,19 @@ class _TasbihPageState extends ConsumerState<TasbihPage> {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Row(
                 children: [
-                  Expanded(child: _stat('Putaran', '${_s.rounds}', HC.primary)),
+                  Expanded(
+                      child: _stat(
+                          i18n('amalan.putaran'), '${_s.rounds}', HC.primary)),
                   const SizedBox(width: 12),
-                  Expanded(child: _stat('Total', '$_total', HC.secondary)),
+                  Expanded(
+                      child:
+                          _stat(i18n('amalan.total'), '$_total', HC.secondary)),
                   const SizedBox(width: 12),
                   Expanded(
                     child: GestureDetector(
                       onTap: _pickTarget,
-                      child: _stat('Target', '${_s.target}', HC.onTertiaryFixed,
+                      child: _stat(i18n('amalan.target_2'), '${_s.target}',
+                          HC.onTertiaryFixed,
                           gold: true),
                     ),
                   ),
@@ -283,8 +298,9 @@ class _TasbihPageState extends ConsumerState<TasbihPage> {
                       ),
                       child: Text(
                         remaining == 0
-                            ? 'Masya Allah, target tercapai!'
-                            : 'Masya Allah, $remaining lagi!',
+                            ? i18n('amalan.masya_allah_target_tercapai')
+                            : i18n('amalan.masya_allah_lagi',
+                                args: {'remaining': '$remaining'}),
                         style:
                             hLabel(16, HudhudPlay.ink, weight: FontWeight.w700),
                       ),
@@ -315,7 +331,7 @@ class _TasbihPageState extends ConsumerState<TasbihPage> {
                   Expanded(
                     flex: 6,
                     child: PlayButton(
-                      label: 'Riwayat',
+                      label: i18n('amalan.riwayat'),
                       uppercase: false,
                       variant: PlayButtonVariant.secondary,
                       height: 56,
@@ -331,7 +347,7 @@ class _TasbihPageState extends ConsumerState<TasbihPage> {
                   Expanded(
                     flex: 8,
                     child: PlayButton(
-                      label: 'Selesai',
+                      label: i18n('amalan.selesai_2'),
                       height: 56,
                       labelSize: 18,
                       padding: 12,
@@ -339,15 +355,16 @@ class _TasbihPageState extends ConsumerState<TasbihPage> {
                       edgeColor: HC.onSecondaryFixedVariant,
                       onPressed: _finish,
                       gap: 8,
-                      trailing: const HPill(
-                        text: '+$_xp XP',
+                      trailing: HPill(
+                        text: i18n('amalan.xp', args: {'_xp': '$_xp'}),
                         size: 14,
                         bg: HC.secondaryContainer,
                         fg: HC.onSecondaryFixedVariant,
                         padding:
                             EdgeInsets.symmetric(horizontal: 10, vertical: 2),
                       ),
-                      semanticLabel: 'Selesai, tambah $_xp XP',
+                      semanticLabel: i18n('amalan.selesai_tambah_xp',
+                          args: {'_xp': '$_xp'}),
                     ),
                   ),
                 ],

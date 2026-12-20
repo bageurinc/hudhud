@@ -5,6 +5,7 @@ import 'package:masjid_app/models/jadwal_shalat_model.dart';
 import 'package:masjid_app/providers/app_settings_provider.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 /// Suara notifikasi yang dipakai satu waktu sholat.
 enum AdzanTone {
@@ -72,8 +73,10 @@ class AdzanScheduler {
       android: voice
           ? AndroidNotificationDetails(
               tone == AdzanTone.adzanSubuh ? _subuhChannelId : _adzanChannelId,
-              tone == AdzanTone.adzanSubuh ? 'Adzan Subuh' : 'Adzan',
-              channelDescription: 'Suara adzan saat masuk waktu sholat',
+              tone == AdzanTone.adzanSubuh
+                  ? i18n('amalan.adzan_subuh')
+                  : i18n('amalan.adzan'),
+              channelDescription: i18n('amalan.suara_adzan_saat_masuk_waktu'),
               importance: Importance.max,
               priority: Priority.high,
               playSound: true,
@@ -105,7 +108,7 @@ class AdzanScheduler {
     if (!_ready) {
       tzdata.initializeTimeZones();
       await _plugin.initialize(
-        const InitializationSettings(
+        InitializationSettings(
           android: AndroidInitializationSettings('@mipmap/ic_launcher'),
           iOS: DarwinInitializationSettings(),
         ),
@@ -129,15 +132,15 @@ class AdzanScheduler {
         playSound: true,
       ),
     );
-    for (final (id, name, raw) in const [
-      (_adzanChannelId, 'Adzan', 'adzan'),
-      (_subuhChannelId, 'Adzan Subuh', 'adzan_subuh'),
+    for (final (id, name, raw) in [
+      (_adzanChannelId, i18n('amalan.adzan'), 'adzan'),
+      (_subuhChannelId, i18n('amalan.adzan_subuh'), 'adzan_subuh'),
     ]) {
       await android?.createNotificationChannel(
         AndroidNotificationChannel(
           id,
           name,
-          description: 'Suara adzan saat masuk waktu sholat',
+          description: i18n('amalan.suara_adzan_saat_masuk_waktu'),
           importance: Importance.max,
           playSound: true,
           sound: RawResourceAndroidNotificationSound(raw),
@@ -179,13 +182,14 @@ class AdzanScheduler {
       final minute = int.tryParse(parts[1]);
       if (hour == null || minute == null) continue;
 
-      final label = AdzanPrayer.label(entry.key);
+      final label = prayerName(AdzanPrayer.label(entry.key));
       final index = AdzanPrayer.all.indexOf(entry.key);
 
       await _schedule(
         id: _adzanIdBase + index,
-        title: 'Waktu Sholat $label',
-        body: 'Telah masuk waktu sholat $label. Yuk tunaikan sholat.',
+        title: i18n('amalan.waktu_sholat', args: {'label': '$label'}),
+        body: i18n('amalan.telah_masuk_waktu_sholat_yuk',
+            args: {'label': '$label'}),
         at: _nextInstanceOf(hour, minute),
         payload: 'adzan:${entry.key}',
         tone: tone,
@@ -196,9 +200,11 @@ class AdzanScheduler {
             _minusMinutes(hour, minute, settings.adzanRemindMinutes);
         await _schedule(
           id: _remindIdBase + index,
-          title: 'Menuju $label',
-          body:
-              '${settings.adzanRemindMinutes} menit lagi masuk waktu sholat $label',
+          title: i18n('amalan.menuju', args: {'label': '$label'}),
+          body: i18n('amalan.menit_lagi_masuk_waktu_sholat', args: {
+            'adzanRemindMinutes': '${settings.adzanRemindMinutes}',
+            'label': '$label'
+          }),
           at: _nextInstanceOf(remindAt.$1, remindAt.$2),
           payload: 'adzan_remind:${entry.key}',
         );
@@ -239,34 +245,41 @@ class AdzanScheduler {
     if (settings.isExtraOn(ExtraReminder.beforeEnd)) {
       // Waktu habis = masuk waktu berikutnya; ingatkan 15 menit sebelumnya.
       final ends = [
-        ('Subuh', jadwal.terbit),
-        ('Dzuhur', jadwal.ashar),
-        ('Ashar', jadwal.maghrib),
-        ('Maghrib', jadwal.isya),
+        (i18n('amalan.subuh'), jadwal.terbit),
+        (i18n('amalan.dzuhur'), jadwal.ashar),
+        (i18n('amalan.ashar'), jadwal.maghrib),
+        (i18n('amalan.maghrib'), jadwal.isya),
       ];
       for (final (label, end) in ends) {
-        await at(end, -15, 'Waktu $label hampir habis',
-            'Sudah sholat $label? Tinggal 15 menit lagi.');
+        await at(
+            end,
+            -15,
+            i18n('amalan.waktu_hampir_habis', args: {'label': '$label'}),
+            i18n('amalan.sudah_sholat_tinggal_15_menit',
+                args: {'label': '$label'}));
       }
     }
     if (settings.isExtraOn(ExtraReminder.dzikir)) {
-      await at(jadwal.subuh, 30, 'Dzikir Pagi', 'Yuk baca dzikir pagi. +10 XP');
-      await at(
-          jadwal.ashar, 15, 'Dzikir Petang', 'Yuk baca dzikir petang. +10 XP');
+      await at(jadwal.subuh, 30, i18n('amalan.dzikir_pagi'),
+          i18n('amalan.yuk_baca_dzikir_pagi_10'));
+      await at(jadwal.ashar, 15, i18n('amalan.dzikir_petang'),
+          i18n('amalan.yuk_baca_dzikir_petang_10'));
     }
     if (settings.isExtraOn(ExtraReminder.tilawah)) {
-      await at('20:00', 0, 'Tilawah Harian',
-          "Luangkan waktu membaca Al-Qur'an malam ini.");
+      await at('20:00', 0, i18n('amalan.tilawah_harian'),
+          i18n('amalan.luangkan_waktu_membaca_al_qur'));
     }
     if (settings.isExtraOn(ExtraReminder.puasa)) {
-      await at('20:00', 0, 'Puasa Senin', 'Besok Senin, yuk niat puasa sunnah.',
+      await at('20:00', 0, i18n('amalan.puasa_senin'),
+          i18n('amalan.besok_senin_yuk_niat_puasa'),
           weekday: DateTime.sunday);
-      await at('20:00', 0, 'Puasa Kamis', 'Besok Kamis, yuk niat puasa sunnah.',
+      await at('20:00', 0, i18n('amalan.puasa_kamis'),
+          i18n('amalan.besok_kamis_yuk_niat_puasa'),
           weekday: DateTime.wednesday);
     }
     if (settings.isExtraOn(ExtraReminder.mulk)) {
-      await at('21:00', 0, 'Al-Mulk Malam Ini',
-          'Baca Surah Al-Mulk sebelum tidur untuk tantangan pekan ini.');
+      await at('21:00', 0, i18n('amalan.al_mulk_malam_ini'),
+          i18n('amalan.baca_surah_al_mulk_sebelum'));
     }
   }
 
@@ -288,8 +301,8 @@ class AdzanScheduler {
     await init();
     await _plugin.show(
       7300,
-      'Notifikasi Adzan Aktif',
-      'Notifikasi adzan akan muncul setiap waktu sholat.',
+      i18n('amalan.notifikasi_adzan_aktif'),
+      i18n('amalan.notifikasi_adzan_akan_muncul_setiap'),
       sound
           ? _details(AdzanTone.adzan)
           : const NotificationDetails(

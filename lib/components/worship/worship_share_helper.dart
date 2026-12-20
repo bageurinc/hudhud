@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 class WorshipShareHelper {
   static String formatWorshipText({
@@ -11,7 +12,7 @@ class WorshipShareHelper {
     String? latin,
     String? translation,
     String? source,
-    String appSignature = 'Dibagikan melalui Hudhud',
+    String? appSignature,
   }) {
     final buffer = StringBuffer();
     buffer.writeln(title);
@@ -31,27 +32,29 @@ class WorshipShareHelper {
     }
 
     if (translation != null && translation.trim().isNotEmpty) {
-      buffer.writeln('Artinya:');
+      buffer.writeln(i18n('amalan.artinya'));
       buffer.writeln('"${translation.trim()}"');
       buffer.writeln();
     }
 
     if (source != null && source.trim().isNotEmpty) {
-      buffer.writeln('Sumber: ${source.trim()}');
+      buffer
+          .writeln(i18n('amalan.sumber', args: {'source': '${source.trim()}'}));
       buffer.writeln();
     }
 
-    buffer.writeln('($appSignature)');
+    buffer.writeln(
+        '(${appSignature ?? i18n('amalan.dibagikan_melalui_hudhud')})');
     return buffer.toString().trim();
   }
 
   static void copy({
     required String text,
-    String successMessage = 'Teks berhasil disalin',
+    String? successMessage,
   }) {
     Clipboard.setData(ClipboardData(text: text));
     Fluttertoast.showToast(
-      msg: successMessage,
+      msg: successMessage ?? i18n('amalan.teks_berhasil_disalin'),
       backgroundColor: const Color(0xFFD06A4C),
       textColor: Colors.white,
     );
@@ -76,7 +79,7 @@ class WorshipShareHelper {
     String? latin,
     String? translation,
     String? source,
-    String successMessage = 'Teks berhasil disalin',
+    String? successMessage,
   }) {
     final text = formatWorshipText(
       title: title,

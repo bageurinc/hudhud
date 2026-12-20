@@ -10,6 +10,7 @@ import 'package:masjid_app/pages/dzikir/dzikir_sesi_page.dart';
 import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
 import 'package:masjid_app/providers/daily_progress_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 const _bookmarkKey = 'hh_doa_bookmark';
 
@@ -61,7 +62,8 @@ class _DoaHarianPageState extends ConsumerState<DoaHarianPage> {
   void _hafalkan(DoaHarian d) {
     final step = (_hafalan[d.id] ?? 0);
     if (step >= DoaHafalanStore.steps) {
-      showIbadahToast(context, '${d.judul} sudah kamu hafal.');
+      showIbadahToast(context,
+          i18n('amalan.sudah_kamu_hafal', args: {'judul': '${d.judul}'}));
       return;
     }
     final next = step + 1;
@@ -75,10 +77,15 @@ class _DoaHarianPageState extends ConsumerState<DoaHarianPage> {
         ref.read(dailyProgressProvider.notifier).completeMission('doa_makan');
       }
       showIbadahToast(
-          context, ok ? 'Masya Allah, hafal! +5 XP' : 'Masya Allah, hafal!');
+          context,
+          ok
+              ? i18n('amalan.masya_allah_hafal_5_xp')
+              : i18n('amalan.masya_allah_hafal'));
     } else {
-      showIbadahToast(context,
-          'Ulangi lagi: $next/${DoaHafalanStore.steps}. Baca tanpa melihat teks latin.');
+      showIbadahToast(
+          context,
+          i18n('amalan.ulangi_lagi_baca_tanpa_melihat',
+              args: {'next': '$next', 'steps': '${DoaHafalanStore.steps}'}));
     }
   }
 
@@ -94,12 +101,17 @@ class _DoaHarianPageState extends ConsumerState<DoaHarianPage> {
     await Clipboard.setData(ClipboardData(
         text:
             '${d.judul}\n\n${d.arab}\n\n${d.latin}\n\n${d.arti}\n(${d.sumber})'));
-    if (mounted) showIbadahToast(context, 'Doa disalin');
+    if (mounted) showIbadahToast(context, i18n('amalan.doa_disalin'));
   }
 
   void _share(DoaHarian d) => SharePlus.instance.share(ShareParams(
-      text:
-          '${d.judul}\n\n${d.arab}\n\n${d.latin}\n\n${d.arti}\n(${d.sumber})\n\n— via Hudhud'));
+          text: i18n('amalan.via_hudhud', args: {
+        'judul': '${d.judul}',
+        'arab': '${d.arab}',
+        'latin': '${d.latin}',
+        'arti': '${d.arti}',
+        'sumber': '${d.sumber}'
+      })));
 
   @override
   Widget build(BuildContext context) {
@@ -115,10 +127,10 @@ class _DoaHarianPageState extends ConsumerState<DoaHarianPage> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: IbadahTopBar(
-                title: 'Doa Harian',
+                title: i18n('amalan.doa_harian'),
                 actions: [
                   IconButton(
-                    tooltip: 'Semua kategori doa',
+                    tooltip: i18n('amalan.semua_kategori_doa'),
                     onPressed: () => context.push(AppRoutes.doaKategori),
                     icon: const Icon(Icons.library_books_outlined,
                         color: HudhudPlay.ink),
@@ -159,7 +171,8 @@ class _DoaHarianPageState extends ConsumerState<DoaHarianPage> {
                     child: Row(
                       children: [
                         Expanded(
-                            child: Text('Daftar Doa', style: hHeadline(18))),
+                            child: Text(i18n('amalan.daftar_doa'),
+                                style: hHeadline(18))),
                         Text('${list.length} dari $total',
                             style: hLabel(12, HudhudPlay.inkMuted)),
                       ],
@@ -169,7 +182,7 @@ class _DoaHarianPageState extends ConsumerState<DoaHarianPage> {
                   if (list.isEmpty)
                     Padding(
                       padding: const EdgeInsets.all(32),
-                      child: Text('Doa tidak ditemukan.',
+                      child: Text(i18n('amalan.doa_tidak_ditemukan'),
                           textAlign: TextAlign.center, style: hBody(16)),
                     ),
                   for (final d in list)
@@ -214,14 +227,14 @@ class _DoaHarianPageState extends ConsumerState<DoaHarianPage> {
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,
-                  hintText: 'Cari doa...',
+                  hintText: i18n('amalan.cari_doa'),
                   hintStyle: hBody(14, color: HudhudPlay.hint),
                 ),
               ),
             ),
             if (_search.text.isNotEmpty)
               IconButton(
-                tooltip: 'Hapus pencarian',
+                tooltip: i18n('amalan.hapus_pencarian_2'),
                 onPressed: () => setState(_search.clear),
                 icon: const Icon(Icons.close, color: HudhudPlay.inkMuted),
               ),
@@ -297,8 +310,8 @@ class _DoaHarianPageState extends ConsumerState<DoaHarianPage> {
           Row(
             children: [
               if (showFeaturedBadge)
-                const HPill(
-                  text: 'Doa Pilihan Hari Ini',
+                HPill(
+                  text: i18n('amalan.doa_pilihan_hari_ini'),
                   icon: Icons.auto_awesome,
                   bg: HC.tertiaryFixed,
                   fg: HC.onTertiaryFixed,
@@ -340,14 +353,17 @@ class _DoaHarianPageState extends ConsumerState<DoaHarianPage> {
           const SizedBox(height: 16),
           Row(
             children: [
-              _roundAction(Icons.copy_outlined, 'Salin doa', () => _copy(d)),
+              _roundAction(Icons.copy_outlined, i18n('amalan.salin_doa'),
+                  () => _copy(d)),
               const SizedBox(width: 8),
-              _roundAction(
-                  Icons.share_outlined, 'Bagikan doa', () => _share(d)),
+              _roundAction(Icons.share_outlined, i18n('amalan.bagikan_doa'),
+                  () => _share(d)),
               const Spacer(),
               _roundAction(
                   marked ? Icons.bookmark : Icons.bookmark_border,
-                  marked ? 'Hapus penanda' : 'Tandai doa',
+                  marked
+                      ? i18n('amalan.hapus_penanda')
+                      : i18n('amalan.tandai_doa'),
                   () => act(() => _toggleBookmark(d)),
                   active: marked),
             ],
@@ -357,10 +373,13 @@ class _DoaHarianPageState extends ConsumerState<DoaHarianPage> {
             width: double.infinity,
             child: PlayButton(
               label: hafal
-                  ? 'Sudah Hafal'
+                  ? i18n('amalan.sudah_hafal')
                   : step == 0
-                      ? 'Hafalkan (+5 XP)'
-                      : 'Hafalkan $step/${DoaHafalanStore.steps}',
+                      ? i18n('amalan.hafalkan_5_xp')
+                      : i18n('amalan.hafalkan', args: {
+                          'step': '$step',
+                          'steps': '${DoaHafalanStore.steps}'
+                        }),
               height: 48,
               labelSize: 16,
               outlinedPrimary: true,
@@ -392,8 +411,8 @@ class _DoaHarianPageState extends ConsumerState<DoaHarianPage> {
     final tone = _tones[d.tone];
     Widget trailing;
     if (step >= DoaHafalanStore.steps) {
-      trailing = const HPill(
-        text: 'Hafal',
+      trailing = HPill(
+        text: i18n('amalan.hafal'),
         icon: Icons.check_circle_outline,
         bg: HC.secondaryContainer,
         fg: HC.onSecondaryFixedVariant,
@@ -401,7 +420,8 @@ class _DoaHarianPageState extends ConsumerState<DoaHarianPage> {
       );
     } else if (step > 0) {
       trailing = HPill(
-        text: 'Sedang dihafal $step/${DoaHafalanStore.steps}',
+        text: i18n('amalan.sedang_dihafal',
+            args: {'step': '$step', 'steps': '${DoaHafalanStore.steps}'}),
         icon: Icons.donut_large,
         iconColor: HC.onTertiaryFixed,
         bg: HC.tertiaryFixed,
@@ -472,7 +492,9 @@ class _DoaHarianPageState extends ConsumerState<DoaHarianPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('$hafal dari $total doa sudah kamu hafal',
+                  Text(
+                      i18n('amalan.dari_doa_sudah_kamu_hafal',
+                          args: {'hafal': '$hafal', 'total': '$total'}),
                       style: hLabel(14, HudhudPlay.ink,
                           weight: FontWeight.w700, height: 1.4)),
                   const SizedBox(height: 8),

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 /// Nama shalat yang bisa di-toggle notifikasi adzannya.
 class AdzanPrayer {
@@ -14,15 +15,15 @@ class AdzanPrayer {
   static String label(String key) {
     switch (key) {
       case subuh:
-        return 'Subuh';
+        return i18n('amalan.subuh');
       case dzuhur:
-        return 'Dzuhur';
+        return i18n('amalan.dzuhur');
       case ashar:
-        return 'Ashar';
+        return i18n('amalan.ashar');
       case maghrib:
-        return 'Maghrib';
+        return i18n('amalan.maghrib');
       case isya:
-        return 'Isya';
+        return i18n('amalan.isya');
       default:
         return key;
     }

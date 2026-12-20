@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 class LocationErrorWidget extends StatelessWidget {
   final String? error;
@@ -28,7 +29,7 @@ class LocationErrorWidget extends StatelessWidget {
           ),
           box,
           ElevatedButton(
-            child: const Text("Retry"),
+            child: Text(i18n('amalan.retry')),
             onPressed: () {
               if (callback != null) callback!();
             },

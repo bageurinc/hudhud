@@ -7,6 +7,7 @@ import 'package:masjid_app/components/hudhud_play.dart';
 import 'package:masjid_app/models/dzikir_data.dart';
 import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
 import 'package:masjid_app/providers/daily_progress_provider.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 /// Teks Arab memakai Amiri yang dibundel (bisa dibaca tanpa internet).
 TextStyle arabicStyle(double size,
@@ -92,19 +93,23 @@ class _DzikirSesiPageState extends ConsumerState<DzikirSesiPage> {
             Image.asset('assets/img/hudhud/mascot_avatar.png',
                 width: 96, height: 96),
             const SizedBox(height: 12),
-            Text('Masya Allah, selesai!', style: hHeadline(22)),
+            Text(i18n('amalan.masya_allah_selesai'), style: hHeadline(22)),
             const SizedBox(height: 4),
             Text(
                 already
-                    ? 'Dzikir ${_petang ? 'petang' : 'pagi'} hari ini sudah tercatat.'
-                    : 'Dzikir ${_petang ? 'petang' : 'pagi'} tercatat. +10 XP',
+                    ? i18n(_petang
+                        ? 'amalan.dzikir_petang_sudah_tercatat'
+                        : 'amalan.dzikir_pagi_sudah_tercatat')
+                    : i18n(_petang
+                        ? 'amalan.dzikir_petang_tercatat_xp'
+                        : 'amalan.dzikir_pagi_tercatat_xp'),
                 textAlign: TextAlign.center,
                 style: hBody(16)),
             const SizedBox(height: 20),
             SizedBox(
               width: double.infinity,
               child: PlayButton(
-                label: 'Kembali',
+                label: i18n('amalan.kembali'),
                 height: 52,
                 fillColor: HC.secondary,
                 edgeColor: HC.onSecondaryFixedVariant,
@@ -135,8 +140,8 @@ class _DzikirSesiPageState extends ConsumerState<DzikirSesiPage> {
             const SizedBox(height: 8),
             HPill(
               text: _petang
-                  ? 'Dzikir Petang • Setelah Ashar'
-                  : 'Dzikir Pagi • Setelah Subuh',
+                  ? i18n('amalan.dzikir_petang_setelah_ashar')
+                  : i18n('amalan.dzikir_pagi_setelah_subuh'),
               icon: _petang ? Icons.wb_twilight : Icons.wb_sunny_outlined,
               iconColor: HC.onTertiaryFixed,
               bg: HC.tertiaryFixed,
@@ -172,7 +177,7 @@ class _DzikirSesiPageState extends ConsumerState<DzikirSesiPage> {
           icon: const Icon(Icons.close, color: HudhudPlay.inkMuted, size: 24),
           onPressed: () => Navigator.of(context).maybePop(),
           height: 40,
-          semanticLabel: 'Tutup',
+          semanticLabel: i18n('amalan.tutup'),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -202,7 +207,9 @@ class _DzikirSesiPageState extends ConsumerState<DzikirSesiPage> {
                 ),
               ),
               const SizedBox(height: 4),
-              Text('Dzikir ${_index + 1} dari $total',
+              Text(
+                  i18n('amalan.dzikir_dari',
+                      args: {'_index': '${_index + 1}', 'total': '$total'}),
                   style: hLabel(12, HudhudPlay.inkMuted)),
             ],
           ),
@@ -240,7 +247,8 @@ class _DzikirSesiPageState extends ConsumerState<DzikirSesiPage> {
       child: Column(
         children: [
           HPill(
-            text: 'Dibaca ${item.targetCount}x',
+            text: i18n('amalan.dibaca_x',
+                args: {'targetCount': '${item.targetCount}'}),
             bg: HC.secondaryContainer,
             fg: HC.onSecondaryContainer,
             size: 14,
@@ -284,7 +292,7 @@ class _DzikirSesiPageState extends ConsumerState<DzikirSesiPage> {
                         size: 22, color: HC.tertiaryFixedDim),
                     const SizedBox(width: 8),
                     Expanded(
-                        child: Text('Keutamaan',
+                        child: Text(i18n('amalan.keutamaan'),
                             style: hLabel(16, HudhudPlay.ink))),
                     Icon(
                         _showVirtue
@@ -316,7 +324,10 @@ class _DzikirSesiPageState extends ConsumerState<DzikirSesiPage> {
             const SizedBox(width: 72),
             Semantics(
               button: true,
-              label: 'Hitung, $_count dari ${item.targetCount}',
+              label: i18n('amalan.hitung_dari', args: {
+                '_count': '$_count',
+                'targetCount': '${item.targetCount}'
+              }),
               child: GestureDetector(
                 onTap: _tap,
                 child: SizedBox(
@@ -369,16 +380,17 @@ class _DzikirSesiPageState extends ConsumerState<DzikirSesiPage> {
                   size: 24),
               onPressed: () => setState(() => _sound = !_sound),
               height: 48,
-              semanticLabel:
-                  _sound ? 'Matikan suara ketuk' : 'Nyalakan suara ketuk',
+              semanticLabel: _sound
+                  ? i18n('amalan.matikan_suara_ketuk')
+                  : i18n('amalan.nyalakan_suara_ketuk'),
             ),
           ],
         ),
         const SizedBox(height: 16),
         Text(
             done
-                ? 'Selesai, lanjut ke bacaan berikutnya'
-                : 'Ketuk untuk menghitung',
+                ? i18n('amalan.selesai_lanjut_ke_bacaan_berikutnya')
+                : i18n('amalan.ketuk_untuk_menghitung'),
             style: hLabel(14, HudhudPlay.inkMuted)),
       ],
     );
@@ -394,7 +406,7 @@ class _DzikirSesiPageState extends ConsumerState<DzikirSesiPage> {
           children: [
             Expanded(
               child: PlayButton(
-                label: 'Sebelumnya',
+                label: i18n('amalan.sebelumnya'),
                 uppercase: false,
                 variant: PlayButtonVariant.secondary,
                 height: 52,
@@ -404,7 +416,7 @@ class _DzikirSesiPageState extends ConsumerState<DzikirSesiPage> {
             const SizedBox(width: 16),
             Expanded(
               child: PlayButton(
-                label: _last ? 'Selesai' : 'Lanjut',
+                label: _last ? i18n('amalan.selesai_2') : i18n('amalan.lanjut'),
                 height: 52,
                 fillColor: HC.secondary,
                 edgeColor: HC.onSecondaryFixedVariant,

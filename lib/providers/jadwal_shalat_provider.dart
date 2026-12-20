@@ -6,6 +6,7 @@ import 'package:masjid_app/models/jadwal_shalat_model.dart';
 import 'package:masjid_app/providers/location_provider.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
+import 'package:masjid_app/core/i18n/i18n.dart';
 
 const double fallbackLatitude = -6.2088;
 const double fallbackLongitude = 106.8456;
@@ -145,8 +146,10 @@ final prayerCountdownProvider =
       final seconds = diff.inSeconds % 60;
 
       final formatted = hours > 0
-          ? '$hours jam $minutes menit'
-          : '$minutes menit $seconds detik';
+          ? i18n('amalan.jam_menit',
+              args: {'hours': '$hours', 'minutes': '$minutes'})
+          : i18n('amalan.menit_detik',
+              args: {'minutes': '$minutes', 'seconds': '$seconds'});
 
       final updatedItems = items.map((i) {
         return i.copyWith(isActive: i.id == targetItem!.id);
