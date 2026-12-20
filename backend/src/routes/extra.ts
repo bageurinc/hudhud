@@ -1,4 +1,5 @@
-import { Hono } from 'hono';
+import { Context, Hono } from 'hono';
+import { verify } from 'hono/jwt';
 import { Env } from '../types/env';
 import { apiResponse } from '../helpers/response';
 
@@ -14,25 +15,51 @@ extra.get('/event', async (c) => {
   }
 });
 
-// GET /api/v1/notif/:id
+/** id pengguna dari Bearer JWT bila ada dan sah; 0 untuk tamu. */
+const viewerId = async (c: Context<{ Bindings: Env }>) => {
+  const header = c.req.header('Authorization') ?? '';
+  if (!header.startsWith('Bearer ')) return 0;
+  try {
+    const payload = await verify(header.slice(7).trim(), c.env.JWT_SECRET, 'HS256');
+    const id = Number(payload.sub);
+    return Number.isInteger(id) && id > 0 ? id : 0;
+  } catch {
+    return 0;
+  }
+};
+
+const NOTIF_COLS = 'id, judul, pesan, tipe, created_at';
+const NOTIF_VISIBLE = '(user_id IS NULL OR (user_id = ?1 AND ?1 > 0))';
+
+// GET /api/v1/notif/:id — siaran + notifikasi milik pengguna yang login (JWT).
+// :id di path diabaikan (dulu dipakai app); pemilik diambil dari token.
 extra.get('/notif/:id', async (c) => {
   try {
-    const { results } = await c.env.DB.prepare('SELECT * FROM notifikasi ORDER BY id DESC LIMIT 20').all();
+    const me = await viewerId(c);
+    const { results } = await c.env.DB.prepare(
+      `SELECT ${NOTIF_COLS} FROM notifikasi WHERE ${NOTIF_VISIBLE} ORDER BY id DESC LIMIT 20`
+    ).bind(me).all();
     return apiResponse(c, 200, true, 'Daftar notifikasi', results || []);
-  } catch (e: any) {
-    return apiResponse(c, 200, true, 'Daftar notifikasi', []);
+  } catch (e) {
+    console.error('notif/list failed', e);
+    return apiResponse(c, 500, false, 'Gagal memuat notifikasi', []);
   }
 });
 
 // GET /api/v1/notif/detail/:id
 extra.get('/notif/detail/:id', async (c) => {
-  const id = c.req.param('id');
+  const id = Number(c.req.param('id'));
+  if (!Number.isInteger(id) || id < 1) return apiResponse(c, 404, false, 'Notifikasi tidak ditemukan', null);
   try {
-    const item = await c.env.DB.prepare('SELECT * FROM notifikasi WHERE id = ?').bind(id).first();
+    const me = await viewerId(c);
+    const item = await c.env.DB.prepare(
+      `SELECT ${NOTIF_COLS} FROM notifikasi WHERE id = ?2 AND ${NOTIF_VISIBLE}`
+    ).bind(me, id).first();
     if (!item) return apiResponse(c, 404, false, 'Notifikasi tidak ditemukan', null);
     return apiResponse(c, 200, true, 'Detail notifikasi', item);
-  } catch (e: any) {
-    return apiResponse(c, 404, false, 'Notifikasi tidak ditemukan', null);
+  } catch (e) {
+    console.error('notif/detail failed', e);
+    return apiResponse(c, 500, false, 'Gagal memuat notifikasi', null);
   }
 });
 

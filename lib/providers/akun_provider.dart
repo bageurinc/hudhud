@@ -8,7 +8,6 @@ import 'package:masjid_app/core/network/api_endpoints.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
 import 'package:masjid_app/models/user_model.dart';
 import 'package:masjid_app/providers/auth_provider.dart';
-import 'package:minio_new/minio.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 /// Info versi aplikasi
@@ -22,7 +21,7 @@ final appVersionProvider = FutureProvider<String>((ref) async {
   }
 });
 
-/// Simpan profile (update nama/phone/photo + upload avatar ke Minio).
+/// Simpan profile (update nama/phone/photo + unggah avatar lewat backend).
 /// ponytail: PUT dipakai via http langsung karena ApiClient (core) hanya punya get/post.
 class AkunRepository {
   AkunRepository(this.ref);
@@ -33,33 +32,28 @@ class AkunRepository {
 
   final Ref ref;
 
-  final _minio = Minio(
-    endPoint: 'nos.wjv-1.neo.id',
-    accessKey: '00de6efb8708931b289e',
-    secretKey: '8PG4OCho1aJJaZlYoa0cc+lQlODCF8EMla+rNKR0',
-  );
-
+  /// Unggah foto ke backend (`POST /profile/photo`, disimpan di R2) dan
+  /// kembalikan URL-nya. Backend langsung menyimpan URL itu ke profil.
   Future<String?> _uploadAvatar(File file, String fileName) async {
     final bytes = await file.readAsBytes();
-    final currentTimeInMillis = DateTime.now().millisecondsSinceEpoch;
-    final objectName = 'avatar/$currentTimeInMillis-$fileName';
-
-    await _minio.putObject(
-      'marbot',
-      objectName,
-      Stream<Uint8List>.value(bytes),
-      metadata: {
-        'x-amz-acl': 'public-read',
-        'Content-type': 'image/png',
+    final lower = fileName.toLowerCase();
+    final type = lower.endsWith('.png')
+        ? 'image/png'
+        : lower.endsWith('.webp')
+            ? 'image/webp'
+            : 'image/jpeg';
+    final response = await http.post(
+      Uri.parse('${ApiEndpoints.baseUrl}${ApiEndpoints.profilePhoto}'),
+      headers: <String, String>{
+        'Authorization': 'Bearer ${PreferencesService.token}',
+        'Content-Type': type,
       },
-      onProgress: (progress) {
-        if (kDebugMode) {
-          debugPrint('$progress uploaded');
-        }
-      },
+      body: bytes,
     );
-
-    return 'https://nos.wjv-1.neo.id/marbot/$objectName';
+    if (response.statusCode != 200) return null;
+    final json = jsonDecode(response.body) as Map<String, dynamic>;
+    final data = json['data'];
+    return data is Map ? data['photo'] as String? : null;
   }
 
   Future<bool> simpanProfile({
@@ -71,7 +65,9 @@ class AkunRepository {
     try {
       String photo = '';
       if (newFile != null) {
-        photo = await _uploadAvatar(newFile, fileName) ?? '';
+        final uploaded = await _uploadAvatar(newFile, fileName);
+        if (uploaded == null) return false;
+        photo = uploaded;
       }
 
       final currentUser = ref.read(authNotifierProvider).valueOrNull;

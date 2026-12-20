@@ -29,35 +29,30 @@ class AuthNotifier extends StateNotifier<AsyncValue<UserModel?>> {
     }
   }
 
+  /// OAuth client ID tipe "Web application" di Google Cloud, dipakai sebagai
+  /// `aud` ID token dan harus ada di `GOOGLE_CLIENT_IDS` Worker.
+  /// Isi lewat `--dart-define=GOOGLE_SERVER_CLIENT_ID=...`.
+  static const String googleServerClientId =
+      String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
+
+  /// Masuk dengan Google: ID token diverifikasi backend (POST /auth/google),
+  /// yang membalas `{ user, token }` seperti login email.
   Future<void> loginGoogle() async {
     state = const AsyncValue.loading();
     try {
+      if (googleServerClientId.isEmpty) {
+        throw ServerException(
+            message: 'Masuk dengan Google belum tersedia. Gunakan email.');
+      }
       final google = GoogleSignIn.instance;
-      await google.initialize();
+      await google.initialize(serverClientId: googleServerClientId);
       final account = await google.authenticate();
-
-      final apiClient = ref.read(apiClientProvider);
-      final response = await apiClient.post<UserModel>(
-        ApiEndpoints.profile,
-        data: {
-          'name': account.displayName ?? 'Pengguna Google',
-          'email': account.email,
-          'photo': account.photoUrl ?? '',
-        },
-        fromJson: (json) => UserModel.fromJson(json as Map<String, dynamic>),
-      );
-
-      final user = response.data ??
-          UserModel(
-            id: 1,
-            name: account.displayName ?? 'Pengguna Google',
-            email: account.email,
-            photo: account.photoUrl ?? '',
-          );
-
-      PreferencesService.isLogin = true;
-      PreferencesService.userJson = jsonEncode(user.toJson());
-      state = AsyncValue.data(user);
+      final idToken = account.authentication.idToken;
+      if (idToken == null || idToken.isEmpty) {
+        throw ServerException(
+            message: 'Google tidak memberikan token. Silakan coba lagi.');
+      }
+      await _emailAuth(ApiEndpoints.authGoogle, {'id_token': idToken});
     } catch (e, stack) {
       state = AsyncValue.error(e, stack);
     }
