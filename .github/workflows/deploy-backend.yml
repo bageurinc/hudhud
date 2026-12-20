@@ -1,0 +1,86 @@
+name: Deploy backend
+
+# Satu-satunya jalur deploy Worker produksi: merge ke main yang mengubah backend/.
+# Bisa juga dijalankan manual dari tab Actions (workflow_dispatch).
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/deploy-backend.yml'
+  pull_request:
+    paths:
+      - 'backend/**'
+      - '.github/workflows/deploy-backend.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-backend-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: backend
+
+env:
+  WORKER_URL: ${{ vars.WORKER_URL || 'https://marbot-api.ginteknologi.workers.dev' }}
+  WRANGLER_SEND_METRICS: 'false'
+
+jobs:
+  test:
+    name: Typecheck & build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - name: TypeScript typecheck
+        run: npx tsc --noEmit
+      - name: Run tests (if any)
+        run: npm test --if-present
+      - name: Wrangler build (dry run)
+        run: npx wrangler deploy --dry-run --outdir dist
+      - name: Validate D1 migrations on an empty local DB
+        run: npx wrangler d1 migrations apply masjid-db --local
+      - name: Validate schema.sql on a fresh local DB
+        run: |
+          rm -rf .wrangler/state
+          npx wrangler d1 execute masjid-db --local --file=./schema.sql
+
+  deploy:
+    name: Migrate D1 & deploy Worker
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ env.WORKER_URL }}
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - name: Check secrets
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Secret CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID belum diisi di Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+      - name: Pending D1 migrations
+        run: npx wrangler d1 migrations list masjid-db --remote
+      - name: Apply D1 migrations (remote)
+        run: npx wrangler d1 migrations apply masjid-db --remote
+      - name: Deploy Worker
+        run: npx wrangler deploy
+      - name: Smoke test production
+        run: bash tools/smoke_test.sh "$WORKER_URL"
