@@ -1,0 +1,61 @@
+{
+  "notifications": "Notifications",
+  "friend": "friend",
+  "greeting": "Assalamu'alaikum, {name}! ",
+  "remaining": "{count} more deeds",
+  "remaining_suffix": " to reach today's target",
+  "target_done": "Today's target reached.",
+  "alhamdulillah": " Alhamdulillah!",
+  "location_hint": "{message}. Choose a location for accurate prayer times.",
+  "use_device_location": "Use device location",
+  "prayer": {
+    "next": "Next Prayer",
+    "to_adzan": "Adhan in {time}",
+    "hours_left": "{h}h {m}m",
+    "minutes_left": "{m}m",
+    "soon": "a moment",
+    "mark": "Mark as Prayed",
+    "all_done": "Alhamdulillah, all prayers done",
+    "not_yet": "Prayer time hasn't started",
+    "mark_semantics": "Mark {prayer} prayer as done",
+    "state_done": "done",
+    "state_current": "next",
+    "state_pending": "not yet",
+    "marked": "Alhamdulillah, {prayer} prayer recorded. +{xp} XP",
+    "next_info": "Next prayer: {prayer} at {time}.",
+    "load_failed": "Prayer times couldn't be loaded",
+    "retry": "Try again"
+  },
+  "daily_target": "Daily Target",
+  "missions": {
+    "quran": "Read 1 page of the Qur'an",
+    "dzikir_pagi": "Morning dhikr",
+    "doa_makan": "Dua before eating",
+    "hadits": "Read 1 hadith",
+    "dzikir_petang": "Evening dhikr"
+  },
+  "journey": {
+    "title": "Qur'an Journey",
+    "start_first": "Start: Al-Fatihah verse 1",
+    "next_surah": "Continue to the next surah",
+    "continue": "Continue: {surah} verse {ayat}",
+    "start": "START",
+    "start_semantics": "Start reading"
+  },
+  "quick": {
+    "title": "Quick Access",
+    "quran": "Qur'an",
+    "kiblat": "Qibla",
+    "hadits": "Hadith",
+    "doa": "Duas",
+    "dzikir": "Dhikr",
+    "tasbih": "Tasbih",
+    "masjid": "Mosques"
+  },
+  "league": {
+    "guest_xp": "You have {xp} XP. Sign in to join this week's League!",
+    "collect": "Collect XP to join this week's League",
+    "rank": "Rank #{rank} in the {tier} League · {xp} XP this week",
+    "open": "View"
+  }
+}

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:masjid_app/components/hudhud_play.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 import 'package:masjid_app/models/jadwal_shalat_model.dart';
 import 'package:masjid_app/providers/daily_progress_provider.dart';
 
@@ -146,7 +147,7 @@ class BerandaHeader extends StatelessWidget {
             const Spacer(),
             Semantics(
               button: true,
-              label: 'Notifikasi',
+              label: context.t('beranda.notifications'),
               child: GestureDetector(
                 onTap: onNotification,
                 child: Container(
@@ -304,15 +305,23 @@ class MascotGreeting extends StatelessWidget {
             child: Text.rich(
               remaining > 0
                   ? TextSpan(children: [
-                      TextSpan(text: "Assalamu'alaikum, $name! "),
-                      TextSpan(text: '$remaining amalan lagi', style: strong),
-                      const TextSpan(text: ' untuk target hari ini'),
+                      TextSpan(
+                          text: context
+                              .t('beranda.greeting', args: {'name': name})),
+                      TextSpan(
+                          text: context.t('beranda.remaining',
+                              args: {'count': '$remaining'}),
+                          style: strong),
+                      TextSpan(text: context.t('beranda.remaining_suffix')),
                     ])
                   : TextSpan(children: [
-                      TextSpan(text: "Assalamu'alaikum, $name! "),
                       TextSpan(
-                          text: 'Target hari ini tercapai.', style: strong),
-                      const TextSpan(text: ' Alhamdulillah!'),
+                          text: context
+                              .t('beranda.greeting', args: {'name': name})),
+                      TextSpan(
+                          text: context.t('beranda.target_done'),
+                          style: strong),
+                      TextSpan(text: context.t('beranda.alhamdulillah')),
                     ]),
               style: body,
             ),
@@ -355,9 +364,11 @@ class NextPrayerCard extends StatelessWidget {
   static String formatRemaining(Duration d) {
     final h = d.inHours;
     final m = d.inMinutes % 60;
-    if (h > 0) return '${h}j ${m}m lagi';
-    if (m > 0) return '${m}m lagi';
-    return 'sebentar lagi';
+    if (h > 0) {
+      return t('beranda.prayer.hours_left', args: {'h': '$h', 'm': '$m'});
+    }
+    if (m > 0) return t('beranda.prayer.minutes_left', args: {'m': '$m'});
+    return t('beranda.prayer.soon');
   }
 
   static IconData _icon(int id) => switch (id) {
@@ -381,7 +392,7 @@ class NextPrayerCard extends StatelessWidget {
             children: [
               Flexible(
                 child: _Pill(
-                  text: 'Sholat Berikutnya',
+                  text: context.t('beranda.prayer.next'),
                   icon: Icons.schedule,
                   iconSize: 16,
                   bg: BerandaColors.primaryFixed,
@@ -391,7 +402,8 @@ class NextPrayerCard extends StatelessWidget {
               const SizedBox(width: 8),
               Flexible(
                 child: _Pill(
-                  text: 'Menuju Adzan ${formatRemaining(remaining)}',
+                  text: context.t('beranda.prayer.to_adzan',
+                      args: {'time': formatRemaining(remaining)}),
                   bg: BerandaColors.surfaceContainer,
                   fg: HudhudPlay.inkMuted,
                 ),
@@ -401,7 +413,7 @@ class NextPrayerCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text.rich(
             TextSpan(children: [
-              TextSpan(text: '${next.label} '),
+              TextSpan(text: '${prayerName(next.label)} '),
               TextSpan(
                   text: next.waktu,
                   style: const TextStyle(color: BerandaColors.primary)),
@@ -415,7 +427,7 @@ class NextPrayerCard extends StatelessWidget {
               for (final item in items)
                 Expanded(
                   child: _PrayerBubble(
-                    label: item.label,
+                    label: prayerName(item.label),
                     icon: _icon(item.id),
                     state: states[item.id] ?? PrayerBubbleState.pending,
                   ),
@@ -427,12 +439,13 @@ class NextPrayerCard extends StatelessWidget {
             width: double.infinity,
             child: PlayButton(
               label: markTarget != null
-                  ? 'Tandai Sudah Sholat'
-                  : (allDone
-                      ? 'Alhamdulillah, Sudah Sholat'
-                      : 'Belum masuk waktu sholat'),
+                  ? context.t('beranda.prayer.mark')
+                  : context.t(allDone
+                      ? 'beranda.prayer.all_done'
+                      : 'beranda.prayer.not_yet'),
               semanticLabel: markTarget != null
-                  ? 'Tandai sholat ${markTarget!.label} sudah dikerjakan'
+                  ? context.t('beranda.prayer.mark_semantics',
+                      args: {'prayer': prayerName(markTarget!.label)})
                   : null,
               uppercase: false,
               height: 48,
@@ -485,11 +498,11 @@ class _PrayerBubble extends StatelessWidget {
         ),
     };
     return Semantics(
-      label: '$label, ${switch (state) {
-        PrayerBubbleState.done => 'sudah',
-        PrayerBubbleState.current => 'berikutnya',
-        PrayerBubbleState.pending => 'belum',
-      }}',
+      label: '$label, ${context.t(switch (state) {
+        PrayerBubbleState.done => 'beranda.prayer.state_done',
+        PrayerBubbleState.current => 'beranda.prayer.state_current',
+        PrayerBubbleState.pending => 'beranda.prayer.state_pending',
+      })}',
       excludeSemantics: true,
       child: Column(
         children: [
@@ -543,7 +556,7 @@ class DailyTargetCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text('Target Harian',
+                child: Text(context.t('beranda.daily_target'),
                     style: HudhudPlay.text(18,
                         weight: FontWeight.w700, height: 24 / 18)),
               ),
@@ -626,7 +639,7 @@ class _MissionRow extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
         button: true,
         checked: done,
-        label: '${mission.label}, ${mission.xp} XP',
+        label: '${mission.localizedLabel}, ${mission.xp} XP',
         excludeSemantics: true,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
@@ -667,7 +680,7 @@ class _MissionRow extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    mission.label,
+                    mission.localizedLabel,
                     style: HudhudPlay.text(14,
                         height: 20 / 14,
                         color: done ? HudhudPlay.inkMuted : HudhudPlay.ink,
@@ -713,10 +726,10 @@ class QuranJourney {
   factory QuranJourney.fromLastRead(
       {String? surah, int? ayat, int? totalAyat}) {
     if (surah == null || surah.isEmpty || ayat == null || ayat <= 0) {
-      return const QuranJourney(
-        done: [],
-        currentLabel: 'Mulai: Al-Fatihah ayat 1',
-        locked: ['Al-Baqarah 1-10', 'Al-Baqarah 11-20'],
+      return QuranJourney(
+        done: const [],
+        currentLabel: t('beranda.journey.start_first'),
+        locked: const ['Al-Baqarah 1-10', 'Al-Baqarah 11-20'],
       );
     }
     final total = (totalAyat ?? 0) > 0 ? totalAyat! : 1 << 20;
@@ -729,7 +742,7 @@ class QuranJourney {
                 ((total - 1) ~/ _segment) * _segment),
           _range(surah, ((total - 1) ~/ _segment) * _segment + 1, total),
         ],
-        currentLabel: 'Lanjut ke surah berikutnya',
+        currentLabel: t('beranda.journey.next_surah'),
         locked: const [],
       );
     }
@@ -739,7 +752,8 @@ class QuranJourney {
         for (var s = math.max(0, seg - 2); s < seg; s++)
           _range(surah, s * _segment + 1, (s + 1) * _segment),
       ],
-      currentLabel: 'Lanjut: $surah ayat $next',
+      currentLabel: t('beranda.journey.continue',
+          args: {'surah': surah, 'ayat': '$next'}),
       locked: [
         for (var s = seg + 1; s <= seg + 2; s++)
           if (s * _segment + 1 <= total)
@@ -804,12 +818,12 @@ class QuranJourneyCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text("Perjalanan Qur'an",
+                child: Text(context.t('beranda.journey.title'),
                     style: HudhudPlay.text(18,
                         weight: FontWeight.w700, height: 24 / 18)),
               ),
               _Pill(
-                text: 'Level $level',
+                text: context.t('akun.level', args: {'level': '$level'}),
                 bg: BerandaColors.tertiaryFixed,
                 fg: BerandaColors.onTertiaryFixed,
               ),
@@ -866,7 +880,7 @@ class _CurrentNode extends StatelessWidget {
               const SizedBox(height: 12),
               Row(mainAxisSize: MainAxisSize.min, children: [
                 PlayButton(
-                  label: 'START',
+                  label: context.t('beranda.journey.start'),
                   uppercase: false,
                   height: 38,
                   padding: 24,
@@ -874,7 +888,7 @@ class _CurrentNode extends StatelessWidget {
                   labelWeight: FontWeight.w700,
                   fillColor: BerandaColors.primary,
                   edgeColor: BerandaColors.onPrimaryFixed,
-                  semanticLabel: 'Mulai membaca',
+                  semanticLabel: context.t('beranda.journey.start_semantics'),
                   onPressed: onStart,
                 ),
               ]),
@@ -906,7 +920,7 @@ class QuickAccess extends StatelessWidget {
   Widget build(BuildContext context) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Akses Cepat',
+          Text(context.t('beranda.quick.title'),
               style: HudhudPlay.text(18,
                   weight: FontWeight.w700, height: 24 / 18)),
           const SizedBox(height: 8),
@@ -1031,7 +1045,7 @@ class LeagueCard extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             PlayButton(
-              label: 'Lihat',
+              label: context.t('beranda.league.open'),
               uppercase: false,
               variant: PlayButtonVariant.secondary,
               height: 40,

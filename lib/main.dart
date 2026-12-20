@@ -8,6 +8,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:in_app_update/in_app_update.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:masjid_app/configs/firebase_message_setup.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 import 'package:masjid_app/core/notifications/adzan_scheduler.dart';
 import 'package:masjid_app/core/router/app_router.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
@@ -18,9 +19,14 @@ import 'package:masjid_app/theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await EasyLocalization.ensureInitialized();
   await PreferencesService.init();
+  // Bahasa dikelola sendiri (PreferencesService.languageCode); kunci lama
+  // easy_localization dibuang supaya tidak mengalahkan pilihan user.
+  await PreferencesService.remove('locale');
+  await EasyLocalization.ensureInitialized();
+  await AppLanguages.load();
   await initializeDateFormatting('id_ID', null);
+  await initializeDateFormatting('en', null);
 
   try {
     // Izin lokasi & notifikasi sengaja tidak diminta di sini. Keduanya baru
@@ -55,8 +61,14 @@ Future<void> main() async {
   runApp(
     ProviderScope(
       child: EasyLocalization(
-        supportedLocales: const [Locale('en', 'US'), Locale('id', 'ID')],
-        path: 'assets/lang',
+        supportedLocales: AppLanguages.locales,
+        path: i18nRoot,
+        assetLoader: const ModularJsonAssetLoader(),
+        startLocale: AppLanguages.startLocale(PreferencesService.languageCode),
+        fallbackLocale: AppLanguages.fallbackLocale,
+        useFallbackTranslations: true,
+        useOnlyLangCode: true,
+        saveLocale: false,
         child: const MyApp(),
       ),
     ),
@@ -69,6 +81,7 @@ class MyApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
+    AppLanguages.currentCode = context.locale.languageCode;
 
     // Pasang ulang jadwal notifikasi adzan setiap app dibuka, dan setiap kali
     // jadwal sholat dari server berubah.

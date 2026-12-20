@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:go_router/go_router.dart';
 import 'package:masjid_app/components/hudhud_play.dart';
+import 'package:masjid_app/components/language_sheet.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 import 'package:masjid_app/core/notifications/adzan_scheduler.dart';
 import 'package:masjid_app/core/notifications/notification_permissions.dart';
 import 'package:masjid_app/core/router/app_router.dart';
@@ -53,7 +55,7 @@ class _PengaturanUmumPageState extends ConsumerState<PengaturanUmumPage> {
     setState(() => _permissions = status);
 
     if (status.allGood) {
-      Fluttertoast.showToast(msg: 'Semua izin sudah aktif');
+      Fluttertoast.showToast(msg: t('pengaturan.all_granted'));
       return;
     }
 
@@ -61,8 +63,9 @@ class _PengaturanUmumPageState extends ConsumerState<PengaturanUmumPage> {
     // user langsung diarahkan ke layar pengaturan sistem yang relevan.
     Fluttertoast.showToast(
       msg: status.pendingCount == 1
-          ? 'Aktifkan izin lewat pengaturan sistem'
-          : '${status.pendingCount} izin perlu diaktifkan di pengaturan sistem',
+          ? t('pengaturan.toast_enable_one')
+          : t('pengaturan.toast_enable_many',
+              args: {'count': '${status.pendingCount}'}),
       toastLength: Toast.LENGTH_LONG,
     );
     final target = status.firstPending;
@@ -72,7 +75,7 @@ class _PengaturanUmumPageState extends ConsumerState<PengaturanUmumPage> {
   Future<void> _openSystemSettings(PermissionTarget target) async {
     final opened = await NotificationPermissions.openSettingsFor(target);
     if (!opened && mounted) {
-      Fluttertoast.showToast(msg: 'Tidak dapat membuka pengaturan sistem');
+      Fluttertoast.showToast(msg: t('pengaturan.toast_cannot_open'));
     }
     await _refreshPermissions();
   }
@@ -84,8 +87,8 @@ class _PengaturanUmumPageState extends ConsumerState<PengaturanUmumPage> {
       if (mounted) setState(() => _permissions = status);
       if (!status.allGood) {
         Fluttertoast.showToast(
-          msg: 'Masih ada ${status.pendingCount} izin belum aktif. '
-              'Cek bagian "Izin & Baterai" di bawah.',
+          msg: t('pengaturan.toast_still_pending',
+              args: {'count': '${status.pendingCount}'}),
           toastLength: Toast.LENGTH_LONG,
         );
       }
@@ -127,11 +130,14 @@ class _PengaturanUmumPageState extends ConsumerState<PengaturanUmumPage> {
                 ),
               ),
               const SizedBox(height: 16),
-              Text('Pengingat Sebelum Adzan', style: hHeadline(18)),
+              Text(context.t('pengaturan.remind'), style: hHeadline(18)),
               const SizedBox(height: 12),
               for (final minutes in kAdzanRemindOptions) ...[
                 _OptionTile(
-                  label: minutes == 0 ? 'Tidak ada' : '$minutes menit',
+                  label: minutes == 0
+                      ? context.t('pengaturan.remind_none')
+                      : context.t('pengaturan.remind_minutes',
+                          args: {'count': '$minutes'}),
                   selected: minutes == settings.adzanRemindMinutes,
                   onTap: () async {
                     await ref
@@ -165,24 +171,20 @@ class _PengaturanUmumPageState extends ConsumerState<PengaturanUmumPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Aktifkan Autostart', style: hHeadline(18)),
+              Text(context.t('pengaturan.autostart_title'),
+                  style: hHeadline(18)),
               const SizedBox(height: 10),
               Flexible(
                 child: SingleChildScrollView(
                   child: Text(
-                    'Beberapa HP (Xiaomi, Oppo, Vivo, Realme, Samsung) mematikan '
-                    'notifikasi terjadwal kalau app tidak diizinkan berjalan otomatis.\n\n'
-                    '1. Buka Pengaturan Aplikasi di bawah ini.\n'
-                    '2. Pilih menu Autostart / Mulai Otomatis / Jalankan Otomatis.\n'
-                    '3. Aktifkan untuk Hudhud.\n'
-                    '4. Di menu Baterai, pilih "Tanpa Batasan" / "Jangan optimalkan".',
+                    context.t('pengaturan.autostart_body'),
                     style: hBody(14, color: HudhudPlay.ink),
                   ),
                 ),
               ),
               const SizedBox(height: 18),
               PlayButton(
-                label: 'Buka Pengaturan',
+                label: context.t('pengaturan.open_settings'),
                 height: 46,
                 labelSize: 14,
                 onPressed: () async {
@@ -192,7 +194,7 @@ class _PengaturanUmumPageState extends ConsumerState<PengaturanUmumPage> {
               ),
               const SizedBox(height: 10),
               PlayButton(
-                label: 'Tutup',
+                label: context.t('common.close'),
                 height: 46,
                 labelSize: 14,
                 variant: PlayButtonVariant.secondary,
@@ -222,7 +224,7 @@ class _PengaturanUmumPageState extends ConsumerState<PengaturanUmumPage> {
                     Border(bottom: BorderSide(color: HC.surfaceHigh, width: 2)),
               ),
               child: IbadahTopBar(
-                title: 'Pengaturan Umum',
+                title: context.t('pengaturan.title'),
                 centerTitle: false,
                 backStyle: BackStyle.circle,
                 onBack: () => context.pop(),
@@ -232,7 +234,19 @@ class _PengaturanUmumPageState extends ConsumerState<PengaturanUmumPage> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
                 children: [
-                  _SectionTitle('Audio Aplikasi'),
+                  _SectionTitle(context.t('pengaturan.language')),
+                  const SizedBox(height: 12),
+                  PlayCard(
+                    padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+                    child: _TapRow(
+                      icon: Icons.language,
+                      title: context.t('pengaturan.app_language'),
+                      trailing: currentLanguageName(context),
+                      onTap: () => showLanguageSheet(context),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  _SectionTitle(context.t('pengaturan.audio')),
                   const SizedBox(height: 12),
                   PlayCard(
                     padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
@@ -240,14 +254,14 @@ class _PengaturanUmumPageState extends ConsumerState<PengaturanUmumPage> {
                       icon: Icons.music_note_outlined,
                       iconBg: HC.tertiaryFixed,
                       iconFg: HC.tertiary,
-                      title: 'Audio Bismillah Pembuka',
-                      subtitle: 'Putar bacaan bismillah saat aplikasi dibuka',
+                      title: context.t('pengaturan.bismillah'),
+                      subtitle: context.t('pengaturan.bismillah_sub'),
                       value: settings.bismillahAudioEnabled,
                       onChanged: (v) => notifier.setBismillahAudioEnabled(v),
                     ),
                   ),
                   const SizedBox(height: 24),
-                  _SectionTitle('Notifikasi Adzan'),
+                  _SectionTitle(context.t('pengaturan.adzan')),
                   const SizedBox(height: 12),
                   PlayCard(
                     padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
@@ -258,14 +272,14 @@ class _PengaturanUmumPageState extends ConsumerState<PengaturanUmumPage> {
                           icon: Icons.notifications_active_outlined,
                           iconBg: HC.secondaryContainer,
                           iconFg: HC.onSecondaryFixedVariant,
-                          title: 'Notifikasi Adzan',
-                          subtitle: 'Bunyi pengingat setiap masuk waktu sholat',
+                          title: context.t('pengaturan.adzan'),
+                          subtitle: context.t('pengaturan.adzan_sub'),
                           value: settings.adzanEnabled,
                           onChanged: _toggleAdzan,
                         ),
                         if (settings.adzanEnabled) ...[
                           const _Divider(),
-                          Text('Pilih Waktu Sholat',
+                          Text(context.t('pengaturan.choose_prayers'),
                               style: hLabel(14, HudhudPlay.ink)),
                           const SizedBox(height: 10),
                           Wrap(
@@ -274,7 +288,7 @@ class _PengaturanUmumPageState extends ConsumerState<PengaturanUmumPage> {
                             children: AdzanPrayer.all.map((key) {
                               final on = settings.isPrayerOn(key);
                               return _PrayerChip(
-                                label: AdzanPrayer.label(key),
+                                label: prayerName(AdzanPrayer.label(key)),
                                 active: on,
                                 onTap: () async {
                                   await notifier.setPrayer(key, !on);
@@ -286,30 +300,32 @@ class _PengaturanUmumPageState extends ConsumerState<PengaturanUmumPage> {
                           const _Divider(),
                           _TapRow(
                             icon: Icons.schedule,
-                            title: 'Pengingat Sebelum Adzan',
+                            title: context.t('pengaturan.remind'),
                             trailing: settings.adzanRemindMinutes == 0
-                                ? 'Tidak ada'
-                                : '${settings.adzanRemindMinutes} menit',
+                                ? context.t('pengaturan.remind_none')
+                                : context.t('pengaturan.remind_minutes', args: {
+                                    'count': '${settings.adzanRemindMinutes}'
+                                  }),
                             onTap: _showRemindPicker,
                           ),
                           const _Divider(),
                           _SwitchRow(
                             icon: Icons.volume_up_outlined,
-                            title: 'Suara',
+                            title: context.t('pengaturan.sound'),
                             value: settings.adzanSound,
                             onChanged: (v) => notifier.setAdzanSound(v),
                           ),
                           const _Divider(),
                           _SwitchRow(
                             icon: Icons.vibration,
-                            title: 'Getar',
+                            title: context.t('pengaturan.vibrate'),
                             value: settings.adzanVibrate,
                             onChanged: (v) => notifier.setAdzanVibrate(v),
                           ),
                           const _Divider(),
                           _TapRow(
                             icon: Icons.tune,
-                            title: 'Suara adzan per waktu sholat',
+                            title: context.t('pengaturan.per_prayer_sound'),
                             onTap: () =>
                                 context.push(AppRoutes.pengaturanAdzan),
                           ),
@@ -318,7 +334,7 @@ class _PengaturanUmumPageState extends ConsumerState<PengaturanUmumPage> {
                     ),
                   ),
                   const SizedBox(height: 24),
-                  _SectionTitle('Izin & Baterai'),
+                  _SectionTitle(context.t('pengaturan.permissions')),
                   const SizedBox(height: 12),
                   _permissionCard(),
                 ],
@@ -343,10 +359,11 @@ class _PengaturanUmumPageState extends ConsumerState<PengaturanUmumPage> {
             alignment: Alignment.centerLeft,
             child: HPill(
               text: status == null
-                  ? 'Memeriksa izin…'
+                  ? context.t('pengaturan.checking')
                   : allGood
-                      ? 'Semua izin sudah aktif'
-                      : '${status.pendingCount} izin belum aktif, adzan bisa tidak muncul',
+                      ? context.t('pengaturan.all_granted')
+                      : context.t('pengaturan.pending',
+                          args: {'count': '${status.pendingCount}'}),
               icon: allGood ? Icons.check_circle : Icons.error_outline,
               bg: allGood ? HC.secondaryContainer : HC.tertiaryFixed,
               fg: allGood ? HC.onSecondaryFixedVariant : HC.onTertiaryFixed,
@@ -355,19 +372,19 @@ class _PengaturanUmumPageState extends ConsumerState<PengaturanUmumPage> {
           ),
           const SizedBox(height: 6),
           _permissionRow(
-            title: 'Izin Notifikasi',
+            title: context.t('pengaturan.perm_notifications'),
             granted: status?.notifications == PermissionLevel.granted,
             onTap: () => _openSystemSettings(PermissionTarget.notifications),
           ),
           const _Divider(margin: 0),
           _permissionRow(
-            title: 'Alarm Presisi',
+            title: context.t('pengaturan.perm_exact_alarm'),
             granted: status?.exactAlarm == PermissionLevel.granted,
             onTap: () => _openSystemSettings(PermissionTarget.exactAlarm),
           ),
           const _Divider(margin: 0),
           _permissionRow(
-            title: 'Bebas Optimasi Baterai',
+            title: context.t('pengaturan.perm_battery'),
             granted: status?.batteryOptimization == PermissionLevel.granted,
             blocked: status?.batteryOptimization == PermissionLevel.blocked,
             onTap: () =>
@@ -378,7 +395,7 @@ class _PengaturanUmumPageState extends ConsumerState<PengaturanUmumPage> {
             children: [
               Expanded(
                 child: PlayButton(
-                  label: 'Aktifkan Semua Izin',
+                  label: context.t('pengaturan.enable_all'),
                   height: 46,
                   labelSize: 14,
                   leading: const Icon(Icons.verified_user_outlined,
@@ -393,7 +410,7 @@ class _PengaturanUmumPageState extends ConsumerState<PengaturanUmumPage> {
                 icon: const Icon(Icons.help_outline,
                     color: HudhudPlay.ink, size: 22),
                 height: 46,
-                semanticLabel: 'Cara mengaktifkan autostart',
+                semanticLabel: context.t('pengaturan.autostart_how'),
                 onPressed: _showAutostartHint,
               ),
             ],
@@ -410,10 +427,10 @@ class _PengaturanUmumPageState extends ConsumerState<PengaturanUmumPage> {
     VoidCallback? onTap,
   }) {
     final label = granted
-        ? 'Aktif'
+        ? context.t('pengaturan.granted')
         : blocked
-            ? 'Buka pengaturan'
-            : 'Belum aktif';
+            ? context.t('pengaturan.open_settings_short')
+            : context.t('pengaturan.not_granted');
     return InkWell(
       onTap: granted ? null : onTap,
       borderRadius: BorderRadius.circular(8),
@@ -445,8 +462,8 @@ class _PengaturanUmumPageState extends ConsumerState<PengaturanUmumPage> {
             if (!granted)
               const Padding(
                 padding: EdgeInsets.only(left: 4),
-                child: Icon(Icons.chevron_right,
-                    size: 20, color: HudhudPlay.hint),
+                child:
+                    Icon(Icons.chevron_right, size: 20, color: HudhudPlay.hint),
               ),
           ],
         ),
@@ -628,7 +645,8 @@ class _PrayerChip extends StatelessWidget {
         color: active ? HC.primaryFixed : Colors.white,
         borderColor: active ? HudhudPlay.primary : HudhudPlay.outline,
         onTap: onTap,
-        semanticLabel: '$label ${active ? 'aktif' : 'nonaktif'}',
+        semanticLabel:
+            '$label ${context.t(active ? 'pengaturan.chip_on' : 'pengaturan.chip_off')}',
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

@@ -1,0 +1,65 @@
+{
+  "title": "Akun",
+  "guest": "Tamu",
+  "not_signed_in": "Belum masuk",
+  "joined": "{handle} • Bergabung {date}",
+  "league": "Liga {tier}",
+  "level": "Level {level}",
+  "edit_profile": "Edit Profil",
+  "sign_in": "Masuk",
+  "share": "Bagikan",
+  "share_text": "Yuk ibadah bareng di Hudhud: tilawah, sholat, dzikir, dan doa harian jadi lebih semangat.\nhttps://hudhud.app",
+  "stats": {
+    "streak_value": "{count} hari",
+    "streak": "Streak aktif",
+    "total_xp": "Total XP",
+    "khatam_value": "{count}x Khatam",
+    "quran": "Al-Qur'an",
+    "prayer": "Sholat 7 hari terakhir"
+  },
+  "week": {
+    "title": "Aktivitas Pekan Ini",
+    "semantics": "XP pekan ini: {values}"
+  },
+  "friends": {
+    "title": "Teman",
+    "subtitle": "Ajak teman ibadah bareng",
+    "invite": "Undang"
+  },
+  "settings": {
+    "adzan": "Pengaturan Adzan & Notifikasi",
+    "location": "Lokasi & Metode Perhitungan Sholat",
+    "quran": "Preferensi Al-Qur'an",
+    "quran_subtitle": "font Arab, terjemahan, qari",
+    "language": "Bahasa",
+    "theme": "Tema",
+    "theme_light": "Terang",
+    "theme_dark": "Tema gelap",
+    "theme_dark_soon": "Tema gelap segera hadir, insyaAllah",
+    "daily_target": "Target Harian",
+    "about": "Tentang Hudhud",
+    "version": "versi {version}"
+  },
+  "logout": {
+    "button": "Keluar",
+    "title": "Keluar dari akun?",
+    "body": "Progres di perangkat ini tetap tersimpan. Kamu bisa masuk lagi kapan saja."
+  },
+  "sign_in_button": "Masuk ke Hudhud",
+  "target": {
+    "title": "Target Harian",
+    "subtitle": "Berapa amalan yang ingin kamu selesaikan setiap hari?"
+  },
+  "location": {
+    "title": "Lokasi & Metode",
+    "location": "Lokasi",
+    "method": "Metode",
+    "method_value": "Kemenag RI",
+    "update": "Perbarui lokasi (GPS)"
+  },
+  "about": {
+    "title": "Tentang Hudhud",
+    "body": "Hudhud adalah teman ibadah harian: Al-Qur'an, jadwal sholat, kiblat, dzikir, doa, dan hadits.\n\nTeks Al-Qur'an, terjemahan, dan tafsir: Kementerian Agama RI. Huruf ayat: font LPMQ Isep Misbah (Lajnah Pentashihan Mushaf Al-Qur'an).\n\nVersi {version}",
+    "licenses": "Lisensi"
+  }
+}

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:masjid_app/components/hudhud_play.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 import 'package:masjid_app/core/notifications/adzan_sync.dart';
 import 'package:masjid_app/core/router/app_router.dart';
 import 'package:masjid_app/models/doa_harian_data.dart';
@@ -21,49 +22,13 @@ import 'package:masjid_app/providers/nearby_masjid_provider.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
-const _hariPendek = [
-  'Senin',
-  'Selasa',
-  'Rabu',
-  'Kamis',
-  'Jumat',
-  'Sabtu',
-  'Minggu'
-];
-const _bulanPendek = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'Mei',
-  'Jun',
-  'Jul',
-  'Agu',
-  'Sep',
-  'Okt',
-  'Nov',
-  'Des'
-];
-const _bulanHijriah = [
-  'Muharram',
-  'Safar',
-  'Rabiul Awal',
-  'Rabiul Akhir',
-  'Jumadil Awal',
-  'Jumadil Akhir',
-  'Rajab',
-  "Sya'ban",
-  'Ramadhan',
-  'Syawal',
-  "Dzulqa'dah",
-  'Dzulhijjah'
-];
-
 /// "Sabtu, 20 Des 2026 • 29 Jumadil Akhir 1448 H"
 String ibadahDateLabel(DateTime d) {
   final h = HijriCalendar.fromDate(d);
-  return '${_hariPendek[d.weekday - 1]}, ${d.day} ${_bulanPendek[d.month - 1]} ${d.year}'
-      ' • ${h.hDay} ${_bulanHijriah[h.hMonth - 1]} ${h.hYear} H';
+  return '${t('common.weekday_long.${d.weekday}')}, ${d.day} '
+      '${t('common.month_short.${d.month}')} ${d.year}'
+      ' • ${h.hDay} ${t('common.hijri_month.${h.hMonth}')} ${h.hYear} '
+      '${t('common.hijri_suffix')}';
 }
 
 /// Label zona waktu, mis. "WIB (UTC+7)".
@@ -88,9 +53,9 @@ String zoneLabel(String zoneId) {
 String shortRemaining(Duration d) {
   final h = d.inHours;
   final m = d.inMinutes % 60;
-  if (h > 0) return '${h}j ${m}m lagi';
-  if (m > 0) return '${m}m lagi';
-  return '<1m lagi';
+  if (h > 0) return t('common.remaining.hours', args: {'h': '$h', 'm': '$m'});
+  if (m > 0) return t('common.remaining.minutes', args: {'m': '$m'});
+  return t('common.remaining.under_minute');
 }
 
 /// Baris jadwal (7 waktu) di kartu Jadwal Sholat.
@@ -101,6 +66,9 @@ class _Slot {
   final IconData icon;
   final int? prayerId;
   final String? adzanKey;
+
+  /// Nama waktu sesuai bahasa aktif.
+  String get name => prayerName(label);
 }
 
 List<_Slot> _slots(JadwalShalatModel j) => [
@@ -223,11 +191,11 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
           children: [
             const Icon(Icons.mosque, size: 26, color: HC.primary),
             const SizedBox(width: 8),
-            Text('Ibadah', style: hHeadline(28)),
+            Text(context.t('ibadah.title'), style: hHeadline(28)),
             const Spacer(),
             Semantics(
               button: true,
-              label: 'Jadwal imsakiah & kalender',
+              label: context.t('ibadah.imsakiah'),
               child: GestureDetector(
                 onTap: () => context.push(AppRoutes.jadwalImsakiah),
                 child: Container(
@@ -274,7 +242,7 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
         padding: const EdgeInsets.all(8),
         child: Row(
           children: [
-            _roundNav(Icons.chevron_left, 'Hari sebelumnya',
+            _roundNav(Icons.chevron_left, context.t('ibadah.prev_day'),
                 _dayOffset > -30 ? () => setState(() => _dayOffset--) : null),
             Expanded(
               child: GestureDetector(
@@ -289,7 +257,7 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
                 ),
               ),
             ),
-            _roundNav(Icons.chevron_right, 'Hari berikutnya',
+            _roundNav(Icons.chevron_right, context.t('ibadah.next_day'),
                 _dayOffset < 30 ? () => setState(() => _dayOffset++) : null),
           ],
         ),
@@ -316,10 +284,12 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
         children: [
           Row(
             children: [
-              Expanded(child: Text('Jadwal Sholat', style: hHeadline(18))),
+              Expanded(
+                  child:
+                      Text(context.t('ibadah.schedule'), style: hHeadline(18))),
               Semantics(
                 button: true,
-                label: 'Pengaturan adzan',
+                label: context.t('ibadah.adzan_settings'),
                 child: GestureDetector(
                   onTap: () => context.push(AppRoutes.pengaturanAdzan),
                   child: Row(
@@ -381,13 +351,13 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Sholat Berikutnya',
+                  Text(context.t('ibadah.next_prayer'),
                       style: hLabel(12, HC.onPrimaryFixedVariant)),
                   // Jam sholat tidak boleh terpotong di layar sempit.
                   FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
-                        '${next.nextShalat.label} ${next.nextShalat.waktu}',
+                        '${prayerName(next.nextShalat.label)} ${next.nextShalat.waktu}',
                         style: hHeadline(22, color: HC.onPrimaryFixed)),
                   ),
                 ],
@@ -464,13 +434,13 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
               children: [
                 Row(
                   children: [
-                    Text(s.label,
+                    Text(s.name,
                         style: hLabel(
                             14, isNext ? HC.onPrimaryFixed : HudhudPlay.ink)),
                     if (isNext) ...[
                       const SizedBox(width: 4),
-                      const HPill(
-                          text: 'Berikutnya',
+                      HPill(
+                          text: context.t('ibadah.next'),
                           bg: HC.primaryContainer,
                           fg: Colors.white),
                     ],
@@ -495,8 +465,10 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
                 : IconButton(
                     padding: EdgeInsets.zero,
                     tooltip: bellOn
-                        ? 'Matikan adzan ${s.label}'
-                        : 'Nyalakan adzan ${s.label}',
+                        ? context
+                            .t('ibadah.adzan_off', args: {'prayer': s.name})
+                        : context
+                            .t('ibadah.adzan_on', args: {'prayer': s.name}),
                     onPressed: () => _toggleBell(s, !bellOn),
                     icon: Icon(
                         bellOn
@@ -524,11 +496,11 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
       required bool isToday}) {
     return Semantics(
       checked: done,
-      label: 'Tandai ${s.label}',
+      label: context.t('ibadah.mark', args: {'prayer': s.name}),
       child: GestureDetector(
         onTap: () {
           if (!isToday) {
-            showIbadahToast(context, 'Tandai sholat hanya untuk hari ini.');
+            showIbadahToast(context, context.t('ibadah.mark_today_only'));
             return;
           }
           final notifier = ref.read(dailyProgressProvider.notifier);
@@ -538,12 +510,17 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
           }
           if (!passed) {
             showIbadahToast(
-                context, 'Waktu ${s.label} belum masuk (${s.time}).');
+                context,
+                context.t('ibadah.not_yet',
+                    args: {'prayer': s.name, 'time': s.time}));
             return;
           }
           HapticFeedback.mediumImpact();
           notifier.markPrayer(s.prayerId!);
-          showIbadahToast(context, '${s.label} ditandai. +$kPrayerXp XP');
+          showIbadahToast(
+              context,
+              context.t('ibadah.marked',
+                  args: {'prayer': s.name, 'xp': '$kPrayerXp'}));
         },
         child: Container(
           width: 28,
@@ -575,8 +552,10 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
     await notifier.setPrayer(s.adzanKey!, on);
     await resyncAdzan(ref);
     if (mounted) {
-      showIbadahToast(context,
-          on ? 'Adzan ${s.label} dinyalakan' : 'Adzan ${s.label} dimatikan');
+      showIbadahToast(
+          context,
+          context.t(on ? 'ibadah.adzan_turned_on' : 'ibadah.adzan_turned_off',
+              args: {'prayer': s.name}));
     }
   }
 
@@ -588,7 +567,6 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
     // Minggu..Sabtu minggu ini.
     final sunday = DateTime(today.year, today.month, today.day)
         .subtract(Duration(days: today.weekday % 7));
-    const letters = ['M', 'S', 'S', 'R', 'K', 'J', 'S'];
     const all = {1, 2, 3, 4, 5};
     return PlayCard(
       radius: 12,
@@ -596,9 +574,12 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
         children: [
           Row(
             children: [
-              Expanded(child: Text('Streak Sholat', style: hHeadline(18))),
+              Expanded(
+                  child: Text(context.t('ibadah.streak.title'),
+                      style: hHeadline(18))),
               HPill(
-                text: '$streak Hari',
+                text:
+                    context.t('ibadah.streak.days', args: {'count': '$streak'}),
                 bg: HC.tertiaryFixed,
                 fg: HC.onTertiaryFixed,
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -638,7 +619,7 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
                             color: lit ? HC.onTertiaryFixed : HudhudPlay.hint),
                       ),
                       const SizedBox(height: 4),
-                      Text(letters[i],
+                      Text(context.t('common.weekday_letter.${i == 0 ? 7 : i}'),
                           style: hLabel(
                               12, isToday ? HC.primary : HudhudPlay.inkMuted)),
                     ],
@@ -649,8 +630,8 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
           const SizedBox(height: 12),
           Text(
             streak > 0
-                ? '$streak hari sholat lengkap berturut-turut!'
-                : 'Lengkapi 5 sholat hari ini untuk memulai streak!',
+                ? context.t('ibadah.streak.active', args: {'count': '$streak'})
+                : context.t('ibadah.streak.start'),
             textAlign: TextAlign.center,
             style: hBody(14),
           ),
@@ -670,16 +651,22 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
     final tabOpen = ref.watch(homeBottomNavIndexProvider) == 2;
     final masjids = tabOpen ? ref.watch(nearbyMasjidsProvider) : null;
     final masjidSub = masjids == null
-        ? 'Cari di sekitarmu'
+        ? context.t('ibadah.mosque.search')
         : masjids.when(
             data: (list) {
               final near = list.where((m) => m.distanceInMeters < 1000).length;
-              if (near > 0) return '$near masjid < 1 km';
-              if (list.isNotEmpty) return '${list.length} masjid < 3 km';
-              return 'Cari di sekitarmu';
+              if (near > 0) {
+                return context
+                    .t('ibadah.mosque.near_1km', args: {'count': '$near'});
+              }
+              if (list.isNotEmpty) {
+                return context.t('ibadah.mosque.near_3km',
+                    args: {'count': '${list.length}'});
+              }
+              return context.t('ibadah.mosque.search');
             },
-            loading: () => 'Mencari…',
-            error: (_, __) => 'Cari di sekitarmu',
+            loading: () => context.t('ibadah.mosque.searching'),
+            error: (_, __) => context.t('ibadah.mosque.search'),
           );
 
     Widget tile({
@@ -746,8 +733,8 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
                 ],
               ),
             ),
-            title: 'Kiblat',
-            sub: "Arah Ka'bah",
+            title: context.t('ibadah.qibla.title'),
+            sub: context.t('ibadah.qibla.sub'),
             onTap: () => context.push(AppRoutes.kiblat),
           ),
           const SizedBox(width: 16),
@@ -764,7 +751,7 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
               child: const Icon(Icons.pin_drop_outlined,
                   size: 30, color: HC.secondary),
             ),
-            title: 'Masjid Terdekat',
+            title: context.t('ibadah.mosque.title'),
             sub: masjidSub,
             onTap: () => context.push(AppRoutes.cariMasjid),
           ),
@@ -788,21 +775,21 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Dzikir & Doa', style: hHeadline(18)),
+        Text(context.t('ibadah.dzikir.title'), style: hHeadline(18)),
         const SizedBox(height: 8),
         _dzikirCard(
-          title: 'Dzikir Pagi',
+          title: context.t('ibadah.dzikir.pagi'),
           done: pagiDone,
           available: nowMin >= subuhMin,
-          hint: 'Tersedia setelah Subuh',
+          hint: context.t('ibadah.dzikir.after_subuh'),
           waktu: 'pagi',
         ),
         const SizedBox(height: 16),
         _dzikirCard(
-          title: 'Dzikir Petang',
+          title: context.t('ibadah.dzikir.petang'),
           done: petangDone,
           available: nowMin >= asharMin,
-          hint: 'Tersedia setelah Ashar',
+          hint: context.t('ibadah.dzikir.after_ashar'),
           waktu: 'petang',
         ),
         const SizedBox(height: 16),
@@ -811,14 +798,15 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
             await context.push(AppRoutes.tasbih);
             if (mounted) setState(() {});
           },
-          semanticLabel: 'Tasbih Digital',
+          semanticLabel: context.t('ibadah.tasbih.title'),
           child: Row(
             children: [
               _circleIcon(Icons.touch_app_outlined, HC.primaryFixed,
                   HC.primaryContainer, HC.primary),
               const SizedBox(width: 8),
               Expanded(
-                child: _titleSub('Tasbih Digital', 'Ketuk untuk menghitung'),
+                child: _titleSub(context.t('ibadah.tasbih.title'),
+                    context.t('ibadah.tasbih.sub')),
               ),
               HPill(
                 text: '${tasbih.count}/${TasbihSnapshot.perRound}',
@@ -834,15 +822,17 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
         const SizedBox(height: 16),
         TactileCard(
           onTap: () => context.push(AppRoutes.doa),
-          semanticLabel: 'Doa Harian',
+          semanticLabel: context.t('ibadah.doa.title'),
           child: Row(
             children: [
               _circleIcon(Icons.menu_book_outlined, HC.tertiaryFixed,
                   HC.tertiaryFixedDim, HC.tertiary),
               const SizedBox(width: 8),
               Expanded(
-                child:
-                    _titleSub('Doa Harian', '${DoaHarianData.all.length} doa'),
+                child: _titleSub(
+                    context.t('ibadah.doa.title'),
+                    context.t('ibadah.doa.count',
+                        args: {'count': '${DoaHarianData.all.length}'})),
               ),
               const Icon(Icons.chevron_right, color: HudhudPlay.inkMuted),
             ],
@@ -911,7 +901,8 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
                   ],
                 ),
               ),
-              Text('Selesai', style: hLabel(12, HC.secondary)),
+              Text(context.t('ibadah.dzikir.done'),
+                  style: hLabel(12, HC.secondary)),
             ],
           ),
         ),
@@ -940,14 +931,14 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
                   ],
                 ),
                 const SizedBox(height: 2),
-                Text(available ? 'Siap dibaca sekarang' : hint,
+                Text(available ? context.t('ibadah.dzikir.ready') : hint,
                     style: hBody(12)),
               ],
             ),
           ),
           const SizedBox(width: 8),
           PlayButton(
-            label: 'Start',
+            label: context.t('ibadah.dzikir.start'),
             height: 40,
             padding: 16,
             onPressed: open,

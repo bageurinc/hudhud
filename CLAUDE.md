@@ -16,7 +16,7 @@ Design reference: Stitch project https://stitch.withgoogle.com/projects/35487048
 fvm flutter pub get
 fvm flutter run                  # API = production Worker by default
 fvm flutter analyze              # 0 errors, 0 warnings (infos only)
-fvm flutter test                 # 111 tests in test/, all passing
+fvm flutter test                 # 120 tests in test/, all passing
 fvm flutter build apk --release  # needs android/key.properties
 
 # Screenshot a screen to compare with Stitch (writes tool/screenshots/out/)
@@ -80,6 +80,14 @@ fvm flutter run --dart-define=API_BASE_URL=http://<host>:8787/api/v1
 - iOS plays at most 30 s, so `ios/Runner/adzan*.caf` hold the opening of each adzan; add them to the Runner target once the Xcode project exists.
 - Source, licence and attribution of each adzan recording are in `assets/sounds/ADZAN-SOURCES.md` (main adzan: CC0; Subuh adzan: legacy file, licence not yet recorded, replace before public release). Only add audio whose licence allows redistribution in an app, and record it there.
 
+### Bahasa / i18n (`lib/core/i18n/i18n.dart`, `assets/i18n/`)
+- UI text lives in JSON only: one folder per language (`assets/i18n/id/`, `assets/i18n/en/`), one file per module (`common`, `nav`, `language`, `akun`, `beranda`, `ibadah`, `pengaturan`). The file name is the key prefix: `akun.json` → `akun.settings.language`. Placeholders are `{name}`.
+- Use `context.t('akun.title', args: {...})` in widgets (rebuilds on language change); `t(...)` without context for toasts/models; `prayerName('Subuh')` for prayer names; `tOr(key, fallback)` when a key may not exist.
+- Runtime: `easy_localization` with `ModularJsonAssetLoader` (finds every `assets/i18n/<code>/*.json` via the asset manifest), fallback `id`, choice saved in `PreferencesService.languageCode` (`hh_language`), default Indonesian. Picker: `showLanguageSheet` (`lib/components/language_sheet.dart`) from Akun → Bahasa and Pengaturan Umum → Bahasa.
+- Add a language: copy `assets/i18n/id/` to `assets/i18n/<code>/`, translate, add it to `assets/i18n/languages.json`, list the folder under `flutter > assets` in `pubspec.yaml`. Add a module: add the same file to every language folder. `test/i18n_test.dart` fails when a language misses a key, a folder, or its pubspec entry.
+- Tests load Indonesian from disk (`test/flutter_test_config.dart`); screenshots take `HH_LANG=en` (`tool/screenshots/flutter_test_config.dart`).
+- Translated so far: bottom nav, Beranda, Ibadah, Akun, Pengaturan Umum. Other screens still have hard-coded Indonesian; move their strings into a module when touching them.
+
 ### Storage (`lib/core/storage/`)
 - `preferences_service.dart`: `shared_preferences` facade for token, onboarding status and settings.
 - `bookmark_storage.dart`, `quran_reading_progress_storage.dart`: bookmarks and last read across the ayat and mushaf readers.
@@ -95,6 +103,6 @@ fvm flutter run --dart-define=API_BASE_URL=http://<host>:8787/api/v1
 - `lib/components/partial/settings_tile.dart`: shared tile and card widgets for settings and profile screens.
 
 ## Testing & Quality Assurance
-- Unit and widget tests in `test/` (26 files): settings & adzan tones (`app_settings_test`), auth/onboarding, beranda, ibadah, doa, dzikir, hadits, kisah, kiblat, location, prayer times, pagination, Quran models/search/scroll/reading progress, tilawah & mushaf mapping, gamification (XP merge, badges, challenges, league), Akun stats, day period, theme.
+- Unit and widget tests in `test/` (27 files): settings & adzan tones (`app_settings_test`), auth/onboarding, beranda, ibadah, doa, dzikir, hadits, kisah, kiblat, location, prayer times, pagination, Quran models/search/scroll/reading progress, tilawah & mushaf mapping, gamification (XP merge, badges, challenges, league), Akun stats, day period, theme, i18n (key parity across languages).
 - Screenshot harness in `tool/screenshots/` (fixtures in `tool/screenshots/fixtures/`).
 - Run `fvm flutter test` and `fvm flutter analyze` before every push.

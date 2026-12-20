@@ -1,0 +1,53 @@
+{
+  "title": "Worship",
+  "imsakiah": "Imsakiyah schedule & calendar",
+  "prev_day": "Previous day",
+  "next_day": "Next day",
+  "schedule": "Prayer Times",
+  "adzan_settings": "Adhan settings",
+  "next_prayer": "Next Prayer",
+  "next": "Next",
+  "adzan_off": "Turn off {prayer} adhan",
+  "adzan_on": "Turn on {prayer} adhan",
+  "adzan_turned_on": "{prayer} adhan turned on",
+  "adzan_turned_off": "{prayer} adhan turned off",
+  "mark": "Mark {prayer}",
+  "mark_today_only": "Prayers can only be marked for today.",
+  "not_yet": "{prayer} time hasn't started yet ({time}).",
+  "marked": "{prayer} marked. +{xp} XP",
+  "streak": {
+    "title": "Prayer Streak",
+    "days": "{count} Days",
+    "active": "{count} days of complete prayers in a row!",
+    "start": "Complete all 5 prayers today to start a streak!"
+  },
+  "qibla": {
+    "title": "Qibla",
+    "sub": "Direction of the Ka'bah"
+  },
+  "mosque": {
+    "title": "Nearby Mosques",
+    "search": "Search around you",
+    "near_1km": "{count} mosques < 1 km",
+    "near_3km": "{count} mosques < 3 km",
+    "searching": "Searching…"
+  },
+  "dzikir": {
+    "title": "Dhikr & Duas",
+    "pagi": "Morning Dhikr",
+    "petang": "Evening Dhikr",
+    "after_subuh": "Available after Fajr",
+    "after_ashar": "Available after Asr",
+    "ready": "Ready to read now",
+    "done": "Done",
+    "start": "Start"
+  },
+  "tasbih": {
+    "title": "Digital Tasbih",
+    "sub": "Tap to count"
+  },
+  "doa": {
+    "title": "Daily Duas",
+    "count": "{count} duas"
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "notifications": "Notifikasi",
+  "friend": "Sahabat",
+  "greeting": "Assalamu'alaikum, {name}! ",
+  "remaining": "{count} amalan lagi",
+  "remaining_suffix": " untuk target hari ini",
+  "target_done": "Target hari ini tercapai.",
+  "alhamdulillah": " Alhamdulillah!",
+  "location_hint": "{message}. Pilih lokasi untuk waktu salat yang akurat.",
+  "use_device_location": "Gunakan lokasi perangkat",
+  "prayer": {
+    "next": "Sholat Berikutnya",
+    "to_adzan": "Menuju Adzan {time}",
+    "hours_left": "{h}j {m}m lagi",
+    "minutes_left": "{m}m lagi",
+    "soon": "sebentar lagi",
+    "mark": "Tandai Sudah Sholat",
+    "all_done": "Alhamdulillah, Sudah Sholat",
+    "not_yet": "Belum masuk waktu sholat",
+    "mark_semantics": "Tandai sholat {prayer} sudah dikerjakan",
+    "state_done": "sudah",
+    "state_current": "berikutnya",
+    "state_pending": "belum",
+    "marked": "Alhamdulillah, sholat {prayer} tercatat. +{xp} XP",
+    "next_info": "Sholat berikutnya {prayer} pukul {time}.",
+    "load_failed": "Jadwal sholat belum dapat dimuat",
+    "retry": "Coba lagi"
+  },
+  "daily_target": "Target Harian",
+  "missions": {
+    "quran": "Baca 1 halaman Qur'an",
+    "dzikir_pagi": "Dzikir pagi",
+    "doa_makan": "Doa sebelum makan",
+    "hadits": "Baca 1 hadits",
+    "dzikir_petang": "Dzikir petang"
+  },
+  "journey": {
+    "title": "Perjalanan Qur'an",
+    "start_first": "Mulai: Al-Fatihah ayat 1",
+    "next_surah": "Lanjut ke surah berikutnya",
+    "continue": "Lanjut: {surah} ayat {ayat}",
+    "start": "START",
+    "start_semantics": "Mulai membaca"
+  },
+  "quick": {
+    "title": "Akses Cepat",
+    "quran": "Al-Qur'an",
+    "kiblat": "Kiblat",
+    "hadits": "Hadits",
+    "doa": "Doa",
+    "dzikir": "Dzikir",
+    "tasbih": "Tasbih",
+    "masjid": "Masjid"
+  },
+  "league": {
+    "guest_xp": "Kamu punya {xp} XP. Masuk untuk ikut Liga pekan ini!",
+    "collect": "Kumpulkan XP untuk masuk Liga pekan ini",
+    "rank": "Peringkat #{rank} di Liga {tier} · {xp} XP pekan ini",
+    "open": "Lihat"
+  }
+}

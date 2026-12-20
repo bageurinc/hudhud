@@ -1,0 +1,88 @@
+{
+  "cancel": "Batal",
+  "close": "Tutup",
+  "save": "Simpan",
+  "settings": "Pengaturan",
+  "see_all": "Lihat semua",
+  "coming_soon": "{feature} segera hadir, insyaAllah",
+  "days": "{count} hari",
+  "deeds": "{count} amalan",
+  "daily_target": {
+    "santai": "Santai",
+    "rutin": "Rutin",
+    "serius": "Serius",
+    "intens": "Intens"
+  },
+  "weekday_short": {
+    "1": "Sen",
+    "2": "Sel",
+    "3": "Rab",
+    "4": "Kam",
+    "5": "Jum",
+    "6": "Sab",
+    "7": "Min"
+  },
+  "prayer": {
+    "imsak": "Imsak",
+    "subuh": "Subuh",
+    "terbit": "Terbit",
+    "dhuha": "Dhuha",
+    "dzuhur": "Dzuhur",
+    "ashar": "Ashar",
+    "maghrib": "Maghrib",
+    "isya": "Isya"
+  },
+  "weekday_long": {
+    "1": "Senin",
+    "2": "Selasa",
+    "3": "Rabu",
+    "4": "Kamis",
+    "5": "Jumat",
+    "6": "Sabtu",
+    "7": "Minggu"
+  },
+  "weekday_letter": {
+    "1": "S",
+    "2": "S",
+    "3": "R",
+    "4": "K",
+    "5": "J",
+    "6": "S",
+    "7": "M"
+  },
+  "month_short": {
+    "1": "Jan",
+    "2": "Feb",
+    "3": "Mar",
+    "4": "Apr",
+    "5": "Mei",
+    "6": "Jun",
+    "7": "Jul",
+    "8": "Agu",
+    "9": "Sep",
+    "10": "Okt",
+    "11": "Nov",
+    "12": "Des"
+  },
+  "hijri_month": {
+    "1": "Muharram",
+    "2": "Safar",
+    "3": "Rabiul Awal",
+    "4": "Rabiul Akhir",
+    "5": "Jumadil Awal",
+    "6": "Jumadil Akhir",
+    "7": "Rajab",
+    "8": "Sya'ban",
+    "9": "Ramadhan",
+    "10": "Syawal",
+    "11": "Dzulqa'dah",
+    "12": "Dzulhijjah"
+  },
+  "hijri_suffix": "H",
+  "remaining": {
+    "hours": "{h}j {m}m lagi",
+    "minutes": "{m}m lagi",
+    "under_minute": "<1m lagi"
+  },
+  "xp": "+{xp} XP"
+}

@@ -10,6 +10,9 @@ class DailyTargetOption {
   final String label;
   final int perDay;
 
+  /// Kunci terjemahan nama target, mis. `common.daily_target.rutin`.
+  String get labelKey => 'common.daily_target.${label.toLowerCase()}';
+
   static const all = [
     DailyTargetOption('Santai', 3),
     DailyTargetOption('Rutin', 5),

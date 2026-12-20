@@ -1,0 +1,53 @@
+{
+  "title": "Ibadah",
+  "imsakiah": "Jadwal imsakiah & kalender",
+  "prev_day": "Hari sebelumnya",
+  "next_day": "Hari berikutnya",
+  "schedule": "Jadwal Sholat",
+  "adzan_settings": "Pengaturan adzan",
+  "next_prayer": "Sholat Berikutnya",
+  "next": "Berikutnya",
+  "adzan_off": "Matikan adzan {prayer}",
+  "adzan_on": "Nyalakan adzan {prayer}",
+  "adzan_turned_on": "Adzan {prayer} dinyalakan",
+  "adzan_turned_off": "Adzan {prayer} dimatikan",
+  "mark": "Tandai {prayer}",
+  "mark_today_only": "Tandai sholat hanya untuk hari ini.",
+  "not_yet": "Waktu {prayer} belum masuk ({time}).",
+  "marked": "{prayer} ditandai. +{xp} XP",
+  "streak": {
+    "title": "Streak Sholat",
+    "days": "{count} Hari",
+    "active": "{count} hari sholat lengkap berturut-turut!",
+    "start": "Lengkapi 5 sholat hari ini untuk memulai streak!"
+  },
+  "qibla": {
+    "title": "Kiblat",
+    "sub": "Arah Ka'bah"
+  },
+  "mosque": {
+    "title": "Masjid Terdekat",
+    "search": "Cari di sekitarmu",
+    "near_1km": "{count} masjid < 1 km",
+    "near_3km": "{count} masjid < 3 km",
+    "searching": "Mencari…"
+  },
+  "dzikir": {
+    "title": "Dzikir & Doa",
+    "pagi": "Dzikir Pagi",
+    "petang": "Dzikir Petang",
+    "after_subuh": "Tersedia setelah Subuh",
+    "after_ashar": "Tersedia setelah Ashar",
+    "ready": "Siap dibaca sekarang",
+    "done": "Selesai",
+    "start": "Start"
+  },
+  "tasbih": {
+    "title": "Tasbih Digital",
+    "sub": "Ketuk untuk menghitung"
+  },
+  "doa": {
+    "title": "Doa Harian",
+    "count": "{count} doa"
+  }
+}

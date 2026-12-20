@@ -1,0 +1,65 @@
+{
+  "title": "Account",
+  "guest": "Guest",
+  "not_signed_in": "Not signed in",
+  "joined": "{handle} • Joined {date}",
+  "league": "{tier} League",
+  "level": "Level {level}",
+  "edit_profile": "Edit Profile",
+  "sign_in": "Sign in",
+  "share": "Share",
+  "share_text": "Let's worship together on Hudhud: tilawah, prayer, dhikr and daily duas, with more spirit.\nhttps://hudhud.app",
+  "stats": {
+    "streak_value": "{count} days",
+    "streak": "Active streak",
+    "total_xp": "Total XP",
+    "khatam_value": "{count}x Khatam",
+    "quran": "Qur'an",
+    "prayer": "Prayers, last 7 days"
+  },
+  "week": {
+    "title": "This Week's Activity",
+    "semantics": "XP this week: {values}"
+  },
+  "friends": {
+    "title": "Friends",
+    "subtitle": "Invite friends to worship together",
+    "invite": "Invite"
+  },
+  "settings": {
+    "adzan": "Adhan & Notification Settings",
+    "location": "Location & Prayer Calculation Method",
+    "quran": "Qur'an Preferences",
+    "quran_subtitle": "Arabic font, translation, reciter",
+    "language": "Language",
+    "theme": "Theme",
+    "theme_light": "Light",
+    "theme_dark": "Dark theme",
+    "theme_dark_soon": "Dark theme coming soon, insha'Allah",
+    "daily_target": "Daily Target",
+    "about": "About Hudhud",
+    "version": "version {version}"
+  },
+  "logout": {
+    "button": "Sign out",
+    "title": "Sign out of your account?",
+    "body": "Your progress stays saved on this device. You can sign in again any time."
+  },
+  "sign_in_button": "Sign in to Hudhud",
+  "target": {
+    "title": "Daily Target",
+    "subtitle": "How many deeds would you like to complete each day?"
+  },
+  "location": {
+    "title": "Location & Method",
+    "location": "Location",
+    "method": "Method",
+    "method_value": "Kemenag RI",
+    "update": "Update location (GPS)"
+  },
+  "about": {
+    "title": "About Hudhud",
+    "body": "Hudhud is your daily worship companion: Qur'an, prayer times, qibla, dhikr, duas and hadith.\n\nQur'an text, translation and tafsir: Ministry of Religious Affairs of Indonesia. Verse script: LPMQ Isep Misbah font (Lajnah Pentashihan Mushaf Al-Qur'an).\n\nVersion {version}",
+    "licenses": "Licenses"
+  }
+}
