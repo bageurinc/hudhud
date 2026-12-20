@@ -22,7 +22,12 @@ void main() {
     expect(trueHeadingFrom(10, declination: -15), closeTo(355, 0.001));
     expect(trueHeadingFrom(90), 90);
     expect(trueHeadingFrom(-1), isNull);
+    expect(trueHeadingFrom(-65, allowNegative: true), closeTo(295, 0.001));
+    expect(trueHeadingFrom(-180, allowNegative: true), closeTo(180, 0.001));
+    expect(trueHeadingFrom(-65, declination: 1.5, allowNegative: true),
+        closeTo(296.5, 0.001));
     expect(trueHeadingFrom(double.nan), isNull);
+    expect(trueHeadingFrom(double.nan, allowNegative: true), isNull);
   });
 
   test('selalu dalam rentang 0..360', () {

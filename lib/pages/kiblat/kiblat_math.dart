@@ -43,12 +43,20 @@ double shortestAngleDelta(double from, double to) =>
 
 /// Mengubah pembacaan sensor jadi arah hadap dari utara sejati (0..360).
 ///
-/// [raw] dari `flutter_compass`: di Android utara magnetik, di iOS sudah utara
-/// sejati. [declination] = selisih utara magnetik ke utara sejati (timur
-/// positif) dan hanya diberikan untuk pembacaan magnetik. Mengembalikan `null`
-/// untuk nilai tidak sah (NaN, atau negatif di iOS saat lokasi belum ada).
-double? trueHeadingFrom(double raw, {double declination = 0}) {
-  if (raw.isNaN || raw.isInfinite || raw < 0) return null;
+/// [raw] dari `flutter_compass`: di Android utara magnetik (-180..180), di iOS
+/// sudah utara sejati (0..360, atau negatif jika lokasi belum ada).
+/// [declination] = selisih utara magnetik ke utara sejati (timur positif) dan
+/// hanya diberikan untuk pembacaan magnetik.
+/// Jika [allowNegative] `false` (iOS), nilai negatif dianggap tidak sah dan
+/// mengembalikan `null`. Di Android (`allowNegative: true`), nilai negatif
+/// dinormalisasi ke rentang 0..360.
+double? trueHeadingFrom(
+  double raw, {
+  double declination = 0,
+  bool allowNegative = false,
+}) {
+  if (raw.isNaN || raw.isInfinite) return null;
+  if (!allowNegative && raw < 0) return null;
   return _normalizeDegrees(raw + declination);
 }
 

@@ -9,6 +9,7 @@ import 'package:flutter_compass/flutter_compass.dart';
 import 'package:geomag/geomag.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:masjid_app/components/hudhud_play.dart';
@@ -33,7 +34,8 @@ class KiblatPage extends ConsumerStatefulWidget {
 
 enum _Mode { kompas, peta }
 
-class _KiblatPageState extends ConsumerState<KiblatPage> {
+class _KiblatPageState extends ConsumerState<KiblatPage>
+    with WidgetsBindingObserver {
   static const double _alignedWithin = 5;
   static const Duration _compassTimeout = Duration(seconds: 4);
 
@@ -45,6 +47,10 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
   bool _aligned = false;
   _Mode _mode = _Mode.kompas;
 
+  double? _declLat;
+  double? _declLng;
+  double _declValue = 0;
+
   @override
   void initState() {
     super.initState();
@@ -54,15 +60,48 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
       _aligned =
           shortestAngleDelta(_heading!, _bearing).abs() <= _alignedWithin;
     } else {
+      WidgetsBinding.instance.addObserver(this);
       _listenCompass();
+      WidgetsBinding.instance.addPostFrameCallback((_) => _syncGpsIfActive());
     }
   }
 
   @override
   void dispose() {
+    if (widget.debugHeading == null) {
+      WidgetsBinding.instance.removeObserver(this);
+    }
     _compassSub?.cancel();
     _timeoutTimer?.cancel();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && widget.debugHeading == null) {
+      _syncGpsIfActive();
+    }
+  }
+
+  Future<void> _syncGpsIfActive() async {
+    if (!mounted) return;
+    try {
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled || !mounted) return;
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied &&
+          !ref.read(locationProvider).hasCoordinates) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.whileInUse ||
+          permission == LocationPermission.always) {
+        await ref
+            .read(locationProvider.notifier)
+            .detect(askPermission: false, openSettings: false);
+      }
+    } catch (_) {
+      // Abaikan di environment tanpa plugin lokasi (mis. unit/widget test).
+    }
   }
 
   void _listenCompass() {
@@ -80,13 +119,16 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
       (event) {
         final raw = event.heading;
         if (!mounted || raw == null) return;
-        // Android memberi utara magnetik, iOS sudah utara sejati; kiblat
-        // dihitung dari utara sejati, jadi pembacaan Android dikoreksi dengan
-        // deklinasi di lokasi pengguna.
-        final heading = trueHeadingFrom(raw,
-            declination: defaultTargetPlatform == TargetPlatform.android
-                ? _declination
-                : 0);
+        // Android memberi utara magnetik dalam -180..180, iOS sudah utara
+        // sejati (0..360, atau negatif jika lokasi belum ada); kiblat dihitung
+        // dari utara sejati, jadi pembacaan Android dinormalisasi & dikoreksi
+        // dengan deklinasi di lokasi pengguna.
+        final isAndroid = defaultTargetPlatform == TargetPlatform.android;
+        final heading = trueHeadingFrom(
+          raw,
+          declination: isAndroid ? _declinationFor(_latitude, _longitude) : 0,
+          allowNegative: isAndroid,
+        );
         if (heading == null) return;
         final aligned =
             shortestAngleDelta(heading, _bearing).abs() <= _alignedWithin;
@@ -109,12 +151,17 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
       ref.read(locationProvider).latitude ?? kDefaultLatitude;
   double get _longitude =>
       ref.read(locationProvider).longitude ?? kDefaultLongitude;
-  double get _declination {
+
+  double _declinationFor(double lat, double lng) {
+    if (_declLat == lat && _declLng == lng) return _declValue;
     try {
-      return GeoMag().calculate(_latitude, _longitude, 0, DateTime.now()).dec;
+      _declValue = GeoMag().calculate(lat, lng, 0, DateTime.now()).dec;
+      _declLat = lat;
+      _declLng = lng;
     } catch (_) {
-      return 0;
+      _declValue = 0;
     }
+    return _declValue;
   }
 
   double get _bearing => qiblaBearing(_latitude, _longitude);
@@ -139,6 +186,13 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
         HudhudPlay.inkMuted
       );
     }
+    if (a < 0 || a > 30) {
+      return (
+        i18n('amalan.perlu_kalibrasi'),
+        HC.errorContainer,
+        HC.onErrorContainer
+      );
+    }
     if (a <= 15) {
       return (
         i18n('amalan.akurasi_tinggi'),
@@ -146,22 +200,28 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
         HC.onSecondaryFixedVariant
       );
     }
-    if (a <= 30) {
-      return (
-        i18n('amalan.akurasi_sedang'),
-        HC.tertiaryFixed,
-        HC.onTertiaryFixed
-      );
-    }
     return (
-      i18n('amalan.perlu_kalibrasi'),
-      HC.errorContainer,
-      HC.onErrorContainer
+      i18n('amalan.akurasi_sedang'),
+      HC.tertiaryFixed,
+      HC.onTertiaryFixed
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<SavedLocation>(locationProvider, (_, next) {
+      final h = _heading;
+      if (h == null) return;
+      final nextBearing = qiblaBearing(
+        next.latitude ?? kDefaultLatitude,
+        next.longitude ?? kDefaultLongitude,
+      );
+      final aligned =
+          shortestAngleDelta(h, nextBearing).abs() <= _alignedWithin;
+      if (aligned != _aligned && mounted) {
+        setState(() => _aligned = aligned);
+      }
+    });
     final location = ref.watch(locationProvider);
     final lat = location.latitude ?? kDefaultLatitude;
     final lng = location.longitude ?? kDefaultLongitude;
@@ -510,6 +570,8 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
           borderRadius: BorderRadius.circular(16),
         ),
         child: FlutterMap(
+          key: ValueKey(
+              'kiblat_map_${lat.toStringAsFixed(4)}_${lng.toStringAsFixed(4)}'),
           options: MapOptions(
             initialCameraFit: CameraFit.coordinates(
                 coordinates: [me, kaaba], padding: const EdgeInsets.all(32)),
