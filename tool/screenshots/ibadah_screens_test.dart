@@ -193,7 +193,7 @@ void main() {
 
   testWidgets('kiblat', (tester) async {
     await _shot(tester, 'kiblat', const KiblatPage(debugHeading: 293),
-        height: 962);
+        height: 942);
   });
 
   testWidgets('dzikir_petang', (tester) async {

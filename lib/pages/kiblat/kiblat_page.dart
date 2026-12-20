@@ -3,11 +3,13 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform;
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, TargetPlatform;
 import 'package:flutter_compass/flutter_compass.dart';
 import 'package:geomag/geomag.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:masjid_app/components/hudhud_play.dart';
 import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
@@ -82,10 +84,9 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
         // dihitung dari utara sejati, jadi pembacaan Android dikoreksi dengan
         // deklinasi di lokasi pengguna.
         final heading = trueHeadingFrom(raw,
-            declination:
-                defaultTargetPlatform == TargetPlatform.android
-                    ? _declination
-                    : 0);
+            declination: defaultTargetPlatform == TargetPlatform.android
+                ? _declination
+                : 0);
         if (heading == null) return;
         final aligned =
             shortestAngleDelta(heading, _bearing).abs() <= _alignedWithin;
@@ -110,9 +111,7 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
       ref.read(locationProvider).longitude ?? kDefaultLongitude;
   double get _declination {
     try {
-      return GeoMag()
-          .calculate(_latitude, _longitude, 0, DateTime.now())
-          .dec;
+      return GeoMag().calculate(_latitude, _longitude, 0, DateTime.now()).dec;
     } catch (_) {
       return 0;
     }
@@ -143,7 +142,7 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
     if (a <= 15) {
       return (
         i18n('amalan.akurasi_tinggi'),
-        HC.secondaryContainer,
+        HC.secondaryFixed,
         HC.onSecondaryFixedVariant
       );
     }
@@ -169,95 +168,91 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
     final bearing = qiblaBearing(lat, lng);
     final distance = distanceToKaaba(lat, lng);
     final (accText, accBg, accFg) = _accuracyPill;
-    final dial = math.min(MediaQuery.sizeOf(context).width - 92, 300.0);
+    final dial = math.min(MediaQuery.sizeOf(context).width - 32, 256.0);
 
     return Scaffold(
       backgroundColor: HudhudPlay.background,
       body: SafeArea(
         child: Column(
           children: [
-            Container(
-              color: HC.surfaceLow,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: IbadahTopBar(
-                title: i18n('amalan.arah_kiblat'),
-                actions: [
-                  IconButton(
-                    tooltip: i18n('amalan.tentang_arah_kiblat'),
-                    onPressed: _showInfo,
-                    icon: Icon(Icons.info_outline,
-                        color: HudhudPlay.ink, size: 26),
-                  ),
-                ],
-              ),
+            _Header(
+              title: i18n('amalan.arah_kiblat'),
+              subtitle: i18n('amalan.penunjuk_arah_ka_bah'),
+              infoLabel: i18n('amalan.tentang_arah_kiblat'),
+              onBack: () => context.pop(),
+              onInfo: _showInfo,
             ),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+                padding: const EdgeInsets.fromLTRB(16, 20, 16, 40),
                 children: [
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: GestureDetector(
-                      onTap: location.loading ? null : _detectLocation,
-                      child: Container(
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      GestureDetector(
+                        onTap: location.loading ? null : _detectLocation,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: HudhudPlay.surface,
+                            borderRadius: BorderRadius.circular(999),
+                            border:
+                                Border.all(color: HudhudPlay.outline, width: 2),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              location.loading
+                                  ? const SizedBox.square(
+                                      dimension: 16,
+                                      child: CircularProgressIndicator(
+                                          strokeWidth: 2))
+                                  : Icon(Icons.location_on,
+                                      size: 17, color: HC.primary),
+                              const SizedBox(width: 6),
+                              Text(
+                                '${location.name} • ${_coords(lat, lng)}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: hLabel(12, HudhudPlay.ink,
+                                    weight: FontWeight.w800, height: 16 / 12),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 8),
+                            horizontal: 12, vertical: 4),
                         decoration: BoxDecoration(
-                          color: HudhudPlay.surface,
+                          color: accBg,
                           borderRadius: BorderRadius.circular(999),
-                          border:
-                              Border.all(color: HudhudPlay.outline, width: 2),
+                          border: Border.all(
+                              color: accFg.withValues(alpha: .3), width: 1),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            location.loading
-                                ? const SizedBox.square(
-                                    dimension: 16,
-                                    child: CircularProgressIndicator(
-                                        strokeWidth: 2))
-                                : Icon(Icons.location_on_outlined,
-                                    size: 20, color: HC.primary),
-                            const SizedBox(width: 8),
-                            Flexible(
-                              child: Text(
-                                '${location.name} • ${_coords(lat, lng)}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: hLabel(14, HudhudPlay.ink),
-                              ),
+                            Container(
+                              width: 8,
+                              height: 8,
+                              decoration: BoxDecoration(
+                                  color: accFg, shape: BoxShape.circle),
                             ),
+                            const SizedBox(width: 6),
+                            Text(accText,
+                                style: hLabel(12, accFg,
+                                    weight: FontWeight.w800, height: 16 / 12)),
                           ],
                         ),
                       ),
-                    ),
+                    ],
                   ),
-                  const SizedBox(height: 8),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: accBg,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 8,
-                            height: 8,
-                            decoration: BoxDecoration(
-                                color: accFg, shape: BoxShape.circle),
-                          ),
-                          const SizedBox(width: 6),
-                          Text(accText, style: hLabel(14, accFg)),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 20),
                   if (_mode == _Mode.kompas)
                     Center(
                       child: SizedBox.square(
@@ -271,29 +266,31 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
                     )
                   else
                     _map(lat, lng, dial),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 16),
                   Center(
                     child: Text('${bearing.round()}°',
-                        style: HudhudPlay.text(40,
+                        style: HudhudPlay.text(32,
                             weight: FontWeight.w800,
-                            height: 1.1,
-                            letterSpacing: -1)),
+                            height: 1,
+                            letterSpacing: -0.64)),
                   ),
                   const SizedBox(height: 8),
                   Center(child: _statusPill(bearing)),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 20),
                   _infoCard(distance),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 20),
                   _tipCard(),
                   const SizedBox(height: 20),
                   _modeSwitch(),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 20),
                   PlayButton(
                     label: i18n('amalan.kalibrasi'),
-                    height: 56,
-                    labelSize: 18,
+                    height: 52,
+                    labelSize: 14,
+                    fillColor: HC.primaryStrong,
+                    edgeColor: HC.primaryEdgeStrong,
                     leading:
-                        const Icon(Icons.sync, color: Colors.white, size: 24),
+                        const Icon(Icons.sync, color: Colors.white, size: 20),
                     onPressed: _calibrate,
                   ),
                 ],
@@ -316,7 +313,7 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
       fg = HudhudPlay.inkMuted;
     } else if (_aligned) {
       text = i18n('amalan.sudah_menghadap_kiblat');
-      bg = HC.secondaryContainer;
+      bg = HC.secondaryFixed;
       fg = HC.onSecondaryFixedVariant;
     } else {
       final delta = shortestAngleDelta(_heading!, bearing);
@@ -326,33 +323,47 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
       fg = HC.onPrimaryFixedVariant;
     }
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 8),
-      decoration:
-          BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: fg.withValues(alpha: .4), width: 2),
+      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(text, style: hLabel(16, fg, weight: FontWeight.w700)),
+          Text(text,
+              style: hLabel(14, fg, weight: FontWeight.w800, height: 20 / 14)),
           if (_aligned && !_compassMissing && _heading != null) ...[
             const SizedBox(width: 6),
-            Icon(Icons.check, size: 20, color: fg),
+            Icon(Icons.check, size: 18, color: fg),
           ],
         ],
       ),
     );
   }
 
-  Widget _infoRow(IconData icon, Color bg, Color fg, String text) => Row(
+  Widget _infoRow(IconData icon, Color bg, Color fg, Color edge, String text) =>
+      Row(
         children: [
           Container(
-            width: 36,
-            height: 36,
+            width: 40,
+            height: 40,
             decoration: BoxDecoration(
-                color: bg, borderRadius: BorderRadius.circular(8)),
-            child: Icon(icon, size: 22, color: fg),
+              color: bg,
+              borderRadius: BorderRadius.circular(12),
+              border: Border(bottom: BorderSide(color: edge, width: 4)),
+            ),
+            child: Icon(icon, size: 20, color: fg),
           ),
           const SizedBox(width: 12),
-          Expanded(child: Text(text, style: hBody(14, color: HudhudPlay.ink))),
+          Expanded(
+            child: Text(text,
+                style: HudhudPlay.text(14,
+                    color: HudhudPlay.ink,
+                    weight: FontWeight.w700,
+                    height: 20 / 14)),
+          ),
         ],
       );
 
@@ -365,29 +376,37 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
       padding: const EdgeInsets.all(16),
       child: Column(
         children: [
-          _infoRow(Icons.straighten, HC.primaryFixed, HC.primary,
+          _infoRow(
+              Icons.straighten,
+              HC.primaryFixed,
+              HC.primary,
+              HC.primaryFixedDim,
               i18n('amalan.jarak_ke_ka_bah_km', args: {'km': '$km'})),
           Padding(
-            padding: EdgeInsets.symmetric(vertical: 10),
-            child: Divider(height: 2, thickness: 2, color: HC.surfaceHigh),
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Divider(
+                height: 1,
+                thickness: 1,
+                color: HudhudPlay.outline.withValues(alpha: .6)),
           ),
-          _infoRow(Icons.wb_sunny_outlined, HC.tertiaryFixed, HC.tertiary,
-              i18n('amalan.matahari_di_atas_ka_bah')),
+          _infoRow(Icons.wb_sunny, HC.tertiaryFixed, HC.tertiary,
+              HC.tertiaryFixedDim, i18n('amalan.matahari_di_atas_ka_bah')),
         ],
       ),
     );
   }
 
   Widget _tipCard() => PlayCard(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(14),
         child: Row(
           children: [
             Container(
               width: 48,
               height: 48,
+              padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: HC.surfaceLow,
+                color: HC.primaryFixed.withValues(alpha: .5),
                 border: Border.all(color: HudhudPlay.outline, width: 2),
               ),
               child: ClipOval(
@@ -395,28 +414,27 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
                     fit: BoxFit.cover),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 14),
             Expanded(
               child: Text(i18n('amalan.jauhkan_hp_dari_benda_logam'),
-                  style: hBody(15)),
+                  style: HudhudPlay.text(14,
+                      color: HudhudPlay.inkMuted,
+                      weight: FontWeight.w600,
+                      height: 1.375)),
             ),
           ],
         ),
       );
 
-  Widget _modeSwitch() => Container(
-        padding: const EdgeInsets.all(4),
-        decoration: BoxDecoration(
-          color: HudhudPlay.surface,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: HudhudPlay.outline, width: 2),
-        ),
+  Widget _modeSwitch() => PlayCard(
+        padding: const EdgeInsets.all(6),
         child: Row(
           children: [
             for (final (mode, icon, label) in [
-              (_Mode.kompas, Icons.explore_outlined, i18n('amalan.kompas')),
+              (_Mode.kompas, Icons.explore, i18n('amalan.kompas')),
               (_Mode.peta, Icons.map_outlined, i18n('amalan.peta')),
-            ])
+            ]) ...[
+              if (mode == _Mode.peta) const SizedBox(width: 6),
               Expanded(
                 child: Semantics(
                   button: true,
@@ -424,29 +442,54 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
                   child: GestureDetector(
                     onTap: () => setState(() => _mode = mode),
                     child: Container(
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: _mode == mode
-                            ? HC.primaryFixed
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
+                      height: 44,
+                      decoration: _mode == mode
+                          ? BoxDecoration(
+                              color: HC.primaryFixed,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border(
+                                top: BorderSide(
+                                    color: HC.primary.withValues(alpha: .4),
+                                    width: 2),
+                                left: BorderSide(
+                                    color: HC.primary.withValues(alpha: .4),
+                                    width: 2),
+                                right: BorderSide(
+                                    color: HC.primary.withValues(alpha: .4),
+                                    width: 2),
+                                bottom: BorderSide(
+                                    color: HC.primary.withValues(alpha: .4),
+                                    width: 4),
+                              ),
+                            )
+                          : BoxDecoration(
+                              borderRadius: BorderRadius.circular(12)),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(icon, size: 20, color: HudhudPlay.ink),
+                          Icon(icon,
+                              size: 18,
+                              color: _mode == mode
+                                  ? HC.onPrimaryFixedVariant
+                                  : HudhudPlay.inkMuted),
                           const SizedBox(width: 8),
                           Text(label,
-                              style: hLabel(16, HudhudPlay.ink,
+                              style: hLabel(
+                                  14,
+                                  _mode == mode
+                                      ? HC.onPrimaryFixedVariant
+                                      : HudhudPlay.inkMuted,
                                   weight: _mode == mode
                                       ? FontWeight.w800
-                                      : FontWeight.w600)),
+                                      : FontWeight.w700,
+                                  height: 20 / 14)),
                         ],
                       ),
                     ),
                   ),
                 ),
               ),
+            ],
           ],
         ),
       );
@@ -564,6 +607,88 @@ class _KiblatPageState extends ConsumerState<KiblatPage> {
               ],
             ),
           ),
+        ),
+      );
+}
+
+/// Header Stitch: tombol kembali 3D, judul + subjudul, tombol info 3D.
+class _Header extends StatelessWidget {
+  const _Header({
+    required this.title,
+    required this.subtitle,
+    required this.infoLabel,
+    required this.onBack,
+    required this.onInfo,
+  });
+
+  final String title;
+  final String subtitle;
+  final String infoLabel;
+  final VoidCallback onBack;
+  final VoidCallback onInfo;
+
+  Widget _box(IconData icon, Color color, String label, VoidCallback onTap) {
+    final side = BorderSide(color: HudhudPlay.outline, width: 2);
+    return Semantics(
+      button: true,
+      label: label,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: HudhudPlay.surface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border(
+                top: side,
+                left: side,
+                right: side,
+                bottom: BorderSide(color: HudhudPlay.outline, width: 4)),
+          ),
+          child: Icon(icon, size: 20, color: color),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: HudhudPlay.background,
+          border: Border(
+              bottom: BorderSide(
+                  color: HudhudPlay.outline.withValues(alpha: 0.6), width: 2)),
+        ),
+        child: Row(
+          children: [
+            _box(Icons.arrow_back, HudhudPlay.ink, i18n('common.back'), onBack),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: HudhudPlay.text(20,
+                          weight: FontWeight.w800,
+                          color: HudhudPlay.ink,
+                          height: 28 / 20)),
+                  Text(subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: HudhudPlay.text(11,
+                          weight: FontWeight.w600,
+                          color: HudhudPlay.inkMuted,
+                          height: 14 / 11)),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            _box(Icons.info_outline, HC.primary, infoLabel, onInfo),
+          ],
         ),
       );
 }

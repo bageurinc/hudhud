@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:masjid_app/components/hudhud_play.dart';
 import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
 import 'package:masjid_app/pages/kiblat/kiblat_math.dart';
 
@@ -116,18 +117,24 @@ class _KiblatCompassState extends State<KiblatCompass>
         final aligned = _isAligned;
         return LayoutBuilder(builder: (context, c) {
           final size = c.biggest.shortestSide;
-          final dial = size * 0.86;
+          // Stitch: lingkar 256 dp, padding 12 → piringan 232 dp.
+          final dial = size * 232 / 256;
           return Stack(
             alignment: Alignment.center,
             children: [
-              // Lingkar luar teal (menyala saat tepat menghadap kiblat).
+              // Lingkar luar mint (menyala saat tepat menghadap kiblat).
               Container(
                 width: size,
                 height: size,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Color.lerp(const Color(0xFFC9F4EA),
-                      const Color(0xFFA6EFDF), aligned ? _glow.value : 0),
+                  color: Color.lerp(
+                      BerandaColors.secondaryFixed,
+                      BerandaColors.secondaryFixedDim,
+                      aligned ? _glow.value * .5 : 0),
+                  border: Border.all(
+                      color: BerandaColors.secondary.withValues(alpha: .4),
+                      width: 2),
                 ),
               ),
               // Piringan mata angin berputar berlawanan arah hadap perangkat.
@@ -148,26 +155,26 @@ class _KiblatCompassState extends State<KiblatCompass>
                       Positioned.fill(
                           child: CustomPaint(painter: _NeedlePainter())),
                       Align(
-                        alignment: const Alignment(0, -0.66),
+                        alignment: const Alignment(0, -0.5 * 112 / 116),
                         child: Transform.rotate(
                           angle: -(widget.qiblaBearing - heading) * _degToRad,
-                          child: _Kaaba(size: dial * 0.11),
+                          child: const _Kaaba(size: 32),
                         ),
                       ),
                     ],
                   ),
                 ),
               ),
-              // Maskot di tengah.
+              // Maskot di tengah (medali 96 dp).
               Container(
-                width: dial * 0.4,
-                height: dial * 0.4,
+                width: dial * 96 / 232,
+                height: dial * 96 / 232,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: BerandaColors.surfaceLow,
-                  border: Border.all(color: const Color(0xFFDDC0B9), width: 3),
+                  border: Border.all(color: HudhudPlay.outline, width: 2),
                 ),
-                padding: EdgeInsets.all(dial * 0.025),
+                padding: const EdgeInsets.all(6),
                 child: ClipOval(
                   child: Image.asset('assets/img/hudhud/mascot_avatar.png',
                       fit: BoxFit.cover),
@@ -181,80 +188,74 @@ class _KiblatCompassState extends State<KiblatCompass>
   }
 }
 
-/// Ikon Ka'bah kecil di ujung jarum.
+/// Lencana Ka'bah di ujung jarum (32 dp, tepi emas).
 class _Kaaba extends StatelessWidget {
   const _Kaaba({required this.size});
   final double size;
+
+  static const _gold = Color(0xFFFFC244);
 
   @override
   Widget build(BuildContext context) => Container(
         width: size,
         height: size,
         decoration: BoxDecoration(
-          color: const Color(0xFF201A18),
-          borderRadius: BorderRadius.circular(size * 0.22),
-          border: Border.all(color: const Color(0xFFF9BD3D), width: 2.5),
+          color: const Color(0xFF1C1C19),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: _gold, width: 2),
         ),
-        alignment: const Alignment(0, -0.2),
-        child: Container(
-          width: size * 0.55,
-          height: size * 0.14,
-          decoration: BoxDecoration(
-            color: const Color(0xFFF9BD3D),
-            borderRadius: BorderRadius.circular(2),
-          ),
-        ),
+        alignment: const Alignment(0, .15),
+        child: Container(height: 6, color: _gold),
       );
 }
 
-/// Piringan kompas: bingkai, garis tiap 30°, dan huruf N/E/S/W yang tetap
-/// tegak saat piringan berputar.
+/// Piringan kompas: bingkai 4 dp, garis tiap 45° dan huruf N/E/S/W yang
+/// tetap tegak saat piringan berputar.
 class _DialPainter extends CustomPainter {
   _DialPainter({required this.heading});
   final double heading;
-
-  static const _outline = Color(0xFFDDC0B9);
-  static const _ink = Color(0xFF56423D);
-  static const _primary = Color(0xFF9D3E21);
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = size.center(Offset.zero);
     final radius = size.shortestSide / 2;
-    canvas.drawCircle(center, radius, Paint()..color = Colors.white);
+    canvas.drawCircle(center, radius, Paint()..color = HudhudPlay.surface);
     canvas.drawCircle(
         center,
-        radius - 4,
+        radius - 2,
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 7
-          ..color = _outline);
+          ..strokeWidth = 4
+          ..color = HudhudPlay.outline);
 
-    final tick = Paint()
-      ..strokeCap = StrokeCap.round
-      ..strokeWidth = 3;
-    for (var deg = 0; deg < 360; deg += 30) {
+    // Bidang gambar di dalam bingkai (Stitch: viewBox 200 → radius 100).
+    final r = radius - 4;
+    final k = r / 100;
+    final tick = Paint()..strokeCap = StrokeCap.round;
+    for (var deg = 0; deg < 360; deg += 45) {
       final a = deg * _degToRad - math.pi / 2;
       final dir = Offset(math.cos(a), math.sin(a));
       final cardinal = deg % 90 == 0;
-      final outer = radius - (cardinal ? 2 : 14);
-      final inner = radius - (cardinal ? 26 : 30);
-      tick.color = cardinal ? (deg == 0 ? _ink : _ink) : _outline;
-      canvas.drawLine(center + dir * inner, center + dir * outer, tick);
+      tick
+        ..color = cardinal ? HudhudPlay.inkMuted : HudhudPlay.outline
+        ..strokeWidth = (cardinal ? 2.5 : 2) * k;
+      canvas.drawLine(center + dir * (r * .82),
+          center + dir * (r * (cardinal ? .94 : .933)), tick);
     }
 
     const labels = {0: 'N', 90: 'E', 180: 'S', 270: 'W'};
     labels.forEach((deg, text) {
       final a = deg * _degToRad - math.pi / 2;
-      final pos = center + Offset(math.cos(a), math.sin(a)) * (radius - 44);
+      final pos = center + Offset(math.cos(a), math.sin(a)) * (r * .75);
       final tp = TextPainter(
         text: TextSpan(
           text: text,
           style: TextStyle(
             fontFamily: 'NunitoSans',
-            fontSize: radius * 0.13,
+            fontSize: 12,
+            height: 16 / 12,
             fontWeight: FontWeight.w800,
-            color: deg == 0 ? _primary : _ink,
+            color: deg == 0 ? BerandaColors.primary : HudhudPlay.inkMuted,
           ),
         ),
         textDirection: TextDirection.ltr,
@@ -268,25 +269,25 @@ class _DialPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_DialPainter old) => old.heading != heading;
+  bool shouldRepaint(_DialPainter old) => true; // warna mengikuti tema
 }
 
-/// Jarum terakota dari tengah ke arah kiblat (ke atas sebelum diputar).
+/// Garis kiblat terakota pendek di bawah lencana Ka'bah (ke atas sebelum diputar).
 class _NeedlePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final c = size.center(Offset.zero);
-    final r = size.shortestSide / 2;
+    final r = size.shortestSide / 2 - 4;
     canvas.drawLine(
-      c,
-      c - Offset(0, r * 0.62),
+      c - Offset(0, r * .38),
+      c - Offset(0, r * .58),
       Paint()
-        ..color = const Color(0xFFBD5537)
-        ..strokeWidth = 8
+        ..color = BerandaColors.primary
+        ..strokeWidth = 3 * r / 100
         ..strokeCap = StrokeCap.round,
     );
   }
 
   @override
-  bool shouldRepaint(_NeedlePainter old) => false;
+  bool shouldRepaint(_NeedlePainter old) => true;
 }
