@@ -40,8 +40,7 @@ export async function adminAuth(c: Context<{ Bindings: Env }>, next: Next) {
     return c.json({ success: false, message: 'Unauthorized' }, 401);
   }
   try {
-    const payload = await verifyHS256(auth.slice(7), c.env.JWT_SECRET);
-    c.set('adminPayload', payload);
+    await verifyHS256(auth.slice(7), c.env.JWT_SECRET);
     await next();
   } catch {
     return c.json({ success: false, message: 'Token tidak valid atau kadaluarsa' }, 401);

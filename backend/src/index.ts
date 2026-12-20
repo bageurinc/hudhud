@@ -5,6 +5,8 @@ import { Env } from './types/env';
 // Import domain route modules
 import waktusolatRouter from './routes/waktusolat';
 import quranRouter from './routes/quran';
+import mushafRouter from './routes/mushaf';
+import cmsMushafRouter from './routes/cms/mushaf';
 import doaRouter from './routes/doa';
 import haditsRouter from './routes/hadits';
 import artikelRouter from './routes/artikel';
@@ -12,6 +14,8 @@ import profileRouter from './routes/profile';
 import extraRouter from './routes/extra';
 import cmsDoaRouter from './routes/cms/doa';
 import cmsArtikelRouter from './routes/cms/artikel';
+import kisahRouter from './routes/kisah';
+import cmsKisahRouter from './routes/cms/kisah';
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -42,13 +46,17 @@ const api = new Hono<{ Bindings: Env }>();
 // Mount all modular routes
 api.route('/waktusolat', waktusolatRouter);
 api.route('/quran', quranRouter);
+api.route('/mushaf', mushafRouter);
 api.route('/doa', doaRouter);
 api.route('/hadits', haditsRouter);
 api.route('/artikel', artikelRouter);
+api.route('/kisah', kisahRouter);
 api.route('/profile', profileRouter);
 api.route('/', extraRouter); // /event, /notif, /fcm
 api.route('/cms/doa', cmsDoaRouter);
 api.route('/cms/artikel', cmsArtikelRouter);
+api.route('/cms/kisah', cmsKisahRouter);
+api.route('/cms/mushaf', cmsMushafRouter);
 
 // Media Streamer (Cloudflare R2 Bucket) — Mendukung path bertingkat seperti /media/files/xxx.png
 app.get('/media/*', async (c) => {

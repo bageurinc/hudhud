@@ -4,12 +4,14 @@ compatibility_date = "2024-04-05"
 
 [vars]
 ENVIRONMENT = "production"
+DASHBOARD_ADMIN_PROFILE_URL = "https://api.bablast.id/admin/auth/myprofile"
 
 # Cloudflare D1 Database binding
 [[d1_databases]]
 binding = "DB"
 database_name = "masjid-db"
 database_id = "9fb2b051-2093-46af-b63a-b50580a28e2d"
+migrations_dir = "migrations"
 
 # Cloudflare R2 Storage binding
 [[r2_buckets]]

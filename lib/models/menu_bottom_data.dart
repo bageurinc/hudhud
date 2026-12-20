@@ -1,4 +1,4 @@
-enum BottomBarEnum { beranda, alquran, account }
+enum BottomBarEnum { beranda, alquran, kisah, account }
 
 class BottomMenuModel {
   BottomMenuModel(

@@ -1,12 +1,9 @@
-// Copy file ini ke: dashboard-admin/src/services/marbotApi.js
-// Tambahkan VITE_MARBOT_API_URL ke .env dashboard-admin
-
 import axios from "axios";
 import { performTokenRefresh } from "./tokenRefresh";
 import { handleApiError } from "@/lib/errorHandler";
 
 const marbotApi = axios.create({
-  baseURL: import.meta.env.VITE_MARBOT_API_URL + "/api/v1/cms",
+  baseURL: `${(import.meta.env.VITE_HUDHUD_API_URL || "https://marbot-api.ginteknologi.workers.dev").replace(/\/$/, "")}/api/v1/cms`,
 });
 
 marbotApi.interceptors.request.use((config) => {

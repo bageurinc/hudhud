@@ -5,16 +5,22 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:masjid_app/pages/akun/akun_page.dart';
 import 'package:masjid_app/pages/dashboard/dashboard_page.dart';
 import 'package:masjid_app/pages/quran/new_quran/alquran_page.dart';
+import 'package:masjid_app/pages/kisah/kisah_page.dart';
 import 'package:masjid_app/providers/home_nav_provider.dart';
 
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
 
-  static const _pages = [DashboardPage(), AlquranPage(), AkunPage()];
+  static const _pages = [
+    DashboardPage(),
+    AlquranPage(),
+    KisahPage(),
+    AkunPage()
+  ];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final selected = ref.watch(homeBottomNavIndexProvider).clamp(0, 2);
+    final selected = ref.watch(homeBottomNavIndexProvider).clamp(0, 3);
     return Scaffold(
       resizeToAvoidBottomInset: false,
       body: IndexedStack(index: selected, children: _pages),
@@ -34,6 +40,10 @@ class HomePage extends ConsumerWidget {
               icon: Icon(LucideIcons.bookOpen),
               selectedIcon: Icon(LucideIcons.bookOpen),
               label: "Al-Qur'an"),
+          NavigationDestination(
+              icon: Icon(LucideIcons.bookText),
+              selectedIcon: Icon(LucideIcons.bookText),
+              label: 'Kisah'),
           NavigationDestination(
               icon: Icon(LucideIcons.userRound),
               selectedIcon: Icon(LucideIcons.userRound),

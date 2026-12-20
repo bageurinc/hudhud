@@ -3,8 +3,10 @@ import 'dart:convert';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
 import 'package:masjid_app/pages/quran/halaman_tajwid/model/tajwid_ayah_data.dart';
+import 'package:masjid_app/providers/quran_page_providers.dart';
 
 class EasyImageViewPager extends StatefulWidget {
   final List<Map<String, dynamic>> imageProviders;
@@ -88,19 +90,26 @@ class EasyImageViewPagerState extends State<EasyImageViewPager> {
       itemBuilder: (context, index) {
         final item = widget.imageProviders[index];
         final image = item['file'] as String;
-        final ayahs = TajwidAyahDataSource.fromPageItem(item);
-
-        return EasyImageView(
-          imageSource: "server",
-          imageProvider: image,
-          ayahs: ayahs,
-          selectedAyah: widget.selectedAyah,
-          onAyahTapped: (ayah) {
-            widget.onAyahSelected?.call(ayah);
-          },
-          onTapOutside: () => widget.onTap(index),
-          onDoubleTap: widget.onDoubleTap,
-        );
+        return Consumer(builder: (context, ref, _) {
+          final sequence = item['id'] as int;
+          final ayahsAsync =
+              ref.watch(quranPageAyahsProvider(('tajwid', sequence)));
+          final ayahs = TajwidAyahDataSource.fromPageItem({
+            ...item,
+            'ayahs': ayahsAsync.valueOrNull ?? item['ayahs'] ?? const [],
+          });
+          return EasyImageView(
+            imageSource: "server",
+            imageProvider: image,
+            ayahs: ayahs,
+            selectedAyah: widget.selectedAyah,
+            onAyahTapped: (ayah) {
+              widget.onAyahSelected?.call(ayah);
+            },
+            onTapOutside: () => widget.onTap(index),
+            onDoubleTap: widget.onDoubleTap,
+          );
+        });
       },
     );
   }

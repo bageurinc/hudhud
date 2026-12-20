@@ -3,8 +3,8 @@ class ApiEndpoints {
   // Default to local/dev or Cloudflare Worker domain via compile-time environment variable
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'https://marbot-api.ginteknologi.workers.dev/api/v1',
-    // defaultValue: 'http://192.168.1.10:8787/api/v1',
+    // defaultValue: 'https://marbot-api.ginteknologi.workers.dev/api/v1',
+    defaultValue: 'http://192.168.1.6:8787/api/v1',
   );
 
   static const String mediaBaseUrl = String.fromEnvironment(
@@ -27,6 +27,7 @@ class ApiEndpoints {
   static const String quranDetail = '/quran/surah'; // + /:id
   static const String quranRandom = '/quran/random-surah';
   static const String quranJuz = '/quran/juz'; // + /:id — mushaf page images
+  static const String mushaf = '/mushaf'; // + /:mode/pages, /:sequence/ayahs
 
   // Doa & Dzikir
   static const String doaCategory = '/doa/category';
@@ -44,6 +45,7 @@ class ApiEndpoints {
   // Artikel
   static const String artikel = '/artikel';
   static const String artikelTerbaru = '/artikel/terbaru';
+  static const String kisah = '/kisah';
 
   // Notif & Events
   static const String notif = '/notif';

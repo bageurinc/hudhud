@@ -74,3 +74,45 @@ Saat menjalankan aplikasi Flutter atau membuild APK:
 fvm flutter run --dart-define=API_BASE_URL="https://marbot-api.<subdomain>.workers.dev/api/v1" --dart-define=MEDIA_BASE_URL="https://cdn.masjidannimah.id"
 ```
 Atau ubah nilai default di file `lib/core/network/api_endpoints.dart`.
+
+## Mushaf dan koordinat ayat
+
+Metadata 3 mode mushaf dan koordinat ayat disimpan di D1. Gambar tetap di URL yang tercantum pada data halaman. Urutan entri `sequence` (1–620) berbeda dari nomor halaman `page_number` (1–604); gunakan `(mode, sequence)` sebagai identitas halaman.
+
+Jalankan dari direktori `backend`:
+
+```bash
+npm run d1:mushaf:generate
+npm run d1:mushaf:migrate:local
+npm run d1:mushaf:seed:local
+```
+
+Untuk database Cloudflare, jalankan `d1:mushaf:migrate:remote` lalu `d1:mushaf:seed:remote` sebelum men-deploy Worker. Seed memakai `INSERT OR IGNORE` sehingga eksekusi ulang tidak menimpa perubahan dari CMS. Data awal berisi 620 entri pada tiap mode dan 55 koordinat Tajwid yang diterbitkan. Jangan menjalankan `schema.sql` produksi hanya untuk menambah tabel mushaf karena file itu juga memuat perubahan tabel lain.
+
+Endpoint baca publik:
+
+- `GET /api/v1/mushaf/:mode/pages` — metadata halaman terurut.
+- `GET /api/v1/mushaf/:mode/pages/:sequence/ayahs` — hanya koordinat terbit.
+
+Endpoint CMS mushaf memakai token login dashboard-admin. Worker memvalidasinya melalui `DASHBOARD_ADMIN_PROFILE_URL` (`/admin/auth/myprofile`), sehingga tidak memerlukan `JWT_SECRET` baru untuk modul mushaf:
+
+- `GET /api/v1/cms/mushaf/:mode/pages`
+- `GET /api/v1/cms/mushaf/:mode/pages/:sequence/ayahs` — draf dan terbit.
+- `PUT /api/v1/cms/mushaf/:mode/pages/:sequence/ayahs` — simpan draf satu ayat.
+- `POST /api/v1/cms/mushaf/:mode/pages/:sequence/ayahs/:surah/:ayah/publish`
+- `DELETE /api/v1/cms/mushaf/:mode/pages/:sequence/ayahs/:surah/:ayah?status=draft|published`
+
+Editor sudah terpasang di repo `BABLAST-PROD/dashboard-admin` pada route `/hudhud/mushaf` melalui portal Hudhud. `VITE_HUDHUD_API_URL` dapat dipakai untuk mengarahkan dashboard ke Worker selain URL produksi bawaan. Editor menggunakan koordinat ternormalisasi 0–1000, urutan kotak `[ymin, xmin, ymax, xmax]`. Menyimpan draf tidak mengubah data yang dilihat aplikasi sampai tombol **Terbitkan** digunakan.
+
+## Kisah
+
+Modul Kisah memakai tabel tersendiri dengan lima kategori dan teks terjemahan berbahasa Indonesia. Jalankan migrasi D1 terlebih dahulu, kemudian seed awal. Seed memakai `INSERT OR IGNORE` agar aman dijalankan ulang tanpa menimpa suntingan CMS.
+
+```bash
+npx wrangler d1 migrations apply masjid-db --local
+npx wrangler d1 execute masjid-db --local --file=./seeds/07_kisah.sql
+```
+
+Gunakan `--remote` sebagai pengganti `--local` untuk database Cloudflare **setelah** memeriksa isi seed dan migrasinya. API aplikasi: `GET /api/v1/kisah/kategori`, `GET /api/v1/kisah?page=1&limit=10&kategori=para-nabi`, dan `GET /api/v1/kisah/:id`. Hanya kisah berstatus `published` yang dapat dibaca publik.
+
+Editor berada di portal Hudhud dashboard admin pada `/hudhud/kisah`. API editor memakai token dashboard: `GET /api/v1/cms/kisah/kategori`, `GET/POST /api/v1/cms/kisah`, `GET/PUT /api/v1/cms/kisah/:id`, `POST /api/v1/cms/kisah/:id/publish`, dan `POST /api/v1/cms/kisah/:id/unpublish`. Penerbitan memerlukan judul, isi, rujukan, dan `editorial_reviewed: true`; waktu pemeriksaan tercatat di `reviewed_at`.

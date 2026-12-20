@@ -4,6 +4,8 @@ import 'package:masjid_app/pages/akun/akun_page.dart';
 import 'package:masjid_app/pages/akun/edit/edit_akun_page.dart';
 import 'package:masjid_app/pages/artikel/artikel_page.dart';
 import 'package:masjid_app/pages/artikel/detail/detail_artikel_page.dart';
+import 'package:masjid_app/pages/kisah/kisah_page.dart';
+import 'package:masjid_app/pages/kisah/kisah_detail_page.dart';
 import 'package:masjid_app/pages/auth/auth_page.dart';
 import 'package:masjid_app/pages/doa/content/doa_content_page.dart';
 import 'package:masjid_app/pages/doa/detail/detail_doa_page.dart';
@@ -62,6 +64,8 @@ class AppRoutes {
   static const String kiblat = '/kiblat';
   static const String artikel = '/artikel';
   static const String artikelDetail = '/artikel/:id';
+  static const String kisah = '/kisah';
+  static const String kisahDetail = '/kisah/:id';
   static const String notifikasi = '/notifikasi';
   static const String notifikasiDetail = '/notifikasi/detail/:id';
   static const String onboarding = '/onboard';
@@ -210,6 +214,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.artikelDetail,
         builder: (context, state) => DetailArtikelPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.kisah,
+        builder: (context, state) => const KisahPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.kisahDetail,
+        builder: (context, state) => const KisahDetailPage(),
       ),
       GoRoute(
         path: AppRoutes.notifikasi,

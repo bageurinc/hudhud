@@ -11,6 +11,8 @@ final homeBottomNavTypeProvider = Provider<BottomBarEnum>((ref) {
     case 1:
       return BottomBarEnum.alquran;
     case 2:
+      return BottomBarEnum.kisah;
+    case 3:
       return BottomBarEnum.account;
     default:
       return BottomBarEnum.beranda;
@@ -30,6 +32,12 @@ final homeBottomMenuListProvider = Provider<List<BottomMenuModel>>((ref) {
       activeIcon: 'assets/icons/al-quran_a.png',
       title: "Al-Qur'an",
       navType: BottomBarEnum.alquran,
+    ),
+    BottomMenuModel(
+      icon: 'assets/icons/informasi.svg',
+      activeIcon: 'assets/icons/informasi.svg',
+      title: 'Kisah',
+      navType: BottomBarEnum.kisah,
     ),
     BottomMenuModel(
       icon: 'assets/icons/dkm.png',
