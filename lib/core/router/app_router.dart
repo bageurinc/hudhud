@@ -185,8 +185,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.quranPageMadinah,
-        // Hanya satu mushaf: gambar Standar Indonesia di /quran/mushaf.
-        redirect: (context, state) => AppRoutes.quranMushaf,
+        redirect: (context, state) => '${AppRoutes.quranMushaf}?mode=madinah',
       ),
       GoRoute(
         path: AppRoutes.quranPageTajwid,
@@ -315,9 +314,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.quranMushaf,
-        // Satu-satunya mushaf: gambar Mushaf Standar Indonesia, tampilan Stitch.
+        // Mushaf bergambar, tampilan Stitch: ?mode=madinah untuk Mushaf Madinah,
+        // tanpa mode = Mushaf Standar Indonesia.
         builder: (context, state) => MushafStandarPage(
-            initialPage: int.tryParse(state.uri.queryParameters['hal'] ?? '')),
+          initialPage: int.tryParse(state.uri.queryParameters['hal'] ?? ''),
+          edition: MushafEdition.parse(state.uri.queryParameters['mode']),
+        ),
       ),
       GoRoute(
         path: AppRoutes.quranTafsir,

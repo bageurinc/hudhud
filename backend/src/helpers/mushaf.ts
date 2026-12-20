@@ -44,3 +44,10 @@ export function coordinateFromRow(row: any) {
     updated_at: row.updated_at,
   };
 }
+
+/** URL gambar halaman: path relatif (/media/...) dilengkapi origin Worker yang melayani permintaan. */
+export const absoluteImageUrl = (origin: string, url: string) => (url.startsWith('/') ? `${origin}${url}` : url);
+
+type PageRow = { id: number; hal: number; surat: string; file: string };
+export const pagesWithOrigin = (origin: string, rows: PageRow[]) =>
+  rows.map((r) => ({ ...r, file: absoluteImageUrl(origin, r.file) }));

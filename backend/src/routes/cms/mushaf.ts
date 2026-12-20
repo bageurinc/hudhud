@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import { Env } from '../../types/env';
 import { apiResponse } from '../../helpers/response';
 import { dashboardAdminAuth } from '../../middleware/dashboardAdminAuth';
-import { coordinateFromRow, isMushafMode, validateCoordinate } from '../../helpers/mushaf';
+import { coordinateFromRow, isMushafMode, pagesWithOrigin, validateCoordinate } from '../../helpers/mushaf';
 
 const cmsMushaf = new Hono<{ Bindings: Env }>();
 cmsMushaf.use('*', dashboardAdminAuth);
@@ -18,8 +18,8 @@ cmsMushaf.get('/:mode/pages', async (c) => {
   if (!isMushafMode(mode)) return apiResponse(c, 400, false, 'Mode mushaf tidak valid');
   const { results } = await c.env.DB.prepare(
     'SELECT sequence AS id, page_number AS hal, surah_name AS surat, image_url AS file FROM mushaf_pages WHERE mode = ? ORDER BY sequence'
-  ).bind(mode).all();
-  return apiResponse(c, 200, true, 'Success', results ?? []);
+  ).bind(mode).all<any>();
+  return apiResponse(c, 200, true, 'Success', pagesWithOrigin(new URL(c.req.url).origin, results ?? []));
 });
 
 cmsMushaf.get('/:mode/pages/:sequence/ayahs', async (c) => {

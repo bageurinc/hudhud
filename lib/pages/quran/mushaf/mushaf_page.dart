@@ -23,8 +23,30 @@ import 'package:masjid_app/providers/tilawah_provider.dart';
 /// Halaman terakhir yang dibuka di pembaca mushaf.
 const kMushafLastPage = 'hh_mushaf_last_page';
 
-String mushafRoute([int? page]) =>
-    page == null ? AppRoutes.quranMushaf : '${AppRoutes.quranMushaf}?hal=$page';
+/// Dua mushaf bergambar: Standar Indonesia (Kemenag) dan Madinah (KFGQPC).
+enum MushafEdition {
+  indonesia('assets/img/quran/quran-page.json', 'Mushaf Standar Indonesia'),
+  madinah('assets/img/quran/quran-page-madinah.json', 'Mushaf Madinah');
+
+  const MushafEdition(this.asset, this.title);
+
+  /// Metadata cadangan (offline) sekaligus kunci `quranPageListProvider`.
+  final String asset;
+  final String title;
+
+  static MushafEdition parse(String? value) =>
+      value == 'madinah' ? madinah : indonesia;
+}
+
+String mushafRoute([int? page, MushafEdition edition = MushafEdition.indonesia]) {
+  final query = [
+    if (page != null) 'hal=$page',
+    if (edition != MushafEdition.indonesia) 'mode=${edition.name}',
+  ];
+  return query.isEmpty
+      ? AppRoutes.quranMushaf
+      : '${AppRoutes.quranMushaf}?${query.join('&')}';
+}
 
 const _frame = BerandaColors.surfaceLow;
 const _frameLine = BerandaColors.tertiaryFixedDim;
@@ -37,20 +59,33 @@ String arabicDigits(int n) => n
     .map((c) => String.fromCharCode(0x0660 + int.parse(c)))
     .join();
 
-/// Mushaf Standar Indonesia (gambar halaman) dalam tampilan Stitch
-/// "Hudhud - Mushaf". Gambar dari `/mushaf/indonesia/pages`; pembagian
-/// halamannya sejalan dengan [Mushaf] (surah tiap halaman cocok untuk 604
-/// halaman), jadi audio, tafsir, dan tanda ayat memakai pemetaan yang sama.
-class MushafStandarPage extends ConsumerWidget {
-  const MushafStandarPage({super.key, this.initialPage});
+/// Mushaf bergambar dalam tampilan Stitch "Hudhud - Mushaf": Standar
+/// Indonesia (`/mushaf/indonesia/pages`) atau Madinah KFGQPC
+/// (`/mushaf/madinah/pages`, dirender dari font resmi KFGQPC). Keduanya 604
+/// halaman yang sejalan dengan [Mushaf], jadi audio, tafsir, dan tanda ayat
+/// memakai pemetaan yang sama. Pilihan mushaf di panel bawah berganti tanpa
+/// meninggalkan halaman yang sedang dibaca.
+class MushafStandarPage extends ConsumerStatefulWidget {
+  const MushafStandarPage({
+    super.key,
+    this.initialPage,
+    this.edition = MushafEdition.indonesia,
+  });
 
   final int? initialPage;
-
-  static const _asset = 'assets/img/quran/quran-page.json';
+  final MushafEdition edition;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final pages = ref.watch(quranPageListProvider(_asset)).valueOrNull;
+  ConsumerState<MushafStandarPage> createState() => _MushafStandarPageState();
+}
+
+class _MushafStandarPageState extends ConsumerState<MushafStandarPage> {
+  late MushafEdition _edition = widget.edition;
+  late int? _initialPage = widget.initialPage;
+
+  @override
+  Widget build(BuildContext context) {
+    final pages = ref.watch(quranPageListProvider(_edition.asset)).valueOrNull;
     if (pages == null) {
       return const Scaffold(
         backgroundColor: HudhudPlay.background,
@@ -65,7 +100,17 @@ class MushafStandarPage extends ConsumerWidget {
       final file = '${p['file'] ?? ''}';
       if (hal != null && file.isNotEmpty) images.putIfAbsent(hal, () => file);
     }
-    return MushafPage(initialPage: initialPage, images: images);
+    return MushafPage(
+      initialPage: _initialPage,
+      images: images,
+      edition: _edition,
+      // Halaman terakhir tersimpan di kMushafLastPage, jadi ganti mushaf
+      // melanjutkan halaman yang sama.
+      onEdition: (e) => setState(() {
+        _edition = e;
+        _initialPage = null;
+      }),
+    );
   }
 }
 
@@ -73,12 +118,23 @@ class MushafStandarPage extends ConsumerWidget {
 /// untuk pindah halaman. Tanpa [images]: teks Utsmani, pilih ayat untuk
 /// tafsir/audio. Dengan [images]: gambar halaman mushaf.
 class MushafPage extends ConsumerStatefulWidget {
-  const MushafPage({super.key, this.initialPage, this.images});
+  const MushafPage({
+    super.key,
+    this.initialPage,
+    this.images,
+    this.edition,
+    this.onEdition,
+  });
 
   final int? initialPage;
 
   /// Nomor halaman -> URL gambar halaman.
   final Map<int, String>? images;
+
+  /// Mushaf yang tampil; dengan [onEdition] panel bawah menampilkan pilihan
+  /// Madinah / Indonesia seperti desain Stitch.
+  final MushafEdition? edition;
+  final ValueChanged<MushafEdition>? onEdition;
 
   @override
   ConsumerState<MushafPage> createState() => _MushafPageState();
@@ -339,6 +395,8 @@ class _MushafPageState extends ConsumerState<MushafPage> {
                 },
                 onPlay: _togglePlay,
                 onTafsir: () => context.push(tafsirRoute(target.$1, target.$2)),
+                edition: widget.edition,
+                onEdition: widget.onEdition,
               ),
             ),
           ],
@@ -640,8 +698,12 @@ class _Controls extends StatelessWidget {
     required this.onSlideEnd,
     required this.onPlay,
     required this.onTafsir,
+    this.edition,
+    this.onEdition,
   });
 
+  final MushafEdition? edition;
+  final ValueChanged<MushafEdition>? onEdition;
   final int page;
   final double slider;
   final bool playing;
@@ -666,6 +728,36 @@ class _Controls extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (edition != null && onEdition != null) ...[
+            Row(
+              children: [
+                for (final (i, e) in const [
+                  MushafEdition.madinah,
+                  MushafEdition.indonesia,
+                ].indexed) ...[
+                  if (i > 0) const SizedBox(width: 8),
+                  Expanded(
+                    child: PlayButton(
+                      label: e == MushafEdition.madinah ? 'Madinah' : 'Indonesia',
+                      uppercase: false,
+                      height: 40,
+                      padding: 8,
+                      labelSize: 15,
+                      variant: e == edition
+                          ? PlayButtonVariant.primary
+                          : PlayButtonVariant.secondary,
+                      fillColor: e == edition ? BerandaColors.primary : null,
+                      edgeColor:
+                          e == edition ? const Color(0xFF6E2A15) : null,
+                      semanticLabel: e.title,
+                      onPressed: e == edition ? () {} : () => onEdition!(e),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            const SizedBox(height: 4),
+          ],
           Row(
             children: [
               Expanded(
