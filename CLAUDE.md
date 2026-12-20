@@ -81,7 +81,7 @@ fvm flutter run --dart-define=API_BASE_URL=http://<host>:8787/api/v1
 ### Teks Al-Qur'an
 - Ayat text comes from `/quran/surah/:id` (imported by `backend/tools/import_quran.mjs` from equran.id v2: Mushaf Standar Indonesia, riwayat Hafs). Never edit, strip or normalize it: every mark (incl. ruku' sign U+08D6) must render.
 - All ayat text uses the official LPMQ font `LPMQ` (`assets/fonts/LPMQ-IsepMisbah.ttf`, see `LPMQ-README.txt`) via `QuranColors.arabicFont` / `arabicStyle()`. Amiri stays for doa/dzikir only.
-- Tashih: the app has no Surat Tanda Tashih yet. Materials for the LPMQ application (requirements, text sources, screens that show Qur'an text, open gaps): https://claude.ai/artifact/MeSoYx9VMXFswhW4J56Tmm. Update its screen list when a new screen shows ayat text.
+- Tashih: Hudhud does not apply for its own Surat Tanda Tashih. It relies on the official Kemenag text (via equran.id) shown verbatim, so never alter it, and keep the attribution "Teks Al-Qur'an: Kementerian Agama RI". Background notes: https://claude.ai/artifact/MeSoYx9VMXFswhW4J56Tmm.
 
 ### UI & Theme
 - Stitch design system "Hudhud" (gamified): tokens in `lib/components/hudhud_play.dart` (`HudhudPlay`) and `BerandaColors` (alias `HC`, `lib/pages/dashboard/component/beranda_widgets.dart`): white cards with 2px outline, 3D pill buttons, Nunito Sans everywhere; primary terracotta `#BD5537` (edge `#9D3E21`), background `#FFF8F6`, ink `#201A18`, teal `#006B5E`, gold `#785600`.
