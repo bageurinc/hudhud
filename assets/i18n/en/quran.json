@@ -277,5 +277,16 @@
   "edition": {
     "indonesia": "Indonesian Standard Mushaf",
     "madinah": "Madinah Mushaf"
-  }
+  },
+  "pref_subtitle": "Tune your recitation comfort",
+  "pref_badge": "Tilawah",
+  "pref_typo_sub": "Arabic, Latin and translation text sizes",
+  "pref_preview": "Verse Preview",
+  "pref_preview_ref": "Al-Fatihah • 1",
+  "pref_offline": "Offline Ready",
+  "pref_active_saved": "Active • Saved",
+  "pref_tajwid_desc": "Colour-coded tajwid rules • 18 MB",
+  "pref_madinah_desc": "Classic Uthmani script • 22 MB",
+  "pref_save": "Save Settings",
+  "pref_saved": "Settings Saved!"
 }

@@ -22,6 +22,7 @@ import 'package:masjid_app/providers/daily_progress_provider.dart';
 import 'package:masjid_app/providers/quran_ayat_providers.dart';
 import 'package:masjid_app/providers/tafsir_provider.dart';
 import 'package:masjid_app/providers/tilawah_provider.dart';
+import 'package:masjid_app/pages/quran/pengaturan/alquran_pengaturan_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> _loadFonts() async {
@@ -172,5 +173,10 @@ void main() {
 
   testWidgets('tersimpan', (tester) async {
     await _shot(tester, 'tersimpan', const TersimpanPage(), height: 1330);
+  });
+
+  testWidgets('quran_pengaturan', (tester) async {
+    await _shot(tester, 'quran_pengaturan', const AlquranPengaturanPage(),
+        height: 1257);
   });
 }
