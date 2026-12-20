@@ -293,27 +293,41 @@ class _DashboardPageState extends ConsumerState<DashboardPage>
       backgroundColor: HudhudPlay.background,
       body: SafeArea(
         bottom: false,
-        child: RefreshIndicator(
-          color: BerandaColors.primary,
-          onRefresh: () async {
-            ref.read(dailyProgressProvider.notifier).refresh();
-            ref.invalidate(jadwalShalatProvider);
-            await ref.read(jadwalShalatProvider.future);
-          },
-          child: CustomScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            slivers: [
-              SliverPersistentHeader(
-                pinned: true,
-                delegate: _HeaderDelegate(
-                  child: BerandaHeader(
-                    onNotification: () => context.push(AppRoutes.notifikasi),
-                  ),
-                ),
+        child: Column(
+          children: [
+            Container(
+              height: 64,
+              color: HudhudPlay.background.withValues(alpha: .95),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: BerandaHeader(
+                onNotification: () => context.push(AppRoutes.notifikasi),
               ),
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-                sliver: SliverList.list(
+            ),
+            Expanded(
+              child: HudhudPullToRefresh(
+                onRefresh: () async {
+                  if (location.isDeviceLocation && !location.loading) {
+                    await ref
+                        .read(locationProvider.notifier)
+                        .detect(askPermission: false, openSettings: false);
+                  }
+                  ref.read(dailyProgressProvider.notifier).refresh();
+                  ref.invalidate(jadwalShalatProvider);
+                  ref.invalidate(leagueProvider);
+                  await Future.wait([
+                    ref
+                        .read(jadwalShalatProvider.future)
+                        .then<void>((_) {}, onError: (_) {}),
+                    ref
+                        .read(leagueProvider.future)
+                        .then<void>((_) {}, onError: (_) {}),
+                  ]);
+                },
+                child: ListView(
+                  physics: const BouncingScrollPhysics(
+                    parent: AlwaysScrollableScrollPhysics(),
+                  ),
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                   children: [
                     StatBar(
                       streak: progress.streak,
@@ -367,33 +381,12 @@ class _DashboardPageState extends ConsumerState<DashboardPage>
                   ],
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
-}
-
-class _HeaderDelegate extends SliverPersistentHeaderDelegate {
-  _HeaderDelegate({required this.child});
-  final Widget child;
-
-  @override
-  double get minExtent => 64;
-  @override
-  double get maxExtent => 64;
-
-  @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlaps) =>
-      Container(
-        color: HudhudPlay.background.withValues(alpha: .95),
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: child,
-      );
-
-  @override
-  bool shouldRebuild(_HeaderDelegate old) => old.child != child;
 }
 
 class _PrayerSkeleton extends StatelessWidget {

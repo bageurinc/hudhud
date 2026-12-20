@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:masjid_app/core/gamification/progress_sync.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
 import 'package:masjid_app/models/jadwal_shalat_model.dart';
 import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
 import 'package:masjid_app/pages/dashboard/dashboard_page.dart';
 import 'package:masjid_app/providers/daily_progress_provider.dart';
+import 'package:masjid_app/providers/jadwal_shalat_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -126,5 +129,31 @@ void main() {
       expect(reloaded.state.streak, 2);
       expect(reloaded.state.totalXp, 2 * kPrayerXp);
     });
+  });
+
+  testWidgets('DashboardPage memakai HudhudPullToRefresh dan aman saat gagal',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await PreferencesService.init();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          jadwalShalatProvider.overrideWith((_) async => throw Exception('net')),
+          leagueProvider.overrideWith((_) async => throw Exception('net')),
+        ],
+        child: const MaterialApp(home: DashboardPage()),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byType(HudhudPullToRefresh), findsOneWidget);
+    // Tarik ke bawah untuk memicu refresh.
+    await tester.drag(find.byType(ListView), const Offset(0, 140));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.text('Sudah diperbarui!'), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 800));
+    await tester.pump(const Duration(milliseconds: 250));
   });
 }

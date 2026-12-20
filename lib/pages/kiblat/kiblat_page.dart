@@ -130,12 +130,18 @@ class _KiblatPageState extends ConsumerState<KiblatPage>
           allowNegative: isAndroid,
         );
         if (heading == null) return;
+        final smoothed = _heading == null
+            ? heading
+            : ((_heading! + shortestAngleDelta(_heading!, heading) * 0.35) %
+                    360 +
+                360) %
+                360;
         final aligned =
-            shortestAngleDelta(heading, _bearing).abs() <= _alignedWithin;
+            shortestAngleDelta(smoothed, _bearing).abs() <= _alignedWithin;
         if (aligned && !_aligned) HapticFeedback.mediumImpact();
         _timeoutTimer?.cancel();
         setState(() {
-          _heading = heading;
+          _heading = smoothed;
           _accuracy = event.accuracy;
           _aligned = aligned;
           _compassMissing = false;

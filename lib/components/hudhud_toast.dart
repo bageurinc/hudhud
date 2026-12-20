@@ -13,10 +13,14 @@ class HudhudSnackBar extends SnackBar {
           content: _ToastContent(child: content),
           behavior: SnackBarBehavior.floating,
           backgroundColor: const Color(0xFFBF5439),
-          shape: const StadiumBorder(
-              side: BorderSide(color: Colors.white, width: 2)),
-          width: 300,
-          elevation: 6,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: const BorderSide(color: Colors.white, width: 1.5),
+          ),
+          margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          actionOverflowThreshold: 0.5,
+          elevation: 4,
         );
 }
 

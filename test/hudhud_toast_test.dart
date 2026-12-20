@@ -25,5 +25,9 @@ void main() {
     expect(find.byIcon(Icons.info_outline), findsOneWidget);
     await tester.tap(find.text('Lanjut'));
     expect(tapped, isTrue);
+
+    // Pastikan snackbar memakai RoundedRectangleBorder (bukan StadiumBorder oval).
+    final snack = tester.widget<SnackBar>(find.byType(SnackBar));
+    expect(snack.shape, isA<RoundedRectangleBorder>());
   });
 }

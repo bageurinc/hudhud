@@ -115,7 +115,6 @@ class _Pill extends StatelessWidget {
     required this.bg,
     required this.fg,
     this.icon,
-    this.iconSize = 18,
     this.padding = const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
   });
 
@@ -123,7 +122,6 @@ class _Pill extends StatelessWidget {
   final Color bg;
   final Color fg;
   final IconData? icon;
-  final double iconSize;
   final EdgeInsets padding;
 
   @override
@@ -137,7 +135,7 @@ class _Pill extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: iconSize, color: fg),
+              Icon(icon, size: 18, color: fg),
               const SizedBox(width: 6),
             ],
             Flexible(child: Text(text, style: _label(12, fg))),
@@ -420,24 +418,69 @@ class NextPrayerCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Flexible(
-                child: _Pill(
-                  text: context.t('beranda.prayer.next'),
-                  icon: Icons.schedule,
-                  iconSize: 16,
-                  bg: BerandaColors.primaryFixed,
-                  fg: BerandaColors.onPrimaryFixedVariant,
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: BerandaColors.primaryFixed,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: BerandaColors.primary,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          context.t('beranda.prayer.next'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: _label(
+                              12, BerandaColors.onPrimaryFixedVariant),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
               Flexible(
-                child: _Pill(
-                  text: context.t('beranda.prayer.to_adzan',
-                      args: {'time': formatRemaining(remaining)}),
-                  bg: BerandaColors.surfaceContainer,
-                  fg: HudhudPlay.inkMuted,
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: BerandaColors.surfaceContainer,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: HudhudPlay.outline, width: 1.5),
+                  ),
+                  child: Text.rich(
+                    TextSpan(children: [
+                      TextSpan(
+                        text: '${context.t('beranda.prayer.to_adzan', args: {
+                              'time': ''
+                            }).trim()} ',
+                        style: _label(12, HudhudPlay.inkMuted,
+                            w: FontWeight.w600),
+                      ),
+                      TextSpan(
+                        text: formatRemaining(remaining),
+                        style: _label(12, BerandaColors.primary,
+                            w: FontWeight.w800),
+                      ),
+                    ]),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ),
             ],
@@ -1092,4 +1135,221 @@ class LeagueCard extends StatelessWidget {
           ],
         ),
       );
+}
+
+/// Pull-to-refresh bergaya Hudhud (Stitch: pil kapsul di bawah header).
+class HudhudPullToRefresh extends StatefulWidget {
+  const HudhudPullToRefresh({
+    super.key,
+    required this.onRefresh,
+    required this.child,
+    this.initialRefreshing = false,
+  });
+
+  final Future<void> Function() onRefresh;
+  final Widget child;
+
+  /// Untuk pratinjau/tes: tampilkan langsung status sedang memperbarui.
+  final bool initialRefreshing;
+
+  @override
+  State<HudhudPullToRefresh> createState() => _HudhudPullToRefreshState();
+}
+
+class _HudhudPullToRefreshState extends State<HudhudPullToRefresh>
+    with SingleTickerProviderStateMixin {
+  static const double _threshold = 64;
+  static const double _maxPull = 96;
+
+  late final AnimationController _spin = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  );
+
+  double _pull = 0;
+  bool _dragging = false;
+  bool _refreshing = false;
+  bool _done = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialRefreshing) {
+      _refreshing = true;
+      _pull = _threshold;
+      _spin.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _spin.dispose();
+    super.dispose();
+  }
+
+  Future<void> _triggerRefresh() async {
+    if (_refreshing) return;
+    setState(() {
+      _refreshing = true;
+      _done = false;
+      _pull = _threshold;
+    });
+    _spin.repeat();
+    try {
+      await widget.onRefresh();
+    } finally {
+      if (mounted) {
+        _spin.stop();
+        _spin.reset();
+        setState(() {
+          _refreshing = false;
+          _done = true;
+        });
+        await Future<void>.delayed(const Duration(milliseconds: 700));
+        if (mounted) {
+          setState(() {
+            _done = false;
+            _pull = 0;
+          });
+        }
+      }
+    }
+  }
+
+  bool _onScroll(ScrollNotification n) {
+    if (n.depth != 0 || n.metrics.axis != Axis.vertical) return false;
+    if (_refreshing || _done) return false;
+
+    if (n is ScrollUpdateNotification) {
+      if (n.dragDetails != null) {
+        _dragging = true;
+        final next =
+            n.metrics.pixels < 0 ? (-n.metrics.pixels * 0.85) : 0.0;
+        final clamped = next.clamp(0.0, _maxPull);
+        if (clamped != _pull) setState(() => _pull = clamped);
+      } else if (_dragging) {
+        _dragging = false;
+        if (_pull >= _threshold) {
+          _triggerRefresh();
+        } else if (_pull > 0) {
+          setState(() => _pull = 0);
+        }
+      }
+    } else if (n is OverscrollNotification && n.overscroll < 0) {
+      _dragging = true;
+      final clamped = (_pull - n.overscroll * 0.55).clamp(0.0, _maxPull);
+      if (clamped != _pull) setState(() => _pull = clamped);
+    } else if (n is ScrollEndNotification && _dragging) {
+      _dragging = false;
+      if (_pull >= _threshold) {
+        _triggerRefresh();
+      } else if (_pull > 0) {
+        setState(() => _pull = 0);
+      }
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final armed = _pull >= _threshold;
+    final active = _refreshing || armed;
+    final Color bg;
+    final Color border;
+    final Color fg;
+    final String label;
+
+    if (_done) {
+      bg = BerandaColors.secondaryFixed.withValues(alpha: .6);
+      border = BerandaColors.secondary;
+      fg = BerandaColors.secondary;
+      label = 'Sudah diperbarui!';
+    } else if (_refreshing) {
+      bg = BerandaColors.primaryFixed.withValues(alpha: .6);
+      border = BerandaColors.primary;
+      fg = BerandaColors.primary;
+      label = 'Memperbarui jadwal & misi...';
+    } else if (armed) {
+      bg = BerandaColors.primaryFixed.withValues(alpha: .6);
+      border = BerandaColors.primary;
+      fg = BerandaColors.primary;
+      label = 'Lepas untuk segarkan!';
+    } else {
+      bg = HudhudPlay.surface;
+      border = HudhudPlay.outline;
+      fg = HudhudPlay.inkMuted;
+      label = 'Tarik untuk segarkan...';
+    }
+
+    return Column(
+      children: [
+        AnimatedContainer(
+          duration: _dragging
+              ? Duration.zero
+              : const Duration(milliseconds: 200),
+          curve: Curves.easeOut,
+          height: _pull,
+          clipBehavior: Clip.hardEdge,
+          decoration: const BoxDecoration(),
+          alignment: Alignment.center,
+          child: Opacity(
+            opacity: (_pull / 36).clamp(0.0, 1.0),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                color: bg,
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: border, width: 2),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: _done
+                          ? BerandaColors.secondary
+                          : BerandaColors.primaryFixed,
+                    ),
+                    alignment: Alignment.center,
+                    child: _done
+                        ? const Icon(Icons.check, size: 16, color: Colors.white)
+                        : RotationTransition(
+                            turns: _refreshing
+                                ? _spin
+                                : AlwaysStoppedAnimation(_pull / 120),
+                            child: Icon(
+                              Icons.sync,
+                              size: 16,
+                              color: active
+                                  ? BerandaColors.primary
+                                  : BerandaColors.primaryContainer,
+                            ),
+                          ),
+                  ),
+                  const SizedBox(width: 10),
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: _label(12, fg, w: FontWeight.w800),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        Expanded(
+          child: NotificationListener<ScrollNotification>(
+            onNotification: _onScroll,
+            child: widget.child,
+          ),
+        ),
+      ],
+    );
+  }
 }

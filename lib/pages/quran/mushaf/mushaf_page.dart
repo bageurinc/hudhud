@@ -15,7 +15,6 @@ import 'package:masjid_app/core/storage/preferences_service.dart';
 import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
 import 'package:masjid_app/pages/liga/liga_widgets.dart';
 import 'package:masjid_app/pages/quran/baca/baca_surah_page.dart';
-import 'package:masjid_app/pages/quran/new_quran/alquran_page.dart';
 import 'package:masjid_app/pages/quran/new_quran/quran_play_widgets.dart';
 import 'package:masjid_app/pages/quran/tafsir/tafsir_page.dart';
 import 'package:masjid_app/providers/quran_page_providers.dart';
@@ -52,8 +51,6 @@ String mushafRoute(
       : '${AppRoutes.quranMushaf}?${query.join('&')}';
 }
 
-final _frame = BerandaColors.surfaceLow;
-final _frameLine = BerandaColors.tertiaryFixedDim;
 const _ink = Color(0xFF2B1A14);
 
 /// "12" -> "١٢".
@@ -153,19 +150,41 @@ class _MushafPageState extends ConsumerState<MushafPage> {
 
   /// Ayat terpilih (`surah`, `ayat`) — disorot dan dipakai tombol Tafsir.
   (int, int)? _selected;
-  double? _dragPage;
 
   AudioPlayer? _player;
   StreamSubscription<PlayerState>? _playerSub;
   bool _playing = false;
+  bool _focusMode = false;
+  bool _landscape = false;
   List<(int, int)> _queue = const [];
 
   @override
   void dispose() {
+    if (_landscape) {
+      SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+    }
     _pager.dispose();
     _playerSub?.cancel();
     _player?.dispose();
     super.dispose();
+  }
+
+  void _enterFocusMode() {
+    setState(() => _focusMode = true);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(HudhudSnackBar(
+        content: const Text(
+          'Mode fokus aktif • Ketuk 1x tampilkan menu, 2x layar mendatar',
+        ),
+      ));
+  }
+
+  void _toggleLandscape() {
+    setState(() => _landscape = !_landscape);
+    SystemChrome.setPreferredOrientations(_landscape
+        ? [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]
+        : [DeviceOrientation.portraitUp]);
   }
 
   (int, int) get _target {
@@ -274,144 +293,77 @@ class _MushafPageState extends ConsumerState<MushafPage> {
           children: [
             Column(
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-                  child: Row(
-                    children: [
-                      LigaBackButton(onPressed: () => context.pop()),
-                      Expanded(
-                        child: Column(
-                          children: [
-                            Text(title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                textAlign: TextAlign.center,
-                                style: HudhudPlay.text(18,
-                                    weight: FontWeight.w800, height: 24 / 18)),
-                            const SizedBox(height: 2),
-                            LigaPill(
-                              text: i18n('quran.hal_5',
-                                  args: {'_page': '$_page'}),
-                              bg: BerandaColors.surfaceHigh,
-                              fg: HudhudPlay.inkMuted,
-                            ),
-                          ],
-                        ),
-                      ),
-                      _RoundIcon(
-                        icon: Icons.chrome_reader_mode_outlined,
-                        label: i18n('quran.baca_per_ayat'),
-                        onTap: () => context
-                            .push(bacaSurahRoute(target.$1, ayat: target.$2)),
-                      ),
-                      const SizedBox(width: 8),
-                      _RoundIcon(
-                        icon: bookmarked
-                            ? Icons.bookmark_rounded
-                            : Icons.bookmark_border_rounded,
-                        label: bookmarked
-                            ? i18n('quran.hapus_tanda_ayat')
-                            : i18n('quran.tandai_ayat'),
-                        color: BerandaColors.primary,
-                        onTap: () {
-                          final added = ref
-                              .read(tilawahProvider.notifier)
-                              .toggleBookmark(target.$1, target.$2);
-                          ScaffoldMessenger.of(context)
-                            ..hideCurrentSnackBar()
-                            ..showSnackBar(HudhudSnackBar(
-                                content: Text(added
-                                    ? i18n('quran.ayat_disimpan',
-                                        args: {'target': '${target.$2}'})
-                                    : i18n('quran.ayat_dihapus_dari_tersimpan',
-                                        args: {'target': '${target.$2}'}))));
-                        },
-                      ),
-                    ],
+                if (!_focusMode) ...[
+                  _MushafHeader(
+                    title: title,
+                    subtitle:
+                        'Juz ${Mushaf.juzOf(target.$1, target.$2)} • Hal. $_page/${Mushaf.totalPages}',
+                    focusMode: _focusMode,
+                    bookmarked: bookmarked,
+                    onBack: () => context.pop(),
+                    onFocus: _enterFocusMode,
+                    onBookmark: () {
+                      final added = ref
+                          .read(tilawahProvider.notifier)
+                          .toggleBookmark(target.$1, target.$2);
+                      ScaffoldMessenger.of(context)
+                        ..hideCurrentSnackBar()
+                        ..showSnackBar(HudhudSnackBar(
+                            content: Text(added
+                                ? i18n('quran.ayat_disimpan',
+                                    args: {'target': '${target.$2}'})
+                                : i18n('quran.ayat_dihapus_dari_tersimpan',
+                                    args: {'target': '${target.$2}'}))));
+                    },
                   ),
-                ),
-                const SizedBox(height: 12),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: HudhudPlay.surface,
-                            borderRadius: BorderRadius.circular(999),
-                            border:
-                                Border.all(color: HudhudPlay.outline, width: 2),
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(Icons.chevron_left,
-                                  size: 18, color: HudhudPlay.inkMuted),
-                              Expanded(
-                                child: Text(
-                                    i18n(
-                                        'quran.geser_untuk_halaman_berikutnya'),
-                                    textAlign: TextAlign.center,
-                                    style: ligaLabel(12, HudhudPlay.inkMuted)),
-                              ),
-                              Icon(Icons.chevron_right,
-                                  size: 18, color: HudhudPlay.inkMuted),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      LigaPill(
-                        text: '${tilawah.pagesReadToday}/${tilawah.target} '
-                            'halaman • +$kTilawahTargetXp XP',
-                        bg: BerandaColors.tertiaryFixed,
-                        fg: BerandaColors.onTertiaryFixed,
-                        border: BerandaColors.tertiaryFixedDim,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 6),
-                      ),
-                    ],
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                    child: _MushafProgressStrip(tilawah: tilawah),
                   ),
-                ),
-                const SizedBox(height: 12),
+                  const SizedBox(height: 10),
+                ],
                 Expanded(
-                  child: PageView.builder(
-                    controller: _pager,
-                    reverse: true,
-                    itemCount: Mushaf.totalPages,
-                    onPageChanged: _onPageChanged,
-                    itemBuilder: (_, i) => widget.images != null
-                        ? _ImageSheet(url: widget.images![i + 1])
-                        : _MushafSheet(
-                            page: i + 1,
-                            selected: _selected,
-                            onSelect: _select,
-                          ),
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.translucent,
+                    onTap: _focusMode
+                        ? () => setState(() => _focusMode = false)
+                        : null,
+                    onDoubleTap: _toggleLandscape,
+                    child: PageView.builder(
+                      controller: _pager,
+                      reverse: true,
+                      itemCount: Mushaf.totalPages,
+                      onPageChanged: _onPageChanged,
+                      itemBuilder: (_, i) => widget.images != null
+                          ? _ImageSheet(url: widget.images![i + 1])
+                          : _MushafSheet(
+                              page: i + 1,
+                              selected: _selected,
+                              onSelect: _select,
+                            ),
+                    ),
                   ),
                 ),
               ],
             ),
-            Positioned(
-              left: 20,
-              right: 20,
-              bottom: 16,
-              child: _Controls(
-                page: (_dragPage ?? _page.toDouble()).round(),
-                slider: _dragPage ?? _page.toDouble(),
-                playing: _playing,
-                onSlide: (v) => setState(() => _dragPage = v),
-                onSlideEnd: (v) {
-                  setState(() => _dragPage = null);
-                  _jump(v.round());
-                },
-                onPlay: _togglePlay,
-                onTafsir: () => context.push(tafsirRoute(target.$1, target.$2)),
-                edition: widget.edition,
-                onEdition: widget.onEdition,
+            if (!_focusMode)
+              Positioned(
+                left: 16,
+                right: 16,
+                bottom: 12,
+                child: _Controls(
+                  page: _page,
+                  playing: _playing,
+                  onPrev: _page > 1 ? () => _jump(_page - 1) : null,
+                  onNext:
+                      _page < Mushaf.totalPages ? () => _jump(_page + 1) : null,
+                  onPlay: _togglePlay,
+                  onTafsir: () =>
+                      context.push(tafsirRoute(target.$1, target.$2)),
+                  edition: widget.edition,
+                  onEdition: widget.onEdition,
+                ),
               ),
-            ),
           ],
         ),
       ),
@@ -424,7 +376,8 @@ class _MushafPageState extends ConsumerState<MushafPage> {
 ImageProvider Function(String url) mushafImageProvider =
     (url) => CachedNetworkImageProvider(url);
 
-/// Satu gambar halaman mushaf dalam bingkai, bisa diperbesar.
+/// Satu gambar halaman mushaf dalam bingkai putih (tetap putih di mode gelap
+/// agar PNG mushaf tetap terbaca jelas), bisa diperbesar.
 class _ImageSheet extends StatelessWidget {
   const _ImageSheet({required this.url});
 
@@ -432,20 +385,21 @@ class _ImageSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 200),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 150),
         child: Container(
           padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
-            color: _frame,
+            color: Colors.white,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: HudhudPlay.outline, width: 2),
+            border: Border.all(color: BerandaColors.tertiaryFixedDim, width: 2),
           ),
           child: Container(
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
-              color: HudhudPlay.surface,
+              color: Colors.white,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: _frameLine, width: 2),
+              border: Border.all(
+                  color: HudhudPlay.outline.withValues(alpha: .5), width: 1.5),
             ),
             child: url == null
                 ? _ImageMessage(i18n('quran.halaman_belum_tersedia'))
@@ -481,7 +435,7 @@ class _ImageMessage extends StatelessWidget {
         child: Center(
           child: Text(text,
               textAlign: TextAlign.center,
-              style: ligaLabel(14, HudhudPlay.inkMuted)),
+              style: ligaLabel(14, const Color(0xFF56423D))),
         ),
       );
 }
@@ -614,20 +568,22 @@ class _MushafSheetState extends ConsumerState<_MushafSheet> {
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 200),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 150),
       children: [
         Container(
           padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
-            color: _frame,
+            color: Colors.white,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: HudhudPlay.outline, width: 2),
+            border: Border.all(color: BerandaColors.tertiaryFixedDim, width: 2),
           ),
           child: Container(
             padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
             decoration: BoxDecoration(
+              color: Colors.white,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: _frameLine, width: 2),
+              border: Border.all(
+                  color: HudhudPlay.outline.withValues(alpha: .5), width: 1.5),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -703,13 +659,211 @@ class _SurahBanner extends StatelessWidget {
       );
 }
 
+class _MushafHeader extends StatelessWidget {
+  const _MushafHeader({
+    required this.title,
+    required this.subtitle,
+    required this.focusMode,
+    required this.bookmarked,
+    required this.onBack,
+    required this.onFocus,
+    required this.onBookmark,
+  });
+
+  final String title;
+  final String subtitle;
+  final bool focusMode;
+  final bool bookmarked;
+  final VoidCallback onBack;
+  final VoidCallback onFocus;
+  final VoidCallback onBookmark;
+
+  BoxDecoration _box({Color? bg, Color? border}) {
+    final c = border ?? HudhudPlay.outline;
+    final side = BorderSide(color: c, width: 2);
+    return BoxDecoration(
+      color: bg ?? HudhudPlay.surface,
+      borderRadius: BorderRadius.circular(12),
+      border: Border(
+        top: side,
+        left: side,
+        right: side,
+        bottom: BorderSide(color: c, width: 4),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Container(
+        height: 60,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(
+          color: HudhudPlay.background.withValues(alpha: .95),
+          border: Border(
+            bottom: BorderSide(
+                color: HudhudPlay.outline.withValues(alpha: .6), width: 2),
+          ),
+        ),
+        child: Row(
+          children: [
+            Semantics(
+              button: true,
+              label: i18n('common.back'),
+              excludeSemantics: true,
+              child: GestureDetector(
+                onTap: onBack,
+                child: Container(
+                  width: 38,
+                  height: 38,
+                  alignment: Alignment.center,
+                  decoration: _box(),
+                  child: Icon(Icons.arrow_back_rounded,
+                      size: 18, color: HudhudPlay.ink),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: HudhudPlay.text(17,
+                          weight: FontWeight.w800,
+                          height: 1,
+                          letterSpacing: -0.2)),
+                  const SizedBox(height: 3),
+                  Text(subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: quranLabel(11, HudhudPlay.inkMuted)),
+                ],
+              ),
+            ),
+            Semantics(
+              button: true,
+              selected: focusMode,
+              label: 'Fokus',
+              child: GestureDetector(
+                onTap: onFocus,
+                child: Container(
+                  height: 38,
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  decoration: _box(
+                    bg: focusMode
+                        ? BerandaColors.secondaryFixed
+                        : HudhudPlay.surface,
+                    border: focusMode ? BerandaColors.secondary : null,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.center_focus_strong_outlined,
+                          size: 17,
+                          color: focusMode
+                              ? BerandaColors.onSecondaryFixedVariant
+                              : BerandaColors.secondary),
+                      const SizedBox(width: 4),
+                      Text('Fokus',
+                          style: quranLabel(
+                              12,
+                              focusMode
+                                  ? BerandaColors.onSecondaryFixedVariant
+                                  : HudhudPlay.ink)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Semantics(
+              button: true,
+              label: bookmarked
+                  ? i18n('quran.hapus_tanda_ayat')
+                  : i18n('quran.tandai_ayat'),
+              excludeSemantics: true,
+              child: GestureDetector(
+                onTap: onBookmark,
+                child: Container(
+                  width: 38,
+                  height: 38,
+                  alignment: Alignment.center,
+                  decoration: _box(),
+                  child: Icon(
+                    bookmarked
+                        ? Icons.bookmark_rounded
+                        : Icons.bookmark_border_rounded,
+                    size: 18,
+                    color: bookmarked
+                        ? BerandaColors.primary
+                        : HudhudPlay.inkMuted,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+}
+
+class _MushafProgressStrip extends StatelessWidget {
+  const _MushafProgressStrip({required this.tilawah});
+  final TilawahState tilawah;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: HudhudPlay.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: HudhudPlay.outline, width: 2),
+        ),
+        child: Row(
+          children: [
+            Text('${tilawah.pagesReadToday}/${tilawah.target} hal.',
+                style: quranLabel(11, HudhudPlay.ink)),
+            const SizedBox(width: 10),
+            Expanded(
+              child: PlayProgressBar(
+                value: tilawah.targetFraction,
+                height: 10,
+                track: BerandaColors.surfaceHigh,
+                borderColor: HudhudPlay.outline.withValues(alpha: .6),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(
+                color: BerandaColors.tertiaryFixed,
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: BerandaColors.tertiaryFixedDim),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.stars_rounded,
+                      size: 13, color: BerandaColors.onTertiaryFixed),
+                  const SizedBox(width: 4),
+                  Text('+$kTilawahTargetXp XP',
+                      style: quranLabel(11, BerandaColors.onTertiaryFixed)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+}
+
 class _Controls extends StatelessWidget {
   const _Controls({
     required this.page,
-    required this.slider,
     required this.playing,
-    required this.onSlide,
-    required this.onSlideEnd,
+    required this.onPrev,
+    required this.onNext,
     required this.onPlay,
     required this.onTafsir,
     this.edition,
@@ -719,21 +873,48 @@ class _Controls extends StatelessWidget {
   final MushafEdition? edition;
   final ValueChanged<MushafEdition>? onEdition;
   final int page;
-  final double slider;
   final bool playing;
-  final ValueChanged<double> onSlide;
-  final ValueChanged<double> onSlideEnd;
+  final VoidCallback? onPrev;
+  final VoidCallback? onNext;
   final VoidCallback onPlay;
   final VoidCallback onTafsir;
+
+  Widget _stepBtn(IconData icon, VoidCallback? onTap, String label) =>
+      Semantics(
+        button: true,
+        label: label,
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            width: 30,
+            height: 30,
+            decoration: BoxDecoration(
+              color: BerandaColors.surfaceLow,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: HudhudPlay.outline),
+            ),
+            child: Icon(icon,
+                size: 16,
+                color: onTap != null
+                    ? HudhudPlay.ink
+                    : HudhudPlay.inkMuted.withValues(alpha: .4)),
+          ),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(10, 10, 10, 12),
+      padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: HudhudPlay.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: HudhudPlay.outline, width: 2),
+        border: Border(
+          top: BorderSide(color: HudhudPlay.outline, width: 2),
+          left: BorderSide(color: HudhudPlay.outline, width: 2),
+          right: BorderSide(color: HudhudPlay.outline, width: 2),
+          bottom: BorderSide(color: HudhudPlay.outline, width: 4),
+        ),
         boxShadow: const [
           BoxShadow(
               color: Color(0x1F201A18), blurRadius: 16, offset: Offset(0, 4)),
@@ -742,66 +923,69 @@ class _Controls extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (edition != null && onEdition != null) ...[
-            Row(
-              children: [
-                for (final (i, e) in const [
-                  MushafEdition.madinah,
-                  MushafEdition.indonesia,
-                ].indexed) ...[
-                  if (i > 0) const SizedBox(width: 8),
-                  Expanded(
-                    child: PlayButton(
-                      label: e == MushafEdition.madinah
-                          ? i18n('quran.madinah')
-                          : i18n('quran.indonesia'),
-                      uppercase: false,
-                      height: 40,
-                      padding: 8,
-                      labelSize: 15,
-                      variant: e == edition
-                          ? PlayButtonVariant.primary
-                          : PlayButtonVariant.secondary,
-                      fillColor: e == edition ? BerandaColors.primary : null,
-                      edgeColor: e == edition ? const Color(0xFF6E2A15) : null,
-                      semanticLabel: e.title,
-                      onPressed: e == edition ? () {} : () => onEdition!(e),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-            const SizedBox(height: 4),
-          ],
           Row(
             children: [
-              Expanded(
-                child: SliderTheme(
-                  data: SliderTheme.of(context).copyWith(
-                    trackHeight: 8,
-                    activeTrackColor: BerandaColors.surfaceHigh,
-                    inactiveTrackColor: BerandaColors.surfaceHigh,
-                    thumbColor: BerandaColors.primary,
-                    overlayColor: BerandaColors.primary.withValues(alpha: 0.12),
-                    thumbShape:
-                        const RoundSliderThumbShape(enabledThumbRadius: 10),
-                  ),
-                  child: Slider(
-                    min: 1,
-                    max: Mushaf.totalPages.toDouble(),
-                    value: slider.clamp(1, Mushaf.totalPages.toDouble()),
-                    onChanged: onSlide,
-                    onChangeEnd: onSlideEnd,
-                    semanticFormatterCallback: (v) =>
-                        i18n('quran.halaman_3', args: {'v': '${v.round()}'}),
+              if (edition != null && onEdition != null)
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Container(
+                      padding: const EdgeInsets.all(2),
+                      decoration: BoxDecoration(
+                        color: BerandaColors.surfaceContainer,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                            color: HudhudPlay.outline.withValues(alpha: .6)),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (final e in const [
+                            MushafEdition.madinah,
+                            MushafEdition.indonesia,
+                          ])
+                            GestureDetector(
+                              onTap: e == edition ? null : () => onEdition!(e),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 5),
+                                decoration: BoxDecoration(
+                                  color: e == edition
+                                      ? BerandaColors.primaryStrong
+                                      : null,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Text(
+                                  e == MushafEdition.madinah
+                                      ? i18n('quran.madinah')
+                                      : i18n('quran.indonesia'),
+                                  style: quranLabel(
+                                      11,
+                                      e == edition
+                                          ? Colors.white
+                                          : HudhudPlay.inkMuted),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
+              const SizedBox(width: 8),
+              _stepBtn(Icons.chevron_left_rounded, onPrev,
+                  i18n('quran.halaman_sebelumnya')),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Text('$page / ${Mushaf.totalPages}',
+                    style: quranLabel(12, HudhudPlay.ink)),
               ),
-              Text('$page / ${Mushaf.totalPages}',
-                  style: ligaLabel(14, HudhudPlay.inkMuted)),
-              const SizedBox(width: 4),
+              _stepBtn(Icons.chevron_right_rounded, onNext,
+                  i18n('quran.halaman_berikutnya')),
             ],
           ),
+          const SizedBox(height: 8),
           Row(
             children: [
               Expanded(
@@ -810,28 +994,29 @@ class _Controls extends StatelessWidget {
                       ? i18n('quran.jeda_audio_2')
                       : i18n('quran.putar_audio_2'),
                   uppercase: false,
-                  height: 48,
+                  height: 44,
                   padding: 8,
                   gap: 6,
                   fillColor: BerandaColors.primaryStrong,
                   edgeColor: const Color(0xFF6E2A15),
                   leading: Icon(
-                      playing ? Icons.pause_rounded : Icons.play_arrow_outlined,
-                      color: Colors.white),
+                      playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                      color: Colors.white,
+                      size: 18),
                   onPressed: onPlay,
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
               Expanded(
                 child: PlayButton(
                   label: i18n('quran.tafsir'),
                   uppercase: false,
-                  height: 48,
+                  height: 44,
                   padding: 8,
                   gap: 6,
                   variant: PlayButtonVariant.secondary,
                   leading: Icon(Icons.menu_book_outlined,
-                      color: HudhudPlay.ink),
+                      color: BerandaColors.secondary, size: 18),
                   onPressed: onTafsir,
                 ),
               ),
@@ -841,39 +1026,4 @@ class _Controls extends StatelessWidget {
       ),
     );
   }
-}
-
-class _RoundIcon extends StatelessWidget {
-  const _RoundIcon(
-      {required this.icon, required this.label, this.onTap, this.color});
-
-  final IconData icon;
-  final String label;
-  final VoidCallback? onTap;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-        button: true,
-        label: label,
-        excludeSemantics: true,
-        child: GestureDetector(
-          onTap: onTap,
-          child: Container(
-            width: 44,
-            height: 44,
-            padding: const EdgeInsets.only(bottom: 3),
-            decoration: BoxDecoration(
-                color: HudhudPlay.outline, shape: BoxShape.circle),
-            child: Container(
-              decoration: BoxDecoration(
-                color: HudhudPlay.surface,
-                shape: BoxShape.circle,
-                border: Border.all(color: HudhudPlay.outline, width: 2),
-              ),
-              child: Icon(icon, size: 20, color: color ?? HudhudPlay.ink),
-            ),
-          ),
-        ),
-      );
 }

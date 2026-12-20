@@ -59,13 +59,23 @@ class _KiblatCompassState extends State<KiblatCompass>
   void didUpdateWidget(covariant KiblatCompass oldWidget) {
     super.didUpdateWidget(oldWidget);
     final heading = widget.heading;
-    if (heading == null || heading == oldWidget.heading) return;
+    if (heading == null) {
+      if (oldWidget.heading != null) {
+        _target = 0;
+        _drawn.value = 0;
+      }
+    } else if (heading != oldWidget.heading) {
+      // Tambahkan selisih terpendek ke sudut yang sedang digambar — bukan
+      // mengganti nilainya — supaya lintasannya pendek dan tetap mulus saat
+      // sensor mengirim 359.6 lalu 0.4.
+      _target = _drawn.value + shortestAngleDelta(_drawn.value, heading);
+      if (!_ticker.isActive) {
+        _lastTick = Duration.zero;
+        _ticker.start();
+      }
+    }
 
-    // Tambahkan selisih terpendek ke sudut yang sedang digambar — bukan
-    // mengganti nilainya — supaya lintasannya pendek dan tetap mulus saat
-    // sensor mengirim 359.6 lalu 0.4.
-    _target = _drawn.value + shortestAngleDelta(_drawn.value, heading);
-    if (!_ticker.isActive) {
+    if (_isAligned && !_ticker.isActive) {
       _lastTick = Duration.zero;
       _ticker.start();
     }
@@ -155,7 +165,7 @@ class _KiblatCompassState extends State<KiblatCompass>
                       Positioned.fill(
                           child: CustomPaint(painter: _NeedlePainter())),
                       Align(
-                        alignment: const Alignment(0, -0.5 * 112 / 116),
+                        alignment: const Alignment(0, -0.96),
                         child: Transform.rotate(
                           angle: -(widget.qiblaBearing - heading) * _degToRad,
                           child: const _Kaaba(size: 32),
@@ -201,11 +211,43 @@ class _Kaaba extends StatelessWidget {
         height: size,
         decoration: BoxDecoration(
           color: const Color(0xFF1C1C19),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: _gold, width: 2),
+          borderRadius: BorderRadius.circular(7),
+          border: Border.all(color: _gold, width: 1.5),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x40000000),
+              blurRadius: 4,
+              offset: Offset(0, 2),
+            ),
+          ],
         ),
-        alignment: const Alignment(0, .15),
-        child: Container(height: 6, color: _gold),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(5.5),
+          child: Stack(
+            children: [
+              Positioned(
+                top: size * 0.2,
+                left: 0,
+                right: 0,
+                height: size * 0.13,
+                child: const ColoredBox(color: _gold),
+              ),
+              Positioned(
+                bottom: size * 0.1,
+                right: size * 0.22,
+                width: size * 0.18,
+                height: size * 0.28,
+                child: Container(
+                  decoration: const BoxDecoration(
+                    color: _gold,
+                    borderRadius:
+                        BorderRadius.vertical(top: Radius.circular(2)),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       );
 }
 
@@ -272,18 +314,18 @@ class _DialPainter extends CustomPainter {
   bool shouldRepaint(_DialPainter old) => true; // warna mengikuti tema
 }
 
-/// Garis kiblat terakota pendek di bawah lencana Ka'bah (ke atas sebelum diputar).
+/// Garis kiblat terakota dari tepi maskot ke lencana Ka'bah di ujung.
 class _NeedlePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final c = size.center(Offset.zero);
     final r = size.shortestSide / 2 - 4;
     canvas.drawLine(
-      c - Offset(0, r * .38),
-      c - Offset(0, r * .58),
+      c - Offset(0, r * .43),
+      c - Offset(0, r * .84),
       Paint()
         ..color = BerandaColors.primary
-        ..strokeWidth = 3 * r / 100
+        ..strokeWidth = 3.5 * r / 100
         ..strokeCap = StrokeCap.round,
     );
   }

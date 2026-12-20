@@ -1,4 +1,6 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:masjid_app/pages/kiblat/kiblat_compass.dart';
 import 'package:masjid_app/pages/kiblat/kiblat_math.dart';
 
 void main() {
@@ -52,5 +54,46 @@ void main() {
     expect(shortestAngleDelta(10, 350), closeTo(-20, 0.001));
     expect(shortestAngleDelta(100, 100), closeTo(0, 0.001));
     expect(shortestAngleDelta(0, 180).abs(), closeTo(180, 0.001));
+  });
+
+  testWidgets('KiblatCompass: Ka\'bah di ujung dan reset saat heading null',
+      (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: SizedBox.square(
+              dimension: 256,
+              child: KiblatCompass(qiblaBearing: 295, heading: 135),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    // Maskot ada di tengah (128, 128), sedangkan Ka'bah harus di dekat tepi,
+    // tidak bertumpuk dengan maskot.
+    final center = tester.getCenter(find.byType(KiblatCompass));
+    final kaabaCenter = tester.getCenter(find.byType(ClipRRect).first);
+    expect((kaabaCenter - center).distance, greaterThan(80));
+
+    // Saat heading kembali null (kalibrasi), kompas kembali ke utara (0°).
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: SizedBox.square(
+              dimension: 256,
+              child: KiblatCompass(qiblaBearing: 0, heading: null),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    final kaabaAtNorth = tester.getCenter(find.byType(ClipRRect).first);
+    expect(kaabaAtNorth.dx, closeTo(center.dx, 2));
+    expect(kaabaAtNorth.dy, lessThan(center.dy - 80));
   });
 }
