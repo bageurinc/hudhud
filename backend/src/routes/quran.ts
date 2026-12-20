@@ -99,6 +99,13 @@ quran.get('/surah', async (c) => {
   }
 });
 
+// ?lang=en memakai terjemahan Inggris (tabel ayat_en, Saheeh International); ayat tanpa baris Inggris jatuh ke Indonesia.
+const ayatTable = (c: { req: { query: (k: string) => string | undefined } }) =>
+  c.req.query('lang') === 'en'
+    ? `(SELECT a.id, a.surah_id, a.nomor_ayat, a.teks_arab, a.teks_latin, COALESCE(e.terjemahan, a.terjemahan) AS terjemahan, a.audio_url
+          FROM ayat a LEFT JOIN ayat_en e ON e.surah_id = a.surah_id AND e.nomor_ayat = a.nomor_ayat)`
+    : 'ayat';
+
 type AyatRow = { ayat: number; arab: string; latin: string | null; terjemahan: string; audio_url: string | null };
 
 // GET /api/v1/quran/surah/:id — meta surah + semua ayat.
@@ -112,7 +119,7 @@ quran.get('/surah/:id', async (c) => {
     if (!surah) return apiResponse(c, 404, false, 'Surah tidak ditemukan', null);
     const { results } = await c.env.DB.prepare(
       `SELECT nomor_ayat AS ayat, teks_arab AS arab, teks_latin AS latin, terjemahan, audio_url
-         FROM ayat WHERE surah_id = ? ORDER BY nomor_ayat`
+         FROM ${ayatTable(c)} WHERE surah_id = ? ORDER BY nomor_ayat`
     )
       .bind(id)
       .all<AyatRow>();
@@ -133,7 +140,7 @@ quran.get('/surah/:id', async (c) => {
         audio: { 'ar.alafasy': audio, primary: audio },
         number: { inSurah: a.ayat, inQuran: base + a.ayat - 1 },
         text: { arab: a.arab, transliteration: { en: latin, id: latin } },
-        translation: { id: a.terjemahan },
+        translation: { [c.req.query('lang') === 'en' ? 'en' : 'id']: a.terjemahan },
       };
     });
 
@@ -165,7 +172,7 @@ quran.get('/surah/:id/:ayah', async (c) => {
   try {
     const a = await c.env.DB.prepare(
       `SELECT nomor_ayat AS ayat, teks_arab AS arab, teks_latin AS latin, terjemahan, audio_url
-         FROM ayat WHERE surah_id = ? AND nomor_ayat = ?`
+         FROM ${ayatTable(c)} WHERE surah_id = ? AND nomor_ayat = ?`
     )
       .bind(id, ayah)
       .first<AyatRow>();
@@ -223,10 +230,10 @@ quran.get('/search', async (c) => {
       }
     }
     const total =
-      (await c.env.DB.prepare(`SELECT COUNT(*) AS n FROM ayat WHERE ${where}`).bind(...binds).first<{ n: number }>())?.n ?? 0;
+      (await c.env.DB.prepare(`SELECT COUNT(*) AS n FROM ${ayatTable(c)} WHERE ${where}`).bind(...binds).first<{ n: number }>())?.n ?? 0;
     const { results } = await c.env.DB.prepare(
       `SELECT surah_id AS surat, nomor_ayat AS ayat, teks_arab AS arab, teks_latin AS latin, terjemahan
-         FROM ayat WHERE ${where} ORDER BY surah_id, nomor_ayat LIMIT ? OFFSET ?`
+         FROM ${ayatTable(c)} WHERE ${where} ORDER BY surah_id, nomor_ayat LIMIT ? OFFSET ?`
     )
       .bind(...binds, limit, (page - 1) * limit)
       .all<{ surat: number; ayat: number; arab: string; latin: string | null; terjemahan: string }>();

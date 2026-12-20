@@ -94,6 +94,7 @@ fvm flutter run --dart-define=API_BASE_URL=http://<host>:8787/api/v1
 
 ### Teks Al-Qur'an
 - Ayat text comes from `/quran/surah/:id` (imported by `backend/tools/import_quran.mjs` from equran.id v2: Mushaf Standar Indonesia, riwayat Hafs). Never edit, strip or normalize it: every mark (incl. ruku' sign U+08D6) must render.
+- English translation: `?lang=en` on `/quran/surah/:id`, `/quran/surah/:id/:ayah` and `/quran/search` reads table `ayat_en` (migration `0009_ayat_en.sql`, Saheeh International via Quran.com API v4 resource 20, footnotes stripped; licence terms to be confirmed before public release). The app sends it when the language is `en` (`quranLangProvider`). Tafsir (Kemenag) and surah-name meanings stay Indonesian.
 - All ayat text uses the official LPMQ font `LPMQ` (`assets/fonts/LPMQ-IsepMisbah.ttf`, see `LPMQ-README.txt`) via `QuranColors.arabicFont` / `arabicStyle()`. Amiri stays for doa/dzikir only.
 - Tashih: Hudhud does not apply for its own Surat Tanda Tashih. It relies on the official Kemenag text (via equran.id) shown verbatim, so never alter it, and keep the attribution "Teks Al-Qur'an: Kementerian Agama RI". Background notes: https://claude.ai/artifact/MeSoYx9VMXFswhW4J56Tmm.
 

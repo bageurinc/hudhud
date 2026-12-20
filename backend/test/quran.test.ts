@@ -157,3 +157,17 @@ it('alamat tak dikenal 404 JSON', async () => {
   expect(res.status).toBe(404);
   expect(await res.json()).toMatchObject({ success: false });
 });
+
+describe('terjemahan Inggris (?lang=en)', () => {
+  it('surah, ayat dan pencarian memakai Saheeh International; tanpa lang tetap Indonesia', async () => {
+    const id = await body('/quran/surah/1');
+    expect(id.data.verses[1].translation.id).toMatch(/^Segala puji/);
+    const en = await body('/quran/surah/1?lang=en');
+    expect(en.data.verses[1].translation.en).toMatch(/praise/i);
+    expect(en.data.verses[1].arti.text).toMatch(/praise/i);
+    expect((await body('/quran/surah/1/2?lang=en')).data.terjemahan).toMatch(/Lord of the worlds/i);
+    const s = await body('/quran/search?q=Lord%20of%20the%20worlds&lang=en');
+    expect(s.data.some((r: any) => r.surat === 1 && r.ayat === 2)).toBe(true);
+    expect((await body('/quran/search?q=Lord%20of%20the%20worlds')).data).toHaveLength(0);
+  });
+});

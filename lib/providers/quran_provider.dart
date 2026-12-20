@@ -1,10 +1,18 @@
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 import 'package:masjid_app/core/network/api_endpoints.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
 import 'package:masjid_app/models/quran_models.dart';
 import 'package:masjid_app/providers/api_providers.dart';
+
+/// Bahasa terjemahan ayat (`id`/`en`). Diganti oleh `changeLanguage`; provider
+/// terjemahan menontonnya supaya memuat ulang saat bahasa berubah.
+final quranLangProvider = StateProvider<String>((ref) => AppLanguages.currentCode);
+
+/// Server hanya punya terjemahan Indonesia dan Inggris; bahasa lain memakai Indonesia.
+Map<String, dynamic> quranLangParam(String code) => code == 'en' ? {'lang': 'en'} : const {};
 
 // Surah list provider with search query parameter
 final surahListProvider = FutureProvider.family<List<SurahModel>, String>((ref, search) async {
@@ -50,9 +58,11 @@ class QuranSearchParams {
 final quranSearchProvider = FutureProvider.autoDispose
     .family<QuranSearchPage, QuranSearchParams>((ref, params) async {
   final apiClient = ref.watch(apiClientProvider);
+  final lang = ref.watch(quranLangProvider);
   final response = await apiClient.get<dynamic>(
     ApiEndpoints.quranSearch,
     queryParameters: {
+      ...quranLangParam(lang),
       'q': params.query,
       if (params.surah != null) 'surah': params.surah,
       'page': params.page,
@@ -81,9 +91,11 @@ final randomAyatProvider = FutureProvider.autoDispose<Map<String, dynamic>>((ref
 // Detail ayat provider
 final surahDetailProvider = FutureProvider.family<List<AyatModel>, int>((ref, surahId) async {
   final apiClient = ref.watch(apiClientProvider);
+  final lang = ref.watch(quranLangProvider);
   try {
     final response = await apiClient.get<List<AyatModel>>(
       '${ApiEndpoints.quranDetail}/$surahId',
+      queryParameters: quranLangParam(lang),
       fromJson: (json) {
         if (json is Map && json['list'] is List) {
           return (json['list'] as List)

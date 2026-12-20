@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:masjid_app/core/network/api_endpoints.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
 import 'package:masjid_app/providers/api_providers.dart';
+import 'package:masjid_app/providers/quran_provider.dart';
 
 /// Key storage lama (GetStorage) — nilainya JSON map, key-nya dipertahankan
 /// supaya instalasi lama tetap terbaca.
@@ -48,9 +49,11 @@ final surahListRawProvider =
 final surahDetailRawProvider =
     FutureProvider.family<Map<String, dynamic>, String>((ref, id) async {
   final apiClient = ref.watch(apiClientProvider);
+  final lang = ref.watch(quranLangProvider);
   try {
     final response = await apiClient.get<Map<String, dynamic>>(
       '${ApiEndpoints.quranDetail}/$id',
+      queryParameters: quranLangParam(lang),
       fromJson: (json) =>
           json is Map ? Map<String, dynamic>.from(json) : <String, dynamic>{},
     );
