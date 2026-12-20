@@ -58,6 +58,7 @@ auth.post('/register', async (c) => {
     const token = await issueToken(c, user);
     return apiResponse(c, 201, true, 'Akun berhasil dibuat', { user: publicUser(user), token });
   } catch (e) {
+    console.error('auth/register failed', e);
     return apiResponse(c, 500, false, 'Gagal membuat akun', null);
   }
 });
@@ -82,6 +83,7 @@ auth.post('/login', async (c) => {
     const token = await issueToken(c, user);
     return apiResponse(c, 200, true, 'Berhasil masuk', { user: publicUser(user), token });
   } catch (e) {
+    console.error('auth/login failed', e);
     return apiResponse(c, 500, false, 'Gagal masuk', null);
   }
 });
