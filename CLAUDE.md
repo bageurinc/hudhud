@@ -16,7 +16,7 @@ Design reference: Stitch project https://stitch.withgoogle.com/projects/35487048
 fvm flutter pub get
 fvm flutter run                  # API = production Worker by default
 fvm flutter analyze              # 0 errors, 0 warnings (infos only)
-fvm flutter test                 # 103 tests in test/, all passing
+fvm flutter test                 # 106 tests in test/, all passing
 fvm flutter build apk --release  # needs android/key.properties
 
 # Screenshot a screen to compare with Stitch (writes tool/screenshots/out/)
@@ -38,6 +38,7 @@ fvm flutter run --dart-define=API_BASE_URL=http://<host>:8787/api/v1
 ### State + navigation
 - **Riverpod** `flutter_riverpod` — `ProviderScope` in `main.dart`. Pages are `ConsumerWidget` / `ConsumerStatefulWidget`; local widget state stays in `State`, server state lives in providers.
 - **GoRouter** — `MaterialApp.router`, `routerProvider` in `lib/core/router/app_router.dart`. All routes are **flat** (no nested children). `AppRoutes` holds every path as a `static const String`; params via `.replaceFirst(':id', value)` or query params.
+- Splash: native splash (`flutter_native_splash` in `pubspec.yaml`, Android incl. 12+, iOS, web) and `SplashscreenPage` (`/splash`) show the same 160 dp mascot badge `assets/img/splash/splash_badge.png` at the screen centre on `#FFF8F6`, so the hand-off doesn't jump; the page then fades in the name, tagline and a 3D progress pill. Badge images are generated from `assets/img/hudhud/midday.png`; after changing them run `fvm dart run flutter_native_splash:create` (it stops at the missing `ios/Runner/Info.plist` after writing the iOS images, so run web separately if needed).
 - Auth gate: `redirect` in `routerProvider` watches `authNotifierProvider` (`lib/providers/auth_provider.dart`) and `PreferencesService.onboardingCompleted`; `/splash` and `/onboard` are always allowed. Onboarding and Masuk/Daftar follow the Stitch auth screens (`lib/pages/onboarding/`, `lib/pages/auth/`).
 
 ### Bottom navigation: 5 tabs (`HomePage`, `lib/pages/home/home_page.dart`, `HudhudBottomNav`)

@@ -124,14 +124,19 @@ flutter_launcher_icons:
     image_path: "assets/icons/app_icon.png"
 
 flutter_native_splash:
-  color: "#FBF7F2"
-  image: assets/img/new-logo.png
+  # Tema Hudhud (Stitch): latar #FFF8F6, lencana putih berbingkai 2px
+  # dengan maskot Hudhud. SplashscreenPage menampilkan lencana yang sama di
+  # posisi yang sama, jadi peralihan native -> Flutter mulus.
+  # Buat ulang: fvm dart run flutter_native_splash:create
+  color: "#FFF8F6"
+  image: assets/img/splash/splash_badge.png
   android: true
-  ios: false
+  ios: true
   web: true
   android_12:
-    color: "#FBF7F2"
-    image: assets/img/new-logo.png
+    color: "#FFF8F6"
+    image: assets/img/splash/splash_android12.png
+    icon_background_color: "#FFFFFF"
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -150,6 +155,7 @@ flutter:
     - assets/sounds/
     - assets/img/
     - assets/img/hudhud/
+    - assets/img/splash/
     - assets/img/quran/
     - assets/img/card/
     - assets/img/murotal/
