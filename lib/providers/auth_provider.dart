@@ -114,7 +114,7 @@ class AuthNotifier extends StateNotifier<AsyncValue<UserModel?>> {
     try {
       final guest = UserModel(
         id: 0,
-        name: 'Tamu (Guest)',
+        name: 'Tamu',
         email: 'guest@hudhud.app',
         photo: '',
       );

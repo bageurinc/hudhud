@@ -191,6 +191,10 @@ void main() {
     expect(info.tierName, 'Emas');
     expect(info.nextTierName, 'Safir');
     expect(info.standings.first.initials, 'AR');
+    expect(
+        LeagueStanding.fromJson({'user_id': 0, 'name': 'Tamu (Guest)'})
+            .initials,
+        'TG');
     expect(info.standings.last.isMe, isTrue);
     expect(info.remaining(DateTime.utc(2026, 12, 17, 13)), '3 hari 4 jam');
     expect(LeagueInfo.fromJson(info.toJson()).weeklyXp, 860);

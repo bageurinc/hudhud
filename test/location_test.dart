@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
@@ -81,5 +82,38 @@ void main() {
 
   test('reverse-geocode kosong -> pakai koordinat', () {
     expect(placeNameOrCoords(const [], -6.3728, 106.8811), '-6.373, 106.881');
+  });
+
+  test('izin lokasi diblokir: hanya tombol yang membuka pengaturan', () async {
+    const geolocator = MethodChannel('flutter.baseflow.com/geolocator');
+    const permissions =
+        MethodChannel('flutter.baseflow.com/permissions/methods');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final calls = <String>[];
+    messenger.setMockMethodCallHandler(geolocator, (call) async {
+      calls.add(call.method);
+      return switch (call.method) {
+        'isLocationServiceEnabled' => true,
+        'checkPermission' => 1, // deniedForever
+        _ => null,
+      };
+    });
+    messenger.setMockMethodCallHandler(permissions, (call) async {
+      calls.add(call.method);
+      return true;
+    });
+    addTearDown(() {
+      messenger.setMockMethodCallHandler(geolocator, null);
+      messenger.setMockMethodCallHandler(permissions, null);
+    });
+
+    final notifier = LocationNotifier();
+    expect(await notifier.detect(askPermission: false, openSettings: false),
+        contains('diblokir'));
+    expect(calls, isNot(contains('openAppSettings')));
+
+    expect(await notifier.detect(), contains('diblokir'));
+    expect(calls, contains('openAppSettings'));
   });
 }

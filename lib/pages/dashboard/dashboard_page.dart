@@ -59,7 +59,11 @@ import 'package:skeletonizer/skeletonizer.dart';
 }
 
 String _initials(String name) {
-  final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
+  final parts = name
+      .replaceAll(RegExp(r'[^\p{L}\p{N}\s]', unicode: true), '')
+      .trim()
+      .split(RegExp(r'\s+'))
+      .where((p) => p.isNotEmpty);
   if (parts.isEmpty) return 'HH';
   final letters = parts.length == 1
       ? parts.first.substring(0, parts.first.length.clamp(0, 2))
@@ -89,7 +93,8 @@ class _DashboardPageState extends ConsumerState<DashboardPage>
   }
 
   Future<void> _initializeLocation() async {
-    final message = await ref.read(locationProvider.notifier).detect();
+    final message =
+        await ref.read(locationProvider.notifier).detect(openSettings: false);
     if (!mounted || message == null) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -145,7 +150,9 @@ class _DashboardPageState extends ConsumerState<DashboardPage>
     if (state != AppLifecycleState.resumed) return;
     final location = ref.read(locationProvider);
     if (!location.isDeviceLocation || location.loading) return;
-    ref.read(locationProvider.notifier).detect();
+    ref
+        .read(locationProvider.notifier)
+        .detect(askPermission: false, openSettings: false);
   }
 
   @override
@@ -339,9 +346,8 @@ class _DashboardPageState extends ConsumerState<DashboardPage>
                               '· ${league.weeklyXp} XP pekan ini',
                       initials: [
                         if (league != null)
-                          for (final s in league.standings
-                              .where((s) => !s.isMe)
-                              .take(3))
+                          for (final s
+                              in league.standings.where((s) => !s.isMe).take(3))
                             s.initials,
                         _initials(fullName.isEmpty ? firstName : fullName),
                       ],

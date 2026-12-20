@@ -22,7 +22,6 @@ class ApiEndpoints {
 
   // Jadwal Shalat & Waktu
   static const String waktuSolat = '/waktusolat';
-  static const String waktuSolatKalender = '/waktusolat/kalender';
 
   // Al-Qur'an
   static const String quranSurah = '/quran/surah';

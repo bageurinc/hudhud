@@ -7,8 +7,8 @@ import 'package:masjid_app/providers/location_provider.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
-const double _fallbackLatitude = -6.2088;
-const double _fallbackLongitude = 106.8456;
+const double fallbackLatitude = -6.2088;
+const double fallbackLongitude = 106.8456;
 
 JadwalShalatModel calculatePrayerTimes({
   required double latitude,
@@ -60,8 +60,8 @@ final jadwalShalatProvider = FutureProvider<JadwalShalatModel>((ref) async {
   final zone = tz.getLocation(timeZoneId);
   final now = tz.TZDateTime.now(zone);
   return calculatePrayerTimes(
-    latitude: location.latitude ?? _fallbackLatitude,
-    longitude: location.longitude ?? _fallbackLongitude,
+    latitude: location.latitude ?? fallbackLatitude,
+    longitude: location.longitude ?? fallbackLongitude,
     date: now,
     timeZoneId: timeZoneId,
   );

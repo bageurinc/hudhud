@@ -94,7 +94,14 @@ class LocationNotifier extends StateNotifier<SavedLocation> {
 
   /// Ambil posisi sekarang lewat GPS. Mengembalikan pesan error untuk
   /// ditampilkan ke user, atau `null` kalau berhasil.
-  Future<String?> detect() async {
+  ///
+  /// Panggilan otomatis (bukan dari tombol) wajib mematikan [openSettings], dan
+  /// [askPermission] saat app kembali aktif. Kalau tidak, user yang memblokir
+  /// izin terus terlempar ke pengaturan sistem setiap membuka app.
+  Future<String?> detect({
+    bool askPermission = true,
+    bool openSettings = true,
+  }) async {
     if (state.loading) return null;
     state = state.copyWith(loading: true);
     try {
@@ -103,13 +110,13 @@ class LocationNotifier extends StateNotifier<SavedLocation> {
       }
 
       var permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
+      if (permission == LocationPermission.denied && askPermission) {
         permission = await Geolocator.requestPermission();
       }
       if (permission == LocationPermission.deniedForever) {
         // Dialog izin tidak bisa muncul lagi, jadi user langsung diarahkan ke
         // layar pengaturan aplikasi.
-        await openAppSettings();
+        if (openSettings) await openAppSettings();
         return 'Izin lokasi diblokir — aktifkan lewat pengaturan sistem';
       }
       if (permission == LocationPermission.denied) {

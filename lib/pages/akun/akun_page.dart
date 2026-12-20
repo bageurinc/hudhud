@@ -26,8 +26,11 @@ const _shareText = 'Yuk ibadah bareng di Hudhud: tilawah, sholat, dzikir, '
     'dan doa harian jadi lebih semangat.\nhttps://hudhud.app';
 
 String _initials(String name) {
-  final parts =
-      name.trim().split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList();
+  final parts = name
+      .replaceAll(RegExp(r'[^\p{L}\p{N}\s]', unicode: true), '')
+      .split(RegExp(r'\s+'))
+      .where((e) => e.isNotEmpty)
+      .toList();
   if (parts.isEmpty) return 'H';
   if (parts.length == 1) {
     final w = parts.first;

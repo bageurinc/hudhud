@@ -1,6 +1,11 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:masjid_app/core/storage/preferences_service.dart';
+import 'package:masjid_app/providers/jadwal_imsakiah_provider.dart';
 import 'package:masjid_app/providers/jadwal_shalat_provider.dart';
 import 'package:masjid_app/providers/location_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   test('calculates ordered and plausible Jakarta prayer times', () {
@@ -74,5 +79,35 @@ void main() {
       ),
       throwsArgumentError,
     );
+  });
+
+  test('imsakiah Makassar memakai WITA dan sama dengan Maghrib', () async {
+    SharedPreferences.setMockInitialValues({});
+    await PreferencesService.init();
+    await initializeDateFormatting('id_ID', null);
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    await container.read(locationProvider.notifier).setManualLocation(
+          name: 'Makassar',
+          latitude: -5.1477,
+          longitude: 119.4327,
+          timeZoneId: 'Asia/Makassar',
+        );
+    container.read(selectedImsakiahDateProvider.notifier).state =
+        DateTime(2026, 12, 20);
+
+    final items = await container.read(jadwalImsakiahProvider.future);
+    final maghrib = calculatePrayerTimes(
+      latitude: -5.1477,
+      longitude: 119.4327,
+      date: DateTime.utc(2026, 12, 20, 4),
+      timeZoneId: 'Asia/Makassar',
+    ).maghrib;
+
+    expect(items, hasLength(31));
+    expect(items[19].tanggal, '20 Des');
+    expect(items[19].hari, 'Minggu');
+    expect(items[19].berbuka, maghrib);
+    expect(items[19].berbuka, startsWith('18:'));
   });
 }
