@@ -16,7 +16,7 @@ Design reference: Stitch project https://stitch.withgoogle.com/projects/35487048
 fvm flutter pub get
 fvm flutter run                  # API = production Worker by default
 fvm flutter analyze              # 0 errors, 0 warnings (infos only)
-fvm flutter test                 # 106 tests in test/, all passing
+fvm flutter test                 # 111 tests in test/, all passing
 fvm flutter build apk --release  # needs android/key.properties
 
 # Screenshot a screen to compare with Stitch (writes tool/screenshots/out/)
@@ -48,6 +48,8 @@ fvm flutter run --dart-define=API_BASE_URL=http://<host>:8787/api/v1
    - Mushaf: one mode only, the page images of **Mushaf Standar Indonesia** in the Stitch Mushaf layout: `MushafStandarPage` (`/quran/mushaf?hal=`, `lib/pages/quran/mushaf/mushaf_page.dart`) wraps `MushafPage(images: ...)`. Image URLs come from `/mushaf/indonesia/pages` (images from the Marbot era on `nos.wjv-1.neo.id/marbot/quran/`, source not recorded, kept on the owner's decision). The MSI pages line up with the 604-page `Mushaf` mapping (`lib/core/quran/mushaf*.dart`), which drives audio, tafsir, bookmarks and XP. `/quran/perpage`, `/quran/perpage/madinah` and `/quran/perpage/tajwid` redirect to it; the old image readers and the text mushaf (`MushafPage` without images) stay in code.
    - `TafsirPage` `/quran/tafsir/:surah/:ayah` (Tafsir Kemenag, +5 XP per ayat), `TersimpanPage` `/tersimpan` (saved Ayat/Doa/Hadits; labels & notes in `AyatBookmarkMetaStore`).
 3. **Ibadah** `IbadahPage` (`lib/pages/ibadah/`) — sholat checklist, dzikir pagi/petang, and entries to Doa Harian `/doa`, Dzikir `/dzikir`, Tasbih `/tasbih`, Kiblat `/kiblat`, Masjid Terdekat `/cari-masjid`, Hadits `/hadits`, Kisah `/kisah`, Pengaturan Adzan `/pengaturan/adzan`.
+   - `HaditsPage` `/hadits` follows Stitch "Hudhud - Hadits": Hadits Hari Ini (Arba'in no. `arbainNoForDay`, quote/grade helpers in `lib/pages/hadits/hadits_hari_ini.dart`, "Sudah dibaca" completes the `hadits` mission, +10 XP), Lanjutkan (latest hadits history), Kutubus Sittah grid + Arbain card (progress = hadits read in history), Tema Populer, Kitab Lainnya.
+   - Screens without a Stitch design (Edit Profil `/akun/edit`, Pengaturan Umum `/pengaturan/umum`, Artikel `/artikel`, `/artikel/:id`) use the same tokens: `IbadahTopBar`, `PlayCard`/`TactileCard`, `PlayButton`, `HSwitch`, `PlayField` (`lib/components/play_field.dart`).
 4. **Liga** `LigaPage` (`lib/pages/liga/`) — weekly league from `leagueProvider`; Lencana `/liga/lencana`, Tantangan `/liga/tantangan`.
 5. **Akun** `AkunPage` (`lib/pages/akun/`) — profile + league tier/level, stats grid, weekly XP chart (`akunStatsProvider`), invite friends, settings list, logout.
 
@@ -93,6 +95,6 @@ fvm flutter run --dart-define=API_BASE_URL=http://<host>:8787/api/v1
 - `lib/components/partial/settings_tile.dart`: shared tile and card widgets for settings and profile screens.
 
 ## Testing & Quality Assurance
-- Unit and widget tests in `test/` (24 files): settings & adzan tones (`app_settings_test`), auth/onboarding, beranda, ibadah, doa, dzikir, hadits, kisah, kiblat, location, prayer times, pagination, Quran models/search/scroll/reading progress, tilawah & mushaf mapping, gamification (XP merge, badges, challenges, league), Akun stats, day period, theme.
+- Unit and widget tests in `test/` (25 files): settings & adzan tones (`app_settings_test`), auth/onboarding, beranda, ibadah, doa, dzikir, hadits, kisah, kiblat, location, prayer times, pagination, Quran models/search/scroll/reading progress, tilawah & mushaf mapping, gamification (XP merge, badges, challenges, league), Akun stats, day period, theme.
 - Screenshot harness in `tool/screenshots/` (fixtures in `tool/screenshots/fixtures/`).
 - Run `fvm flutter test` and `fvm flutter analyze` before every push.

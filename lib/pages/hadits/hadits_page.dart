@@ -1,408 +1,696 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:masjid_app/components/worship/worship_reader_scaffold.dart';
-import 'package:masjid_app/components/worship/worship_state_views.dart';
+import 'package:masjid_app/components/hudhud_play.dart';
 import 'package:masjid_app/core/router/app_router.dart';
-import 'package:masjid_app/core/theme/hudhud_theme.dart';
 import 'package:masjid_app/models/hadist_data.dart';
-import 'package:masjid_app/pages/hadits/component/hadits_last_read_card.dart';
+import 'package:masjid_app/pages/hadits/hadits_hari_ini.dart';
+import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
+import 'package:masjid_app/providers/daily_progress_provider.dart';
 import 'package:masjid_app/providers/hadits_providers.dart';
 import 'package:masjid_app/storage/hadits_bookmark_storage.dart';
-import 'package:skeletonizer/skeletonizer.dart';
+import 'package:share_plus/share_plus.dart';
 
+/// Halaman Hadits (Stitch "Hudhud - Hadits"): Hadits Hari Ini, lanjutkan
+/// baca, grid Kutubus Sittah, kartu Arbain Nawawi, dan tema populer.
 class HaditsPage extends ConsumerWidget {
-  const HaditsPage({super.key});
+  const HaditsPage({super.key, this.today});
 
-  static const Map<String, String> coverByTable = {
-    'arbain': 'Hadits Arbain.png',
-    'bukhari': 'Shahih Bukhari.png',
-    'muslim': 'Shahih Muslim.png',
-    'abudaud': 'Sunan Abu Daud.png',
-    'tirmidzi': 'Sunan Tirmidzi.png',
-    'nasai': "Sunan Nasa'i.png",
-    'ibnumajah': 'Sunan Ibnu Majah.png',
-    'ahmad': 'Musnad Ahmad.png',
-    'malik': 'Muwatho Malik.png',
-    'darimi': 'Sunan Darimi.png',
-  };
+  /// Tanggal untuk memilih Hadits Hari Ini (null = sekarang). Untuk tes.
+  final DateTime? today;
 
-  static final List<ImamData> _dummyBooks = List.generate(
-    10,
-    (i) => ImamData(
-      imamId: i + 1,
-      imamSorting: i + 1,
-      longNama: 'Shahih Hadits $i',
-      namaTabel: 'kitab_$i',
-      hadits: 1000,
-      babCount: 10,
-    ),
-  );
+  static String _listRoute(String namaTabel, int noHdt) =>
+      '${AppRoutes.haditsListRoute.replaceFirst(':id', namaTabel)}?mulai=$noHdt';
+
+  static String _kitabRoute(ImamData book) => book.babCount > 0
+      ? AppRoutes.haditsBab.replaceFirst(':id', book.namaTabel)
+      : AppRoutes.haditsListRoute.replaceFirst(':id', book.namaTabel);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final booksAsync = ref.watch(haditsBooksProvider);
+    final books =
+        ref.watch(haditsBooksProvider).valueOrNull ?? const <ImamData>[];
+    final byTable = {for (final b in books) b.namaTabel: b};
+    final saved = ref.watch(haditsBookmarkProvider);
+    final readCount = <String, int>{};
+    for (final e in saved) {
+      readCount[e.namaTabel] = (readCount[e.namaTabel] ?? 0) + 1;
+    }
+    final temas = (ref.watch(haditsTemaProvider).valueOrNull ??
+            const <HaditsTema>[])
+        .where((t) => t.id != 0 && t.jumlah > 0)
+        .toList();
+    final others = books
+        .where((b) =>
+            !kKutubusSittah.contains(b.namaTabel) &&
+            b.namaTabel != kArbainTable)
+        .toList();
+    final arbain = byTable[kArbainTable];
 
-    return WorshipReaderScaffold(
-      title: 'Ensiklopedia Hadits',
-      subtitle: 'Sabda & sunnah Rasulullah SAW',
-      body: booksAsync.when(
-        data: (books) => _buildBody(context, ref, books, isLoading: false),
-        loading: () => _buildBody(context, ref, _dummyBooks, isLoading: true),
-        error: (err, stack) => WorshipErrorView(
-          title: 'Gagal Memuat Kitab Hadits',
-          message: 'Silakan periksa koneksi dan coba lagi.',
-          onRetry: () => ref.invalidate(haditsBooksProvider),
+    return Scaffold(
+      backgroundColor: HudhudPlay.background,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: IbadahTopBar(
+                title: 'Hadits',
+                centerTitle: false,
+                actions: [
+                  IconButton(
+                    tooltip: 'Cari hadits',
+                    onPressed: () => context.push(AppRoutes.haditsSearch),
+                    icon: const Icon(Icons.search,
+                        color: HudhudPlay.ink, size: 26),
+                  ),
+                  IconButton(
+                    tooltip: 'Hadits tersimpan',
+                    onPressed: () =>
+                        context.push('${AppRoutes.tersimpan}?tab=hadits'),
+                    icon: const Icon(Icons.bookmark_border,
+                        color: HudhudPlay.ink, size: 26),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: RefreshIndicator(
+                color: HudhudPlay.primary,
+                onRefresh: () async {
+                  ref.invalidate(haditsBooksProvider);
+                  ref.invalidate(haditsTemaProvider);
+                  ref.read(haditsBookmarkProvider.notifier).refresh();
+                },
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+                  children: [
+                    _HaditsHariIniCard(today: today ?? DateTime.now()),
+                    const SizedBox(height: 20),
+                    _LanjutkanCard(
+                      latest: saved.isEmpty ? null : saved.first,
+                      onOpen: (table, no) =>
+                          context.push(_listRoute(table, no)),
+                    ),
+                    const SizedBox(height: 24),
+                    _SectionHeader(
+                      title: 'Kitab Hadits',
+                      trailing: '${kKutubusSittah.length + 1} Kitab',
+                    ),
+                    const SizedBox(height: 12),
+                    _KitabGrid(
+                      tables: kKutubusSittah,
+                      byTable: byTable,
+                      readCount: readCount,
+                      onOpen: (b) => context.push(_kitabRoute(b)),
+                    ),
+                    const SizedBox(height: 14),
+                    _ArbainCard(
+                      total: arbain?.hadits ?? kArbainTotal,
+                      read: readCount[kArbainTable] ?? 0,
+                      onTap: () => context.push(arbain != null
+                          ? _kitabRoute(arbain)
+                          : AppRoutes.haditsBab
+                              .replaceFirst(':id', kArbainTable)),
+                    ),
+                    if (temas.isNotEmpty) ...[
+                      const SizedBox(height: 24),
+                      _SectionHeader(
+                        title: 'Tema Populer',
+                        trailing: 'Lihat semua',
+                        onTrailing: () => context.push(AppRoutes.haditsTema),
+                      ),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 10,
+                        children: [
+                          for (final t in temas.take(6))
+                            _TemaChip(
+                              label: t.nama,
+                              onTap: () =>
+                                  context.push('/hadits/tema/${t.id}'),
+                            ),
+                        ],
+                      ),
+                    ],
+                    if (others.isNotEmpty) ...[
+                      const SizedBox(height: 24),
+                      const _SectionHeader(title: 'Kitab Lainnya'),
+                      const SizedBox(height: 12),
+                      for (final b in others) ...[
+                        _KitabRow(
+                          book: b,
+                          onTap: () => context.push(_kitabRoute(b)),
+                        ),
+                        const SizedBox(height: 10),
+                      ],
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
+}
 
-  Widget _buildBody(
-    BuildContext context,
-    WidgetRef ref,
-    List<ImamData> books, {
-    required bool isLoading,
-  }) {
-    final t = context.hudhud;
-    final temas =
-        ref.watch(haditsTemaProvider).valueOrNull ?? const <HaditsTema>[];
-    final saved = ref.watch(haditsBookmarkProvider);
-    final bookmarks = saved.where((e) => e.isBookmark).take(5).toList();
-    final history = saved.take(5).toList();
+// ─── Hadits Hari Ini ───────────────────────────────────────────────────────
 
-    return Skeletonizer(
-      enabled: isLoading,
-      child: CustomScrollView(
-        slivers: [
-          // 1. Lanjut Baca
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                  t.spaceLg, t.spaceSm, t.spaceLg, t.spaceMd),
-              child: const HaditsLastReadCard(),
+class _HaditsHariIniCard extends ConsumerWidget {
+  const _HaditsHariIniCard({required this.today});
+
+  final DateTime today;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final no = arbainNoForDay(today);
+    final params = HaditsListParams(
+        namaTabel: kArbainTable, limit: 1, mulai: no, akhir: no);
+    final result = ref.watch(haditsListProvider(params));
+    final hadits = result.valueOrNull?.items.firstOrNull;
+    final done = ref.watch(
+        dailyProgressProvider.select((p) => p.missionsDone.contains('hadits')));
+    final bookmarked = ref.watch(haditsBookmarkProvider.select((list) => list
+        .any((e) => e.namaTabel == kArbainTable && e.noHdt == no && e.isBookmark)));
+
+    final quote = hadits == null ? null : haditsQuote(hadits.isiIndonesia);
+    final grade = hadits == null ? null : haditsGrade(hadits.isiIndonesia);
+
+    HaditsBookmarkData entry() => HaditsBookmarkData(
+          namaTabel: kArbainTable,
+          longNama: "Hadits Arba'in An-Nawawiyah",
+          noHdt: no,
+          totalHadits: kArbainTotal,
+          snippet: quote == null
+              ? null
+              : (quote.length > 80 ? '${quote.substring(0, 80)}...' : quote),
+        );
+
+    void open() => context.push(HaditsPage._listRoute(kArbainTable, no));
+
+    return PlayCard(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text('Hadits Hari Ini',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: hLabel(16, HudhudPlay.ink, weight: FontWeight.w800)),
+              ),
+              HPill(
+                text: 'Arbain no. $no',
+                bg: const Color(0xFFF5EBE7),
+                fg: HudhudPlay.inkMuted,
+                size: 12,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              ),
+              if (grade != null) ...[
+                const SizedBox(width: 6),
+                HPill(
+                  text: grade,
+                  bg: grade == 'Shahih'
+                      ? HudhudPlay.tealSoft
+                      : HudhudPlay.goldSoft,
+                  fg: grade == 'Shahih' ? HudhudPlay.teal : HudhudPlay.gold,
+                  size: 12,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 18),
+          GestureDetector(
+            onTap: hadits == null ? null : open,
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(20, 22, 20, 22),
+              constraints: const BoxConstraints(minHeight: 100),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: const Color(0xFFFBEFEB),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: hadits == null
+                  ? (result.isLoading
+                      ? const SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(
+                              strokeWidth: 2.4, color: HudhudPlay.primary))
+                      : Text('Hadits belum bisa dimuat.\nTarik untuk mencoba lagi.',
+                          textAlign: TextAlign.center, style: hBody(14)))
+                  : Text(
+                      hadits.isiArab.trim(),
+                      textAlign: TextAlign.center,
+                      textDirection: TextDirection.rtl,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontFamily: 'Amiri',
+                        fontSize: 24,
+                        height: 1.9,
+                        color: HudhudPlay.ink,
+                      ),
+                    ),
             ),
           ),
-          // 2. Pencarian
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(t.spaceLg, 0, t.spaceLg, t.spaceMd),
-              child: _buildSearchBox(context),
-            ),
-          ),
-          // 3. Tema
-          if (temas.isNotEmpty) ...[
-            SliverToBoxAdapter(
-              child: _sectionTitle(
-                context,
-                'Tema Pilihan',
-                trailing: 'Lihat Semua',
-                onTrailingTap: () => context.push(AppRoutes.haditsTema),
+          if (quote != null) ...[
+            const SizedBox(height: 16),
+            GestureDetector(
+              onTap: open,
+              child: Text(
+                '"$quote"',
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: hBody(14).copyWith(height: 1.45),
               ),
             ),
-            SliverToBoxAdapter(child: _buildTemaStrip(context, temas)),
-            const SliverToBoxAdapter(child: SizedBox(height: 12)),
           ],
-          // 4. Koleksi Kitab
-          SliverToBoxAdapter(
-            child: _sectionTitle(
-              context,
-              'Kutubut Tis\'ah & Arba\'in',
-              trailing: '${books.length} Kitab',
-            ),
-          ),
-          SliverPadding(
-            padding: EdgeInsets.fromLTRB(t.spaceLg, 0, t.spaceLg, t.spaceMd),
-            sliver: SliverGrid(
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                childAspectRatio: 0.78,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              PlayButton.circle(
+                icon: const Icon(Icons.share_outlined,
+                    color: HudhudPlay.ink, size: 22),
+                height: 42,
+                semanticLabel: 'Bagikan hadits',
+                onPressed: hadits == null
+                    ? null
+                    : () => SharePlus.instance.share(ShareParams(
+                        text: '${hadits.isiArab.trim()}\n\n'
+                            '${hadits.isiIndonesia.trim()}\n\n'
+                            "(Hadits Arba'in An-Nawawiyah no. $no)\n\n"
+                            '— via Hudhud')),
               ),
-              delegate: SliverChildBuilderDelegate(
-                (ctx, i) => _buildBookCard(context, books[i]),
-                childCount: books.length,
+              const SizedBox(width: 10),
+              PlayButton.circle(
+                icon: Icon(
+                    bookmarked ? Icons.bookmark : Icons.bookmark_border,
+                    color: bookmarked ? HudhudPlay.primary : HudhudPlay.ink,
+                    size: 22),
+                height: 42,
+                semanticLabel:
+                    bookmarked ? 'Hapus dari tersimpan' : 'Simpan hadits',
+                onPressed: hadits == null
+                    ? null
+                    : () {
+                        final saved = ref
+                            .read(haditsBookmarkProvider.notifier)
+                            .toggle(entry());
+                        showIbadahToast(context,
+                            saved ? 'Hadits disimpan' : 'Hadits dilepas');
+                      },
               ),
-            ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: PlayButton(
+                  label: done ? 'Sudah dibaca ✓' : 'Sudah dibaca (+10 XP)',
+                  height: 48,
+                  labelSize: 14,
+                  padding: 6,
+                  fillColor: done ? HudhudPlay.teal : const Color(0xFFA0401F),
+                  edgeColor: done ? const Color(0xFF00504A) : const Color(0xFF7A2C12),
+                  onPressed: hadits == null || done
+                      ? null
+                      : () {
+                          final p = ref.read(dailyProgressProvider.notifier);
+                          p.completeMission('hadits');
+                          ref.read(haditsBookmarkProvider.notifier).markRead(entry());
+                          showIbadahToast(context, 'Alhamdulillah! +10 XP');
+                        },
+                ),
+              ),
+            ],
           ),
-          // 5. Bookmark
-          if (bookmarks.isNotEmpty) ...[
-            SliverToBoxAdapter(
-                child: _sectionTitle(context, 'Tanda Baca (Bookmark)')),
-            SliverToBoxAdapter(
-              child: _buildSavedList(context, ref, bookmarks, isBookmark: true),
-            ),
-            const SliverToBoxAdapter(child: SizedBox(height: 12)),
-          ],
-          // 6. Riwayat
-          if (history.isNotEmpty) ...[
-            SliverToBoxAdapter(child: _sectionTitle(context, 'Riwayat Baca')),
-            SliverToBoxAdapter(
-              child: _buildSavedList(context, ref, history, isBookmark: false),
-            ),
-          ],
-          SliverToBoxAdapter(child: SizedBox(height: t.spaceXl)),
         ],
       ),
     );
   }
+}
 
-  Widget _buildSearchBox(BuildContext context) {
-    final t = context.hudhud;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(t.radiusMd),
-        onTap: () => context.push(AppRoutes.haditsSearch),
-        child: Container(
-          height: t.controlHeight,
-          decoration: BoxDecoration(
-            color: t.surface,
-            borderRadius: BorderRadius.circular(t.radiusMd),
-            border: Border.all(color: t.outline),
+// ─── Lanjutkan ─────────────────────────────────────────────────────────────
+
+class _LanjutkanCard extends StatelessWidget {
+  const _LanjutkanCard({required this.latest, required this.onOpen});
+
+  final HaditsBookmarkData? latest;
+  final void Function(String namaTabel, int noHdt) onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final e = latest;
+    final has = e != null && e.isValid;
+    final table = has ? e.namaTabel : kArbainTable;
+    final no = has ? e.noHdt : 1;
+    final kitab = kitabNama(table, has ? e.longNama : 'Arbain Nawawi');
+    final detail = has
+        ? (e.snippet ?? e.babIndonesia ?? '').replaceAll(RegExp(r'\s+'), ' ')
+        : 'Mulai dari hadits pertama';
+    return PlayCard(
+      padding: const EdgeInsets.fromLTRB(20, 18, 16, 18),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 12,
+                      height: 12,
+                      decoration: const BoxDecoration(
+                          color: Color(0xFFF5B82E), shape: BoxShape.circle),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(has ? 'Lanjutkan' : 'Mulai Membaca',
+                        style: hLabel(18, HudhudPlay.ink,
+                            weight: FontWeight.w800)),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '$kitab • Hadits ke-$no${detail.isEmpty ? '' : ': $detail'}',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: hBody(14),
+                ),
+              ],
+            ),
           ),
-          padding: EdgeInsets.symmetric(horizontal: t.spaceMd),
-          child: Row(
+          const SizedBox(width: 12),
+          PlayButton(
+            label: has ? 'Start' : 'Mulai',
+            height: 42,
+            labelSize: 14,
+            padding: 18,
+            fillColor: const Color(0xFFA0401F),
+            edgeColor: const Color(0xFF7A2C12),
+            onPressed: () => onOpen(table, no),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ─── Grid kitab ────────────────────────────────────────────────────────────
+
+class _KitabStyle {
+  const _KitabStyle(this.bg, this.fg);
+  final Color bg;
+  final Color fg;
+}
+
+const _styles = <String, _KitabStyle>{
+  'bukhari': _KitabStyle(HudhudPlay.primaryFixed, HudhudPlay.primary),
+  'muslim': _KitabStyle(HudhudPlay.tealSoft, HudhudPlay.teal),
+  'abudaud': _KitabStyle(HudhudPlay.goldSoft, HudhudPlay.gold),
+  'tirmidzi': _KitabStyle(HudhudPlay.primaryFixed, HudhudPlay.primary),
+  'nasai': _KitabStyle(HudhudPlay.tealSoft, HudhudPlay.teal),
+  'ibnumajah': _KitabStyle(Color(0xFFF1E7E4), HudhudPlay.inkMuted),
+};
+
+const _barColors = <String, Color>{
+  'bukhari': Color(0xFFA0401F),
+  'muslim': HudhudPlay.teal,
+  'abudaud': HudhudPlay.gold,
+  'tirmidzi': HudhudPlay.primary,
+  'nasai': HudhudPlay.teal,
+  'ibnumajah': HudhudPlay.inkMuted,
+};
+
+class _KitabGrid extends StatelessWidget {
+  const _KitabGrid({
+    required this.tables,
+    required this.byTable,
+    required this.readCount,
+    required this.onOpen,
+  });
+
+  final List<String> tables;
+  final Map<String, ImamData> byTable;
+  final Map<String, int> readCount;
+  final void Function(ImamData book) onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <Widget>[];
+    for (var i = 0; i < tables.length; i += 2) {
+      if (i > 0) rows.add(const SizedBox(height: 14));
+      rows.add(IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(child: _cell(tables[i])),
+            const SizedBox(width: 14),
+            Expanded(
+                child: i + 1 < tables.length
+                    ? _cell(tables[i + 1])
+                    : const SizedBox()),
+          ],
+        ),
+      ));
+    }
+    return Column(children: rows);
+  }
+
+  Widget _cell(String table) {
+    final book = byTable[table];
+    final style = _styles[table]!;
+    final read = readCount[table] ?? 0;
+    final total = book?.hadits ?? 0;
+    return TactileCard(
+      radius: 16,
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+      semanticLabel: kitabNama(table, table),
+      onTap: book == null ? null : () => onOpen(book),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _BookIcon(bg: style.bg, fg: style.fg, size: 36),
+          const SizedBox(height: 12),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(kitabNama(table, book?.longNama ?? table),
+                maxLines: 1,
+                style: hLabel(14, HudhudPlay.ink, weight: FontWeight.w700)),
+          ),
+          const SizedBox(height: 2),
+          Text(total > 0 ? '${formatRibuan(total)} Hadits' : '…',
+              style: hBody(12)),
+          const SizedBox(height: 12),
+          _Bar(
+            value: total == 0 || read == 0
+                ? 0
+                : (read / total).clamp(0.08, 1.0).toDouble(),
+            color: _barColors[table]!,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BookIcon extends StatelessWidget {
+  const _BookIcon({required this.bg, required this.fg, this.size = 40});
+
+  final Color bg;
+  final Color fg;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        decoration:
+            BoxDecoration(color: bg, borderRadius: BorderRadius.circular(8)),
+        child: Icon(Icons.menu_book_outlined, color: fg, size: size * 0.6),
+      );
+}
+
+class _Bar extends StatelessWidget {
+  const _Bar({required this.value, required this.color});
+
+  final double value;
+  final Color color;
+  static const double height = 8;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+        borderRadius: BorderRadius.circular(height),
+        child: SizedBox(
+          height: height,
+          child: Stack(
             children: [
-              Icon(LucideIcons.search, size: 18, color: t.muted),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  'Cari hadits dalam kitab atau tema...',
-                  style: TextStyle(
-                    fontFamily: 'Roboto',
-                    fontSize: 13,
-                    color: t.muted,
+              Container(color: const Color(0xFFF5EBE7)),
+              FractionallySizedBox(
+                widthFactor: value,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: color,
+                    borderRadius: BorderRadius.circular(height),
                   ),
                 ),
               ),
             ],
           ),
         ),
+      );
+}
+
+// ─── Arbain Nawawi ─────────────────────────────────────────────────────────
+
+class _ArbainCard extends StatelessWidget {
+  const _ArbainCard(
+      {required this.total, required this.read, required this.onTap});
+
+  final int total;
+  final int read;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final done = read.clamp(0, total).toInt();
+    return TactileCard(
+      radius: 16,
+      borderColor: const Color(0xFFF5B82E),
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+      semanticLabel: 'Arbain Nawawi, $done dari $total dibaca',
+      onTap: onTap,
+      child: Row(
+        children: [
+          const _BookIcon(
+              bg: HudhudPlay.goldSoft, fg: HudhudPlay.gold, size: 44),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Arbain Nawawi',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: hLabel(16, HudhudPlay.ink, weight: FontWeight.w800)),
+                Text('$total Hadits', style: hBody(12)),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          SizedBox(
+            width: 96,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                HPill(
+                  text: '$done/$total',
+                  bg: HudhudPlay.goldSoft,
+                  fg: HudhudPlay.goldInk,
+                  size: 12,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                ),
+                const SizedBox(height: 8),
+                _Bar(
+                  value: total == 0 ? 0 : done / total,
+                  color: const Color(0xFFF5B82E),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
+}
 
-  Widget _sectionTitle(
-    BuildContext context,
-    String title, {
-    String? trailing,
-    VoidCallback? onTrailingTap,
-  }) {
-    final t = context.hudhud;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(t.spaceLg, t.spaceSm, t.spaceLg, t.spaceSm),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+// ─── Lain-lain ─────────────────────────────────────────────────────────────
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.title, this.trailing, this.onTrailing});
+
+  final String title;
+  final String? trailing;
+  final VoidCallback? onTrailing;
+
+  @override
+  Widget build(BuildContext context) => Row(
         children: [
-          Text(
-            title,
-            style: TextStyle(
-              fontFamily: 'Roboto',
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
-              color: t.charcoal,
-            ),
+          Expanded(
+            child: Text(title,
+                style: hLabel(18, HudhudPlay.ink, weight: FontWeight.w700)),
           ),
           if (trailing != null)
             GestureDetector(
-              onTap: onTrailingTap,
-              child: Text(
-                trailing,
-                style: TextStyle(
-                  fontFamily: 'Roboto',
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: t.terracotta,
-                ),
-              ),
+              onTap: onTrailing,
+              child: Text(trailing!,
+                  style: hLabel(
+                      12,
+                      onTrailing == null
+                          ? HudhudPlay.inkMuted
+                          : HudhudPlay.primary)),
             ),
         ],
-      ),
-    );
-  }
+      );
+}
 
-  Widget _buildTemaStrip(BuildContext context, List<HaditsTema> temas) {
-    final t = context.hudhud;
-    return SizedBox(
-      height: 48,
-      child: ListView.separated(
-        padding: EdgeInsets.symmetric(horizontal: t.spaceLg),
-        scrollDirection: Axis.horizontal,
-        itemCount: temas.take(8).length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
-        itemBuilder: (ctx, i) {
-          final tema = temas[i];
-          return ActionChip(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(t.radiusMd),
-              side: BorderSide(color: t.outline),
+class _TemaChip extends StatelessWidget {
+  const _TemaChip({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => TactileCard(
+        radius: 999,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+        onTap: onTap,
+        semanticLabel: 'Tema $label',
+        child: Text(label, style: hLabel(14, HudhudPlay.ink)),
+      );
+}
+
+class _KitabRow extends StatelessWidget {
+  const _KitabRow({required this.book, required this.onTap});
+
+  final ImamData book;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => TactileCard(
+        radius: 16,
+        padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+        onTap: onTap,
+        semanticLabel: book.longNama,
+        child: Row(
+          children: [
+            const _BookIcon(
+                bg: Color(0xFFF1E7E4), fg: HudhudPlay.inkMuted, size: 36),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(kitabNama(book.namaTabel, book.longNama),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: hLabel(14, HudhudPlay.ink)),
+                  Text('${formatRibuan(book.hadits)} Hadits',
+                      style: hBody(12)),
+                ],
+              ),
             ),
-            backgroundColor: t.surface,
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-            label: Text(
-              '${tema.nama} (${tema.jumlah})',
-              style: TextStyle(
-                fontFamily: 'Roboto',
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: t.charcoal,
-              ),
-            ),
-            onPressed: () => context.push('/hadits/tema/${tema.id}'),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildBookCard(BuildContext context, ImamData book) {
-    final t = context.hudhud;
-    final assetPath =
-        'assets/icons/${coverByTable[book.namaTabel] ?? 'hadits.svg'}';
-    final route = book.babCount > 0
-        ? AppRoutes.haditsBab.replaceFirst(':id', book.namaTabel)
-        : AppRoutes.haditsListRoute.replaceFirst(':id', book.namaTabel);
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(t.radiusMd),
-        onTap: () => context.push(route),
-        child: Container(
-          decoration: BoxDecoration(
-            color: t.surface,
-            borderRadius: BorderRadius.circular(t.radiusMd),
-            border: Border.all(color: t.outline),
-          ),
-          padding: EdgeInsets.all(t.spaceMd),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
-                child: Center(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(t.radiusSm),
-                    child: Image.asset(
-                      assetPath,
-                      fit: BoxFit.contain,
-                      errorBuilder: (_, __, ___) => SvgPicture.asset(
-                        'assets/icons/hadits.svg',
-                        width: 48,
-                        height: 48,
-                        colorFilter:
-                            ColorFilter.mode(t.terracotta, BlendMode.srcIn),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                book.longNama,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: 'Roboto',
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: t.charcoal,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                '${book.hadits} Hadits',
-                style: TextStyle(
-                  fontFamily: 'Roboto',
-                  fontSize: 11,
-                  color: t.muted,
-                ),
-              ),
-            ],
-          ),
+            const Icon(Icons.chevron_right, color: HudhudPlay.hint),
+          ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildSavedList(
-    BuildContext context,
-    WidgetRef ref,
-    List<HaditsBookmarkData> list, {
-    required bool isBookmark,
-  }) {
-    final t = context.hudhud;
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: t.spaceLg),
-      child: Column(
-        children: list.map((e) {
-          return Container(
-            margin: const EdgeInsets.only(bottom: 8),
-            decoration: BoxDecoration(
-              color: t.surface,
-              borderRadius: BorderRadius.circular(t.radiusMd),
-              border: Border.all(color: t.outline),
-            ),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(t.radiusMd),
-                onTap: () => context.push(
-                  '${AppRoutes.haditsListRoute.replaceFirst(':id', e.namaTabel)}?mulai=${e.noHdt}',
-                ),
-                child: Padding(
-                  padding: EdgeInsets.all(t.spaceMd),
-                  child: Row(
-                    children: [
-                      Icon(
-                        isBookmark ? LucideIcons.bookmark : LucideIcons.history,
-                        size: 18,
-                        color: t.terracotta,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              e.longNama,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontFamily: 'Roboto',
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: t.charcoal,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              'Hadits No. ${e.noHdt}'
-                              '${(e.babIndonesia ?? '').isNotEmpty ? ' • ${e.babIndonesia}' : ''}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontFamily: 'Roboto',
-                                fontSize: 11,
-                                color: t.muted,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Icon(LucideIcons.chevronRight, size: 18, color: t.muted),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          );
-        }).toList(),
-      ),
-    );
-  }
+      );
 }

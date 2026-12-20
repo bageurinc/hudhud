@@ -1,8 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:masjid_app/core/theme/hudhud_theme.dart';
+import 'package:masjid_app/components/hudhud_play.dart';
+import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
 
 /// Bersihkan HTML dari judul artikel (backend mengirim judul ber-tag).
 String cleanArtikelText(String text) {
@@ -34,7 +34,8 @@ String formatArtikelDate(String raw) {
   }
 }
 
-/// Kartu artikel — featured menampilkan cover besar, lainnya thumbnail ringkas.
+/// Kartu artikel bergaya Hudhud (kartu putih 2px, tepi bawah 4px):
+/// featured menampilkan cover besar, lainnya thumbnail ringkas.
 class ArtikelCard extends StatelessWidget {
   const ArtikelCard({
     super.key,
@@ -52,199 +53,126 @@ class ArtikelCard extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final t = context.hudhud;
-    return Container(
-      margin: EdgeInsets.only(bottom: t.spaceMd),
-      decoration: BoxDecoration(
-        color: t.surface,
-        borderRadius: BorderRadius.circular(t.radiusMd),
-        border: Border.all(color: t.outline),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(t.radiusMd),
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 14),
+        child: TactileCard(
+          radius: 16,
+          padding: featured ? EdgeInsets.zero : const EdgeInsets.all(12),
           onTap: onTap,
-          child: featured ? _featured(context) : _compact(context),
+          semanticLabel: cleanArtikelText(judul),
+          child: featured ? _featured() : _compact(),
         ),
-      ),
-    );
-  }
+      );
 
-  Widget _thumb(BuildContext context, double size) {
-    final t = context.hudhud;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(t.radiusSm),
-      child: SizedBox(
-        width: size,
-        height: size,
-        child: image.isNotEmpty
-            ? CachedNetworkImage(
-                imageUrl: image,
-                fit: BoxFit.cover,
-                errorWidget: (_, __, ___) => const ArtikelFallbackImage(),
-              )
-            : const ArtikelFallbackImage(),
-      ),
-    );
-  }
+  Widget _cover() => image.isNotEmpty
+      ? CachedNetworkImage(
+          imageUrl: image,
+          fit: BoxFit.cover,
+          errorWidget: (_, __, ___) => const ArtikelFallbackImage(),
+        )
+      : const ArtikelFallbackImage();
 
-  Widget _meta(BuildContext context, String label, {required IconData icon}) {
-    final t = context.hudhud;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 14, color: t.muted),
-        const SizedBox(width: 5),
-        Flexible(
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontFamily: 'Roboto',
-              fontSize: 11,
-              color: t.muted,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _featured(BuildContext context) {
-    final t = context.hudhud;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          height: 160,
-          width: double.infinity,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              if (image.isNotEmpty)
-                CachedNetworkImage(
-                  imageUrl: image,
-                  fit: BoxFit.cover,
-                  errorWidget: (_, __, ___) => const ArtikelFallbackImage(),
-                )
-              else
-                const ArtikelFallbackImage(),
-              Positioned(
-                top: 10,
-                left: 10,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: t.surface,
-                    borderRadius: BorderRadius.circular(t.radiusSm),
-                  ),
-                  child: Text(
-                    'Artikel Utama',
-                    style: TextStyle(
-                      fontFamily: 'Roboto',
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: t.terracotta,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        Padding(
-          padding: EdgeInsets.all(t.spaceMd),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                cleanArtikelText(judul),
-                maxLines: 3,
+  Widget _date() => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.calendar_today_outlined,
+              size: 14, color: HudhudPlay.hint),
+          const SizedBox(width: 5),
+          Flexible(
+            child: Text(dateLabel,
+                maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontFamily: 'Roboto',
-                  fontWeight: FontWeight.w700,
-                  fontSize: 15,
-                  color: t.charcoal,
-                  height: 1.35,
-                ),
-              ),
-              SizedBox(height: t.spaceSm),
-              Wrap(
-                spacing: t.spaceSm,
-                runSpacing: t.spaceXs,
-                crossAxisAlignment: WrapCrossAlignment.center,
+                style: hBody(12, color: HudhudPlay.hint)),
+          ),
+        ],
+      );
+
+  Widget _featured() => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(14)),
+            child: SizedBox(
+              height: 168,
+              width: double.infinity,
+              child: Stack(
+                fit: StackFit.expand,
                 children: [
-                  _meta(context, dateLabel, icon: LucideIcons.calendarDays),
-                  Text(
-                    'Baca selengkapnya',
-                    style: TextStyle(
-                      fontFamily: 'Roboto',
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: t.terracotta,
+                  _cover(),
+                  const Positioned(
+                    top: 12,
+                    left: 12,
+                    child: HPill(
+                      text: 'Artikel Utama',
+                      bg: HC.tertiaryFixed,
+                      fg: HC.onTertiaryFixed,
+                      icon: Icons.star_rounded,
+                      iconColor: HC.tertiary,
+                      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     ),
                   ),
-                  Icon(LucideIcons.arrowRight, size: 14, color: t.terracotta),
                 ],
               ),
-            ],
+            ),
           ),
-        ),
-      ],
-    );
-  }
-
-  Widget _compact(BuildContext context) {
-    final t = context.hudhud;
-    return Padding(
-      padding: EdgeInsets.all(t.spaceSm),
-      child: Row(
-        children: [
-          _thumb(context, 72),
-          SizedBox(width: t.spaceMd),
-          Expanded(
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  cleanArtikelText(judul),
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: 'Roboto',
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13,
-                    color: t.charcoal,
-                    height: 1.35,
-                  ),
+                Text(cleanArtikelText(judul),
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: hLabel(18, HudhudPlay.ink,
+                        weight: FontWeight.w800, height: 1.3)),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(child: _date()),
+                    Text('Baca', style: hLabel(14, HC.primary)),
+                    const SizedBox(width: 2),
+                    const Icon(Icons.arrow_forward_rounded,
+                        size: 18, color: HC.primary),
+                  ],
                 ),
-                SizedBox(height: t.spaceXs),
-                _meta(context, dateLabel, icon: LucideIcons.clock3),
               ],
             ),
           ),
         ],
-      ),
-    );
-  }
+      );
+
+  Widget _compact() => Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: SizedBox(width: 76, height: 76, child: _cover()),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(cleanArtikelText(judul),
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: hLabel(15, HudhudPlay.ink, height: 1.3)),
+                const SizedBox(height: 6),
+                _date(),
+              ],
+            ),
+          ),
+        ],
+      );
 }
 
 class ArtikelFallbackImage extends StatelessWidget {
   const ArtikelFallbackImage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final t = context.hudhud;
-    return Container(
-      color: t.sand,
-      child: Center(
-        child: Icon(LucideIcons.newspaper, size: 44, color: t.terracotta),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Container(
+        color: HC.surfaceContainer,
+        child: const Center(
+          child: Icon(Icons.newspaper_outlined, size: 40, color: HC.primary),
+        ),
+      );
 }

@@ -4,10 +4,11 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:masjid_app/components/hudhud_ui.dart';
 import 'package:masjid_app/core/router/app_router.dart';
-import 'package:masjid_app/core/theme/hudhud_theme.dart';
+import 'package:masjid_app/components/hudhud_play.dart';
 import 'package:masjid_app/models/artikel_data.dart';
 import 'package:masjid_app/models/pagination_state.dart';
 import 'package:masjid_app/pages/artikel/component/artikel_card.dart';
+import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
 import 'package:masjid_app/providers/artikel_provider.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
@@ -61,30 +62,26 @@ class _ArtikelPageState extends ConsumerState<ArtikelPage> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(artikelInfiniteProvider);
-    final t = context.hudhud;
 
     return Scaffold(
-      backgroundColor: t.sand,
-      appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      backgroundColor: HudhudPlay.background,
+      body: SafeArea(
+        child: Column(
           children: [
-            const Text('Artikel / Informasi'),
-            Text(
-              state.isLoading && state.items.isEmpty
-                  ? 'Memuat artikel...'
-                  : '${state.items.length} artikel dimuat',
-              style: Theme.of(context).textTheme.bodySmall,
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 8),
+              child: IbadahTopBar(title: 'Artikel', centerTitle: false),
+            ),
+            Expanded(
+              child: RefreshIndicator(
+                color: HudhudPlay.primary,
+                backgroundColor: Colors.white,
+                onRefresh: () =>
+                    ref.read(artikelInfiniteProvider.notifier).refresh(),
+                child: _buildContent(context, state),
+              ),
             ),
           ],
-        ),
-      ),
-      body: SafeArea(
-        child: RefreshIndicator(
-          color: t.terracotta,
-          backgroundColor: t.surface,
-          onRefresh: () => ref.read(artikelInfiniteProvider.notifier).refresh(),
-          child: _buildContent(context, state),
         ),
       ),
     );
@@ -104,7 +101,6 @@ class _ArtikelPageState extends ConsumerState<ArtikelPage> {
     required bool isLoading,
     required PaginationState<ArtikelData> state,
   }) {
-    final t = context.hudhud;
     return Skeletonizer(
       enabled: isLoading,
       child: CustomScrollView(
@@ -115,7 +111,7 @@ class _ArtikelPageState extends ConsumerState<ArtikelPage> {
             SliverFillRemaining(hasScrollBody: false, child: _buildEmpty())
           else
             SliverPadding(
-              padding: EdgeInsets.fromLTRB(t.spaceLg, t.spaceMd, t.spaceLg, t.spaceMd),
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
               sliver: SliverList(
                 delegate: SliverChildBuilderDelegate(
                   (context, i) {
@@ -137,12 +133,13 @@ class _ArtikelPageState extends ConsumerState<ArtikelPage> {
           if (state.isLoadingMore)
             SliverToBoxAdapter(
               child: Padding(
-                padding: EdgeInsets.all(t.spaceLg),
-                child: Center(
+                padding: const EdgeInsets.all(20),
+                child: const Center(
                   child: SizedBox(
                     width: 24,
                     height: 24,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: t.terracotta),
+                    child: CircularProgressIndicator(
+                        strokeWidth: 2.4, color: HudhudPlay.primary),
                   ),
                 ),
               ),
@@ -150,12 +147,10 @@ class _ArtikelPageState extends ConsumerState<ArtikelPage> {
           else if (!state.hasMore && items.isNotEmpty && !isLoading)
             SliverToBoxAdapter(
               child: Padding(
-                padding: EdgeInsets.only(bottom: t.spaceXl, top: t.spaceSm),
+                padding: const EdgeInsets.only(bottom: 32, top: 4),
                 child: Center(
-                  child: Text(
-                    'Semua artikel telah dimuat',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
+                  child: Text('Semua artikel telah dimuat',
+                      style: hBody(13, color: HudhudPlay.hint)),
                 ),
               ),
             ),

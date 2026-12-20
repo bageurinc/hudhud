@@ -328,7 +328,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.tersimpan,
-        builder: (context, state) => const TersimpanPage(),
+        builder: (context, state) =>
+            TersimpanPage(initialTab: state.uri.queryParameters['tab']),
       ),
       GoRoute(
         path: AppRoutes.tantangan,

@@ -8,33 +8,59 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:masjid_app/components/hudhud_ui.dart';
 import 'package:masjid_app/configs/file_setup.dart';
 import 'package:masjid_app/core/router/app_router.dart';
-import 'package:masjid_app/core/theme/hudhud_theme.dart';
+import 'package:masjid_app/components/hudhud_play.dart';
 import 'package:masjid_app/pages/artikel/component/artikel_card.dart';
+import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
 import 'package:masjid_app/providers/artikel_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 class DetailArtikelPage extends ConsumerWidget {
-  const DetailArtikelPage({super.key});
+  const DetailArtikelPage({super.key, this.id});
+
+  /// Id artikel; null = ambil dari path `/artikel/:id`.
+  final int? id;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = context.hudhud;
-    final id =
-        int.tryParse(GoRouterState.of(context).pathParameters['id'] ?? '') ?? 0;
+    final id = this.id ??
+        int.tryParse(GoRouterState.of(context).pathParameters['id'] ?? '') ??
+        0;
     final detailAsync = ref.watch(artikelDetailProvider(id));
+    final result = detailAsync.valueOrNull;
 
     return Scaffold(
-      backgroundColor: t.sand,
-      appBar: AppBar(title: const Text('Artikel')),
+      backgroundColor: HudhudPlay.background,
       body: SafeArea(
-        child: detailAsync.when(
-          data: (result) => result.detail.judul.isEmpty
-              ? _missing(context)
-              : _body(context, result),
-          loading: () => Center(
-            child: CircularProgressIndicator(color: t.terracotta),
-          ),
-          error: (_, __) => _missing(context),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: IbadahTopBar(
+                title: 'Artikel',
+                centerTitle: false,
+                actions: [
+                  if (result != null && result.detail.judul.isNotEmpty)
+                    IconButton(
+                      tooltip: 'Bagikan artikel',
+                      onPressed: () => _shareDetail(result),
+                      icon: const Icon(Icons.share_outlined,
+                          color: HudhudPlay.ink),
+                    ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: detailAsync.when(
+                data: (result) => result.detail.judul.isEmpty
+                    ? _missing(context)
+                    : _body(context, result),
+                loading: () => const Center(
+                  child: CircularProgressIndicator(color: HudhudPlay.primary),
+                ),
+                error: (_, __) => _missing(context),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -47,7 +73,6 @@ class DetailArtikelPage extends ConsumerWidget {
       );
 
   Widget _body(BuildContext context, ArtikelDetailResult result) {
-    final t = context.hudhud;
     final detail = result.detail;
     final category = (detail.categoryArtikel?['nama'] ??
             detail.categoryArtikel?['name'] ??
@@ -57,126 +82,97 @@ class DetailArtikelPage extends ConsumerWidget {
     return SingleChildScrollView(
       physics:
           const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
-      padding: EdgeInsets.fromLTRB(t.spaceLg, t.spaceMd, t.spaceLg, t.spaceXl),
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(t.radiusMd),
-            child: AspectRatio(
-              aspectRatio: 16 / 9,
-              child: detail.image.isNotEmpty
-                  ? CachedNetworkImage(
-                      imageUrl: detail.image,
-                      fit: BoxFit.cover,
-                      errorWidget: (_, __, ___) => const ArtikelFallbackImage(),
-                    )
-                  : const ArtikelFallbackImage(),
+          Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: HudhudPlay.outline, width: 2),
             ),
-          ),
-          SizedBox(height: t.spaceMd),
-          if (category.isNotEmpty) ...[
-            Container(
-              constraints: BoxConstraints(minHeight: t.controlHeight),
-              alignment: Alignment.centerLeft,
-              child: Container(
-                padding: EdgeInsets.symmetric(
-                    horizontal: t.spaceSm, vertical: t.spaceXs),
-                decoration: BoxDecoration(
-                  color: t.surface,
-                  borderRadius: BorderRadius.circular(t.radiusSm),
-                  border: Border.all(color: t.outline),
-                ),
-                child: Text(
-                  category,
-                  style: TextStyle(
-                      fontFamily: 'Roboto',
-                      color: t.terracottaDark,
-                      fontWeight: FontWeight.w600),
-                ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: AspectRatio(
+                aspectRatio: 16 / 9,
+                child: detail.image.isNotEmpty
+                    ? CachedNetworkImage(
+                        imageUrl: detail.image,
+                        fit: BoxFit.cover,
+                        errorWidget: (_, __, ___) =>
+                            const ArtikelFallbackImage(),
+                      )
+                    : const ArtikelFallbackImage(),
               ),
             ),
-            SizedBox(height: t.spaceSm),
-          ],
-          Text(
-            cleanArtikelText(detail.judul),
-            style: TextStyle(
-              fontFamily: 'Roboto',
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              height: 1.35,
-              color: t.charcoal,
-            ),
           ),
-          SizedBox(height: t.spaceSm),
-          Row(
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Icon(LucideIcons.calendarDays, size: 16, color: t.muted),
-              SizedBox(width: t.spaceXs),
-              Text(
-                formatArtikelDate(detail.publishDate.isNotEmpty
+              if (category.isNotEmpty)
+                HPill(
+                  text: category,
+                  bg: HC.primaryFixed,
+                  fg: HC.onPrimaryFixedVariant,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                ),
+              HPill(
+                text: formatArtikelDate(detail.publishDate.isNotEmpty
                     ? detail.publishDate
                     : detail.updatedAt),
-                style: TextStyle(fontFamily: 'Roboto', color: t.muted),
+                icon: Icons.calendar_today_outlined,
+                bg: HC.surfaceHigh,
+                fg: HudhudPlay.inkMuted,
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               ),
             ],
           ),
-          SizedBox(height: t.spaceMd),
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.all(t.spaceMd),
-            decoration: BoxDecoration(
-              color: t.surface,
-              borderRadius: BorderRadius.circular(t.radiusMd),
-              border: Border.all(color: t.outline),
-            ),
+          const SizedBox(height: 12),
+          Text(cleanArtikelText(detail.judul),
+              style: hHeadline(22).copyWith(
+                  fontWeight: FontWeight.w800, height: 1.3)),
+          const SizedBox(height: 16),
+          PlayCard(
+            padding: const EdgeInsets.fromLTRB(18, 18, 18, 10),
             child: HtmlWidget(
               detail.isi ?? '',
               customStylesBuilder: (element) {
                 if (element.localName == 'p') {
                   return {
-                    'margin': '0 0 8px 0',
-                    'text-align': 'justify',
-                    'line-height': '1.7'
+                    'margin': '0 0 10px 0',
+                    'line-height': '1.7',
                   };
                 }
                 if (element.localName == 'h2' || element.localName == 'h3') {
                   return {
                     'font-size': '1.2em',
-                    'font-weight': 'bold',
+                    'font-weight': '800',
                     'color':
-                        '#${t.terracottaDark.toARGB32().toRadixString(16).substring(2)}',
+                        '#${HC.primary.toARGB32().toRadixString(16).substring(2)}',
                   };
                 }
                 return null;
               },
-              textStyle: TextStyle(
-                fontFamily: 'Roboto',
-                fontSize: 15,
-                height: 1.7,
-                color: t.charcoal,
-              ),
+              textStyle: HudhudPlay.text(16,
+                  weight: FontWeight.w400, height: 1.7, color: HudhudPlay.ink),
             ),
           ),
-          SizedBox(height: t.spaceMd),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              style: FilledButton.styleFrom(
-                minimumSize: Size(0, t.controlHeight),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(t.radiusMd)),
-              ),
-              onPressed: () => _shareDetail(result),
-              icon: const Icon(LucideIcons.share2, size: 18),
-              label: const Text('Bagikan Artikel'),
-            ),
+          const SizedBox(height: 20),
+          PlayButton(
+            label: 'Bagikan Artikel',
+            height: 52,
+            leading:
+                const Icon(Icons.share_outlined, color: Colors.white, size: 20),
+            onPressed: () => _shareDetail(result),
           ),
           if (result.lainnya.isNotEmpty) ...[
-            SizedBox(height: t.spaceXl),
-            Text('Artikel Lainnya',
-                style: Theme.of(context).textTheme.titleMedium),
-            SizedBox(height: t.spaceSm),
+            const SizedBox(height: 28),
+            Text('Artikel Lainnya', style: hHeadline(18)),
+            const SizedBox(height: 12),
             ...result.lainnya.map(
               (item) => ArtikelCard(
                 judul: item.judul,

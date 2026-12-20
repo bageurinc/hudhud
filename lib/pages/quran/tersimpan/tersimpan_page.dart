@@ -33,14 +33,18 @@ enum _Tab { ayat, doa, hadits }
 /// Koleksi tersimpan (Stitch "Hudhud - Bookmark"): ayat dengan label dan
 /// catatan, doa, dan hadits.
 class TersimpanPage extends ConsumerStatefulWidget {
-  const TersimpanPage({super.key});
+  const TersimpanPage({super.key, this.initialTab});
+
+  /// 'ayat', 'doa' atau 'hadits' (query `?tab=`).
+  final String? initialTab;
 
   @override
   ConsumerState<TersimpanPage> createState() => _TersimpanPageState();
 }
 
 class _TersimpanPageState extends ConsumerState<TersimpanPage> {
-  _Tab _tab = _Tab.ayat;
+  late _Tab _tab = _Tab.values.firstWhere((t) => t.name == widget.initialTab,
+      orElse: () => _Tab.ayat);
   AyatTag? _tag;
   bool _newestFirst = true;
   bool _searching = false;

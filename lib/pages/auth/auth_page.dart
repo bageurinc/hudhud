@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:masjid_app/components/hudhud_play.dart';
+import 'package:masjid_app/components/play_field.dart';
 import 'package:masjid_app/core/network/app_exception.dart';
 import 'package:masjid_app/core/router/app_router.dart';
 import 'package:masjid_app/providers/auth_provider.dart';
@@ -216,7 +217,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (_isDaftar) ...[
-            _PlayField(
+            PlayField(
               label: 'Nama',
               hint: 'Nama panggilanmu',
               icon: LucideIcons.user,
@@ -228,7 +229,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
             ),
             const SizedBox(height: 14),
           ],
-          _PlayField(
+          PlayField(
             label: 'Email',
             hint: 'nama@email.com',
             icon: LucideIcons.mail,
@@ -246,7 +247,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
             },
           ),
           const SizedBox(height: 14),
-          _PlayField(
+          PlayField(
             label: 'Kata sandi',
             hint: _isDaftar ? 'Minimal 8 karakter' : '••••••••',
             icon: LucideIcons.lock,
@@ -440,83 +441,6 @@ class _MascotHeader extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _PlayField extends StatelessWidget {
-  const _PlayField({
-    required this.label,
-    required this.hint,
-    required this.icon,
-    required this.controller,
-    this.validator,
-    this.obscureText = false,
-    this.keyboardType,
-    this.textInputAction,
-    this.onSubmitted,
-    this.suffix,
-    this.autofillHints,
-  });
-
-  final String label;
-  final String hint;
-  final IconData icon;
-  final TextEditingController controller;
-  final FormFieldValidator<String>? validator;
-  final bool obscureText;
-  final TextInputType? keyboardType;
-  final TextInputAction? textInputAction;
-  final ValueChanged<String>? onSubmitted;
-  final Widget? suffix;
-  final Iterable<String>? autofillHints;
-
-  @override
-  Widget build(BuildContext context) {
-    OutlineInputBorder border(Color c) => OutlineInputBorder(
-          borderRadius: BorderRadius.circular(HudhudPlay.radiusInput),
-          borderSide: BorderSide(color: c, width: 2),
-        );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label,
-            style:
-                HudhudPlay.text(14, weight: FontWeight.w700, height: 18 / 14)),
-        const SizedBox(height: 4),
-        TextFormField(
-          controller: controller,
-          validator: validator,
-          obscureText: obscureText,
-          keyboardType: keyboardType,
-          textInputAction: textInputAction,
-          onFieldSubmitted: onSubmitted,
-          autofillHints: autofillHints,
-          style: HudhudPlay.text(14),
-          cursorColor: HudhudPlay.primary,
-          decoration: InputDecoration(
-            isDense: true,
-            filled: true,
-            fillColor: HudhudPlay.card,
-            hintText: hint,
-            hintStyle: HudhudPlay.text(14, color: HudhudPlay.hint),
-            prefixIcon: Padding(
-              padding: const EdgeInsets.only(left: 14, right: 10),
-              child: Icon(icon, color: HudhudPlay.inkMuted, size: 24),
-            ),
-            prefixIconConstraints:
-                const BoxConstraints(minWidth: 48, minHeight: 44),
-            suffixIcon: suffix,
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-            enabledBorder: border(HudhudPlay.outline),
-            focusedBorder: border(HudhudPlay.focus),
-            errorBorder: border(HudhudPlay.danger),
-            focusedErrorBorder: border(HudhudPlay.danger),
-            errorStyle: HudhudPlay.text(13, color: HudhudPlay.danger),
-          ),
-        ),
-      ],
     );
   }
 }
