@@ -58,3 +58,8 @@ dist/
 .env
 .env.*
 !.env.exampletool/screenshots/out/
+
+# Secrets
+**/google-services.json
+**/GoogleService-Info.plist
+android/play-service-account.json
