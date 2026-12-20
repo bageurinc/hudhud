@@ -324,7 +324,10 @@ class AkunPage extends ConsumerWidget {
         title: Text('Tentang Hudhud', style: hHeadline(18)),
         content: Text(
           'Hudhud adalah teman ibadah harian: Al-Qur\'an, jadwal sholat, '
-          'kiblat, dzikir, doa, dan hadits.\n\nVersi $version',
+          'kiblat, dzikir, doa, dan hadits.\n\n'
+          "Teks Al-Qur'an, terjemahan, dan tafsir: Kementerian Agama RI. "
+          'Huruf ayat: font LPMQ Isep Misbah (Lajnah Pentashihan Mushaf '
+          "Al-Qur'an).\n\nVersi $version",
           style: hBody(14),
         ),
         actions: [

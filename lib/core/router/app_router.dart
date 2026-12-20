@@ -34,9 +34,6 @@ import 'package:masjid_app/pages/notifikasi/notifikasi_page.dart';
 import 'package:masjid_app/pages/onboarding/onboard_page.dart';
 import 'package:masjid_app/pages/quran/baca/baca_surah_page.dart';
 import 'package:masjid_app/pages/quran/baca/tilawah_selesai_page.dart';
-import 'package:masjid_app/pages/quran/halaman/halaman_quran_page.dart';
-import 'package:masjid_app/pages/quran/halaman_madinah/halaman_quran_madinah_page.dart';
-import 'package:masjid_app/pages/quran/halaman_tajwid/halaman_quran_tajwid_page.dart';
 import 'package:masjid_app/pages/quran/list_ayat/detail/detail_quran_page.dart';
 import 'package:masjid_app/pages/quran/list_ayat/list_ayat_quran_page.dart';
 import 'package:masjid_app/pages/quran/new_quran/alquran_page.dart';
@@ -188,15 +185,21 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.quranPageMadinah,
-        builder: (context, state) => const HalamanQuranMadinahPage(),
+        // Mushaf gambar warisan Marbot disembunyikan: asal gambarnya tidak
+        // tercatat. Tautan lama diarahkan ke Mushaf teks.
+        redirect: (context, state) => AppRoutes.quranMushaf,
       ),
       GoRoute(
         path: AppRoutes.quranPageTajwid,
-        builder: (context, state) => const HalamanQuranTajwidPage(),
+        // Mushaf gambar warisan Marbot disembunyikan: asal gambarnya tidak
+        // tercatat. Tautan lama diarahkan ke Mushaf teks.
+        redirect: (context, state) => AppRoutes.quranMushaf,
       ),
       GoRoute(
         path: AppRoutes.quranPage,
-        builder: (context, state) => const HalamanQuranPage(),
+        // Mushaf gambar warisan Marbot disembunyikan: asal gambarnya tidak
+        // tercatat. Tautan lama diarahkan ke Mushaf teks.
+        redirect: (context, state) => AppRoutes.quranMushaf,
       ),
       GoRoute(
         path: AppRoutes.quranPengaturan,
