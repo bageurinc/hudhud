@@ -14,6 +14,7 @@ import 'package:masjid_app/providers/daily_progress_provider.dart';
 import 'package:masjid_app/providers/home_nav_provider.dart';
 import 'package:masjid_app/providers/jadwal_shalat_provider.dart';
 import 'package:masjid_app/providers/location_provider.dart';
+import 'package:masjid_app/providers/notifikasi_provider.dart';
 import 'package:masjid_app/storage/quran_storage.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
@@ -174,6 +175,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage>
     final user = ref.watch(authNotifierProvider).valueOrNull;
     final progress = ref.watch(dailyProgressProvider);
     final league = ref.watch(leagueProvider).valueOrNull;
+    final unreadNotif = ref.watch(notifikasiUnreadCountProvider);
     final lastRead = QuranStorage().getLastRead();
     final journey = QuranJourney.fromLastRead(
       surah: lastRead['namaSurat'] as String?,
@@ -188,51 +190,51 @@ class _DashboardPageState extends ConsumerState<DashboardPage>
     final quick = [
       QuickAccessItem(
           context.t('beranda.quick.quran'),
-          Icons.menu_book_outlined,
-          BerandaColors.primaryContainer,
-          BerandaColors.primary,
+          Icons.menu_book,
+          BerandaColors.primaryStrong,
+          const Color(0xFF80290E),
           Colors.white,
           () => _goTab(BottomBarEnum.alquran)),
       QuickAccessItem(
           context.t('beranda.quick.kiblat'),
-          Icons.explore_outlined,
-          BerandaColors.secondary,
-          BerandaColors.onSecondaryFixedVariant,
+          Icons.explore,
+          BerandaColors.secondaryStrong,
+          BerandaColors.secondaryEdgeStrong,
           Colors.white,
           () => context.push(AppRoutes.kiblat)),
       QuickAccessItem(
           context.t('beranda.quick.hadits'),
-          Icons.auto_stories_outlined,
-          BerandaColors.tertiaryFixedDim,
-          BerandaColors.tertiary,
-          BerandaColors.onTertiaryFixed,
+          Icons.auto_stories,
+          const Color(0xFFFFC244),
+          BerandaColors.tertiaryStrong,
+          const Color(0xFF271900),
           () => context.push(AppRoutes.hadits)),
       QuickAccessItem(
           context.t('beranda.quick.doa'),
-          Icons.volunteer_activism_outlined,
-          BerandaColors.primaryFixed,
-          BerandaColors.primaryFixedDim,
-          BerandaColors.onPrimaryFixedVariant,
+          Icons.volunteer_activism,
+          BerandaColors.primaryContainer,
+          const Color(0xFF80290E),
+          Colors.white,
           () => context.push(AppRoutes.doa)),
       QuickAccessItem(
           context.t('beranda.quick.dzikir'),
-          Icons.spa_outlined,
-          BerandaColors.secondaryContainer,
-          BerandaColors.secondaryFixedDim,
-          BerandaColors.onSecondaryContainer,
+          Icons.spa,
+          const Color(0xFF008374),
+          BerandaColors.secondaryEdgeStrong,
+          Colors.white,
           () => context.push(AppRoutes.dzikir)),
       QuickAccessItem(
           context.t('beranda.quick.tasbih'),
-          Icons.radio_button_checked,
-          BerandaColors.tertiaryFixed,
-          BerandaColors.tertiaryFixedDim,
-          BerandaColors.onTertiaryFixed,
+          Icons.touch_app,
+          BerandaColors.tertiaryStrong,
+          const Color(0xFF271900),
+          Colors.white,
           () => context.push(AppRoutes.dzikir)),
       QuickAccessItem(
           context.t('beranda.quick.masjid'),
-          Icons.mosque_outlined,
+          Icons.mosque,
           BerandaColors.surfaceHigh,
-          HudhudPlay.outline,
+          HudhudPlay.hint,
           HudhudPlay.ink,
           () => context.push(AppRoutes.cariMasjid)),
     ];
@@ -300,6 +302,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage>
               color: HudhudPlay.background.withValues(alpha: .95),
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: BerandaHeader(
+                unreadCount: unreadNotif,
                 onNotification: () => context.push(AppRoutes.notifikasi),
               ),
             ),

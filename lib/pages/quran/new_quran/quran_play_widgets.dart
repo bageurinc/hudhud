@@ -80,44 +80,62 @@ class StatPill extends StatelessWidget {
       );
 }
 
-/// Bar statistik: streak, permata (XP), nyawa.
+/// Bar statistik: streak, permata (XP), nyawa, dan Juz aktif.
 class QuranStatBar extends StatelessWidget {
-  const QuranStatBar(
-      {super.key,
-      required this.streak,
-      required this.gems,
-      required this.hearts});
+  const QuranStatBar({
+    super.key,
+    required this.streak,
+    required this.gems,
+    required this.hearts,
+    this.juzLabel,
+  });
 
   final int streak;
   final int gems;
   final int hearts;
+  final String? juzLabel;
 
   @override
   Widget build(BuildContext context) => PlayCard(
-        child: Wrap(spacing: 8, runSpacing: 8, children: [
-          StatPill(
-            icon: Icons.local_fire_department_outlined,
-            text: '$streak',
-            bg: BerandaColors.errorContainer,
-            fg: BerandaColors.onErrorContainer,
-            edge: BerandaColors.error.withValues(alpha: .3),
-          ),
-          StatPill(
-            icon: Icons.diamond_outlined,
-            text: '$gems',
-            bg: BerandaColors.secondaryContainer,
-            fg: BerandaColors.onSecondaryContainer,
-            edge: BerandaColors.secondary.withValues(alpha: .3),
-          ),
-          StatPill(
-            icon: Icons.favorite_border,
-            text: '$hearts',
-            bg: BerandaColors.primaryFixed,
-            fg: BerandaColors.onPrimaryFixed,
-            iconColor: BerandaColors.primary,
-            edge: BerandaColors.primary.withValues(alpha: .3),
-          ),
-        ]),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        child: Row(
+          children: [
+            Expanded(
+              child: Wrap(spacing: 8, runSpacing: 8, children: [
+                StatPill(
+                  icon: Icons.local_fire_department,
+                  text: '$streak',
+                  bg: BerandaColors.primaryFixed,
+                  fg: BerandaColors.onPrimaryFixedVariant,
+                  iconColor: BerandaColors.primary,
+                  edge: BerandaColors.primaryFixedDim,
+                ),
+                StatPill(
+                  icon: Icons.diamond,
+                  text: '$gems',
+                  bg: BerandaColors.secondaryFixed,
+                  fg: BerandaColors.onSecondaryFixedVariant,
+                  iconColor: BerandaColors.secondary,
+                  edge: BerandaColors.secondaryFixedDim,
+                ),
+                StatPill(
+                  icon: Icons.favorite,
+                  text: '$hearts',
+                  bg: BerandaColors.errorContainer.withValues(alpha: .6),
+                  fg: BerandaColors.onErrorContainer,
+                  iconColor: BerandaColors.error,
+                  edge: BerandaColors.error.withValues(alpha: .25),
+                ),
+              ]),
+            ),
+            if (juzLabel != null) ...[
+              const SizedBox(width: 8),
+              Text(juzLabel!,
+                  style: quranLabel(11, HudhudPlay.inkMuted,
+                      weight: FontWeight.w700)),
+            ],
+          ],
+        ),
       );
 }
 

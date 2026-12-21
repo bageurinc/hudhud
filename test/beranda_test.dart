@@ -8,6 +8,7 @@ import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
 import 'package:masjid_app/pages/dashboard/dashboard_page.dart';
 import 'package:masjid_app/providers/daily_progress_provider.dart';
 import 'package:masjid_app/providers/jadwal_shalat_provider.dart';
+import 'package:masjid_app/providers/notifikasi_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -155,5 +156,24 @@ void main() {
 
     await tester.pump(const Duration(milliseconds: 800));
     await tester.pump(const Duration(milliseconds: 250));
+  });
+
+  test('notifikasiUnreadCountProvider menghitung notifikasi belum dibaca', () {
+    final container = ProviderContainer(
+      overrides: [
+        notifikasiListProvider.overrideWith((_) async => [
+              {'id': 1, 'is_read': false},
+              {'id': 2, 'is_read': true},
+              {'id': 3, 'read': 0},
+              {'id': 4, 'read': 1},
+            ]),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    expect(container.read(notifikasiUnreadCountProvider), 0);
+    return container.read(notifikasiListProvider.future).then((_) {
+      expect(container.read(notifikasiUnreadCountProvider), 2);
+    });
   });
 }

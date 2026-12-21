@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:masjid_app/components/hudhud_play.dart';
 import 'package:masjid_app/core/i18n/i18n.dart';
 import 'package:masjid_app/models/jadwal_shalat_model.dart';
@@ -115,6 +116,8 @@ class _Pill extends StatelessWidget {
     required this.bg,
     required this.fg,
     this.icon,
+    this.iconColor,
+    this.radius = 999,
     this.padding = const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
   });
 
@@ -122,6 +125,8 @@ class _Pill extends StatelessWidget {
   final Color bg;
   final Color fg;
   final IconData? icon;
+  final Color? iconColor;
+  final double radius;
   final EdgeInsets padding;
 
   @override
@@ -129,13 +134,13 @@ class _Pill extends StatelessWidget {
         padding: padding,
         decoration: BoxDecoration(
           color: bg,
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(radius),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: 18, color: fg),
+              Icon(icon, size: 18, color: iconColor ?? fg),
               const SizedBox(width: 6),
             ],
             Flexible(child: Text(text, style: _label(12, fg))),
@@ -147,9 +152,30 @@ class _Pill extends StatelessWidget {
 // ---------------------------------------------------------------------------
 // 1. Header
 
+const _hudhudHeaderSvg = '''
+<svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M13 13L15.5 6.5L20 11L24.5 6.5L27 13Z" fill="#ffc244" stroke="#7b5800" stroke-linejoin="round" stroke-width="1.8"/>
+<circle cx="20" cy="23" r="11" fill="#bd5537" stroke="#80290e" stroke-width="1.8"/>
+<ellipse cx="20" cy="25.5" rx="6.5" ry="5.5" fill="#ffdbd1"/>
+<circle cx="16" cy="20.5" r="2.6" fill="#ffffff"/>
+<circle cx="24" cy="20.5" r="2.6" fill="#ffffff"/>
+<circle cx="16.3" cy="20.5" r="1.4" fill="#1c1c19"/>
+<circle cx="24.3" cy="20.5" r="1.4" fill="#1c1c19"/>
+<path d="M18 22.5L22 22.5L20 26Z" fill="#f9bd3d" stroke="#7b5800" stroke-linejoin="round" stroke-width="1.4"/>
+</svg>
+''';
+
 class BerandaHeader extends StatelessWidget {
-  const BerandaHeader({super.key, required this.onNotification});
+  const BerandaHeader({
+    super.key,
+    required this.onNotification,
+    this.unreadCount = 0,
+    this.showProBadge = false,
+  });
+
   final VoidCallback onNotification;
+  final int unreadCount;
+  final bool showProBadge;
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -157,55 +183,118 @@ class BerandaHeader extends StatelessWidget {
         child: Row(
           children: [
             Container(
-              width: 36,
-              height: 36,
+              width: 40,
+              height: 40,
+              padding: const EdgeInsets.only(bottom: 2),
               decoration: BoxDecoration(
+                color: BerandaColors.primaryFixedDim,
+                borderRadius: BorderRadius.circular(12),
+                border:
+                    Border.all(color: BerandaColors.primaryFixedDim, width: 2),
+              ),
+              child: Container(
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
                   color: BerandaColors.primaryFixed,
-                  borderRadius: BorderRadius.circular(12)),
-              child: Icon(Icons.mosque_outlined,
-                  size: 22, color: BerandaColors.primary),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: SvgPicture.string(_hudhudHeaderSvg,
+                    width: 28, height: 28),
+              ),
             ),
-            const SizedBox(width: 8),
-            Text('Hudhud',
-                style: HudhudPlay.text(22,
-                    weight: FontWeight.w800,
-                    color: BerandaColors.primary,
-                    height: 28 / 22,
-                    letterSpacing: -0.55)),
+            const SizedBox(width: 10),
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text('Hudhud',
+                        style: HudhudPlay.text(20,
+                            weight: FontWeight.w800,
+                            color: HudhudPlay.ink,
+                            height: 22 / 20,
+                            letterSpacing: -0.5)),
+                    if (showProBadge) ...[
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: BerandaColors.tertiaryFixed,
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(
+                              color: BerandaColors.tertiaryFixedDim, width: 1),
+                        ),
+                        child: Text('PRO',
+                            style: HudhudPlay.text(10,
+                                weight: FontWeight.w800,
+                                color: BerandaColors.onTertiaryFixed,
+                                height: 1)),
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Text(context.t('beranda.tagline'),
+                    style: HudhudPlay.text(11,
+                        weight: FontWeight.w700,
+                        color: BerandaColors.primary,
+                        height: 14 / 11)),
+              ],
+            ),
             const Spacer(),
             Semantics(
               button: true,
               label: context.t('beranda.notifications'),
               child: GestureDetector(
                 onTap: onNotification,
-                child: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: HudhudPlay.surface,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: HudhudPlay.outline, width: 2),
-                  ),
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Icon(Icons.notifications_outlined,
-                          size: 22, color: HudhudPlay.ink),
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      padding: const EdgeInsets.only(bottom: 2),
+                      decoration: BoxDecoration(
+                        color: HudhudPlay.outline,
+                        borderRadius: BorderRadius.circular(12),
+                        border:
+                            Border.all(color: HudhudPlay.outline, width: 2),
+                      ),
+                      child: Container(
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: HudhudPlay.surface,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(Icons.notifications_active,
+                            size: 21, color: BerandaColors.tertiary),
+                      ),
+                    ),
+                    if (unreadCount > 0)
                       Positioned(
-                        top: 4,
-                        right: 6,
+                        top: -6,
+                        right: -6,
                         child: Container(
-                          width: 10,
-                          height: 10,
+                          constraints: const BoxConstraints(
+                              minWidth: 20, minHeight: 20),
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: BerandaColors.error,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 2),
+                            color: BerandaColors.primaryStrong,
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                                color: HudhudPlay.background, width: 2),
                           ),
+                          child: Text('$unreadCount',
+                              style: HudhudPlay.text(10,
+                                  weight: FontWeight.w800,
+                                  color: Colors.white,
+                                  height: 1)),
                         ),
                       ),
-                    ],
-                  ),
+                  ],
                 ),
               ),
             ),
@@ -240,24 +329,32 @@ class StatBar extends StatelessWidget {
           children: [
             _Pill(
               text: '$streak',
-              icon: Icons.local_fire_department_outlined,
-              bg: BerandaColors.errorContainer,
-              fg: BerandaColors.onErrorContainer,
-              padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+              icon: Icons.local_fire_department,
+              iconColor: BerandaColors.primary,
+              bg: BerandaColors.primaryFixed,
+              fg: BerandaColors.onPrimaryFixedVariant,
+              radius: 8,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             ),
             const SizedBox(width: 8),
             _Pill(
               text: '$gems',
-              icon: Icons.diamond_outlined,
-              bg: BerandaColors.secondaryContainer,
-              fg: BerandaColors.onSecondaryContainer,
+              icon: Icons.diamond,
+              iconColor: BerandaColors.secondary,
+              bg: BerandaColors.secondaryFixed,
+              fg: BerandaColors.onSecondaryFixedVariant,
+              radius: 8,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             ),
             const SizedBox(width: 8),
             _Pill(
               text: '$hearts',
-              icon: Icons.favorite_border,
-              bg: BerandaColors.primaryFixed,
-              fg: BerandaColors.onPrimaryFixedVariant,
+              icon: Icons.favorite,
+              iconColor: BerandaColors.error,
+              bg: BerandaColors.errorContainer,
+              fg: BerandaColors.onErrorContainer,
+              radius: 8,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             ),
             const SizedBox(width: 8),
             Expanded(
@@ -405,7 +502,7 @@ class NextPrayerCard extends StatelessWidget {
         1 => Icons.wb_twilight,
         2 => Icons.light_mode_outlined,
         3 => Icons.wb_sunny_outlined,
-        4 => Icons.wb_twilight,
+        4 => Icons.nights_stay_outlined,
         _ => Icons.bedtime_outlined,
       };
 
@@ -552,24 +649,27 @@ class _PrayerBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (bg, fg, labelColor, border) = switch (state) {
+    final (bg, edge, fg, labelColor, border) = switch (state) {
       PrayerBubbleState.done => (
-          BerandaColors.secondary,
+          BerandaColors.secondaryStrong,
+          BerandaColors.secondaryEdgeStrong,
           Colors.white,
           BerandaColors.secondary,
           null
         ),
       PrayerBubbleState.current => (
           BerandaColors.primaryFixed,
+          null,
           BerandaColors.primary,
           BerandaColors.primary,
           BerandaColors.primary
         ),
       PrayerBubbleState.pending => (
-          BerandaColors.surfaceHigh,
+          BerandaColors.surfaceContainer,
+          null,
           HudhudPlay.inkMuted,
           HudhudPlay.inkMuted,
-          null
+          HudhudPlay.outline
         ),
     };
     return Semantics(
@@ -581,22 +681,30 @@ class _PrayerBubble extends StatelessWidget {
       excludeSemantics: true,
       child: Column(
         children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: bg,
-              shape: BoxShape.circle,
-              border:
-                  border == null ? null : Border.all(color: border, width: 2),
-            ),
-            child: Icon(
-              state == PrayerBubbleState.done ? Icons.check : icon,
-              size: state == PrayerBubbleState.pending ? 18 : 20,
-              color: fg,
-            ),
-          ),
-          const SizedBox(height: 4),
+          edge != null
+              ? Raised(
+                  size: 44,
+                  fill: bg,
+                  edge: edge,
+                  child: Icon(Icons.check, size: 20, color: fg),
+                )
+              : Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: bg,
+                    shape: BoxShape.circle,
+                    border: border == null
+                        ? null
+                        : Border.all(color: border, width: 2),
+                  ),
+                  child: Icon(
+                    icon,
+                    size: state == PrayerBubbleState.pending ? 18 : 20,
+                    color: fg,
+                  ),
+                ),
+          const SizedBox(height: 6),
           Text(label,
               maxLines: 1,
               overflow: TextOverflow.visible,
@@ -631,9 +739,19 @@ class DailyTargetCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(context.t('beranda.daily_target'),
-                    style: HudhudPlay.text(18,
-                        weight: FontWeight.w700, height: 24 / 18)),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(context.t('beranda.daily_target'),
+                        style: HudhudPlay.text(18,
+                            weight: FontWeight.w800, height: 24 / 18)),
+                    const SizedBox(height: 2),
+                    Text(context.t('beranda.daily_target_sub'),
+                        style: HudhudPlay.text(13,
+                            weight: FontWeight.w500,
+                            color: HudhudPlay.inkMuted)),
+                  ],
+                ),
               ),
               _ProgressRing(
                   value: done / missions.length,
@@ -662,12 +780,13 @@ class _ProgressRing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        width: 44,
-        height: 44,
+        width: 56,
+        height: 56,
         child: CustomPaint(
           painter: _RingPainter(value),
           child: Center(
-              child: Text(label, style: _label(12, BerandaColors.secondary))),
+              child: Text(label,
+                  style: _label(12, HudhudPlay.ink, w: FontWeight.w800))),
         ),
       );
 }
@@ -715,7 +834,7 @@ class _MissionRow extends StatelessWidget {
         button: true,
         checked: done,
         label: i18n('lainnya.xp_2', args: {
-          'localizedLabel': '${mission.localizedLabel}',
+          'localizedLabel': mission.localizedLabel,
           'xp': '${mission.xp}'
         }),
         excludeSemantics: true,
@@ -768,10 +887,19 @@ class _MissionRow extends StatelessWidget {
                 const SizedBox(width: 8),
                 _Pill(
                   text: i18n('lainnya.xp_3', args: {'xp': '${mission.xp}'}),
-                  bg: BerandaColors.tertiaryFixed,
-                  fg: BerandaColors.onTertiaryFixed,
+                  bg: done
+                      ? BerandaColors.tertiaryFixed
+                      : (HudhudPlay.dark
+                          ? BerandaColors.tertiaryFixed
+                          : const Color(0xFFFFC244)),
+                  fg: done
+                      ? BerandaColors.onTertiaryFixed
+                      : (HudhudPlay.dark
+                          ? BerandaColors.onTertiaryFixed
+                          : const Color(0xFF715000)),
+                  radius: 8,
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 ),
               ],
             ),
@@ -860,24 +988,30 @@ class QuranJourneyCard extends StatelessWidget {
       final left = side < 0;
       side = -side;
       final circle = Raised(
-        size: 56,
-        fill: done ? BerandaColors.tertiaryFixedDim : BerandaColors.surfaceHigh,
-        edge: done ? BerandaColors.tertiary : HudhudPlay.outline,
+        size: 64,
+        fill: done
+            ? (HudhudPlay.dark
+                ? BerandaColors.tertiaryFixedDim
+                : const Color(0xFFFFC244))
+            : BerandaColors.surfaceHigh,
+        edge: done ? BerandaColors.tertiaryStrong : HudhudPlay.outline,
         child: Icon(done ? Icons.check : Icons.lock_outline,
-            size: done ? 26 : 22,
+            size: done ? 28 : 26,
             color: done ? BerandaColors.onTertiaryFixed : HudhudPlay.inkMuted),
       );
-      final text = Text(label,
-          style: _label(14, done ? HudhudPlay.ink : HudhudPlay.inkMuted));
       return Opacity(
         opacity: done ? 1 : .75,
         child: Transform.translate(
-          offset: Offset(left ? -32 : 32, 0),
-          child: Row(
+          offset: Offset(left ? -40 : 40, 0),
+          child: Column(
             mainAxisSize: MainAxisSize.min,
-            children: left
-                ? [circle, const SizedBox(width: 12), text]
-                : [text, const SizedBox(width: 12), circle],
+            children: [
+              circle,
+              const SizedBox(height: 6),
+              Text(label,
+                  style: _label(12, HudhudPlay.inkMuted,
+                      w: done ? FontWeight.w700 : FontWeight.w600)),
+            ],
           ),
         ),
       );
@@ -931,48 +1065,50 @@ class _CurrentNode extends StatelessWidget {
   final VoidCallback onStart;
 
   @override
-  Widget build(BuildContext context) => ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 320),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Color.alphaBlend(
-                BerandaColors.primaryFixed.withValues(alpha: .4), HudhudPlay.surface),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: BerandaColors.primaryFixedDim, width: 2),
+  Widget build(BuildContext context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            decoration: BoxDecoration(
+              color: HudhudPlay.surface,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: BerandaColors.primary, width: 2),
+            ),
+            child: Text(label,
+                textAlign: TextAlign.center,
+                style: _label(12, BerandaColors.primary, w: FontWeight.w800)),
           ),
-          child: Column(
-            children: [
-              Raised(
-                size: 64,
-                fill: BerandaColors.primaryContainer,
-                edge: BerandaColors.primaryStrong,
-                child: Icon(Icons.menu_book_outlined,
-                    size: 30, color: Colors.white),
-              ),
-              const SizedBox(height: 8),
-              Text(label,
-                  textAlign: TextAlign.center,
-                  style: _label(14, HudhudPlay.ink)),
-              const SizedBox(height: 12),
-              Row(mainAxisSize: MainAxisSize.min, children: [
-                PlayButton(
-                  label: context.t('beranda.journey.start'),
-                  uppercase: false,
-                  height: 38,
-                  padding: 24,
-                  labelSize: 14,
-                  labelWeight: FontWeight.w700,
-                  fillColor: BerandaColors.primaryStrong,
-                  edgeColor: BerandaColors.primaryEdgeStrong,
-                  semanticLabel: context.t('beranda.journey.start_semantics'),
-                  onPressed: onStart,
-                ),
-              ]),
-            ],
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: BerandaColors.primaryFixed,
+              shape: BoxShape.circle,
+            ),
+            child: Raised(
+              size: 80,
+              fill: BerandaColors.primaryStrong,
+              edge: BerandaColors.primaryEdgeStrong,
+              child: const Icon(Icons.menu_book, size: 34, color: Colors.white),
+            ),
           ),
-        ),
+          const SizedBox(height: 12),
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            PlayButton(
+              label: context.t('beranda.journey.start'),
+              uppercase: false,
+              height: 42,
+              padding: 32,
+              labelSize: 14,
+              labelWeight: FontWeight.w800,
+              fillColor: BerandaColors.primaryStrong,
+              edgeColor: BerandaColors.primaryEdgeStrong,
+              semanticLabel: context.t('beranda.journey.start_semantics'),
+              onPressed: onStart,
+            ),
+          ]),
+        ],
       );
 }
 
@@ -1074,19 +1210,27 @@ class LeagueCard extends StatelessWidget {
           children: [
             Raised(
               size: 48,
-              radius: 16,
-              fill: BerandaColors.tertiaryFixedDim,
+              radius: 12,
+              fill: HudhudPlay.dark
+                  ? BerandaColors.tertiaryFixedDim
+                  : const Color(0xFFFFC244),
               edge: BerandaColors.tertiaryStrong,
-              child: Icon(Icons.emoji_events_outlined,
-                  size: 26, color: BerandaColors.onTertiaryFixed),
+              child: Icon(Icons.emoji_events,
+                  size: 28, color: BerandaColors.onTertiaryFixed),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(message, style: _label(14, HudhudPlay.ink)),
-                  const SizedBox(height: 6),
+                  Text(context.t('beranda.league.title'),
+                      style: HudhudPlay.text(16,
+                          weight: FontWeight.w800, height: 22 / 16)),
+                  const SizedBox(height: 2),
+                  Text(message,
+                      style: _label(13, HudhudPlay.inkMuted,
+                          w: FontWeight.w600)),
+                  const SizedBox(height: 8),
                   SizedBox(
                     height: 28,
                     child: Stack(
@@ -1161,10 +1305,7 @@ class _HudhudPullToRefreshState extends State<HudhudPullToRefresh>
   static const double _threshold = 64;
   static const double _maxPull = 96;
 
-  late final AnimationController _spin = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 900),
-  );
+  late final AnimationController _spin;
 
   double _pull = 0;
   bool _dragging = false;
@@ -1174,6 +1315,10 @@ class _HudhudPullToRefreshState extends State<HudhudPullToRefresh>
   @override
   void initState() {
     super.initState();
+    _spin = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    );
     if (widget.initialRefreshing) {
       _refreshing = true;
       _pull = _threshold;

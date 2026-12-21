@@ -1,9 +1,8 @@
 name: Release Android (Play Store)
 
-# Tag v* (mis. v0.1.6) atau manual -> analyze + test -> AAB bertanda tangan -> track Play Console.
 on:
   push:
-    tags: ['v*']
+    tags: ["v*"]
   workflow_dispatch:
     inputs:
       track:
@@ -32,7 +31,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: "17"
 
       - uses: subosito/flutter-action@v2
         with:

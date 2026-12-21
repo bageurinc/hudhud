@@ -37,3 +37,16 @@ final notifikasiDetailProvider =
   );
   return response.data ?? <String, dynamic>{};
 });
+
+final notifikasiUnreadCountProvider = Provider<int>((ref) {
+  final list = ref.watch(notifikasiListProvider).valueOrNull;
+  if (list == null || list.isEmpty) return 0;
+  return list.where((item) {
+    if (item is Map) {
+      final read = item['is_read'] ?? item['read'];
+      if (read is bool) return !read;
+      if (read is num) return read == 0;
+    }
+    return true;
+  }).length;
+});

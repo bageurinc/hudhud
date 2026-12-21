@@ -38,7 +38,7 @@ dependencies:
   go_router: ^12.1.3
   dio: ^5.4.0
   shared_preferences: ^2.2.2
-  in_app_update: '>=4.2.2 <6.0.0'
+  in_app_update: ">=4.2.2 <6.0.0"
   intl: ^0.18.1
   firebase_core: ^4.2.0
   firebase_messaging: ^16.0.3
@@ -47,11 +47,11 @@ dependencies:
   permission_handler: ^13.0.2
   open_filex: ^4.3.2
   google_fonts: ^6.2.1
-  fluttertoast: '>=8.2.4 <11.0.0'
+  fluttertoast: ">=8.2.4 <11.0.0"
   easy_localization: ^3.0.3
   flutter_svg: ^2.0.7
   flutter_remix: ^0.0.3
-  introduction_screen: '>=3.1.12 <6.0.0'
+  introduction_screen: ">=3.1.12 <6.0.0"
   auto_size_text: ^3.0.0
   table_calendar: ^3.0.9
   simple_moment: 1.1.1

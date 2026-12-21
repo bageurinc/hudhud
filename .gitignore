@@ -63,3 +63,8 @@ dist/
 **/google-services.json
 **/GoogleService-Info.plist
 android/play-service-account.json
+
+# Signing secrets
+/key.properties
+*.jks
+*.keystore

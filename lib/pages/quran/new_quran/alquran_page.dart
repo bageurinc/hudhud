@@ -106,8 +106,12 @@ class _AlquranPageState extends ConsumerState<AlquranPage> {
                 QuranStatBar(
                     streak: progress.streak,
                     gems: progress.gems,
-                    hearts: progress.hearts),
-                const SizedBox(height: 24),
+                    hearts: progress.hearts,
+                    juzLabel: i18n('quran.juz_2', args: {
+                      'juzNum':
+                          '${(_lastSurah != null && (_lastAyat ?? 0) > 0) ? Mushaf.juzOf(_lastSurah!, _lastAyat!) : 1}'
+                    })),
+                const SizedBox(height: 20),
                 _TargetCard(tilawah: tilawah),
                 const SizedBox(height: 16),
                 _LastReadCard(
@@ -207,7 +211,7 @@ class _AlquranPageState extends ConsumerState<AlquranPage> {
                   number: s.id,
                   name: s.nama,
                   subtitle: i18n('quran.ayat_6', args: {
-                    'tipe': '${revelationLabel(s.tipe)}',
+                    'tipe': revelationLabel(s.tipe),
                     'jumlahAyat': '${s.jumlahAyat}'
                   }),
                   arabic: s.asma,
@@ -229,7 +233,7 @@ class _AlquranPageState extends ConsumerState<AlquranPage> {
             number: j.juzNumber,
             name: j.name,
             subtitle: i18n('quran.halaman_4', args: {
-              'startSurahName': '${j.startSurahName}',
+              'startSurahName': j.startSurahName,
               'startAyat': '${j.startAyat}',
               'startPage': '${j.startPage}'
             }),
@@ -247,7 +251,7 @@ class _AlquranPageState extends ConsumerState<AlquranPage> {
     String subtitle(String desc) => lastPage != null
         ? i18n('quran.lanjut_halaman_audio_tafsir',
             args: {'lastPage': '$lastPage'})
-        : i18n('quran.audio_tafsir', args: {'desc': '$desc'});
+        : i18n('quran.audio_tafsir', args: {'desc': desc});
     return _gap([
       SurahTile(
         number: 1,
@@ -312,31 +316,106 @@ class _Header extends StatelessWidget {
   final VoidCallback onSearch;
   final VoidCallback onBookmarks;
 
+  Widget _boxButton({
+    required IconData icon,
+    required Color iconColor,
+    required Color bg,
+    required Color border,
+    required String tooltip,
+    required VoidCallback onTap,
+  }) =>
+      Tooltip(
+        message: tooltip,
+        child: Semantics(
+          button: true,
+          label: tooltip,
+          child: GestureDetector(
+            onTap: onTap,
+            child: Container(
+              width: 40,
+              height: 40,
+              padding: const EdgeInsets.only(bottom: 2),
+              decoration: BoxDecoration(
+                color: border,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: border, width: 2),
+              ),
+              child: Container(
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: bg,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(icon, size: 20, color: iconColor),
+              ),
+            ),
+          ),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) => SizedBox(
         height: 64,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Row(children: [
-            Icon(Icons.menu_book_outlined,
-                color: BerandaColors.primary, size: 26),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(i18n('quran.al_qur_an'),
-                  style: HudhudPlay.text(28,
-                      weight: FontWeight.w800,
-                      height: 34 / 28,
-                      letterSpacing: -0.28)),
+            Container(
+              width: 40,
+              height: 40,
+              padding: const EdgeInsets.only(bottom: 2),
+              decoration: BoxDecoration(
+                color: BerandaColors.secondaryFixedDim,
+                borderRadius: BorderRadius.circular(12),
+                border:
+                    Border.all(color: BerandaColors.secondaryFixedDim, width: 2),
+              ),
+              child: Container(
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: BerandaColors.secondaryFixed,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(Icons.menu_book,
+                    size: 21, color: BerandaColors.onSecondaryFixedVariant),
+              ),
             ),
-            OutlinedCircleButton(
-                icon: Icons.search_rounded,
-                tooltip: i18n('quran.cari_ayat'),
-                onTap: onSearch),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(i18n('quran.al_qur_an'),
+                      style: HudhudPlay.text(20,
+                          weight: FontWeight.w800,
+                          height: 22 / 20,
+                          letterSpacing: -0.5)),
+                  const SizedBox(height: 2),
+                  Text(i18n('quran.target_tilawah'),
+                      style: HudhudPlay.text(11,
+                          weight: FontWeight.w700,
+                          color: BerandaColors.primary,
+                          height: 14 / 11)),
+                ],
+              ),
+            ),
+            _boxButton(
+              icon: Icons.search_rounded,
+              iconColor: HudhudPlay.inkMuted,
+              bg: HudhudPlay.surface,
+              border: HudhudPlay.outline,
+              tooltip: i18n('quran.cari_ayat'),
+              onTap: onSearch,
+            ),
             const SizedBox(width: 8),
-            OutlinedCircleButton(
-                icon: Icons.bookmark_border_rounded,
-                tooltip: i18n('quran.bookmark'),
-                onTap: onBookmarks),
+            _boxButton(
+              icon: Icons.bookmark,
+              iconColor: BerandaColors.primary,
+              bg: HudhudPlay.surface,
+              border: HudhudPlay.outline,
+              tooltip: i18n('quran.bookmark'),
+              onTap: onBookmarks,
+            ),
           ]),
         ),
       );
@@ -359,10 +438,10 @@ class _TargetCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
             Container(
-              width: 80,
-              height: 80,
+              width: 64,
+              height: 64,
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
                 color: BerandaColors.surfaceLow,
@@ -372,7 +451,7 @@ class _TargetCard extends StatelessWidget {
               child: Image.asset('assets/img/hudhud/mascot_avatar.png',
                   fit: BoxFit.cover),
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -432,15 +511,25 @@ class _TargetCard extends StatelessWidget {
               ),
             ),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
               decoration: BoxDecoration(
                 color: BerandaColors.tertiaryFixed,
                 borderRadius: BorderRadius.circular(999),
+                border:
+                    Border.all(color: BerandaColors.tertiaryFixedDim, width: 1),
               ),
-              child: Text(
-                  i18n('quran.xp',
-                      args: {'kTilawahTargetXp': '$kTilawahTargetXp'}),
-                  style: quranLabel(12, BerandaColors.onTertiaryFixed)),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.stars,
+                      size: 14, color: BerandaColors.onTertiaryFixed),
+                  const SizedBox(width: 4),
+                  Text(
+                      i18n('quran.xp',
+                          args: {'kTilawahTargetXp': '$kTilawahTargetXp'}),
+                      style: quranLabel(12, BerandaColors.onTertiaryFixed)),
+                ],
+              ),
             ),
           ]),
         ],
@@ -562,9 +651,9 @@ class SurahTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final (fill, border, fg) = switch (style) {
       SurahTileStyle.done => (
-          BerandaColors.primaryFixed,
-          BerandaColors.primary.withValues(alpha: .4),
-          BerandaColors.onPrimaryFixed
+          BerandaColors.secondaryFixed,
+          BerandaColors.secondaryFixedDim,
+          BerandaColors.onSecondaryFixedVariant
         ),
       SurahTileStyle.current => (
           BerandaColors.tertiaryFixed,
@@ -572,9 +661,9 @@ class SurahTile extends StatelessWidget {
           BerandaColors.onTertiaryFixed
         ),
       SurahTileStyle.normal => (
-          BerandaColors.surfaceContainer,
-          HudhudPlay.outline,
-          HudhudPlay.ink
+          BerandaColors.primaryFixed,
+          BerandaColors.primaryFixedDim,
+          BerandaColors.onPrimaryFixedVariant
         ),
     };
     Widget? status;
@@ -600,8 +689,25 @@ class SurahTile extends StatelessWidget {
         onTap: onTap,
         child: PlayCard(
           child: Row(children: [
-            StarBadge(label: '$number', fill: fill, border: border, fg: fg),
-            const SizedBox(width: 16),
+            Container(
+              width: 44,
+              height: 44,
+              padding: const EdgeInsets.only(bottom: 2),
+              decoration: BoxDecoration(
+                color: border,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: border, width: 2),
+              ),
+              child: Container(
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: fill,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text('$number', style: quranLabel(14, fg)),
+              ),
+            ),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -651,13 +757,13 @@ class _Achievements extends StatelessWidget {
             BerandaColors.tertiaryFixed,
             BerandaColors.tertiaryFixedDim,
             BerandaColors.onTertiaryFixed,
-            Icons.workspace_premium_outlined
+            Icons.local_fire_department
           ),
         QuranBadge.juz30 => (
-            BerandaColors.secondaryContainer,
-            BerandaColors.secondary.withValues(alpha: .4),
-            BerandaColors.onSecondaryContainer,
-            Icons.verified_outlined
+            BerandaColors.secondaryFixed,
+            BerandaColors.secondaryFixedDim,
+            BerandaColors.onSecondaryFixedVariant,
+            Icons.auto_stories
           ),
         QuranBadge.hafalMulk => (
             BerandaColors.tertiaryFixed,
@@ -666,34 +772,75 @@ class _Achievements extends StatelessWidget {
             Icons.psychology_outlined
           ),
       };
+      final cardBorder = got ? border : HudhudPlay.outline;
+      final pillText = got ? '+50 XP' : i18n('quran.terkunci');
       return Expanded(
         child: Opacity(
-          opacity: got ? 1 : .7,
-          child: PlayCard(
-            color: got ? HudhudPlay.surface : BerandaColors.surfaceLow,
-            child: Column(children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: got ? fill : QuranColors.surfaceHighest,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                      color: got ? border : HudhudPlay.outline, width: 2),
-                ),
-                child: Icon(got ? icon : Icons.lock_outline_rounded,
-                    size: got ? 26 : 24, color: got ? fg : HudhudPlay.inkMuted),
+          opacity: got ? 1 : .85,
+          child: Container(
+            padding: const EdgeInsets.only(bottom: 2),
+            decoration: BoxDecoration(
+              color: cardBorder,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: cardBorder, width: 2),
+            ),
+            child: Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: got ? HudhudPlay.surface : BerandaColors.surfaceLow,
+                borderRadius: BorderRadius.circular(14),
               ),
-              const SizedBox(height: 8),
-              SizedBox(
-                height: 32,
-                child: Text(b.label,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    style: quranLabel(
-                        12, got ? HudhudPlay.ink : HudhudPlay.inkMuted)),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    padding: const EdgeInsets.only(bottom: 2),
+                    decoration: BoxDecoration(
+                      color: got ? border : HudhudPlay.outline,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                          color: got ? border : HudhudPlay.outline, width: 2),
+                    ),
+                    child: Container(
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: got ? fill : BerandaColors.surfaceContainer,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(got ? icon : Icons.lock,
+                          size: got ? 22 : 20,
+                          color: got ? fg : HudhudPlay.inkMuted),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    height: 32,
+                    child: Center(
+                      child: Text(b.label,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          style: quranLabel(
+                              12, got ? HudhudPlay.ink : HudhudPlay.inkMuted)),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: got ? fill : QuranColors.surfaceHighest,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(pillText,
+                        style: HudhudPlay.text(10,
+                            weight: FontWeight.w800,
+                            color: got ? fg : HudhudPlay.inkMuted)),
+                  ),
+                ],
               ),
-            ]),
+            ),
           ),
         ),
       );
@@ -702,18 +849,43 @@ class _Achievements extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(i18n('quran.pencapaian_qur_an'),
-            style:
-                HudhudPlay.text(18, weight: FontWeight.w700, height: 24 / 18)),
-        const SizedBox(height: 8),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Text(i18n('quran.pencapaian_qur_an'),
+                  style: HudhudPlay.text(18,
+                      weight: FontWeight.w800, height: 24 / 18)),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+              decoration: BoxDecoration(
+                color: BerandaColors.tertiaryFixed,
+                borderRadius: BorderRadius.circular(999),
+                border:
+                    Border.all(color: BerandaColors.tertiaryFixedDim, width: 1),
+              ),
+              child: Text(
+                  i18n('quran.terbuka', args: {
+                    'done': '${earned.length}',
+                    'total': '${QuranBadge.values.length}'
+                  }),
+                  style: HudhudPlay.text(11,
+                      weight: FontWeight.w800,
+                      color: BerandaColors.onTertiaryFixed)),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
         IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               badge(QuranBadge.tilawah7),
-              const SizedBox(width: 16),
+              const SizedBox(width: 10),
               badge(QuranBadge.juz30),
-              const SizedBox(width: 16),
+              const SizedBox(width: 10),
               badge(QuranBadge.hafalMulk),
             ],
           ),

@@ -1,4 +1,5 @@
 {
+  "tagline": "Your Worship Companion",
   "notifications": "Notifications",
   "friend": "friend",
   "greeting": "Assalamu'alaikum, {name}! ",
@@ -27,6 +28,7 @@
     "retry": "Try again"
   },
   "daily_target": "Daily Target",
+  "daily_target_sub": "Complete missions for bonus XP",
   "missions": {
     "quran": "Read 1 page of the Qur'an",
     "dzikir_pagi": "Morning dhikr",
@@ -53,6 +55,7 @@
     "masjid": "Mosques"
   },
   "league": {
+    "title": "This Week's League",
     "guest_xp": "You have {xp} XP. Sign in to join this week's League!",
     "collect": "Collect XP to join this week's League",
     "rank": "Rank #{rank} in the {tier} League · {xp} XP this week",

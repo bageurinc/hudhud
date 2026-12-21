@@ -1,4 +1,5 @@
 {
+  "tagline": "Teman Ibadahmu",
   "notifications": "Notifikasi",
   "friend": "Sahabat",
   "greeting": "Assalamu'alaikum, {name}! ",
@@ -27,6 +28,7 @@
     "retry": "Coba lagi"
   },
   "daily_target": "Target Harian",
+  "daily_target_sub": "Selesaikan misi untuk bonus XP",
   "missions": {
     "quran": "Baca 1 halaman Qur'an",
     "dzikir_pagi": "Dzikir pagi",
@@ -53,6 +55,7 @@
     "masjid": "Masjid"
   },
   "league": {
+    "title": "Liga Pekan Ini",
     "guest_xp": "Kamu punya {xp} XP. Masuk untuk ikut Liga pekan ini!",
     "collect": "Kumpulkan XP untuk masuk Liga pekan ini",
     "rank": "Peringkat #{rank} di Liga {tier} · {xp} XP pekan ini",

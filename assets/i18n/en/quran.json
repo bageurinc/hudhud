@@ -289,5 +289,7 @@
   "pref_madinah_desc": "Classic Uthmani script • 22 MB",
   "pref_save": "Save Settings",
   "pref_saved": "Settings Saved!",
-  "pages_today": "{read}/{target} pages today"
+  "pages_today": "{read}/{target} pages today",
+  "terbuka": "{done}/{total} Unlocked",
+  "terkunci": "Locked"
 }

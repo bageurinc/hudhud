@@ -19,6 +19,7 @@ import 'package:masjid_app/pages/dashboard/dashboard_page.dart';
 import 'package:masjid_app/pages/home/home_page.dart';
 import 'package:masjid_app/providers/daily_progress_provider.dart';
 import 'package:masjid_app/providers/jadwal_shalat_provider.dart';
+import 'package:masjid_app/providers/notifikasi_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> _loadFonts() async {
@@ -98,6 +99,7 @@ void main() {
       overrides: [
         jadwalShalatProvider.overrideWith((ref) async => jadwal),
         prayerCountdownProvider.overrideWith((ref) => Stream.value(info)),
+        notifikasiListProvider.overrideWith((ref) async => const []),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
