@@ -35,7 +35,7 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.41.x'  # stable terbaru butuh Gradle 9.3.1; proyek masih Gradle 8.13
+          flutter-version: '3.41.2'  # = FVM stable di Mac Gin; Flutter terbaru butuh Gradle 9.3.1, proyek Gradle 8.13
           channel: stable
           cache: true
 
