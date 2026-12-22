@@ -1,6 +1,10 @@
 import { Hono } from 'hono';
 import { Env } from '../types/env';
 import { apiResponse } from '../helpers/response';
+import { overlayTerjemahan } from '../helpers/translate';
+
+const ARTIKEL_FIELDS = { judul: ['judul'], konten: ['konten', 'isi'] };
+const KATEGORI_FIELDS = { nama: ['cat_nama'] };
 
 const artikel = new Hono<{ Bindings: Env }>();
 
@@ -34,6 +38,8 @@ artikel.get('/', async (c) => {
     dataSql += ' ORDER BY a.id DESC LIMIT ? OFFSET ?';
     const { results } = await c.env.DB.prepare(dataSql).bind(...params, limit, offset).all();
 
+    await overlayTerjemahan(c, 'artikel', results || [], ARTIKEL_FIELDS);
+    await overlayTerjemahan(c, 'artikel_kategori', results || [], KATEGORI_FIELDS, 'cat_id');
     const formatted = (results || []).map((row: any) => ({
       ...row,
       category_artikel: row.cat_id
@@ -63,7 +69,7 @@ artikel.get('/terbaru', async (c) => {
       ORDER BY a.id DESC LIMIT 5
     `).all();
 
-    return apiResponse(c, 200, true, 'Success', results || []);
+    return apiResponse(c, 200, true, 'Success', await overlayTerjemahan(c, 'artikel', results || [], ARTIKEL_FIELDS));
   } catch (e: any) {
     return apiResponse(c, 200, true, 'Success', []);
   }
@@ -87,6 +93,8 @@ artikel.get('/detail/:id', async (c) => {
       return apiResponse(c, 404, false, 'Artikel tidak ditemukan', null);
     }
 
+    await overlayTerjemahan(c, 'artikel', [row], ARTIKEL_FIELDS);
+    await overlayTerjemahan(c, 'artikel_kategori', [row], KATEGORI_FIELDS, 'cat_id');
     const item = {
       ...row,
       category_artikel: row.cat_id
@@ -113,7 +121,7 @@ artikel.get('/lain/:id', async (c) => {
       ORDER BY a.id DESC LIMIT 4
     `).bind(id).all();
 
-    return apiResponse(c, 200, true, 'Success', results || []);
+    return apiResponse(c, 200, true, 'Success', await overlayTerjemahan(c, 'artikel', results || [], ARTIKEL_FIELDS));
   } catch (e: any) {
     return apiResponse(c, 200, true, 'Success', []);
   }

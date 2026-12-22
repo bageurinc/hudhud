@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { Env } from '../types/env';
 import { apiResponse } from '../helpers/response';
+import { overlayTerjemahan } from '../helpers/translate';
 
 const doa = new Hono<{ Bindings: Env }>();
 
@@ -27,6 +28,9 @@ function extractLatinFromHtml(html: string): string {
   }
   return '';
 }
+
+// Kolom doa yang bisa diterjemahkan (konten_terjemahan, tabel 'doa').
+const DOA_FIELDS = { judul: ['judul'], terjemahan: ['terjemahan'] };
 
 function formatDoaRow(row: any) {
   let arabic = (row.teks_arab || '').trim();
@@ -68,7 +72,7 @@ doa.get('/', async (c) => {
       'SELECT * FROM doa ORDER BY id ASC LIMIT ? OFFSET ?'
     ).bind(limit, offset).all();
 
-    const formatted = (results || []).map(formatDoaRow);
+    const formatted = (await overlayTerjemahan(c, 'doa', results || [], DOA_FIELDS)).map(formatDoaRow);
 
     return apiResponse(c, 200, true, 'Success', formatted, {
       page,
@@ -85,7 +89,7 @@ doa.get('/', async (c) => {
 doa.get('/category', async (c) => {
   try {
     const { results } = await c.env.DB.prepare('SELECT * FROM doa_kategori ORDER BY id ASC').all();
-    return apiResponse(c, 200, true, 'Success', results || []);
+    return apiResponse(c, 200, true, 'Success', await overlayTerjemahan(c, 'doa_kategori', results || [], { nama: ['nama'] }));
   } catch (e: any) {
     return apiResponse(c, 200, true, 'Success', []);
   }
@@ -95,7 +99,8 @@ doa.get('/category', async (c) => {
 doa.get('/category/:id', async (c) => {
   const id = c.req.param('id');
   try {
-    const item = await c.env.DB.prepare('SELECT * FROM doa_kategori WHERE id = ?').bind(id).first();
+    const item: any = await c.env.DB.prepare('SELECT * FROM doa_kategori WHERE id = ?').bind(id).first();
+    if (item) await overlayTerjemahan(c, 'doa_kategori', [item], { nama: ['nama'] });
     if (!item) return apiResponse(c, 404, false, 'Kategori tidak ditemukan', null);
     return apiResponse(c, 200, true, 'Success', item);
   } catch (e: any) {
@@ -128,7 +133,7 @@ doa.get('/list/:id', async (c) => {
     dataSql += ' ORDER BY id ASC LIMIT ? OFFSET ?';
     const { results } = await c.env.DB.prepare(dataSql).bind(...params, limit, offset).all();
 
-    const formatted = (results || []).map(formatDoaRow);
+    const formatted = (await overlayTerjemahan(c, 'doa', results || [], DOA_FIELDS)).map(formatDoaRow);
 
     return apiResponse(c, 200, true, 'Success', formatted, {
       page,
@@ -147,6 +152,7 @@ doa.get('/detail/:id', async (c) => {
   try {
     const item: any = await c.env.DB.prepare('SELECT * FROM doa WHERE id = ?').bind(id).first();
     if (!item) return apiResponse(c, 404, false, 'Doa tidak ditemukan', null);
+    await overlayTerjemahan(c, 'doa', [item], DOA_FIELDS);
     return apiResponse(c, 200, true, 'Success', formatDoaRow(item));
   } catch (e: any) {
     return apiResponse(c, 404, false, 'Doa tidak ditemukan', null);
@@ -157,7 +163,7 @@ doa.get('/detail/:id', async (c) => {
 doa.get('/dzikir', async (c) => {
   try {
     const { results } = await c.env.DB.prepare('SELECT * FROM dzikir ORDER BY id ASC').all();
-    return apiResponse(c, 200, true, 'Success', results || []);
+    return apiResponse(c, 200, true, 'Success', await overlayTerjemahan(c, 'dzikir', results || [], { judul: ['judul'], terjemahan: ['terjemahan'] }));
   } catch (e: any) {
     return apiResponse(c, 200, true, 'Success', []);
   }

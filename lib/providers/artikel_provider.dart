@@ -168,6 +168,7 @@ class ArtikelInfiniteNotifier
 
 final artikelInfiniteProvider = StateNotifierProvider<ArtikelInfiniteNotifier,
     PaginationState<ArtikelData>>((ref) {
+  ref.watch(apiClientProvider); // muat ulang saat bahasa berganti
   return ArtikelInfiniteNotifier(ref);
 });
 

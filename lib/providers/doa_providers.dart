@@ -211,6 +211,7 @@ class DoaInfiniteNotifier extends StateNotifier<PaginationState<DoaItemModel>> {
 
 final doaInfiniteProvider = StateNotifierProvider.family<
     DoaInfiniteNotifier, PaginationState<DoaItemModel>, DoaListParams>((ref, params) {
+  ref.watch(apiClientProvider); // muat ulang saat bahasa berganti
   return DoaInfiniteNotifier(ref, params);
 });
 

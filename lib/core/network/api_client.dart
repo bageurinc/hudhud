@@ -37,6 +37,16 @@ class ApiClient {
     );
   }
 
+  /// Konten server yang punya terjemahan (`?lang=<kode>`); Indonesia = tanpa parameter.
+  static const _translatable = ['/doa', '/artikel', '/kisah', '/hadits', '/quran'];
+
+  Map<String, dynamic>? _withLang(String path, Map<String, dynamic>? q) {
+    final code = AppLanguages.currentCode;
+    if (code == 'id' || (q?.containsKey('lang') ?? false)) return q;
+    if (!_translatable.any((p) => path.startsWith(p))) return q;
+    return {...?q, 'lang': code};
+  }
+
   Future<ApiResponse<T>> get<T>(
     String path, {
     Map<String, dynamic>? queryParameters,
@@ -45,7 +55,7 @@ class ApiClient {
     try {
       final response = await _dio.get(
         path,
-        queryParameters: queryParameters,
+        queryParameters: _withLang(path, queryParameters),
       );
       return _handleResponse<T>(response, fromJson);
     } on DioException catch (e) {
