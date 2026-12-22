@@ -1,23 +1,34 @@
+import 'package:masjid_app/core/i18n/i18n.dart';
+
 class DzikirItem {
   final int id;
-  final String judul;
+  final String _judul;
   final String arab;
-  final String transliterasi;
-  final String arti;
-  final String faedah;
+  final String _transliterasi;
+  final String _arti;
+  final String _faedah;
+
+  /// Teks sesuai bahasa aktif (`dzikir.<id>_<field>`); fallback Indonesia.
+  String get judul => tOr('dzikir.${id}_judul', _judul);
+  String get transliterasi => tOr('dzikir.${id}_transliterasi', _transliterasi);
+  String get arti => tOr('dzikir.${id}_arti', _arti);
+  String get faedah => tOr('dzikir.${id}_faedah', _faedah);
   final int targetCount;
   final String waktu; // 'pagi', 'petang', 'keduanya'
 
   const DzikirItem({
     required this.id,
-    required this.judul,
+    required String judul,
     required this.arab,
-    required this.transliterasi,
-    required this.arti,
-    required this.faedah,
+    required String transliterasi,
+    required String arti,
+    required String faedah,
     this.targetCount = 1,
     required this.waktu,
-  });
+  })  : _judul = judul,
+        _transliterasi = transliterasi,
+        _arti = arti,
+        _faedah = faedah;
 }
 
 class DzikirRepository {
