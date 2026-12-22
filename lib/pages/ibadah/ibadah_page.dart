@@ -22,6 +22,7 @@ import 'package:masjid_app/providers/location_provider.dart';
 import 'package:masjid_app/providers/nearby_masjid_provider.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
+import 'package:masjid_app/providers/content_providers.dart';
 
 /// "Sabtu, 20 Des 2026 • 29 Jumadil Akhir 1448 H"
 String ibadahDateLabel(DateTime d) {
@@ -111,6 +112,7 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(doaHarianProvider); // memuat konten dari backend; bangun ulang saat tiba
     final progress = ref.watch(dailyProgressProvider);
     final location = ref.watch(locationProvider);
     final zoneId = location.timeZoneId ?? kDefaultTimeZoneId;

@@ -9,6 +9,7 @@ import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
 import 'package:masjid_app/pages/tasbih/tasbih_store.dart';
 import 'package:masjid_app/providers/daily_progress_provider.dart';
 import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:masjid_app/providers/content_providers.dart';
 
 /// Tasbih digital (Stitch "Hudhud - Tasbih"): ketuk di mana saja,
 /// 33 butir per putaran, target harian, dan riwayat.
@@ -155,6 +156,7 @@ class _TasbihPageState extends ConsumerState<TasbihPage> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(tasbihFrasaProvider); // memuat konten dari backend; bangun ulang saat tiba
     final phrase = TasbihPhrase.all[_s.phrase];
     final remaining = math.max(0, _s.target - _total);
     return Scaffold(

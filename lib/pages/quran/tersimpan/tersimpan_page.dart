@@ -19,6 +19,7 @@ import 'package:masjid_app/providers/tilawah_provider.dart';
 import 'package:masjid_app/storage/hadits_bookmark_storage.dart';
 import 'package:masjid_app/storage/quran_storage.dart';
 import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:masjid_app/providers/content_providers.dart';
 
 /// Kunci doa tersimpan (sama dengan layar Doa Harian).
 const kDoaBookmarkKey = 'hh_doa_bookmark';
@@ -54,6 +55,7 @@ class _TersimpanPageState extends ConsumerState<TersimpanPage> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(doaHarianProvider); // memuat konten dari backend; bangun ulang saat tiba
     return Scaffold(
       backgroundColor: HudhudPlay.background,
       body: SafeArea(

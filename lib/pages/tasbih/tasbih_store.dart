@@ -2,22 +2,31 @@ import 'dart:convert';
 
 import 'package:masjid_app/core/storage/preferences_service.dart';
 import 'package:masjid_app/providers/daily_progress_provider.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
 
 /// Bacaan tasbih yang bisa dipilih di layar Tasbih.
 class TasbihPhrase {
-  const TasbihPhrase(this.label, this.arab, this._arti);
+  const TasbihPhrase(this.label, this.arab, this.arti);
   final String label;
   final String arab;
-  final String _arti;
 
-  /// Makna sesuai bahasa aktif (`amalan.tasbih_meaning.<index>`).
-  String get arti {
-    final i = all.indexOf(this);
-    return tOr('amalan.tasbih_meaning.$i', _arti);
-  }
+  /// Makna sesuai bahasa aktif (dari backend `GET /doa/tasbih`).
+  final String arti;
 
-  static const all = <TasbihPhrase>[
+  factory TasbihPhrase.fromMap(Map<String, dynamic> m) => TasbihPhrase(
+      m['label'] as String? ?? '',
+      m['arab'] as String? ?? '',
+      m['arti'] as String? ?? '');
+
+  static List<TasbihPhrase>? _remote;
+
+  /// Diisi `tasbihFrasaProvider` setelah memuat dari backend (atau cache terakhir).
+  static void setRemote(List<TasbihPhrase>? list) =>
+      _remote = (list == null || list.length != _fallback.length) ? null : list;
+
+  static List<TasbihPhrase> get all => _remote ?? _fallback;
+
+  // Cadangan Indonesia bila belum pernah berhasil memuat dan offline.
+  static const _fallback = <TasbihPhrase>[
     TasbihPhrase('Subhanallah', 'سُبْحَانَ اللّٰهِ', 'Maha Suci Allah'),
     TasbihPhrase(
         'Alhamdulillah', 'اَلْحَمْدُ لِلّٰهِ', 'Segala puji bagi Allah'),

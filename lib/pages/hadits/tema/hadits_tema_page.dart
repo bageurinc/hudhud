@@ -108,7 +108,7 @@ class HaditsTemaPage extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      temaNama(tema.id, tema.nama),
+                      tema.nama,
                       style: TextStyle(
                         fontFamily: 'Roboto',
                         fontSize: 14,
@@ -147,7 +147,7 @@ class HaditsTemaPage extends ConsumerWidget {
     var nama = i18n('hadits.tema_2');
     for (final item in temas) {
       if (item.id == temaId) {
-        nama = temaNama(item.id, item.nama);
+        nama = item.nama;
         break;
       }
     }

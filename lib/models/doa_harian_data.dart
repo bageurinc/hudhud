@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
 
 /// Kategori chip di layar Doa Harian.
@@ -19,42 +18,84 @@ enum DoaHarianKategori {
   final IconData icon;
 }
 
-/// Doa harian pendek (teks lokal, bisa dibaca tanpa internet).
+/// Doa harian pendek. Sumber utama: backend (`GET /doa/harian`, D1, sudah sesuai bahasa aktif);
+/// daftar bawaan di bawah hanya cadangan Indonesia bila belum pernah berhasil memuat dan offline.
 class DoaHarian {
   const DoaHarian({
     required this.id,
-    required String judul,
+    required this.judul,
     required this.arab,
     required this.latin,
-    required String arti,
-    required String sumber,
+    required this.arti,
+    required this.sumber,
     required this.kategori,
     required this.icon,
     required this.tone,
-  })  : _judul = judul,
-        _arti = arti,
-        _sumber = sumber;
+  });
 
+  /// `slug` dari server (mis. `bangun_tidur`); dipakai bookmark dan hafalan.
   final String id;
-  final String _judul;
-  final String _arti;
-  final String _sumber;
-  String get judul => tOr('doa_harian.${id}_judul', _judul);
-  String get arti => tOr('doa_harian.${id}_arti', _arti);
-  String get sumber => tOr('doa_harian.${id}_sumber', _sumber);
+  final String judul;
   final String arab;
   final String latin;
+  final String arti;
+  final String sumber;
   final DoaHarianKategori kategori;
   final IconData icon;
 
   /// 0 teal, 1 emas, 2 terakota.
   final int tone;
+
+  factory DoaHarian.fromMap(Map<String, dynamic> m) => DoaHarian(
+        id: m['slug'] as String? ?? '',
+        judul: m['judul'] as String? ?? '',
+        arab: m['arab'] as String? ?? '',
+        latin: m['latin'] as String? ?? '',
+        arti: m['arti'] as String? ?? '',
+        sumber: m['sumber'] as String? ?? '',
+        kategori: DoaHarianKategori.values.firstWhere(
+            (k) => k.name == m['kategori'],
+            orElse: () => DoaHarianKategori.semua),
+        icon: _icons[m['icon']] ?? Icons.menu_book_outlined,
+        tone: (m['tone'] as num?)?.toInt() ?? 0,
+      );
+
+  static const _icons = <String, IconData>{
+    'auto_awesome_outlined': Icons.auto_awesome_outlined,
+    'bedtime_outlined': Icons.bedtime_outlined,
+    'checkroom': Icons.checkroom,
+    'directions_car_outlined': Icons.directions_car_outlined,
+    'door_front_door_outlined': Icons.door_front_door_outlined,
+    'family_restroom': Icons.family_restroom,
+    'favorite_border': Icons.favorite_border,
+    'home_outlined': Icons.home_outlined,
+    'light_mode_outlined': Icons.light_mode_outlined,
+    'local_dining_outlined': Icons.local_dining_outlined,
+    'logout': Icons.logout,
+    'meeting_room_outlined': Icons.meeting_room_outlined,
+    'mosque_outlined': Icons.mosque_outlined,
+    'restaurant': Icons.restaurant,
+    'restaurant_menu': Icons.restaurant_menu,
+    'school_outlined': Icons.school_outlined,
+    'umbrella_outlined': Icons.umbrella_outlined,
+    'water_drop_outlined': Icons.water_drop_outlined,
+    'wb_sunny_outlined': Icons.wb_sunny_outlined,
+    'wb_twilight': Icons.wb_twilight,
+  };
 }
 
 class DoaHarianData {
   DoaHarianData._();
 
-  static const all = <DoaHarian>[
+  static List<DoaHarian>? _remote;
+
+  /// Diisi `doaHarianProvider` setelah memuat dari backend (atau cache terakhir).
+  static void setRemote(List<DoaHarian>? list) =>
+      _remote = (list == null || list.isEmpty) ? null : list;
+
+  static List<DoaHarian> get all => _remote ?? _fallback;
+
+  static const _fallback = <DoaHarian>[
     DoaHarian(
       id: 'bangun_tidur',
       judul: 'Doa Bangun Tidur',
@@ -328,7 +369,8 @@ class DoaHarianData {
     final ordinal = DateTime.utc(day.year, day.month, day.day)
         .difference(DateTime.utc(2024))
         .inDays;
-    return all[ordinal % all.length];
+    final list = all;
+    return list[ordinal % list.length];
   }
 }
 

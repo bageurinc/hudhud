@@ -240,13 +240,6 @@
   "dzikir_pagi_petang": "Morning & evening dhikr",
   "tilawah_harian_20_00": "Daily tilawah 20:00",
   "puasa_senin_kamis": "Monday-Thursday fasting",
-  "tasbih_meaning": {
-    "0": "Glory be to Allah",
-    "1": "All praise is due to Allah",
-    "2": "Allah is the Greatest",
-    "3": "There is no god but Allah",
-    "4": "I seek Allah's forgiveness"
-  },
   "putar_kanan": "Turn right {delta}°",
   "putar_kiri": "Turn left {delta}°",
   "dzikir_pagi_sudah_tercatat": "Today's morning dhikr is already recorded.",

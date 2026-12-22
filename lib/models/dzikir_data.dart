@@ -1,38 +1,51 @@
-import 'package:masjid_app/core/i18n/i18n.dart';
-
+/// Satu dzikir pagi/petang. Sumber utama: backend (`GET /doa/dzikir-sesi`, D1, sesuai bahasa aktif).
 class DzikirItem {
   final int id;
-  final String _judul;
+  final String judul;
   final String arab;
-  final String _transliterasi;
-  final String _arti;
-  final String _faedah;
-
-  /// Teks sesuai bahasa aktif (`dzikir.<id>_<field>`); fallback Indonesia.
-  String get judul => tOr('dzikir.${id}_judul', _judul);
-  String get transliterasi => tOr('dzikir.${id}_transliterasi', _transliterasi);
-  String get arti => tOr('dzikir.${id}_arti', _arti);
-  String get faedah => tOr('dzikir.${id}_faedah', _faedah);
+  final String transliterasi;
+  final String arti;
+  final String faedah;
   final int targetCount;
   final String waktu; // 'pagi', 'petang', 'keduanya'
 
   const DzikirItem({
     required this.id,
-    required String judul,
+    required this.judul,
     required this.arab,
-    required String transliterasi,
-    required String arti,
-    required String faedah,
+    required this.transliterasi,
+    required this.arti,
+    required this.faedah,
     this.targetCount = 1,
     required this.waktu,
-  })  : _judul = judul,
-        _transliterasi = transliterasi,
-        _arti = arti,
-        _faedah = faedah;
+  });
+
+  factory DzikirItem.fromMap(Map<String, dynamic> m) => DzikirItem(
+        id: (m['id'] as num?)?.toInt() ?? 0,
+        judul: m['judul'] as String? ?? '',
+        arab: m['arab'] as String? ?? '',
+        transliterasi: m['transliterasi'] as String? ?? '',
+        arti: m['arti'] as String? ?? '',
+        faedah: m['faedah'] as String? ?? '',
+        targetCount: (m['target_count'] as num?)?.toInt() ?? 1,
+        waktu: m['waktu'] as String? ?? 'pagi',
+      );
 }
 
 class DzikirRepository {
-  static const List<DzikirItem> dzikirPagiList = [
+  static List<DzikirItem>? _remote;
+
+  /// Diisi `dzikirSesiProvider` setelah memuat dari backend (atau cache terakhir).
+  static void setRemote(List<DzikirItem>? list) =>
+      _remote = (list == null || list.isEmpty) ? null : list;
+
+  static List<DzikirItem> get dzikirPagiList =>
+      _remote?.where((e) => e.waktu == 'pagi').toList() ?? _pagiFallback;
+  static List<DzikirItem> get dzikirPetangList =>
+      _remote?.where((e) => e.waktu == 'petang').toList() ?? _petangFallback;
+
+  // Cadangan Indonesia bila belum pernah berhasil memuat dan offline.
+  static const List<DzikirItem> _pagiFallback = [
     DzikirItem(
       id: 1,
       judul: 'Membaca Ayat Kursi',
@@ -145,7 +158,7 @@ class DzikirRepository {
     ),
   ];
 
-  static const List<DzikirItem> dzikirPetangList = [
+  static const List<DzikirItem> _petangFallback = [
     DzikirItem(
       id: 101,
       judul: 'Membaca Ayat Kursi',

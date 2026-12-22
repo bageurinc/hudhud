@@ -159,6 +159,43 @@ doa.get('/detail/:id', async (c) => {
   }
 });
 
+// GET /api/v1/doa/harian?lang= — doa harian pendek untuk layar Doa Harian
+doa.get('/harian', async (c) => {
+  try {
+    const { results } = await c.env.DB.prepare(
+      'SELECT id, slug, kategori, icon, tone, urutan, judul, arab, latin, arti, sumber FROM doa_harian ORDER BY urutan ASC'
+    ).all();
+    return apiResponse(c, 200, true, 'Success', await overlayTerjemahan(c, 'doa_harian', results || [],
+      { judul: ['judul'], arti: ['arti'], sumber: ['sumber'] }));
+  } catch (e: any) {
+    return apiResponse(c, 500, false, e.message, []);
+  }
+});
+
+// GET /api/v1/doa/dzikir-sesi?waktu=pagi|petang&lang= — dzikir pagi/petang untuk layar sesi
+doa.get('/dzikir-sesi', async (c) => {
+  const waktu = c.req.query('waktu');
+  try {
+    const { results } = await (waktu
+      ? c.env.DB.prepare('SELECT * FROM dzikir_sesi WHERE waktu = ? ORDER BY urutan ASC').bind(waktu)
+      : c.env.DB.prepare('SELECT * FROM dzikir_sesi ORDER BY waktu DESC, urutan ASC')).all();
+    return apiResponse(c, 200, true, 'Success', await overlayTerjemahan(c, 'dzikir_sesi', results || [],
+      { judul: ['judul'], transliterasi: ['transliterasi'], arti: ['arti'], faedah: ['faedah'] }));
+  } catch (e: any) {
+    return apiResponse(c, 500, false, e.message, []);
+  }
+});
+
+// GET /api/v1/doa/tasbih?lang= — frasa tasbih
+doa.get('/tasbih', async (c) => {
+  try {
+    const { results } = await c.env.DB.prepare('SELECT id, urutan, label, arab, arti FROM tasbih_frasa ORDER BY urutan ASC').all();
+    return apiResponse(c, 200, true, 'Success', await overlayTerjemahan(c, 'tasbih_frasa', results || [], { arti: ['arti'] }));
+  } catch (e: any) {
+    return apiResponse(c, 500, false, e.message, []);
+  }
+});
+
 // GET /api/v1/doa/dzikir
 doa.get('/dzikir', async (c) => {
   try {

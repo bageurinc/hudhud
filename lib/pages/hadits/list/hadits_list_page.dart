@@ -95,7 +95,7 @@ class _HaditsListPageState extends ConsumerState<HaditsListPage> {
               longNama: book?.longNama ??
                   i18n('hadits.hadits_7',
                       args: {'_namaTabel': '${_namaTabel.toUpperCase()}'}),
-              babIndonesia: bab == null ? null : babNama(_namaTabel, bab),
+              babIndonesia: bab?.nama,
               noHdt: first.noHdt,
               totalHadits: result.pagination.total,
               snippet: _snippet(first.isiIndonesia),
@@ -126,7 +126,7 @@ class _HaditsListPageState extends ConsumerState<HaditsListPage> {
       longNama: book?.longNama ??
           i18n('hadits.hadits_7',
               args: {'_namaTabel': '${_namaTabel.toUpperCase()}'}),
-      babIndonesia: bab == null ? null : babNama(_namaTabel, bab),
+      babIndonesia: bab?.nama,
       noHdt: hadits.noHdt,
       totalHadits: total,
       snippet: _snippet(hadits.isiIndonesia),
@@ -178,7 +178,7 @@ class _HaditsListPageState extends ConsumerState<HaditsListPage> {
     );
 
     final subtitle = bab != null
-        ? babNama(_namaTabel, bab)
+        ? bab.nama
         : (asyncResult.valueOrNull != null
             ? i18n('hadits.hadits_6',
                 args: {'total': '${asyncResult.valueOrNull!.pagination.total}'})

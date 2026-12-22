@@ -8,6 +8,7 @@ import 'package:masjid_app/models/dzikir_data.dart';
 import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
 import 'package:masjid_app/providers/daily_progress_provider.dart';
 import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:masjid_app/providers/content_providers.dart';
 
 /// Teks Arab memakai Amiri yang dibundel (bisa dibaca tanpa internet).
 TextStyle arabicStyle(double size, {Color? color, double height = 1.9}) =>
@@ -127,6 +128,7 @@ class _DzikirSesiPageState extends ConsumerState<DzikirSesiPage> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(dzikirSesiProvider); // memuat konten dari backend; bangun ulang saat tiba
     final progress = ref.watch(dailyProgressProvider);
     final item = _item;
     final done = _count >= item.targetCount;

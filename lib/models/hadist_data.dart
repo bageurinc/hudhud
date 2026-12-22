@@ -1,5 +1,3 @@
-import 'package:masjid_app/core/i18n/i18n.dart';
-
 // Model v3 — Hadits: Kitab (imam) → Bab → Hadits, plus tema.
 
 /// Data satu imam/perawi (dari GET /hadits)
@@ -76,14 +74,6 @@ class HaditsData {
     );
   }
 }
-
-/// Nama bab sesuai bahasa aktif (`hadits.bab_name.<kitab>.<urutan>`).
-String babNama(String namaTabel, HaditsBab bab) =>
-    tOr('hadits.bab_name.$namaTabel.${bab.urutan}', bab.nama);
-
-/// Nama tema sesuai bahasa aktif (`hadits.tema_name.<id>`); sub-tema dari
-/// server tanpa terjemahan tetap memakai nama aslinya.
-String temaNama(int id, String nama) => tOr('hadits.tema_name.$id', nama);
 
 /// Satu bab dalam kitab (dari GET /hadits/bab/:namaTabel)
 class HaditsBab {

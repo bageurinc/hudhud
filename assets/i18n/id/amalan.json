@@ -240,13 +240,6 @@
   "dzikir_pagi_petang": "Dzikir pagi & petang",
   "tilawah_harian_20_00": "Tilawah harian 20:00",
   "puasa_senin_kamis": "Puasa Senin-Kamis",
-  "tasbih_meaning": {
-    "0": "Maha Suci Allah",
-    "1": "Segala puji bagi Allah",
-    "2": "Allah Maha Besar",
-    "3": "Tiada tuhan selain Allah",
-    "4": "Aku memohon ampun kepada Allah"
-  },
   "putar_kanan": "Putar ke kanan {delta}°",
   "putar_kiri": "Putar ke kiri {delta}°",
   "dzikir_pagi_sudah_tercatat": "Dzikir pagi hari ini sudah tercatat.",

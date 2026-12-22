@@ -223,7 +223,7 @@ class HaditsBabPage extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      babNama(namaTabel, bab),
+                      bab.nama,
                       style: TextStyle(
                         fontFamily: 'Roboto',
                         fontSize: 13,

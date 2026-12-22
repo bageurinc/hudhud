@@ -11,6 +11,7 @@ import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
 import 'package:masjid_app/providers/daily_progress_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:masjid_app/providers/content_providers.dart';
 
 const _bookmarkKey = 'hh_doa_bookmark';
 
@@ -115,6 +116,7 @@ class _DoaHarianPageState extends ConsumerState<DoaHarianPage> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(doaHarianProvider); // memuat konten dari backend; bangun ulang saat tiba
     final featured = DoaHarianData.featured(widget.today ?? DateTime.now());
     final list = _filtered;
     final hafal = DoaHafalanStore.hafalCount(_hafalan);

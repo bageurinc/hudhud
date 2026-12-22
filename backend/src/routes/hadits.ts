@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { Env } from '../types/env';
 import { apiResponse } from '../helpers/response';
+import { overlayTerjemahan } from '../helpers/translate';
 
 const hadits = new Hono<{ Bindings: Env }>();
 
@@ -44,6 +45,7 @@ hadits.get('/bab/:id', async (c) => {
         WHERE namaTabel = ?
         ORDER BY urutan ASC, noAwal ASC`
     ).bind(table).all();
+    await overlayTerjemahan(c, 'hadits_bab', results || [], { nama: ['nama'] });
     return apiResponse(c, 200, true, 'Success', results || [], {
       total: (results || []).length,
     });
@@ -166,10 +168,12 @@ hadits.get('/tema', async (c) => {
     ).first<{ jumlah: number }>();
 
     const rows = [...(results || [])];
+    
     if ((yatim?.jumlah ?? 0) > 0) {
       rows.push({ id: 0, nama: 'Tanpa Kategori', jumlah: yatim!.jumlah });
     }
 
+    await overlayTerjemahan(c, 'hadits_tema', rows, { nama: ['nama'] });
     return apiResponse(c, 200, true, 'Success', rows, { total: rows.length });
   } catch (e: any) {
     return apiResponse(c, 500, false, e.message, []);
@@ -238,6 +242,8 @@ hadits.get('/tema/:id', async (c) => {
             ORDER BY jumlah DESC, t.nama ASC`
         ).bind(id, id).all();
 
+    if (tema) await overlayTerjemahan(c, 'hadits_tema', [tema as any], { nama: ['nama'] });
+    await overlayTerjemahan(c, 'hadits_tema', sub || [], { nama: ['nama'] });
     return apiResponse(c, 200, true, 'Success', results || [], {
       tema: tema || null,
       sub: sub || [],
