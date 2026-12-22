@@ -35,7 +35,7 @@ for (let off = 0; off < 268; off += 100) {
   for (const { row } of (await getJson(`${ROWS}&offset=${off}&length=100`)).rows) {
     const parts = row.english.split(/\n\s*\n/).map((p) => p.trim());
     const refAt = parts.findIndex((p, i) => i > 0 && /^Reference:/i.test(p));
-    const body = (refAt < 0 ? parts.slice(1) : parts.slice(1, refAt)).join(' ').replace(/\s*\n\s*/g, ' ').replace(/\s{2,}/g, ' ').trim();
+    const body = (refAt < 0 ? parts.slice(1) : parts.slice(1, refAt)).join(' ').replace(/\s*\n\s*/g, ' ').replace(/\s{2,}/g, ' ').replace(/(?<=[A-Za-z,.;:!?'’])\d{1,2}(?=[\s,.;:!?]|$)/g, '').trim(); // buang penanda catatan kaki ("O Allah,1")
     const ar = norm(row.arabic);
     if (ar.length >= 8 && body) hisn.push({ ar, en: body });
   }
