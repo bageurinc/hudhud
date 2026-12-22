@@ -76,6 +76,13 @@ api.route('/cms/mushaf', cmsMushafRouter);
 api.route('/cms/terjemahan', cmsTerjemahanRouter);
 api.route('/cms/data', cmsDataRouter);
 
+// CMS (SPA): berkas statis dilayani langsung oleh Workers Static Assets; path lain di bawah /fe/cms jatuh ke index.html.
+app.get('/fe/cms/*', async (c) => {
+  if (!c.env.ASSETS) return c.json({ code: 404, message: 'CMS belum dibangun' }, 404);
+  if (/\.[a-z0-9]+$/i.test(c.req.path)) return c.notFound(); // berkas yang tidak ada: 404, bukan index.html
+  return c.env.ASSETS.fetch(new Request(new URL('/fe/cms/', c.req.url).toString(), { headers: c.req.raw.headers }));
+});
+
 // Media Streamer (Cloudflare R2 Bucket) — Mendukung path bertingkat seperti /media/files/xxx.png
 app.get('/media/*', async (c) => {
   const path = c.req.path.replace(/^\/media\//, '');

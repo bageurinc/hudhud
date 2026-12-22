@@ -20,3 +20,5 @@ sync_temp/
 # OS specific
 .DS_Store
 Thumbs.db
+
+cms-assets/

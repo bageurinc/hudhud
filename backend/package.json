@@ -22,6 +22,7 @@
     "d1:import:quran": "node tools/import_quran.mjs",
     "d1:import:quran:sql-only": "node tools/import_quran.mjs --sql-only",
     "r2:create": "wrangler r2 bucket create masjid-media",
+    "cms:build": "npm --prefix ../cms ci && npm --prefix ../cms run build",
     "test": "vitest run"
   },
   "dependencies": {

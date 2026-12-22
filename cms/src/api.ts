@@ -1,4 +1,7 @@
-export const DEFAULT_API = 'https://hud2.bageur-inc.workers.dev/api/v1';
+// Disajikan Worker di /fe/cms: API ada di origin yang sama. Saat `npm run dev` pakai Worker produksi.
+export const DEFAULT_API = location.pathname.startsWith('/fe/cms')
+  ? `${location.origin}/api/v1`
+  : 'https://hud2.bageur-inc.workers.dev/api/v1';
 
 export type Session = { api: string; token: string };
 

@@ -7,10 +7,12 @@ on:
     branches: [main]
     paths:
       - 'backend/**'
+      - 'cms/**'
       - '.github/workflows/deploy-backend.yml'
   pull_request:
     paths:
       - 'backend/**'
+      - 'cms/**'
       - '.github/workflows/deploy-backend.yml'
   workflow_dispatch:
 
@@ -38,6 +40,8 @@ jobs:
           cache: npm
           cache-dependency-path: backend/package-lock.json
       - run: npm ci
+      - name: Build CMS (static assets /fe/cms)
+        run: npm run cms:build
       - name: TypeScript typecheck
         run: npx tsc --noEmit
       - name: Run tests (if any)
@@ -72,6 +76,8 @@ jobs:
           cache: npm
           cache-dependency-path: backend/package-lock.json
       - run: npm ci
+      - name: Build CMS (static assets /fe/cms)
+        run: npm run cms:build
       - name: Check secrets
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then

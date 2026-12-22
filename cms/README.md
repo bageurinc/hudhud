@@ -11,7 +11,7 @@ Panel admin (Vite + React + TypeScript) untuk Worker `backend/`:
 ## Menjalankan
 
 ```bash
-cd cms && npm ci && npm run dev      # http://localhost:5173
+cd cms && npm ci && npm run dev      # http://localhost:5173/fe/cms/
 ```
 
 Layar masuk meminta URL API (default Worker produksi) dan **token admin**. Untuk Worker lokal: `cd backend`, buat `.dev.vars` berisi `CMS_ADMIN_TOKEN=rahasia`, jalankan `npm run dev`, lalu isi API `http://localhost:8787/api/v1` dan token `rahasia`.
@@ -22,11 +22,11 @@ Semua `/cms/*` ada di balik `dashboardAdminAuth`: bearer sama dengan secret Work
 
 Mengisi secret produksi: tambah GitHub secret `CMS_ADMIN_TOKEN` (nilai acak panjang, mis. `openssl rand -base64 32`); `deploy-backend.yml` menyinkronkannya ke Worker pada deploy berikutnya. Atau langsung: `cd backend && npx wrangler secret put CMS_ADMIN_TOKEN`.
 
-## Hosting (Cloudflare Pages)
+## Hosting (satu Worker)
 
-`npm run build` menghasilkan `cms/dist` (statis; `public/_redirects` untuk SPA). Opsi paling sederhana:
+CMS disajikan Worker yang sama dengan API di **`/fe/cms/`** (Workers Static Assets, `[assets]` di `backend/wrangler.toml`, tanpa Cloudflare Pages). `npm run build` di `cms/` menulis ke `backend/cms-assets/fe/cms` (folder di-gitignore). Berkas yang cocok dilayani langsung; `/api/*`, `/media/*` dan route Worker lain tidak terganggu, dan path lain di bawah `/fe/cms/` jatuh ke `index.html`.
 
-- Workflow manual `deploy-cms.yml` (Actions → Deploy CMS → Run) mengunggah ke project Pages `hudhud-cms` (token Cloudflare perlu izin *Pages: Edit*), atau
-- Dashboard Cloudflare → Workers & Pages → Create → Pages → connect repo, root directory `cms`, build command `npm run build`, output `dist`.
+- **Produksi**: `deploy-backend.yml` menjalankan `npm run cms:build` sebelum `wrangler deploy`, jadi push ke `main` yang menyentuh `backend/**` atau `cms/**` men-deploy API dan CMS bersama. Buka `https://<worker>/fe/cms/`; kolom API terisi otomatis dengan origin yang sama.
+- **Lokal tanpa CMS dev server**: `cd backend && npm run cms:build && npm run dev`, lalu http://localhost:8787/fe/cms/ (isi token dari `.dev.vars`). Wrangler butuh folder `cms-assets` ada, jadi jalankan `cms:build` sekali sebelum `npm run dev`.
 
-Worker mengizinkan CORS dari semua origin dan setiap endpoint CMS tetap butuh token, jadi domain Pages tidak perlu didaftarkan. Sebaiknya batasi aksesnya lewat Cloudflare Access bila CMS dipakai banyak orang.
+Login tetap memakai token (`CMS_ADMIN_TOKEN`). Sebaiknya batasi akses `/fe/cms` lewat Cloudflare Access bila CMS dipakai banyak orang.
