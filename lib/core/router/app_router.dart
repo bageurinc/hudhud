@@ -35,8 +35,6 @@ import 'package:masjid_app/pages/onboarding/onboard_page.dart';
 import 'package:masjid_app/pages/quran/baca/baca_surah_page.dart';
 import 'package:masjid_app/pages/quran/baca/tilawah_selesai_page.dart';
 import 'package:masjid_app/pages/quran/mushaf/mushaf_page.dart';
-import 'package:masjid_app/pages/quran/list_ayat/detail/detail_quran_page.dart';
-import 'package:masjid_app/pages/quran/list_ayat/list_ayat_quran_page.dart';
 import 'package:masjid_app/pages/quran/new_quran/alquran_page.dart';
 import 'package:masjid_app/pages/quran/pengaturan/alquran_pengaturan_page.dart';
 import 'package:masjid_app/pages/splashscreen/splashscreen_page.dart';
@@ -51,8 +49,6 @@ class AppRoutes {
   // Al-Qur'an readers. Query params mirror the legacy GetX routes:
   //   /quran/perayat?id=1&nama_surah=Al-Fatihah&bookmarks=true
   //   /quran/detail/:id?nama_surah=Al-Fatihah
-  static const String quranPerAyat = '/quran/perayat';
-  static const String quranDetailAyat = '/quran/detail/:id';
   static const String quranPage = '/quran/perpage';
   static const String quranPageMadinah = '/quran/perpage/madinah';
   static const String quranPageTajwid = '/quran/perpage/tajwid';
@@ -185,14 +181,6 @@ final routerProvider = Provider<GoRouter>((ref) {
               ? state.extra as TilawahSelesaiArgs
               : const TilawahSelesaiArgs(pages: 0, newBadges: {}),
         ),
-      ),
-      GoRoute(
-        path: AppRoutes.quranPerAyat,
-        builder: (context, state) => const ListAyatQuranPage(),
-      ),
-      GoRoute(
-        path: AppRoutes.quranDetailAyat,
-        builder: (context, state) => const DetailAyatQuranPage(),
       ),
       GoRoute(
         path: AppRoutes.quranPageMadinah,
