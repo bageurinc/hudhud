@@ -13,6 +13,23 @@ function pageParams(mode: string, rawSequence: string) {
     ? { mode, sequence } : null;
 }
 
+cmsMushaf.get('/surah', async (c) => {
+  const { results } = await c.env.DB.prepare('SELECT id, nama, asma, jumlah_ayat FROM surah ORDER BY id').all();
+  return apiResponse(c, 200, true, 'Success', results ?? []);
+});
+
+/** Ringkasan per mode: halaman, ayat draf/terbit, supaya CMS tahu halaman mana yang belum diisi. */
+cmsMushaf.get('/:mode/summary', async (c) => {
+  const mode = c.req.param('mode');
+  if (!isMushafMode(mode)) return apiResponse(c, 400, false, 'Mode mushaf tidak valid');
+  const { results } = await c.env.DB.prepare(
+    `SELECT page_sequence AS id,
+            SUM(status = 'published') AS published, SUM(status = 'draft') AS draft
+       FROM mushaf_ayah_coordinates WHERE mode = ? GROUP BY page_sequence`
+  ).bind(mode).all();
+  return apiResponse(c, 200, true, 'Success', results ?? []);
+});
+
 cmsMushaf.get('/:mode/pages', async (c) => {
   const mode = c.req.param('mode');
   if (!isMushafMode(mode)) return apiResponse(c, 400, false, 'Mode mushaf tidak valid');

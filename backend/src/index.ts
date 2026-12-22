@@ -20,6 +20,7 @@ import cmsArtikelRouter from './routes/cms/artikel';
 import masjidRouter from './routes/masjid';
 import kisahRouter from './routes/kisah';
 import cmsKisahRouter from './routes/cms/kisah';
+import cmsTerjemahanRouter from './routes/cms/terjemahan';
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -65,6 +66,7 @@ api.route('/cms/doa', cmsDoaRouter);
 api.route('/cms/artikel', cmsArtikelRouter);
 api.route('/cms/kisah', cmsKisahRouter);
 api.route('/cms/mushaf', cmsMushafRouter);
+api.route('/cms/terjemahan', cmsTerjemahanRouter);
 
 // Media Streamer (Cloudflare R2 Bucket) — Mendukung path bertingkat seperti /media/files/xxx.png
 app.get('/media/*', async (c) => {
