@@ -212,6 +212,35 @@ class LocationNotifier extends StateNotifier<SavedLocation> {
     }
   }
 
+  /// Dipanggil saat app kembali aktif: perbarui zona waktu HP dan, untuk lokasi
+  /// GPS, deteksi ulang koordinat kalau pengguna sudah pindah jauh (> 25 km)
+  /// atau zonanya berubah. Tanpa dialog izin dan tanpa membuka pengaturan.
+  Future<void> onResume() async {
+    if (!state.isDeviceLocation || state.loading) return;
+    final zoneBefore = state.timeZoneId;
+    await _refreshDeviceTimeZone();
+    var moved = zoneBefore != state.timeZoneId;
+    try {
+      if (!moved &&
+          state.hasCoordinates &&
+          await Geolocator.isLocationServiceEnabled()) {
+        final permission = await Geolocator.checkPermission();
+        if (permission == LocationPermission.whileInUse ||
+            permission == LocationPermission.always) {
+          final last = await Geolocator.getLastKnownPosition();
+          if (last != null) {
+            moved = Geolocator.distanceBetween(state.latitude!, state.longitude!,
+                    last.latitude, last.longitude) >
+                25000;
+          }
+        }
+      }
+    } catch (_) {
+      return;
+    }
+    if (moved) await detect(askPermission: false, openSettings: false);
+  }
+
   Future<void> _refreshDeviceTimeZone() async {
     if (!state.isDeviceLocation) return;
     final zone = await _deviceTimeZone();

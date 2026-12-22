@@ -59,6 +59,10 @@ class AdzanScheduler {
   static const int _remindIdBase = 7200;
   static const int _extraIdBase = 7400;
 
+  /// Id per hari: `_dayIdBase + hari * _dayIdStride + slot` (slot < 100).
+  static const int _dayIdBase = 10000;
+  static const int _dayIdStride = 100;
+
   static final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
 
@@ -160,27 +164,63 @@ class AdzanScheduler {
     }
   }
 
+  /// Jumlah hari ke depan yang dijadwalkan. iOS hanya menyimpan 64 notifikasi
+  /// terjadwal, Android jauh lebih banyak.
+  static int get _days => defaultTargetPlatform == TargetPlatform.iOS ? 3 : 14;
+
   /// Selaraskan jadwal notifikasi dengan pengaturan yang tersimpan.
-  /// Dipanggil setiap kali jadwal sholat atau pengaturan berubah.
+  /// Dipanggil setiap kali jadwal sholat, lokasi, zona, atau pengaturan berubah
+  /// dan saat app dibuka lagi.
+  ///
+  /// Tiap hari dijadwalkan sendiri (bukan alarm harian berulang) dengan jam
+  /// yang dihitung dari tanggalnya lewat [jadwalFor], supaya jam adzan tidak
+  /// melenceng walau app lama tidak dibuka. Tanpa [jadwalFor], [jadwal] dipakai
+  /// untuk semua hari.
   static Future<void> sync({
     required JadwalShalatModel jadwal,
     required AppSettings settings,
     String? timeZoneId,
+    JadwalShalatModel Function(DateTime date)? jadwalFor,
   }) {
     if (kIsWeb) return Future.value();
-    final run = _queue.then((_) => _sync(jadwal, settings, timeZoneId));
+    final run =
+        _queue.then((_) => _sync(jadwal, settings, timeZoneId, jadwalFor));
     _queue = run.catchError((_) {});
     return run;
   }
 
-  static Future<void> _sync(JadwalShalatModel jadwal, AppSettings settings,
-      String? timeZoneId) async {
+  static Future<void> _sync(
+    JadwalShalatModel jadwal,
+    AppSettings settings,
+    String? timeZoneId,
+    JadwalShalatModel Function(DateTime date)? jadwalFor,
+  ) async {
     await init(timeZoneId: timeZoneId);
     await cancelAll();
 
     if (!settings.adzanEnabled) return;
 
-    await _scheduleExtras(jadwal, settings);
+    final today = tz.TZDateTime.now(tz.local);
+    for (var day = 0; day < _days; day++) {
+      final date = tz.TZDateTime(tz.local, today.year, today.month,
+          today.day + day, 12); // tengah hari: aman dari pergeseran DST
+      JadwalShalatModel dayJadwal = jadwal;
+      if (day > 0 && jadwalFor != null) {
+        try {
+          dayJadwal = jadwalFor(date);
+        } catch (_) {
+          dayJadwal = jadwal;
+        }
+      }
+      await _scheduleDay(day, date, dayJadwal, settings);
+    }
+  }
+
+  static int _idFor(int day, int slot) => _dayIdBase + day * _dayIdStride + slot;
+
+  static Future<void> _scheduleDay(int day, tz.TZDateTime date,
+      JadwalShalatModel jadwal, AppSettings settings) async {
+    await _scheduleExtras(day, date, jadwal, settings);
 
     final times = <String, String>{
       AdzanPrayer.subuh: jadwal.subuh,
@@ -193,69 +233,81 @@ class AdzanScheduler {
     for (final entry in times.entries) {
       final tone = AdzanTone.of(settings, entry.key);
       if (tone == AdzanTone.none) continue;
-      final parts = entry.value.split(':');
-      if (parts.length != 2) continue;
-      final hour = int.tryParse(parts[0]);
-      final minute = int.tryParse(parts[1]);
-      if (hour == null || minute == null) continue;
+      final hm = _parse(entry.value);
+      if (hm == null) continue;
 
       final label = prayerName(AdzanPrayer.label(entry.key));
       final index = AdzanPrayer.all.indexOf(entry.key);
 
-      await _schedule(
-        id: _adzanIdBase + index,
-        title: i18n('amalan.waktu_sholat', args: {'label': '$label'}),
-        body: i18n('amalan.telah_masuk_waktu_sholat_yuk',
-            args: {'label': '$label'}),
-        at: _nextInstanceOf(hour, minute),
-        payload: 'adzan:${entry.key}',
-        tone: tone,
-      );
+      final at = _at(date, hm.$1, hm.$2);
+      if (at != null) {
+        await _schedule(
+          id: _idFor(day, index),
+          title: i18n('amalan.waktu_sholat', args: {'label': '$label'}),
+          body: i18n('amalan.telah_masuk_waktu_sholat_yuk',
+              args: {'label': '$label'}),
+          at: at,
+          payload: 'adzan:${entry.key}',
+          tone: tone,
+        );
+      }
 
       if (settings.adzanRemindMinutes > 0) {
-        final remindAt =
-            _minusMinutes(hour, minute, settings.adzanRemindMinutes);
-        await _schedule(
-          id: _remindIdBase + index,
-          title: i18n('amalan.menuju', args: {'label': '$label'}),
-          body: i18n('amalan.menit_lagi_masuk_waktu_sholat', args: {
-            'adzanRemindMinutes': '${settings.adzanRemindMinutes}',
-            'label': '$label'
-          }),
-          at: _nextInstanceOf(remindAt.$1, remindAt.$2),
-          payload: 'adzan_remind:${entry.key}',
-        );
+        final remindAt = _at(date, hm.$1, hm.$2,
+            plusMinutes: -settings.adzanRemindMinutes);
+        if (remindAt != null) {
+          await _schedule(
+            id: _idFor(day, 10 + index),
+            title: i18n('amalan.menuju', args: {'label': '$label'}),
+            body: i18n('amalan.menit_lagi_masuk_waktu_sholat', args: {
+              'adzanRemindMinutes': '${settings.adzanRemindMinutes}',
+              'label': '$label'
+            }),
+            at: remindAt,
+            payload: 'adzan_remind:${entry.key}',
+          );
+        }
       }
     }
   }
 
+  static (int, int)? _parse(String v) {
+    final p = v.split(':');
+    if (p.length != 2) return null;
+    final h = int.tryParse(p[0]);
+    final m = int.tryParse(p[1]);
+    return (h == null || m == null) ? null : (h, m);
+  }
+
+  /// Waktu [hour]:[minute] pada tanggal [date] (+ [plusMinutes]) di zona lokal
+  /// penjadwal; `null` kalau sudah lewat.
+  static tz.TZDateTime? _at(tz.TZDateTime date, int hour, int minute,
+      {int plusMinutes = 0}) {
+    final t = tz.TZDateTime(tz.local, date.year, date.month, date.day, hour,
+            minute)
+        .add(Duration(minutes: plusMinutes));
+    return t.isAfter(tz.TZDateTime.now(tz.local)) ? t : null;
+  }
+
   /// Pengingat tambahan: sebelum waktu sholat habis, dzikir pagi/petang,
   /// tilawah 20:00, dan puasa Senin-Kamis (malam sebelumnya).
-  static Future<void> _scheduleExtras(
+  static Future<void> _scheduleExtras(int day, tz.TZDateTime date,
       JadwalShalatModel jadwal, AppSettings settings) async {
-    (int, int)? hm(String v) {
-      final p = v.split(':');
-      if (p.length != 2) return null;
-      final h = int.tryParse(p[0]);
-      final m = int.tryParse(p[1]);
-      return (h == null || m == null) ? null : (h, m);
-    }
-
-    var id = _extraIdBase;
+    var slot = 20;
     Future<void> at(String time, int plus, String title, String body,
         {int? weekday}) async {
-      final t = hm(time);
+      final id = _idFor(day, slot++);
+      if (weekday != null && date.weekday != weekday) return;
+      final t = _parse(time);
       if (t == null) return;
-      final s = _minusMinutes(t.$1, t.$2, -plus);
+      final when = _at(date, t.$1, t.$2, plusMinutes: plus);
+      if (when == null) return;
       await _schedule(
-        id: id++,
+        id: id,
         title: title,
         body: body,
-        at: weekday == null
-            ? _nextInstanceOf(s.$1, s.$2)
-            : _nextWeekday(weekday, s.$1, s.$2),
+        at: when,
         payload: 'extra',
-        weekly: weekday != null,
       );
     }
 
@@ -300,14 +352,15 @@ class AdzanScheduler {
     }
   }
 
+  /// Batalkan semua notifikasi terjadwal milik penjadwal ini: id lama
+  /// (alarm harian berulang) dan id per hari.
   static Future<void> cancelAll() async {
     if (kIsWeb) return;
-    for (var i = 0; i < AdzanPrayer.all.length; i++) {
-      await _plugin.cancel(_adzanIdBase + i);
-      await _plugin.cancel(_remindIdBase + i);
-    }
-    for (var i = 0; i < 12; i++) {
-      await _plugin.cancel(_extraIdBase + i);
+    final pending = await _plugin.pendingNotificationRequests();
+    for (final r in pending) {
+      final legacy = r.id >= _adzanIdBase && r.id < _extraIdBase + 100;
+      final perDay = r.id >= _dayIdBase && r.id < _dayIdBase + 100 * _dayIdStride;
+      if (legacy || perDay) await _plugin.cancel(r.id);
     }
   }
 
@@ -345,12 +398,9 @@ class AdzanScheduler {
     required String body,
     required tz.TZDateTime at,
     required String payload,
-    bool weekly = false,
     AdzanTone tone = AdzanTone.bunyi,
   }) async {
     final details = _details(tone);
-    final match =
-        weekly ? DateTimeComponents.dayOfWeekAndTime : DateTimeComponents.time;
     try {
       await _plugin.zonedSchedule(
         id,
@@ -361,7 +411,6 @@ class AdzanScheduler {
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         uiLocalNotificationDateInterpretation:
             UILocalNotificationDateInterpretation.absoluteTime,
-        matchDateTimeComponents: match,
         payload: payload,
       );
     } on PlatformException catch (e) {
@@ -377,39 +426,8 @@ class AdzanScheduler {
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         uiLocalNotificationDateInterpretation:
             UILocalNotificationDateInterpretation.absoluteTime,
-        matchDateTimeComponents: match,
         payload: payload,
       );
     }
-  }
-
-  static tz.TZDateTime _nextInstanceOf(int hour, int minute) {
-    final now = tz.TZDateTime.now(tz.local);
-    var scheduled = tz.TZDateTime(
-      tz.local,
-      now.year,
-      now.month,
-      now.day,
-      hour,
-      minute,
-    );
-    if (!scheduled.isAfter(now)) {
-      scheduled = scheduled.add(const Duration(days: 1));
-    }
-    return scheduled;
-  }
-
-  static tz.TZDateTime _nextWeekday(int weekday, int hour, int minute) {
-    var at = _nextInstanceOf(hour, minute);
-    while (at.weekday != weekday) {
-      at = at.add(const Duration(days: 1));
-    }
-    return at;
-  }
-
-  static (int, int) _minusMinutes(int hour, int minute, int delta) {
-    final total = (hour * 60 + minute - delta) % (24 * 60);
-    final safe = total < 0 ? total + 24 * 60 : total;
-    return (safe ~/ 60, safe % 60);
   }
 }

@@ -1,4 +1,4 @@
-import 'package:masjid_app/providers/location_provider.dart';
+import 'package:masjid_app/core/notifications/adzan_sync.dart';
 import 'package:masjid_app/components/hudhud_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -45,11 +45,7 @@ class _PengaturanUmumPageState extends ConsumerState<PengaturanUmumPage> {
   Future<void> _applySchedule() async {
     final jadwal = ref.read(jadwalShalatProvider).valueOrNull;
     if (jadwal == null) return;
-    await AdzanScheduler.sync(
-      jadwal: jadwal,
-      settings: ref.read(appSettingsProvider),
-      timeZoneId: ref.read(locationProvider).timeZoneId ?? kDefaultTimeZoneId,
-    );
+    await resyncAdzan(ref);
   }
 
   Future<void> _requestAllPermissions() async {

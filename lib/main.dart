@@ -11,7 +11,9 @@ import 'package:in_app_update/in_app_update.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:masjid_app/configs/firebase_message_setup.dart';
 import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:masjid_app/core/notifications/adzan_keeper.dart';
 import 'package:masjid_app/core/notifications/adzan_scheduler.dart';
+import 'package:masjid_app/core/notifications/adzan_sync.dart';
 import 'package:masjid_app/core/router/app_router.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
 import 'package:masjid_app/core/theme/hudhud_theme_scope.dart';
@@ -97,6 +99,7 @@ class MyApp extends ConsumerWidget {
           jadwal: jadwal,
           settings: ref.read(appSettingsProvider),
           timeZoneId: ref.read(locationProvider).timeZoneId ?? 'Asia/Jakarta',
+          jadwalFor: prayerTimesFor(ref.read(locationProvider)),
         );
       }
     });
@@ -112,8 +115,8 @@ class MyApp extends ConsumerWidget {
       theme: lightTheme(context),
       darkTheme: darkTheme(context),
       themeMode: ref.watch(themeModeProvider),
-      builder: (context, child) =>
-          HudhudThemeScope(child: I18nRebuilder(child: child!)),
+      builder: (context, child) => HudhudThemeScope(
+          child: AdzanKeeper(child: I18nRebuilder(child: child!))),
     );
   }
 }
