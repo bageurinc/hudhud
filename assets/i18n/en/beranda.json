@@ -69,7 +69,8 @@
     "open": "View"
   },
   "widget": {
-    "next": "Next prayer",
-    "open": "Open Hudhud"
+    "next": "Next Prayer",
+    "open": "Open Hudhud",
+    "until": "Until Adhan"
   }
 }

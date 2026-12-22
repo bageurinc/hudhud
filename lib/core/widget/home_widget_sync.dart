@@ -60,6 +60,7 @@ Map<String, dynamic> buildWidgetPayload({
     'mode': themeMode.name,
     'location': locationName,
     'next': textOf('next'),
+    'until': textOf('until'),
     'open': textOf('open'),
     'times': times,
   };

@@ -89,6 +89,29 @@ object HudhudWidget {
             Configuration.UI_MODE_NIGHT_YES
     }
 
+    private class Palette(val dark: Boolean) {
+        val sfx = if (dark) "dark" else "light"
+        val ink = if (dark) 0xFFF1DFDA.toInt() else 0xFF201A18.toInt()
+        val muted = if (dark) 0xFFA08C87.toInt() else 0xFF8A726B.toInt()
+        val accent = if (dark) 0xFFFF8A65.toInt() else 0xFF9D3E21.toInt()
+        val primary = if (dark) 0xFFFF8A65.toInt() else 0xFFBD5537.toInt()
+    }
+
+    private fun drawable(context: Context, name: String): Int =
+        context.resources.getIdentifier(name, "drawable", context.packageName)
+
+    /** Maskot Hudhud mengikuti waktu hari, sama seperti Beranda. */
+    private fun mascotFor(context: Context): Int {
+        val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+        val name = when (hour) {
+            in 4..9 -> "morning"
+            in 10..14 -> "midday"
+            in 15..17 -> "dusk"
+            else -> "night"
+        }
+        return drawable(context, "widget_mascot_$name")
+    }
+
     private fun render(context: Context, schedule: Boolean): RemoteViews {
         val layout = if (schedule) R.layout.widget_schedule else R.layout.widget_next
         val views = RemoteViews(context.packageName, layout)
@@ -107,7 +130,9 @@ object HudhudWidget {
         val data = payload(context)
         val times = data?.optJSONArray("times")
         val mode = data?.optString("mode", "system") ?: "system"
-        applyTheme(context, views, mode, schedule)
+        val pal = Palette(isDark(context, mode))
+        applyTheme(context, views, pal, schedule)
+        views.setImageViewResource(R.id.w_mascot, mascotFor(context))
 
         if (data == null || times == null || times.length() == 0) {
             showEmpty(context, views, data?.optString("open") ?: "")
@@ -124,36 +149,46 @@ object HudhudWidget {
         val at = next.getLong("t")
         val hm = SimpleDateFormat("HH:mm", Locale.getDefault())
 
-        views.setTextViewText(R.id.w_title, data.optString("next"))
+        views.setTextViewText(R.id.w_pill, "●  " + data.optString("next"))
         views.setTextViewText(R.id.w_name, next.getString("n"))
         views.setTextViewText(R.id.w_time, hm.format(Date(at)))
-        views.setTextViewText(R.id.w_loc, data.optString("location"))
-        views.setViewVisibility(R.id.w_count, View.VISIBLE)
+        views.setTextViewText(R.id.w_until, data.optString("until"))
+        views.setViewVisibility(R.id.w_tile, View.VISIBLE)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             views.setChronometerCountDown(R.id.w_count, true)
             views.setChronometer(R.id.w_count, SystemClock.elapsedRealtime() + (at - now), null, true)
         } else {
-            views.setViewVisibility(R.id.w_count, View.GONE)
+            views.setViewVisibility(R.id.w_tile, View.GONE)
         }
 
         if (schedule) {
             val group = idx / PER_DAY
             for (c in 0 until PER_DAY) {
-                val item = times.getJSONObject(group * PER_DAY + c)
-                val n = resId(context, "w_n${c + 1}")
-                val t = resId(context, "w_t${c + 1}")
-                val cell = resId(context, "w_cell${c + 1}")
-                views.setTextViewText(n, item.getString("n"))
-                views.setTextViewText(t, hm.format(Date(item.getLong("t"))))
-                val active = group * PER_DAY + c == idx
-                val dark = isDark(context, mode)
-                val bg = when {
-                    !active -> 0
-                    mode == "system" -> R.drawable.widget_hl
-                    dark -> R.drawable.widget_hl_dark
-                    else -> R.drawable.widget_hl_light
+                val pos = group * PER_DAY + c
+                val item = times.getJSONObject(pos)
+                val i = c + 1
+                val circle = resId(context, "w_c$i")
+                views.setTextViewText(resId(context, "w_n$i"), item.getString("n"))
+                views.setTextViewText(resId(context, "w_t$i"), hm.format(Date(item.getLong("t"))))
+                val n = resId(context, "w_n$i")
+                when {
+                    pos < idx -> { // sudah lewat: lingkaran teal bercentang
+                        views.setInt(circle, "setBackgroundResource", R.drawable.widget_done)
+                        views.setTextViewText(circle, "✓")
+                        views.setTextColor(circle, 0xFFFFFFFF.toInt())
+                        views.setTextColor(n, if (pal.dark) 0xFF74D8C5.toInt() else 0xFF006B5E.toInt())
+                    }
+                    pos == idx -> { // berikutnya: lingkaran terracotta
+                        views.setInt(circle, "setBackgroundResource", drawable(context, "widget_next_${pal.sfx}"))
+                        views.setTextViewText(circle, "●")
+                        views.setTextColor(circle, pal.primary)
+                        views.setTextColor(n, pal.accent)
+                    }
+                    else -> {
+                        views.setInt(circle, "setBackgroundResource", drawable(context, "widget_idle_${pal.sfx}"))
+                        views.setTextViewText(circle, "")
+                    }
                 }
-                views.setInt(cell, "setBackgroundResource", bg)
             }
         }
         return views
@@ -161,36 +196,29 @@ object HudhudWidget {
 
     private fun showEmpty(context: Context, views: RemoteViews, open: String) {
         val text = if (open.isEmpty()) context.getString(R.string.widget_empty) else open
-        views.setTextViewText(R.id.w_title, "Hudhud")
+        views.setTextViewText(R.id.w_pill, "●  Hudhud")
         views.setTextViewText(R.id.w_name, text)
         views.setTextViewText(R.id.w_time, "")
-        views.setTextViewText(R.id.w_loc, "")
-        views.setViewVisibility(R.id.w_count, View.GONE)
+        views.setViewVisibility(R.id.w_tile, View.GONE)
     }
 
     private fun resId(context: Context, name: String): Int =
         context.resources.getIdentifier(name, "id", context.packageName)
 
-    /** Tema "ikuti sistem" memakai resource berawalan night; tema paksa menimpa warna. */
-    private fun applyTheme(context: Context, views: RemoteViews, mode: String, schedule: Boolean) {
-        if (mode != "light" && mode != "dark") return
-        val dark = mode == "dark"
-        val ink = if (dark) 0xFFF1DFDA.toInt() else 0xFF201A18.toInt()
-        val muted = if (dark) 0xFFA08C87.toInt() else 0xFF8A726B.toInt()
-        val primary = if (dark) 0xFFFF8A65.toInt() else 0xFFBD5537.toInt()
-        views.setInt(
-            R.id.w_root, "setBackgroundResource",
-            if (dark) R.drawable.widget_bg_dark else R.drawable.widget_bg_light
-        )
-        views.setTextColor(R.id.w_title, primary)
-        views.setTextColor(R.id.w_count, primary)
-        views.setTextColor(R.id.w_name, ink)
-        views.setTextColor(R.id.w_time, ink)
-        views.setTextColor(R.id.w_loc, muted)
+    /** Warna sesuai tema (terang/gelap/ikuti sistem), padanan token HudhudPlay. */
+    private fun applyTheme(context: Context, views: RemoteViews, pal: Palette, schedule: Boolean) {
+        views.setInt(R.id.w_root, "setBackgroundResource", drawable(context, "widget_card_${pal.sfx}"))
+        views.setInt(R.id.w_pill, "setBackgroundResource", drawable(context, "widget_pill_${pal.sfx}"))
+        views.setInt(R.id.w_tile, "setBackgroundResource", drawable(context, "widget_tile_${pal.sfx}"))
+        views.setTextColor(R.id.w_pill, pal.accent)
+        views.setTextColor(R.id.w_count, pal.accent)
+        views.setTextColor(R.id.w_until, pal.muted)
+        views.setTextColor(R.id.w_name, pal.ink)
+        views.setTextColor(R.id.w_time, if (schedule) pal.primary else pal.muted)
         if (schedule) {
             for (c in 1..PER_DAY) {
-                views.setTextColor(resId(context, "w_n$c"), muted)
-                views.setTextColor(resId(context, "w_t$c"), ink)
+                views.setTextColor(resId(context, "w_n$c"), pal.muted)
+                views.setTextColor(resId(context, "w_t$c"), pal.ink)
             }
         }
     }

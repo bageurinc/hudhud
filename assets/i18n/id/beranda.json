@@ -69,7 +69,8 @@
     "open": "Lihat"
   },
   "widget": {
-    "next": "Sholat berikutnya",
-    "open": "Buka Hudhud"
+    "next": "Sholat Berikutnya",
+    "open": "Buka Hudhud",
+    "until": "Menuju Adzan"
   }
 }
