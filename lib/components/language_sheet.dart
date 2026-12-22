@@ -43,7 +43,9 @@ Future<void> showLanguageSheet(BuildContext context) {
                   borderColor: lang.code == current
                       ? HC.primaryContainer
                       : HudhudPlay.outline,
-                  color: lang.code == current ? HC.primaryFixed : Colors.white,
+                  color: lang.code == current
+                      ? HC.primaryFixed
+                      : HudhudPlay.surface,
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   onTap: () async {

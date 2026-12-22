@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:masjid_app/core/storage/preferences_service.dart';
 import 'package:masjid_app/pages/kiblat/kiblat_compass.dart';
 import 'package:masjid_app/pages/kiblat/kiblat_math.dart';
+import 'package:masjid_app/pages/kiblat/kiblat_page.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   // Sudut pembanding diambil dari arah kiblat yang sudah dipublikasikan.
@@ -95,5 +99,24 @@ void main() {
     final kaabaAtNorth = tester.getCenter(find.byType(ClipRRect).first);
     expect(kaabaAtNorth.dx, closeTo(center.dx, 2));
     expect(kaabaAtNorth.dy, lessThan(center.dy - 80));
+  });
+
+  testWidgets('KiblatPage: status pill tidak overflow di layar sempit (360px)',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await PreferencesService.init();
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: MaterialApp(home: KiblatPage()),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 5));
+
+    expect(tester.takeException(), isNull);
   });
 }

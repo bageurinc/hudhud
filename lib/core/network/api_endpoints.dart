@@ -7,11 +7,6 @@ class ApiEndpoints {
     defaultValue: 'https://hud2.bageur-inc.workers.dev/api/v1',
   );
 
-  static const String mediaBaseUrl = String.fromEnvironment(
-    'MEDIA_BASE_URL',
-    defaultValue: 'https://cdn.masjidannimah.id',
-  );
-
   // Auth & Profile
   static const String profile = '/profile';
   static const String authLogin = '/auth/login';

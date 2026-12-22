@@ -4,9 +4,11 @@ import 'dart:io';
 import 'package:easy_localization/easy_localization.dart' as ez;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:masjid_app/components/hudhud_play.dart';
 import 'package:masjid_app/components/language_sheet.dart';
 import 'package:masjid_app/core/i18n/i18n.dart';
 import 'package:masjid_app/pages/home/home_page.dart';
+import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
 
 import 'i18n_test_helper.dart';
 
@@ -116,5 +118,28 @@ void main() {
     expect(find.text('Bahasa Indonesia'), findsOneWidget);
     expect(find.text('English'), findsOneWidget);
     expect(find.byIcon(Icons.check_circle), findsOneWidget);
+  });
+
+  testWidgets('lembar bahasa memakai latar gelap saat dark mode',
+      (tester) async {
+    HudhudPlay.dark = true;
+    addTearDown(() => HudhudPlay.dark = false);
+
+    await tester.pumpWidget(MaterialApp(
+      theme: ThemeData.dark(),
+      home: Builder(
+        builder: (context) => TextButton(
+          onPressed: () => showLanguageSheet(context),
+          child: const Text('buka'),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('buka'));
+    await tester.pumpAndSettle();
+
+    final cards = tester.widgetList<TactileCard>(find.byType(TactileCard));
+    final unselected = cards.firstWhere((c) => c.semanticLabel == 'English');
+    expect(unselected.color, HudhudPlay.surface);
+    expect(unselected.color!.computeLuminance(), lessThan(0.1));
   });
 }

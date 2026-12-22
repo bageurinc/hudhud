@@ -401,8 +401,13 @@ class _KiblatPageState extends ConsumerState<KiblatPage>
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(text,
-              style: hLabel(14, fg, weight: FontWeight.w800, height: 20 / 14)),
+          Flexible(
+            child: Text(
+              text,
+              textAlign: TextAlign.center,
+              style: hLabel(14, fg, weight: FontWeight.w800, height: 20 / 14),
+            ),
+          ),
           if (_aligned && !_compassMissing && _heading != null) ...[
             const SizedBox(width: 6),
             Icon(Icons.check, size: 18, color: fg),
