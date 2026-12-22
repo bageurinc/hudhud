@@ -133,5 +133,15 @@
     "darimi": "Sunan Ad-Darimi"
   },
   "kitab": "{kKutubusSittah} Kitab",
-  "hanya_indonesia": "Terjemahan hanya tersedia dalam bahasa Indonesia."
+  "hanya_indonesia": "Terjemahan hanya tersedia dalam bahasa Indonesia.",
+  "list_stripBab": "Bab {urutan}: {nama}",
+  "list_stripSemua": "Semua Hadits",
+  "list_rentang": "Hadits ke-{noAwal} hingga {noAkhir}",
+  "list_xp_chip": "+10 XP",
+  "list_xp_selesai": "Selesai",
+  "list_perawi": "{nama} meriwayatkan:",
+  "list_ukuran_teks": "Ukuran Teks",
+  "list_hal_sebelumnya": "Halaman sebelumnya",
+  "list_hal_berikutnya": "Halaman berikutnya",
+  "list_daftar_bab": "Daftar bab hadits"
 }

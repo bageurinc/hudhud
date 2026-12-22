@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:masjid_app/components/sub_header.dart';
-import 'package:masjid_app/core/theme/hudhud_theme.dart';
+import 'package:masjid_app/components/hudhud_play.dart';
 
 class WorshipReaderScaffold extends StatelessWidget {
   const WorshipReaderScaffold({
@@ -25,15 +25,13 @@ class WorshipReaderScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.hudhud;
-
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: Brightness.dark,
       ),
       child: Scaffold(
-        backgroundColor: t.sand,
+        backgroundColor: HudhudPlay.background,
         body: SafeArea(
           child: Column(
             children: [
