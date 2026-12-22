@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:masjid_app/components/hudhud_play.dart';
+import 'package:masjid_app/components/tab_header.dart';
 import 'package:masjid_app/core/i18n/i18n.dart';
 import 'package:masjid_app/core/notifications/adzan_sync.dart';
 import 'package:masjid_app/core/router/app_router.dart';
@@ -177,45 +178,18 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
 
   // -------------------------------------------------------------------------
 
-  Widget _header(BuildContext context) => Container(
-        height: 64,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        decoration: BoxDecoration(
-          color: HudhudPlay.background,
-          boxShadow: [
-            BoxShadow(
-                color: Color(0x0D000000), blurRadius: 2, offset: Offset(0, 1))
-          ],
-        ),
-        child: Row(
-          children: [
-            Icon(Icons.mosque, size: 26, color: HC.primary),
-            const SizedBox(width: 8),
-            Text(context.t('ibadah.title'), style: hHeadline(28)),
-            const Spacer(),
-            Semantics(
-              button: true,
-              label: context.t('ibadah.imsakiah'),
-              child: GestureDetector(
-                onTap: () => context.push(AppRoutes.jadwalImsakiah),
-                child: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: HudhudPlay.surface,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: HudhudPlay.outline, width: 2),
-                    boxShadow: [
-                      BoxShadow(color: HudhudPlay.outline, offset: Offset(0, 2))
-                    ],
-                  ),
-                  child: Icon(Icons.calendar_month_outlined,
-                      size: 20, color: HudhudPlay.inkMuted),
-                ),
-              ),
-            ),
-          ],
-        ),
+  Widget _header(BuildContext context) => HudhudTabHeader(
+        icon: Icons.mosque,
+        title: context.t('ibadah.title'),
+        subtitle: context.t('ibadah.subtitle'),
+        actions: [
+          HudhudTabHeader.boxButton(
+            icon: Icons.calendar_month_outlined,
+            iconColor: HudhudPlay.inkMuted,
+            tooltip: context.t('ibadah.imsakiah'),
+            onTap: () => context.push(AppRoutes.jadwalImsakiah),
+          ),
+        ],
       );
 
   Widget _roundNav(IconData icon, String label, VoidCallback? onTap) =>

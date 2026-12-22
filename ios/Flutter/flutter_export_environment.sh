@@ -1,12 +1,13 @@
 #!/bin/sh
 # This is a generated file; do not edit or check into version control.
-export "FLUTTER_ROOT=/Users/gin/fvm/versions/stable"
-export "FLUTTER_APPLICATION_PATH=/Users/gin/Documents/PROJECT/APPS/marbot"
+export "FLUTTER_ROOT=/tmp/fl"
+export "FLUTTER_APPLICATION_PATH=/home/user/hudhud"
+export "FLUTTER_FRAMEWORK_SWIFT_PACKAGE_PATH=/home/user/hudhud/ios/Flutter/ephemeral/Packages/.packages/FlutterFramework"
 export "COCOAPODS_PARALLEL_CODE_SIGN=true"
 export "FLUTTER_TARGET=lib/main.dart"
 export "FLUTTER_BUILD_DIR=build"
-export "FLUTTER_BUILD_NAME=0.1.5"
-export "FLUTTER_BUILD_NUMBER=33"
+export "FLUTTER_BUILD_NAME=0.0.2"
+export "FLUTTER_BUILD_NUMBER=2"
 export "DART_OBFUSCATION=false"
 export "TRACK_WIDGET_CREATION=true"
 export "TREE_SHAKE_ICONS=false"

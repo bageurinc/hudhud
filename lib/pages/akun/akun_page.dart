@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:masjid_app/components/hudhud_play.dart';
+import 'package:masjid_app/components/tab_header.dart';
+import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
 import 'package:masjid_app/components/language_sheet.dart';
 import 'package:masjid_app/core/gamification/progress_sync.dart';
 import 'package:masjid_app/core/i18n/i18n.dart';
@@ -365,23 +367,21 @@ class _Header extends StatelessWidget {
   final VoidCallback onSettings;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-        height: 64,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Row(children: [
-            Expanded(
-              child: Text(context.t('akun.title'),
-                  style: hHeadline(22).copyWith(
-                      fontWeight: FontWeight.w800, letterSpacing: -0.3)),
-            ),
-            IconButton(
-              tooltip: context.t('common.settings'),
-              onPressed: onSettings,
-              icon: Icon(Icons.settings_outlined, color: HudhudPlay.inkMuted),
-            ),
-          ]),
-        ),
+  Widget build(BuildContext context) => HudhudTabHeader(
+        icon: Icons.person,
+        title: context.t('akun.title'),
+        subtitle: context.t('akun.subtitle'),
+        tileColor: BerandaColors.tertiaryFixed,
+        tileEdge: BerandaColors.tertiaryFixedDim,
+        iconColor: BerandaColors.onTertiaryFixed,
+        actions: [
+          HudhudTabHeader.boxButton(
+            icon: Icons.settings_outlined,
+            iconColor: HudhudPlay.inkMuted,
+            tooltip: context.t('common.settings'),
+            onTap: onSettings,
+          ),
+        ],
       );
 }
 
