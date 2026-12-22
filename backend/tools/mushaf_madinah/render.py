@@ -1,7 +1,7 @@
 # Render halaman Mushaf Madinah (KFGQPC, 1405H) dari font halaman resmi KFGQPC
 # dan data posisi glyph quran.com-images. Isi font tidak diubah: tiap glyph
 # digambar apa adanya, hanya diatur letaknya per baris.
-import sqlite3, sys, os
+import json, sqlite3, sys, os
 from PIL import Image, ImageDraw, ImageFont
 
 FONT_DIR, OUT, W = sys.argv[1], sys.argv[2], int(sys.argv[3])
@@ -27,10 +27,17 @@ def lines_of(page):
             WHERE gpl.page_number = ? ORDER BY gpl.line_number, gpl.position DESC""", (page,)).fetchall()
     out = {}
     for n, t, f, code in rows:
-        out.setdefault(n, {'type': t, 'font': f, 'glyphs': []})['glyphs'].append(code)
+        out.setdefault(n, {'type': t, 'font': f, 'glyphs': [], 'ids': []})['glyphs'].append(code)
+    # glyph -> (surah, ayah) untuk koordinat ayat
+    ids = db.execute(
+        """SELECT gpl.line_number, gpl.position, ga.sura_number, ga.ayah_number
+             FROM glyph_page_line gpl LEFT JOIN glyph_ayah ga ON ga.glyph_id = gpl.glyph_id
+            WHERE gpl.page_number = ? ORDER BY gpl.line_number, gpl.position DESC""", (page,)).fetchall()
+    for n, _pos, su, ay in ids:
+        out[n]['ids'].append((su, ay) if su is not None else None)
     return out
 
-def render(page):
+def render(page, boxes):
     img = Image.new('RGBA', (W, H), (255, 255, 255, 0))
     d = ImageDraw.Draw(img)
     lines = lines_of(page)
@@ -59,12 +66,40 @@ def render(page):
         else:
             width = sum(f.getlength(chr(c)) for c in line['glyphs'])
             x = (W - width) / 2
-            for c in line['glyphs']:
+            y1, y2 = round(top + slot * (num - 1)), round(top + slot * num)
+            first = set()
+            for c, ref in zip(line['glyphs'], line['ids']):
                 d.text((x, base), chr(c), font=f, fill=INK, anchor='ls')
-                x += f.getlength(chr(c))
+                w = f.getlength(chr(c))
+                if ref:
+                    # satu segmen per baris per ayat; glyph terakhir ayat = penanda nomor ayat
+                    seg = boxes.setdefault(ref, {}).setdefault(num, [y1, x, y2, x + w])
+                    seg[1], seg[3] = min(seg[1], x), max(seg[3], x + w)
+                    if ref not in first:   # glyph pertama yang tergambar (paling kiri) = posisi tertinggi = nomor ayat
+                        first.add(ref)
+                        boxes[ref]['marker'] = [y1, x, y2, x + w]
+                x += w
     return img
 
+def norm(b):
+    """Piksel gambar -> per mil (0..1000) [atas, kiri, bawah, kanan], format koordinat mushaf_ayah_coordinates."""
+    return [round(b[0] * 1000 / H, 1), round(b[1] * 1000 / W, 1), round(b[2] * 1000 / H, 1), round(b[3] * 1000 / W, 1)]
+
+def ayahs_of(boxes):
+    out = []
+    for (su, ay), segs in sorted(boxes.items()):
+        marker = segs.pop('marker')
+        hl = [norm(segs[n]) for n in sorted(segs)]
+        out.append({'surah': su, 'ayah': ay,
+                    'bounding_box': [min(b[0] for b in hl), min(b[1] for b in hl), max(b[2] for b in hl), max(b[3] for b in hl)],
+                    'marker_box': norm(marker), 'highlight_boxes': hl})
+    return out
+
 os.makedirs(OUT, exist_ok=True)
+COORDS = os.path.join(OUT, 'coords')
+os.makedirs(COORDS, exist_ok=True)
 for p in pages:
-    render(p).save(os.path.join(OUT, f'{p:03d}.webp'), 'WEBP', quality=85, method=4)
+    boxes = {}
+    render(p, boxes).save(os.path.join(OUT, f'{p:03d}.webp'), 'WEBP', quality=85, method=4)
+    json.dump(ayahs_of(boxes), open(os.path.join(COORDS, f'{p:03d}.json'), 'w'))
     print(p, flush=True)

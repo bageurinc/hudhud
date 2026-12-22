@@ -5,6 +5,11 @@ name: Mushaf Madinah ke R2
 # lalu cocokkan SHA-256 tiap halaman yang disajikan Worker di /media/.
 on:
   workflow_dispatch:
+    inputs:
+      coords_only:
+        description: 'true = hanya koordinat ayat ke D1 (lewati unggah gambar ke R2)'
+        required: false
+        default: 'false'
 
 env:
   WORKER_URL: ${{ vars.WORKER_URL || 'https://marbot-api.ginteknologi.workers.dev' }}
@@ -47,6 +52,7 @@ jobs:
           n=$(ls /tmp/madinah/*.webp | wc -l); echo "$n halaman"; [ "$n" = 604 ]
           (cd /tmp/madinah && sha256sum *.webp) > /tmp/madinah-sha256.txt
       - name: Unggah ke R2
+        if: inputs.coords_only != 'true'
         working-directory: backend
         run: |
           set -euo pipefail
@@ -62,6 +68,7 @@ jobs:
           export -f up
           ls /tmp/madinah | xargs -P 8 -I{} bash -c 'up {}'
       - name: Cocokkan dari Worker
+        if: inputs.coords_only != 'true'
         run: |
           set -euo pipefail
           bad=0
@@ -71,6 +78,15 @@ jobs:
           done < /tmp/madinah-sha256.txt
           [ "$bad" = 0 ] && echo "604 halaman cocok"
           exit $bad
+      - name: Koordinat ayat ke D1
+        working-directory: backend
+        run: |
+          set -euo pipefail
+          curl -fsS --retry 3 "$WORKER_URL/api/v1/mushaf/madinah/pages" -o /tmp/mpages.json
+          python3 tools/mushaf_madinah/coords_sql.py /tmp/madinah/coords /tmp/mpages.json /tmp/coords_sql
+          for f in /tmp/coords_sql/*.sql; do npx wrangler d1 execute masjid-db --remote --file "$f" > /dev/null; done
+          n=$(curl -fsS "$WORKER_URL/api/v1/mushaf/madinah/pages/1/ayahs" | python3 -c 'import json,sys;print(len(json.load(sys.stdin)["data"]))')
+          echo "halaman 1: $n ayat"; [ "$n" = 7 ]
       - uses: actions/upload-artifact@v4
         with:
           name: mushaf-madinah-sha256
