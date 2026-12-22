@@ -206,11 +206,19 @@ class _CariMasjidPageState extends ConsumerState<CariMasjidPage> {
                 controller: _search,
                 onChanged: (_) => setState(() => _selectedId = null),
                 style: hBody(14, color: HudhudPlay.ink),
+                textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
                   isCollapsed: true,
+                  contentPadding: EdgeInsets.zero,
+                  // Matikan kotak bawaan tema input agar tidak bersarang.
+                  filled: false,
                   border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
                   hintText: i18n('amalan.cari_masjid_atau_mushola'),
-                  hintStyle: hBody(14, color: HudhudPlay.inkMuted),
+                  hintMaxLines: 1,
+                  hintStyle: hBody(14, color: HudhudPlay.inkMuted)
+                      .copyWith(overflow: TextOverflow.ellipsis),
                 ),
               ),
             ),
