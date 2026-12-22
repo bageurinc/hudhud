@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { DEFAULT_API, ApiError, getSession, request, setSession } from './api';
 import MushafEditor from './pages/MushafEditor';
 import Translations from './pages/Translations';
+import DataBrowser from './pages/DataBrowser';
 
-type Tab = 'mushaf' | 'terjemahan';
+type Tab = 'mushaf' | 'terjemahan' | 'data';
 
 function Login({ onDone }: { onDone: () => void }) {
   const [api, setApi] = useState(getSession()?.api ?? DEFAULT_API);
@@ -60,10 +61,11 @@ export default function App() {
         <nav>
           <button className={tab === 'mushaf' ? 'on' : ''} onClick={() => go('mushaf')}>Koordinat Mushaf</button>
           <button className={tab === 'terjemahan' ? 'on' : ''} onClick={() => go('terjemahan')}>Terjemahan</button>
+          <button className={tab === 'data' ? 'on' : ''} onClick={() => go('data')}>Semua data</button>
         </nav>
         <button className="link" onClick={() => { setSession(null); setAuthed(false); }}>Keluar</button>
       </header>
-      <main>{tab === 'mushaf' ? <MushafEditor /> : <Translations />}</main>
+      <main>{tab === 'mushaf' ? <MushafEditor /> : tab === 'terjemahan' ? <Translations /> : <DataBrowser />}</main>
     </div>
   );
 }

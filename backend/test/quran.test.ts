@@ -71,7 +71,7 @@ describe('/quran/surah', () => {
 
   it('detail: bentuk lama + nomor global dan juz benar', async () => {
     const res = await req('/quran/surah/2');
-    expect(res.headers.get('Cache-Control')).toContain('max-age=86400');
+    expect(res.headers.get('Cache-Control')).toContain('max-age=300');
     const b: any = await res.json();
     expect(b.data.name.transliteration.id).toBe('Al-Baqarah');
     const [a1, a255] = b.data.list;

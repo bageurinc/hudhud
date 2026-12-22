@@ -21,6 +21,8 @@ import masjidRouter from './routes/masjid';
 import kisahRouter from './routes/kisah';
 import cmsKisahRouter from './routes/cms/kisah';
 import cmsTerjemahanRouter from './routes/cms/terjemahan';
+import cmsDataRouter from './routes/cms/data';
+import { bumpCacheEpoch } from './helpers/cache';
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -62,11 +64,17 @@ api.route('/auth', authRouter);
 api.route('/progress', progressRouter);
 api.route('/league', leagueRouter);
 api.route('/', extraRouter); // /event, /notif, /fcm
+// Setiap perubahan lewat CMS yang berhasil menaikkan versi cache edge, supaya hasil edit langsung tampil di app.
+api.use('/cms/*', async (c, next) => {
+  await next();
+  if (c.req.method !== 'GET' && c.res.status < 400 && !c.req.path.endsWith('/row')) await bumpCacheEpoch(c.env.DB);
+});
 api.route('/cms/doa', cmsDoaRouter);
 api.route('/cms/artikel', cmsArtikelRouter);
 api.route('/cms/kisah', cmsKisahRouter);
 api.route('/cms/mushaf', cmsMushafRouter);
 api.route('/cms/terjemahan', cmsTerjemahanRouter);
+api.route('/cms/data', cmsDataRouter);
 
 // Media Streamer (Cloudflare R2 Bucket) — Mendukung path bertingkat seperti /media/files/xxx.png
 app.get('/media/*', async (c) => {

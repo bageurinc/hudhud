@@ -12,16 +12,20 @@ import {
   searchKey,
 } from '../helpers/quran';
 
+import { cacheEpoch } from '../helpers/cache';
+
 const quran = new Hono<{ Bindings: Env }>();
 
 // Teks Al-Qur'an tidak berubah di antara impor: simpan di cache edge sehari.
-const CACHE_CONTROL = 'public, max-age=86400, s-maxage=86400';
+const CACHE_CONTROL = 'public, max-age=300, s-maxage=86400';
 
 /** Cache edge (Cache API) untuk GET yang berhasil. Tanpa Cache API (tes) langsung lewat. */
 const edgeCache = async (c: Context<{ Bindings: Env }>, next: Next) => {
   const cache: Cache | undefined = (globalThis as any).caches?.default;
   if (!cache || c.req.method !== 'GET') return next();
-  const key = new Request(c.req.url, { method: 'GET' });
+  const u = new URL(c.req.url);
+  u.searchParams.set('__v', String(await cacheEpoch(c.env.DB))); // versi dari CMS: edit langsung menembus cache
+  const key = new Request(u.toString(), { method: 'GET' });
   const hit = await cache.match(key);
   // Salinan dengan header yang bisa diubah (CORS ditambahkan sesudahnya).
   if (hit) return new Response(hit.body, hit);
@@ -41,13 +45,15 @@ type SurahRow = { id: number; nama: string; asma: string; jumlah_ayat: number; t
 
 /** 114 surah, dibaca sekali per isolate (data statis). */
 let surahCache: SurahRow[] | null = null;
+let surahEpoch = 0;
 const allSurah = async (db: D1Database): Promise<SurahRow[]> => {
-  if (surahCache) return surahCache;
+  const epoch = await cacheEpoch(db);
+  if (surahCache && surahEpoch === epoch) return surahCache;
   const { results } = await db
     .prepare('SELECT id, nama, asma, jumlah_ayat, tipe, arti, audio_url FROM surah ORDER BY id')
     .all<SurahRow>();
   const rows = results ?? [];
-  if (rows.length === 114) surahCache = rows;
+  if (rows.length === 114) { surahCache = rows; surahEpoch = epoch; }
   return rows;
 };
 /** Untuk tes: kosongkan cache isolate. */

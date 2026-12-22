@@ -5,6 +5,9 @@ Panel admin (Vite + React + TypeScript) untuk Worker `backend/`:
 - **Koordinat Mushaf**: tampilkan gambar halaman (Madinah / Standar Indonesia / Tajwid), gambar kotak sorot per baris dan kotak penanda ayat, simpan sebagai draf lalu terbitkan. Koordinat dalam per mille `[atas, kiri, bawah, kanan]`, disimpan di D1 `mushaf_ayah_coordinates` lewat `/api/v1/cms/mushaf/*`. Hanya yang berstatus terbit dibaca app.
 - **Terjemahan**: Al-Qur'an (`ayat_terjemahan`), Hadits (`hadits_terjemahan`), Doa/Dzikir/Tasbih/Artikel/bab & tema hadits (`konten_terjemahan`) dan Kisah (`kisah_terjemahan`), per bahasa, dengan penambahan bahasa baru (kode ISO). Kolom kosong = hapus (app kembali ke Indonesia). Endpoint: `/api/v1/cms/terjemahan/*`.
 
+- **Semua data**: CRUD generik untuk seluruh tabel D1 (daftar dengan cari, filter kolom, urut, paginasi; form tambah/edit dengan validasi tipe dan kolom wajib; hapus dengan konfirmasi). Membaca metadata tabel (`sqlite_master` + `PRAGMA table_info`), jadi tabel baru otomatis tercakup. Endpoint: `/api/v1/cms/data/*`. Tabel akun/progres (`users`, `user_progress`, `user_days`, `league_members`) baca-saja; `fcm_tokens` dan tabel internal disembunyikan; kolom bernama password/token/secret/hash tidak pernah dikirim atau diubah.
+- **Cache edge**: setiap perubahan lewat `/cms/*` menaikkan `cms_meta.cache_epoch` (migrasi 0017) yang dipakai di kunci cache edge `/quran`, jadi edit langsung tampil (isolate lain paling lama 5 detik).
+
 ## Menjalankan
 
 ```bash

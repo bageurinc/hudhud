@@ -44,7 +44,7 @@ export function createD1(): D1Database {
   }
   return {
     prepare: (sql: string) => new Stmt(db, sql),
-    batch: async (stmts: Stmt[]) => Promise.all(stmts.map((s) => s.run())),
+    batch: async (stmts: Stmt[]) => Promise.all(stmts.map((s) => ((s as any).sql.trim().toUpperCase().startsWith('SELECT') ? s.all() : s.run()))),
     exec: async (sql: string) => (db.exec(sql), { count: 0, duration: 0 }),
   } as unknown as D1Database;
 }

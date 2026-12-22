@@ -103,3 +103,89 @@ describe('CMS mushaf', () => {
     expect(s.data[0].jumlah_ayat).toBe(7);
   });
 });
+
+describe('CMS data generik', () => {
+  const epoch = async (env: any) => (await env.DB.prepare("SELECT v FROM cms_meta WHERE k='cache_epoch'").first()).v;
+
+  it('daftar tabel: dikelompokkan, tabel token disembunyikan, akun baca-saja', async () => {
+    const env = mk();
+    const r: any = await (await call(env, '/data/tables')).json();
+    const by = Object.fromEntries(r.data.map((t: any) => [t.table, t]));
+    expect(by.doa.group).toBe('Doa');
+    expect(by.ayat.group).toBe("Al-Qur'an");
+    expect(by.users.readOnly).toBe(true);
+    expect(by.fcm_tokens).toBeUndefined();
+    expect(by.cms_meta).toBeUndefined();
+    expect((await call(env, '/data/tables/fcm_tokens/rows')).status).toBe(404);
+    expect((await call(env, '/data/tables/sqlite_master/rows')).status).toBe(404);
+  });
+
+  it('CRUD doa_kategori: tambah, daftar+cari+filter, edit, hapus, dan cache epoch naik', async () => {
+    const env = mk();
+    const e0 = await epoch(env);
+    const add = await call(env, '/data/tables/doa_kategori/rows', { method: 'POST', json: { values: { nama: 'Makan', icon: 'x' } } });
+    expect(add.status).toBe(201);
+    const id = ((await add.json()) as any).data.id;
+    expect(await epoch(env)).toBe(e0 + 1);
+
+    const list: any = await (await call(env, '/data/tables/doa_kategori/rows?q=Mak&f.icon=x')).json();
+    expect(list.data.total).toBe(1);
+    expect(list.data.items[0].row).toMatchObject({ id, nama: 'Makan' });
+
+    const edit = await call(env, '/data/tables/doa_kategori/rows', { method: 'PUT', json: { key: { id }, values: { nama: 'Minum' } } });
+    expect(edit.status).toBe(200);
+    const one: any = await (await call(env, '/data/tables/doa_kategori/row', { method: 'POST', json: { key: { id } } })).json();
+    expect(one.data.nama).toBe('Minum');
+
+    const del = await call(env, '/data/tables/doa_kategori/rows', { method: 'DELETE', json: { key: { id } } });
+    expect(del.status).toBe(200);
+    expect((await call(env, '/data/tables/doa_kategori/rows', { method: 'DELETE', json: { key: { id } } })).status).toBe(404);
+  });
+
+  it('validasi: kolom wajib, tipe, kolom tak dikenal, unik', async () => {
+    const env = mk();
+    const post = (values: any) => call(env, '/data/tables/artikel_kategori/rows', { method: 'POST', json: { values } });
+    expect((await post({ nama: 'A' })).status).toBe(400); // slug wajib
+    expect((await post({ nama: 'A', slug: 'a', zzz: 1 })).status).toBe(400);
+    expect((await post({ nama: 'A', slug: 'a' })).status).toBe(201);
+    const dup: any = await (await post({ nama: 'B', slug: 'a' })).json();
+    expect(dup.message).toMatch(/sudah dipakai/);
+    const bad = await call(env, '/data/tables/doa_harian/rows', { method: 'POST', json: { values: { id: 'abc', slug: 's' } } });
+    expect(bad.status).toBe(400);
+  });
+
+  it('tabel akun baca-saja; kolom rahasia tidak dikirim dan tidak bisa ditulis', async () => {
+    const env = mk();
+    await env.DB.prepare("INSERT INTO users (name, email) VALUES ('A','a@x.id')").run();
+    const list: any = await (await call(env, '/data/tables/users/rows')).json();
+    expect(list.data.total).toBe(1);
+    expect(JSON.stringify(list)).not.toMatch(/password|token/i);
+    expect((await call(env, '/data/tables/users/rows', { method: 'POST', json: { values: { name: 'B', email: 'b@x.id' } } })).status).toBe(403);
+    expect((await call(env, '/data/tables/users/rows', { method: 'DELETE', json: { key: { id: 1 } } })).status).toBe(403);
+    await env.DB.prepare("INSERT INTO artikel_kategori (nama, slug) VALUES ('K','k')").run();
+    const sch: any = await (await call(env, '/data/tables/users/schema')).json();
+    expect(sch.data.columns.some((c: any) => /pass/i.test(c.name))).toBe(false);
+  });
+
+  it('tabel berkunci majemuk dan terpotong; tanpa token ditolak', async () => {
+    const env = mk();
+    const long = 'x'.repeat(500);
+    await call(env, '/data/tables/konten_terjemahan/rows', { method: 'POST', json: { values: { tabel: 'doa', ref_id: 1, field: 'judul', lang: 'fr', isi: long } } });
+    const list: any = await (await call(env, '/data/tables/konten_terjemahan/rows?f.lang=fr')).json();
+    expect(list.data.items[0].truncated).toEqual(['isi']);
+    const key = { tabel: 'doa', ref_id: 1, field: 'judul', lang: 'fr' };
+    const one: any = await (await call(env, '/data/tables/konten_terjemahan/row', { method: 'POST', json: { key } })).json();
+    expect(one.data.isi).toHaveLength(500);
+    const d: any = await (await call(env, '/data/tables/konten_terjemahan/distinct?col=lang')).json();
+    expect(d.data).toContain('fr');
+    expect((await call(env, '/data/tables', { token: null })).status).toBe(401);
+  });
+
+  it('GET dan penulisan gagal tidak menaikkan epoch', async () => {
+    const env = mk();
+    const e0 = await epoch(env);
+    await call(env, '/data/tables');
+    await call(env, '/data/tables/doa/rows', { method: 'POST', json: { values: {} } });
+    expect(await epoch(env)).toBe(e0);
+  });
+});
