@@ -1,5 +1,16 @@
 -- Konten lokal app (Doa Harian, Dzikir pagi/petang, Tasbih) dan terjemahan nama bab/tema hadits pindah dari JSON/Dart ke D1.
 -- Dasar = Indonesia di tabelnya; Inggris di konten_terjemahan (tabel, ref_id, field, lang='en'). Bahasa baru = INSERT baris baru.
+-- hadits_bab dibuat oleh schema/seed, bukan migrasi; deklarasi ini (sama persis) hanya agar migrasi jalan di DB kosong (CI).
+CREATE TABLE IF NOT EXISTS hadits_bab (
+    id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    namaTabel TEXT    NOT NULL,
+    urutan    INTEGER NOT NULL DEFAULT 0,
+    nama      TEXT    NOT NULL,
+    namaArab  TEXT,
+    noAwal    INTEGER NOT NULL,
+    noAkhir   INTEGER NOT NULL,
+    UNIQUE(namaTabel, urutan)
+);
 CREATE TABLE IF NOT EXISTS doa_harian (
     id INTEGER PRIMARY KEY,
     slug TEXT NOT NULL UNIQUE,
