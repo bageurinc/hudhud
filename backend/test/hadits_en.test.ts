@@ -36,7 +36,7 @@ describe('konten server multi bahasa (?lang=)', () => {
     await db.prepare(`INSERT INTO doa (id, kategori_id, judul, teks_arab, terjemahan) VALUES (1, 1, 'Doa Makan', 'ar', 'Ya Allah berkahilah'), (2, 1, 'Doa Tidur', 'ar', 'Dengan namaMu')`).run();
     await db.prepare(`INSERT INTO artikel_kategori (id, nama, slug) VALUES (1, 'Umum', 'umum')`).run();
     await db.prepare(`INSERT INTO artikel (id, kategori_id, judul, slug, konten) VALUES (1, 1, 'Judul ID', 's', 'Isi ID')`).run();
-    await db.prepare(`INSERT INTO konten_terjemahan (tabel, ref_id, field, lang, isi) VALUES
+    await db.prepare(`INSERT OR REPLACE INTO konten_terjemahan (tabel, ref_id, field, lang, isi) VALUES
       ('doa', 1, 'judul', 'en', 'Dua before eating'), ('doa', 1, 'terjemahan', 'en', 'O Allah, bless it'),
       ('doa_kategori', 1, 'nama', 'en', 'Daily'), ('artikel', 1, 'judul', 'en', 'Title EN'), ('artikel', 1, 'konten', 'en', 'Body EN'),
       ('artikel_kategori', 1, 'nama', 'en', 'General')`).run();

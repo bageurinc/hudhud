@@ -68,7 +68,7 @@ fvm flutter run --dart-define=API_BASE_URL=http://<host>:8787/api/v1
 - **CMS** (`cms/`, Vite + React + TS, lihat `cms/README.md`): editor koordinat mushaf + editor terjemahan multi bahasa untuk `/cms/mushaf/*` dan `/cms/terjemahan/*`. Auth `/cms/*` = secret Worker `CMS_ADMIN_TOKEN` atau token dashboard-admin. Hosting: Cloudflare Pages (`deploy-cms.yml`, manual).
 - Tests: `cd backend && npm test` (vitest, D1 faked on `node:sqlite` in `test/d1.ts`).
 - Removed for good: live stream, kajian live/slider, sahabat muazin, transaksi/invoice, sedekah, ruangan.
-- Schema: `backend/schema.sql` + incremental migrations `backend/migrations/000N_*.sql` (latest `0014_konten_lokal.sql`; `schema.sql` is the pre-migration base, so a new column goes in a migration only). Seeds in `backend/seeds/`, import scripts in `backend/tools/`.
+- Schema: `backend/schema.sql` + incremental migrations `backend/migrations/000N_*.sql` (latest `0015_doa_kategori_en.sql`; `schema.sql` is the pre-migration base, so a new column goes in a migration only). Seeds in `backend/seeds/`, import scripts in `backend/tools/`.
 - **Auto deploy**: a push to `main` that touches `backend/**` runs `.github/workflows/deploy-backend.yml`: typecheck + dry-run build + migrations on an empty local DB, then `d1 migrations apply --remote`, `wrangler deploy`, sync `JWT_SECRET`, and `tools/smoke_test.sh` against the production Worker. Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `JWT_SECRET`.
 
 ### Gamification (`lib/core/gamification/`)
