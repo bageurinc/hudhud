@@ -56,7 +56,6 @@ class AdzanScheduler {
   static const String _subuhChannelId = 'adzan_subuh_voice_v1';
 
   static const int _adzanIdBase = 7100;
-  static const int _remindIdBase = 7200;
   static const int _extraIdBase = 7400;
 
   /// Id per hari: `_dayIdBase + hari * _dayIdStride + slot` (slot < 100).
