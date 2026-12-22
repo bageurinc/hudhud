@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:masjid_app/components/hudhud_play.dart';
+import 'package:masjid_app/components/tab_header.dart';
 import 'package:masjid_app/core/gamification/badges.dart';
 import 'package:masjid_app/core/gamification/challenges.dart';
 import 'package:masjid_app/core/gamification/league_models.dart';
@@ -39,30 +40,21 @@ class LigaPage extends ConsumerWidget {
         bottom: false,
         child: Column(
           children: [
-            SizedBox(
-              height: 64,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Row(
-                  children: [
-                    const SizedBox(width: 40),
-                    Expanded(
-                      child: Text(i18n('liga.liga'),
-                          textAlign: TextAlign.center,
-                          style: HudhudPlay.text(22,
-                              weight: FontWeight.w800,
-                              height: 28 / 22,
-                              letterSpacing: -0.2)),
-                    ),
-                    IconButton(
-                      tooltip: i18n('liga.informasi_liga'),
-                      onPressed: () => _showInfo(context),
-                      icon: Icon(Icons.info_outline,
-                          color: HudhudPlay.inkMuted),
-                    ),
-                  ],
+            HudhudTabHeader(
+              icon: Icons.emoji_events,
+              title: i18n('liga.liga'),
+              subtitle: i18n('liga.subtitle'),
+              tileColor: BerandaColors.secondaryFixed,
+              tileEdge: BerandaColors.secondaryFixedDim,
+              iconColor: BerandaColors.onSecondaryFixedVariant,
+              actions: [
+                HudhudTabHeader.boxButton(
+                  icon: Icons.info_outline,
+                  iconColor: HudhudPlay.inkMuted,
+                  tooltip: i18n('liga.informasi_liga'),
+                  onTap: () => _showInfo(context),
                 ),
-              ),
+              ],
             ),
             Expanded(
               child: RefreshIndicator(
