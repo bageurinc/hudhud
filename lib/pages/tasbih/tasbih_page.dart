@@ -163,10 +163,9 @@ class _TasbihPageState extends ConsumerState<TasbihPage> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+              padding: EdgeInsets.zero,
               child: IbadahTopBar(
                 title: i18n('amalan.tasbih'),
-                backStyle: BackStyle.circle,
                 actions: [
                   _roundToggle(
                     icon: Icons.vibration,

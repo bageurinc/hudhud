@@ -1,10 +1,10 @@
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
+import 'package:masjid_app/components/sub_header.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:masjid_app/components/button/elevatedbutton.dart';
-import 'package:masjid_app/components/layout/app_bar_ws.dart';
 import 'package:masjid_app/core/router/app_router.dart';
 import 'package:masjid_app/providers/auth_provider.dart';
 import 'package:masjid_app/providers/notifikasi_provider.dart';
@@ -268,8 +268,7 @@ class DetailNotifikasiPage extends ConsumerWidget {
 
     return Scaffold(
         backgroundColor: Theme.of(context).colorScheme.surface,
-        appBar: AppBarWSWidget.getAppbarWidget(
-            title: "", context: context, elevation: 0),
+        appBar: HudhudSubAppBar(title: i18n('lainnya.notifikasi')),
         body: detailAsync.when(
           data: (list) => layout(context, list, userName),
           loading: () => Center(child: CircularProgressIndicator()),

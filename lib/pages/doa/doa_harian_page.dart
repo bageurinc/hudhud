@@ -125,7 +125,7 @@ class _DoaHarianPageState extends ConsumerState<DoaHarianPage> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
+              padding: EdgeInsets.zero,
               child: IbadahTopBar(
                 title: i18n('amalan.doa_harian'),
                 actions: [

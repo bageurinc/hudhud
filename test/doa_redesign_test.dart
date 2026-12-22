@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:masjid_app/components/sub_header.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masjid_app/components/worship/worship_reader_scaffold.dart';
 import 'package:masjid_app/components/worship/worship_scripture_block.dart';
@@ -97,7 +98,11 @@ void main() {
       expect(find.text('Kumpulan doa harian'), findsOneWidget);
       expect(find.text('Konten'), findsOneWidget);
 
-      final backButtonFinder = find.byType(IconButton).first;
+      final backButtonFinder = find
+          .descendant(
+              of: find.byType(HudhudSubHeader),
+              matching: find.byType(GestureDetector))
+          .first;
       final size = tester.getSize(backButtonFinder);
       expect(size.width, greaterThanOrEqualTo(48.0));
       expect(size.height, greaterThanOrEqualTo(48.0));

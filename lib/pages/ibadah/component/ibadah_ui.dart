@@ -1,6 +1,7 @@
 import 'package:masjid_app/components/hudhud_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:masjid_app/components/sub_header.dart';
 import 'package:masjid_app/components/hudhud_play.dart';
 import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
 
@@ -289,61 +290,16 @@ class IbadahTopBar extends StatelessWidget {
     required this.title,
     this.onBack,
     this.actions = const [],
-    this.centerTitle = true,
-    this.backStyle = BackStyle.plain,
   });
 
   final String title;
   final VoidCallback? onBack;
   final List<Widget> actions;
-  final bool centerTitle;
-  final BackStyle backStyle;
 
   @override
-  Widget build(BuildContext context) {
-    final back = onBack ?? () => Navigator.of(context).maybePop();
-    final backButton = backStyle == BackStyle.circle
-        ? PlayButton.circle(
-            icon: Icon(Icons.arrow_back, color: HudhudPlay.ink, size: 22),
-            onPressed: back,
-            height: 44,
-            semanticLabel: 'Kembali')
-        : IconButton(
-            tooltip: 'Kembali',
-            onPressed: back,
-            icon: Icon(Icons.arrow_back, color: HudhudPlay.ink));
-    final title = Text(this.title,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: hHeadline(22)
-            .copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.3));
-    return SizedBox(
-      height: 64,
-      child: centerTitle
-          ? Stack(
-              alignment: Alignment.center,
-              children: [
-                Align(alignment: Alignment.centerLeft, child: backButton),
-                Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 104),
-                    child: title),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Row(mainAxisSize: MainAxisSize.min, children: actions),
-                ),
-              ],
-            )
-          : Row(children: [
-              backButton,
-              const SizedBox(width: 12),
-              Expanded(child: title),
-              ...actions,
-            ]),
-    );
-  }
+  Widget build(BuildContext context) =>
+      HudhudSubHeader(title: title, onBack: onBack, actions: actions);
 }
-
-enum BackStyle { plain, circle }
 
 void showIbadahToast(BuildContext context, String message) {
   ScaffoldMessenger.of(context)

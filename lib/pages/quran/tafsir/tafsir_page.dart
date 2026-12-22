@@ -1,8 +1,8 @@
 import 'package:masjid_app/components/hudhud_toast.dart';
 import 'package:flutter/material.dart';
+import 'package:masjid_app/components/sub_header.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:masjid_app/components/hudhud_play.dart';
 import 'package:masjid_app/components/worship/worship_share_helper.dart';
 import 'package:masjid_app/core/quran/mushaf.dart';
@@ -87,22 +87,11 @@ class _TafsirPageState extends ConsumerState<TafsirPage> {
       body: SafeArea(
         child: Column(
           children: [
-            Container(
-              color: BerandaColors.surfaceLow,
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-              child: Row(
-                children: [
-                  LigaBackButton(onPressed: () => context.pop()),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                        i18n('quran.tafsir_2',
+            HudhudSubHeader(
+              title:
+                  i18n('quran.tafsir_2',
                             args: {'v': '$name', '_ayat': '$_ayat'}),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: HudhudPlay.text(18,
-                            weight: FontWeight.w800, height: 24 / 18)),
-                  ),
+              actions: [
                   _CircleIcon(
                     icon: Icons.share_outlined,
                     label: i18n('quran.bagikan_tafsir'),
@@ -120,7 +109,6 @@ class _TafsirPageState extends ConsumerState<TafsirPage> {
                                   }),
                             ),
                   ),
-                  const SizedBox(width: 8),
                   _CircleIcon(
                     icon: bookmarked
                         ? Icons.bookmark_rounded
@@ -133,8 +121,7 @@ class _TafsirPageState extends ConsumerState<TafsirPage> {
                         .read(tilawahProvider.notifier)
                         .toggleBookmark(widget.surah, _ayat),
                   ),
-                ],
-              ),
+              ],
             ),
             Expanded(
               child: ListView(

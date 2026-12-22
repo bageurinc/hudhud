@@ -8,6 +8,7 @@ import 'package:masjid_app/models/jadwal_imsakiah_item.dart';
 import 'package:masjid_app/providers/jadwal_imsakiah_provider.dart';
 import 'package:masjid_app/providers/location_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:masjid_app/components/sub_header.dart';
 import 'package:masjid_app/core/i18n/i18n.dart';
 
 class JadwalImsakiahPage extends ConsumerWidget {
@@ -22,8 +23,8 @@ class JadwalImsakiahPage extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: t.sand,
-      appBar: AppBar(
-        title: Text(i18n('amalan.jadwal_imsakiyah')),
+      appBar: HudhudSubAppBar(
+        title: i18n('amalan.jadwal_imsakiyah'),
         actions: [
           IconButton(
             constraints: const BoxConstraints.tightFor(width: 48, height: 48),

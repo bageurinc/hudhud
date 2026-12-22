@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:masjid_app/components/sub_header.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -54,18 +55,10 @@ class TantanganPage extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
-              child: Row(
-                children: [
-                  LigaBackButton(onPressed: () => context.pop()),
-                  Expanded(
-                    child: Text(i18n('liga.tantangan'),
-                        textAlign: TextAlign.center,
-                        style: HudhudPlay.text(18,
-                            weight: FontWeight.w800, height: 24 / 18)),
-                  ),
-                  LigaPill(
+            HudhudSubHeader(
+              title: i18n('liga.tantangan'),
+              actions: [
+                LigaPill(
                     text:
                         i18n('liga.sisa_hari', args: {'daysLeft': '$daysLeft'}),
                     icon: Icons.schedule,
@@ -76,8 +69,7 @@ class TantanganPage extends ConsumerWidget {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   ),
-                ],
-              ),
+              ],
             ),
             Expanded(
               child: ListView(

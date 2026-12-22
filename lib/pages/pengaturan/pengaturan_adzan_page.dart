@@ -133,15 +133,9 @@ class _PengaturanAdzanPageState extends ConsumerState<PengaturanAdzanPage> {
         child: Column(
           children: [
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              decoration: BoxDecoration(
-                border:
-                    Border(bottom: BorderSide(color: HC.surfaceHigh, width: 2)),
-              ),
+              padding: EdgeInsets.zero,
               child: IbadahTopBar(
                 title: i18n('amalan.adzan_notifikasi'),
-                centerTitle: false,
-                backStyle: BackStyle.circle,
               ),
             ),
             Expanded(

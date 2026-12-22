@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:masjid_app/components/sub_header.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:masjid_app/components/hudhud_play.dart';
 import 'package:masjid_app/components/worship/worship_share_helper.dart';
 import 'package:masjid_app/core/gamification/badges.dart';
@@ -69,19 +69,10 @@ class _LencanaPageState extends ConsumerState<LencanaPage> {
       body: SafeArea(
         child: Column(
           children: [
-            Container(
-              color: BerandaColors.surfaceLow,
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-              child: Row(
-                children: [
-                  LigaBackButton(onPressed: () => context.pop()),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(i18n('liga.lencana'),
-                        style: HudhudPlay.text(22,
-                            weight: FontWeight.w800, height: 28 / 22)),
-                  ),
-                  LigaPill(
+            HudhudSubHeader(
+              title: i18n('liga.lencana'),
+              actions: [
+                LigaPill(
                     text: '$earned/${badges.length}',
                     icon: Icons.workspace_premium_outlined,
                     bg: BerandaColors.tertiaryFixed,
@@ -91,8 +82,7 @@ class _LencanaPageState extends ConsumerState<LencanaPage> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   ),
-                ],
-              ),
+              ],
             ),
             Expanded(
               child: ListView(

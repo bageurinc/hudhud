@@ -70,9 +70,9 @@ class _ArtikelPageState extends ConsumerState<ArtikelPage> {
         child: Column(
           children: [
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 8),
+              padding: EdgeInsets.zero,
               child: IbadahTopBar(
-                  title: i18n('lainnya.artikel'), centerTitle: false),
+                  title: i18n('lainnya.artikel')),
             ),
             Expanded(
               child: RefreshIndicator(

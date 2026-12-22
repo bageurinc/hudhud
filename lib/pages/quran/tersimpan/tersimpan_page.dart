@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:masjid_app/components/sub_header.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -58,60 +59,41 @@ class _TersimpanPageState extends ConsumerState<TersimpanPage> {
       body: SafeArea(
         child: Column(
           children: [
-            SizedBox(
-              height: 64,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Row(
-                  children: [
-                    IconButton(
-                      tooltip: i18n('quran.kembali'),
-                      onPressed: () => context.pop(),
-                      icon: Icon(Icons.arrow_back, color: HudhudPlay.ink),
-                    ),
-                    Expanded(
-                      child: _searching
-                          ? TextField(
-                              autofocus: true,
-                              onChanged: (v) => setState(() => _query = v),
-                              style: HudhudPlay.text(16),
-                              decoration: InputDecoration(
-                                hintText:
-                                    i18n('quran.cari_surah_doa_atau_hadits'),
-                                hintStyle:
-                                    HudhudPlay.text(16, color: HudhudPlay.hint),
-                                border: InputBorder.none,
-                              ),
-                            )
-                          : Text(i18n('quran.tersimpan'),
-                              textAlign: TextAlign.center,
-                              style: HudhudPlay.text(22,
-                                  weight: FontWeight.w800, height: 28 / 22)),
-                    ),
-                    IconButton(
-                      tooltip: _searching
-                          ? i18n('quran.tutup_pencarian')
-                          : i18n('quran.cari'),
-                      onPressed: () => setState(() {
-                        _searching = !_searching;
-                        _query = '';
-                      }),
-                      icon: Icon(_searching ? Icons.close : Icons.search,
-                          color: HudhudPlay.ink),
-                    ),
-                    IconButton(
-                      tooltip: _newestFirst
-                          ? i18n('quran.urutkan_terlama_dulu')
-                          : i18n('quran.urutkan_terbaru_dulu'),
-                      onPressed: () =>
-                          setState(() => _newestFirst = !_newestFirst),
-                      icon: Icon(
-                          _newestFirst ? Icons.sort : Icons.sort_by_alpha,
-                          color: HudhudPlay.ink),
-                    ),
-                  ],
+            HudhudSubHeader(
+              title: i18n('quran.tersimpan'),
+              titleWidget: _searching
+                  ? TextField(
+                      autofocus: true,
+                      onChanged: (v) => setState(() => _query = v),
+                      style: HudhudPlay.text(16),
+                      decoration: InputDecoration(
+                        hintText: i18n('quran.cari_surah_doa_atau_hadits'),
+                        hintStyle: HudhudPlay.text(16, color: HudhudPlay.hint),
+                        border: InputBorder.none,
+                      ),
+                    )
+                  : null,
+              actions: [
+                IconButton(
+                  tooltip: _searching
+                      ? i18n('quran.tutup_pencarian')
+                      : i18n('quran.cari'),
+                  onPressed: () => setState(() {
+                    _searching = !_searching;
+                    _query = '';
+                  }),
+                  icon: Icon(_searching ? Icons.close : Icons.search,
+                      color: HudhudPlay.ink),
                 ),
-              ),
+                IconButton(
+                  tooltip: _newestFirst
+                      ? i18n('quran.urutkan_terlama_dulu')
+                      : i18n('quran.urutkan_terbaru_dulu'),
+                  onPressed: () => setState(() => _newestFirst = !_newestFirst),
+                  icon: Icon(_newestFirst ? Icons.sort : Icons.sort_by_alpha,
+                      color: HudhudPlay.ink),
+                ),
+              ],
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),

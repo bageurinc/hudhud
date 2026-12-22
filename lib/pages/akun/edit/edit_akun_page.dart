@@ -109,15 +109,9 @@ class _EditAkunPageState extends ConsumerState<EditAkunPage> {
         child: Column(
           children: [
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              decoration: BoxDecoration(
-                border:
-                    Border(bottom: BorderSide(color: HC.surfaceHigh, width: 2)),
-              ),
+              padding: EdgeInsets.zero,
               child: IbadahTopBar(
                 title: i18n('lainnya.edit_profil'),
-                centerTitle: false,
-                backStyle: BackStyle.circle,
                 onBack: () => context.pop(),
               ),
             ),

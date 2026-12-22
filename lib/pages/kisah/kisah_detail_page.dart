@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:masjid_app/components/sub_header.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -24,7 +25,7 @@ class KisahDetailPage extends ConsumerWidget {
     final story = ref.watch(kisahDetailProvider(id));
     return Scaffold(
       backgroundColor: t.sand,
-      appBar: AppBar(title: Text(i18n('hadits.baca_kisah'))),
+      appBar: HudhudSubAppBar(title: i18n('hadits.baca_kisah')),
       body: SafeArea(
           child: story.when(
         loading: () => ListView(padding: EdgeInsets.all(t.spaceLg), children: [

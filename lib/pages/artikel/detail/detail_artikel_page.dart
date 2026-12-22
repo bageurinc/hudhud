@@ -35,10 +35,9 @@ class DetailArtikelPage extends ConsumerWidget {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
+              padding: EdgeInsets.zero,
               child: IbadahTopBar(
                 title: i18n('lainnya.artikel'),
-                centerTitle: false,
                 actions: [
                   if (result != null && result.detail.judul.isNotEmpty)
                     IconButton(

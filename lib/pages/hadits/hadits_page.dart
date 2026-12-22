@@ -54,10 +54,9 @@ class HaditsPage extends ConsumerWidget {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
+              padding: EdgeInsets.zero,
               child: IbadahTopBar(
                 title: i18n('hadits.hadits_5'),
-                centerTitle: false,
                 actions: [
                   IconButton(
                     tooltip: i18n('hadits.cari_hadits'),

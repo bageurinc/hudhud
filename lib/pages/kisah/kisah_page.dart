@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:masjid_app/components/sub_header.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -117,7 +118,7 @@ class _KisahPageState extends ConsumerState<KisahPage> {
     final t = context.hudhud;
     return Scaffold(
       backgroundColor: t.sand,
-      appBar: AppBar(title: Text(i18n('hadits.kisah'))),
+      appBar: HudhudSubAppBar(title: i18n('hadits.kisah')),
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: _refresh,
