@@ -1,13 +1,12 @@
-name: Impor terjemahan doa Inggris
+name: Impor doa Inggris (Hisnul Muslim)
 
-# Manual: cocokkan dataset Hisnul Muslim (HF M-AI-C/hisnulmuslim) dengan tabel doa lewat teks Arab
-# (backend/tools/import_doa_terjemahan_en.mjs) lalu tulis konten_terjemahan lang=en ke D1 produksi.
-# Lisensi terjemahan belum dikonfirmasi: konfirmasi sebelum rilis publik.
+# Manual: masukkan semua doa Hisnul Muslim Inggris (HF M-AI-C/hisnulmuslim) ke doa_bahasa* (migrasi 0016), lang=en.
+# Konten berdiri sendiri, tanpa pencocokan ke doa Indonesia. Lisensi terjemahan belum dikonfirmasi: konfirmasi sebelum rilis publik.
 on:
   workflow_dispatch:
     inputs:
       dry:
-        description: 'Hanya hitung kecocokan (true) atau tulis ke D1 (false)'
+        description: 'Hanya hitung (true) atau tulis ke D1 (false)'
         required: false
         default: 'true'
 
@@ -32,4 +31,4 @@ jobs:
         working-directory: backend
       - name: Impor
         working-directory: backend
-        run: node tools/import_doa_terjemahan_en.mjs ${{ inputs.dry == 'true' && '--dry' || '' }}
+        run: node tools/import_doa_bahasa_en.mjs ${{ inputs.dry == 'true' && '--dry' || '' }}

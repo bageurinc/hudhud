@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { Env } from '../types/env';
 import { apiResponse } from '../helpers/response';
-import { overlayTerjemahan } from '../helpers/translate';
+import { overlayTerjemahan, reqLang } from '../helpers/translate';
 
 const doa = new Hono<{ Bindings: Env }>();
 
@@ -58,6 +58,32 @@ function formatDoaRow(row: any) {
   };
 }
 
+/**
+ * Bahasa dengan konten doa sendiri (doa_bahasa*): kode bahasa bila ?lang punya kategori di
+ * doa_bahasa_kategori, selain itu null (pakai tabel Indonesia + konten_terjemahan).
+ */
+async function standaloneLang(c: any): Promise<string | null> {
+  const lang = reqLang(c);
+  if (!lang) return null;
+  const row = await c.env.DB.prepare('SELECT 1 AS ok FROM doa_bahasa_kategori WHERE lang = ? LIMIT 1').bind(lang).first();
+  return row ? lang : null;
+}
+
+const withLang = (rows: any[], lang: string) => rows.map((r) => formatDoaRow({ ...r, bahasa: lang }));
+
+// GET /api/v1/doa/bahasa — bahasa yang punya konten doa sendiri + jumlahnya
+doa.get('/bahasa', async (c) => {
+  try {
+    const { results } = await c.env.DB.prepare(
+      `SELECT k.lang, COUNT(DISTINCT k.id) AS kategori, (SELECT COUNT(*) FROM doa_bahasa d WHERE d.lang = k.lang) AS doa
+         FROM doa_bahasa_kategori k GROUP BY k.lang ORDER BY k.lang`
+    ).all();
+    return apiResponse(c, 200, true, 'Success', results || []);
+  } catch (e: any) {
+    return apiResponse(c, 500, false, e.message, []);
+  }
+});
+
 // GET /api/v1/doa?page=1&limit=20
 doa.get('/', async (c) => {
   const page = Math.max(1, parseInt(c.req.query('page') || '1', 10));
@@ -65,6 +91,13 @@ doa.get('/', async (c) => {
   const offset = (page - 1) * limit;
 
   try {
+    const own = await standaloneLang(c);
+    if (own) {
+      const t: any = await c.env.DB.prepare('SELECT COUNT(*) AS total FROM doa_bahasa WHERE lang = ?').bind(own).first();
+      const { results } = await c.env.DB.prepare('SELECT * FROM doa_bahasa WHERE lang = ? ORDER BY id ASC LIMIT ? OFFSET ?').bind(own, limit, offset).all();
+      const total = t?.total || 0;
+      return apiResponse(c, 200, true, 'Success', withLang(results || [], own), { page, limit, total, totalPages: Math.ceil(total / limit) });
+    }
     const countRes: any = await c.env.DB.prepare('SELECT COUNT(*) as total FROM doa').first();
     const total = countRes?.total || 0;
 
@@ -88,6 +121,11 @@ doa.get('/', async (c) => {
 // GET /api/v1/doa/category
 doa.get('/category', async (c) => {
   try {
+    const own = await standaloneLang(c);
+    if (own) {
+      const { results } = await c.env.DB.prepare('SELECT id, nama, icon FROM doa_bahasa_kategori WHERE lang = ? ORDER BY urutan ASC, id ASC').bind(own).all();
+      return apiResponse(c, 200, true, 'Success', (results || []).map((r: any) => ({ ...r, bahasa: own })));
+    }
     const { results } = await c.env.DB.prepare('SELECT * FROM doa_kategori ORDER BY id ASC').all();
     return apiResponse(c, 200, true, 'Success', await overlayTerjemahan(c, 'doa_kategori', results || [], { nama: ['nama'] }));
   } catch (e: any) {
@@ -99,6 +137,9 @@ doa.get('/category', async (c) => {
 doa.get('/category/:id', async (c) => {
   const id = c.req.param('id');
   try {
+    // ID kategori bahasa sendiri unik lintas bahasa, jadi cukup dicari langsung
+    const own: any = await c.env.DB.prepare('SELECT id, nama, icon, lang AS bahasa FROM doa_bahasa_kategori WHERE id = ?').bind(id).first();
+    if (own) return apiResponse(c, 200, true, 'Success', own);
     const item: any = await c.env.DB.prepare('SELECT * FROM doa_kategori WHERE id = ?').bind(id).first();
     if (item) await overlayTerjemahan(c, 'doa_kategori', [item], { nama: ['nama'] });
     if (!item) return apiResponse(c, 404, false, 'Kategori tidak ditemukan', null);
@@ -117,6 +158,15 @@ doa.get('/list/:id', async (c) => {
   const offset = (page - 1) * limit;
 
   try {
+    const ownCat: any = await c.env.DB.prepare('SELECT lang FROM doa_bahasa_kategori WHERE id = ?').bind(categoryId).first();
+    if (ownCat) {
+      const like = search ? ' AND (judul LIKE ? OR terjemahan LIKE ?)' : '';
+      const sp = search ? [`%${search}%`, `%${search}%`] : [];
+      const t: any = await c.env.DB.prepare(`SELECT COUNT(*) AS total FROM doa_bahasa WHERE kategori_id = ?${like}`).bind(categoryId, ...sp).first();
+      const { results } = await c.env.DB.prepare(`SELECT * FROM doa_bahasa WHERE kategori_id = ?${like} ORDER BY urutan ASC, id ASC LIMIT ? OFFSET ?`).bind(categoryId, ...sp, limit, offset).all();
+      const total = t?.total || 0;
+      return apiResponse(c, 200, true, 'Success', withLang(results || [], ownCat.lang), { page, limit, total, totalPages: Math.ceil(total / limit) });
+    }
     let countSql = 'SELECT COUNT(*) as total FROM doa WHERE kategori_id = ?';
     let dataSql = 'SELECT * FROM doa WHERE kategori_id = ?';
     const params: any[] = [categoryId];
@@ -150,6 +200,8 @@ doa.get('/list/:id', async (c) => {
 doa.get('/detail/:id', async (c) => {
   const id = c.req.param('id');
   try {
+    const own: any = await c.env.DB.prepare('SELECT * FROM doa_bahasa WHERE id = ?').bind(id).first();
+    if (own) return apiResponse(c, 200, true, 'Success', formatDoaRow({ ...own, bahasa: own.lang }));
     const item: any = await c.env.DB.prepare('SELECT * FROM doa WHERE id = ?').bind(id).first();
     if (!item) return apiResponse(c, 404, false, 'Doa tidak ditemukan', null);
     await overlayTerjemahan(c, 'doa', [item], DOA_FIELDS);
