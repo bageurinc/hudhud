@@ -108,7 +108,7 @@ class HaditsTemaPage extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      tema.nama,
+                      temaNama(tema.id, tema.nama),
                       style: TextStyle(
                         fontFamily: 'Roboto',
                         fontSize: 14,
@@ -118,7 +118,7 @@ class HaditsTemaPage extends ConsumerWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${tema.jumlah} hadits',
+                      i18n('hadits.hadits_2', args: {'hadits': '${tema.jumlah}'}),
                       style: TextStyle(
                         fontFamily: 'Roboto',
                         fontSize: 11,
@@ -147,13 +147,14 @@ class HaditsTemaPage extends ConsumerWidget {
     var nama = i18n('hadits.tema_2');
     for (final item in temas) {
       if (item.id == temaId) {
-        nama = item.nama;
+        nama = temaNama(item.id, item.nama);
         break;
       }
     }
 
     final subtitle = asyncIsi.valueOrNull != null
-        ? '${asyncIsi.valueOrNull!.length} hadits'
+        ? i18n('hadits.hadits_2',
+            args: {'hadits': '${asyncIsi.valueOrNull!.length}'})
         : i18n('hadits.memuat_hadits');
 
     return WorshipReaderScaffold(
@@ -232,6 +233,9 @@ class HaditsTemaPage extends ConsumerWidget {
           WorshipScriptureBlock(
             arabic: item.arab,
             translation: item.indo,
+            translationNote: AppLanguages.currentCode == 'en'
+                ? i18n('hadits.hanya_indonesia')
+                : null,
             arabicFontSize: 22,
           ),
         ],

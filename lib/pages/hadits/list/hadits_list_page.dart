@@ -95,7 +95,7 @@ class _HaditsListPageState extends ConsumerState<HaditsListPage> {
               longNama: book?.longNama ??
                   i18n('hadits.hadits_7',
                       args: {'_namaTabel': '${_namaTabel.toUpperCase()}'}),
-              babIndonesia: bab?.nama,
+              babIndonesia: bab == null ? null : babNama(_namaTabel, bab),
               noHdt: first.noHdt,
               totalHadits: result.pagination.total,
               snippet: _snippet(first.isiIndonesia),
@@ -126,7 +126,7 @@ class _HaditsListPageState extends ConsumerState<HaditsListPage> {
       longNama: book?.longNama ??
           i18n('hadits.hadits_7',
               args: {'_namaTabel': '${_namaTabel.toUpperCase()}'}),
-      babIndonesia: bab?.nama,
+      babIndonesia: bab == null ? null : babNama(_namaTabel, bab),
       noHdt: hadits.noHdt,
       totalHadits: total,
       snippet: _snippet(hadits.isiIndonesia),
@@ -178,7 +178,7 @@ class _HaditsListPageState extends ConsumerState<HaditsListPage> {
     );
 
     final subtitle = bab != null
-        ? bab.nama
+        ? babNama(_namaTabel, bab)
         : (asyncResult.valueOrNull != null
             ? i18n('hadits.hadits_6',
                 args: {'total': '${asyncResult.valueOrNull!.pagination.total}'})
@@ -411,6 +411,9 @@ class _HaditsListPageState extends ConsumerState<HaditsListPage> {
           WorshipScriptureBlock(
             arabic: hadits.isiArab,
             translation: hadits.isiIndonesia,
+            translationNote: hadits.hanyaIndonesia
+                ? i18n('hadits.hanya_indonesia')
+                : null,
             arabicFontSize: uiSettings.arabicFontSize,
             showArabic: uiSettings.showArabic,
             showTranslation: uiSettings.showTranslation,

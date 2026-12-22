@@ -8,6 +8,7 @@ class WorshipScriptureBlock extends StatelessWidget {
     required this.arabic,
     this.latin,
     this.translation,
+    this.translationNote,
     this.note,
     this.arabicFontSize = 24.0,
     this.translationFontSize = 14.0,
@@ -20,6 +21,9 @@ class WorshipScriptureBlock extends StatelessWidget {
   final String arabic;
   final String? latin;
   final String? translation;
+
+  /// Catatan kecil di bawah terjemahan (mis. "hanya tersedia dalam Indonesia").
+  final String? translationNote;
   final String? note;
   final double arabicFontSize;
   final double translationFontSize;
@@ -84,6 +88,19 @@ class WorshipScriptureBlock extends StatelessWidget {
               color: t.charcoal,
             ),
           ),
+          if (translationNote != null && translationNote!.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              translationNote!,
+              style: TextStyle(
+                fontFamily: 'Roboto',
+                fontSize: 11,
+                fontStyle: FontStyle.italic,
+                height: 1.4,
+                color: t.muted,
+              ),
+            ),
+          ],
           const SizedBox(height: 10),
         ],
         if (note != null && note!.trim().isNotEmpty) ...[

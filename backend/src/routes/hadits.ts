@@ -61,9 +61,14 @@ hadits.get('/bab/:id', async (c) => {
 // ?lang=en: terjemahan Inggris dari hadits_en bila ada, kalau tidak Indonesia. Nama kolom tetap Isi_Indonesia agar app tidak berubah.
 const konten = (c: { req: { query: (k: string) => string | undefined } }) =>
   c.req.query('lang') === 'en'
-    ? `(SELECT k.id, k.namaTabel, k.NoHdt, k.Isi_Arab, COALESCE(e.Isi_Inggris, k.Isi_Indonesia) AS Isi_Indonesia
+    ? `(SELECT k.id, k.namaTabel, k.NoHdt, k.Isi_Arab, COALESCE(e.Isi_Inggris, k.Isi_Indonesia) AS Isi_Indonesia,
+          CASE WHEN e.Isi_Inggris IS NULL THEN 'id' ELSE 'en' END AS bahasa
           FROM hadits_konten k LEFT JOIN hadits_en e ON e.namaTabel = k.namaTabel AND e.NoHdt = k.NoHdt)`
     : 'hadits_konten';
+
+// Kolom `bahasa` ('en' | 'id') hanya ada pada ?lang=en: 'id' berarti terjemahan Inggris belum ada dan baris ini jatuh ke Indonesia, supaya app bisa memberi label.
+const bahasaCol = (c: { req: { query: (k: string) => string | undefined } }) =>
+  c.req.query('lang') === 'en' ? ', bahasa' : '';
 
 hadits.get('/search', async (c) => {
   const raw = (c.req.query('q') || '').trim();
@@ -96,7 +101,7 @@ hadits.get('/search', async (c) => {
     ).bind(...binds).all()).results as any[];
 
     const { results } = await c.env.DB.prepare(
-      `SELECT namaTabel, NoHdt, Isi_Arab, Isi_Indonesia
+      `SELECT namaTabel, NoHdt, Isi_Arab, Isi_Indonesia${bahasaCol(c)}
          FROM ${konten(c)}
         WHERE ${where}
         ORDER BY namaTabel ASC, NoHdt ASC
@@ -267,7 +272,7 @@ hadits.get('/detail/:id', async (c) => {
     ).bind(...binds).all()).results as any[];
 
     const { results } = await c.env.DB.prepare(
-      `SELECT NoHdt, Isi_Arab, Isi_Indonesia
+      `SELECT NoHdt, Isi_Arab, Isi_Indonesia${bahasaCol(c)}
          FROM ${konten(c)}
         WHERE ${where}
         ORDER BY NoHdt ASC

@@ -343,6 +343,18 @@ class _HaditsSearchPageState extends ConsumerState<HaditsSearchPage> {
                   color: t.muted,
                 ),
               ),
+              if (hadits.hanyaIndonesia) ...[
+                const SizedBox(height: 4),
+                Text(
+                  i18n('hadits.hanya_indonesia'),
+                  style: TextStyle(
+                    fontFamily: 'Roboto',
+                    fontSize: 11,
+                    fontStyle: FontStyle.italic,
+                    color: t.muted,
+                  ),
+                ),
+              ],
             ],
           ),
         ),

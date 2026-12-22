@@ -13,6 +13,9 @@ describe('hadits ?lang=en', () => {
     expect((await get('/hadits/detail/arbain')).data[0].Isi_Indonesia).toBe('Janganlah engkau marah');
     expect((await get('/hadits/detail/arbain?lang=en')).data[0].Isi_Indonesia).toMatch(/Do not become angry/);
     expect((await get('/hadits/detail/bukhari?lang=en')).data[0].Isi_Indonesia).toBe('Hanya dengan niat');
+    expect((await get('/hadits/detail/arbain?lang=en')).data[0].bahasa).toBe('en');
+    expect((await get('/hadits/detail/bukhari?lang=en')).data[0].bahasa).toBe('id');
+    expect((await get('/hadits/detail/arbain')).data[0].bahasa).toBeUndefined();
     expect((await get('/hadits/search?q=become%20angry&lang=en')).data).toHaveLength(1);
     expect((await get('/hadits/search?q=become%20angry')).data).toHaveLength(0);
   });

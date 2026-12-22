@@ -1,3 +1,5 @@
+import 'package:masjid_app/core/i18n/i18n.dart';
+
 // Model v3 — Hadits: Kitab (imam) → Bab → Hadits, plus tema.
 
 /// Data satu imam/perawi (dari GET /hadits)
@@ -49,11 +51,19 @@ class HaditsData {
   final String isiArab;
   final String isiIndonesia;
 
+  /// Bahasa terjemahan yang sebenarnya dikirim server saat `?lang=en`:
+  /// 'en' atau 'id' (Inggris belum ada, jatuh ke Indonesia). Kosong bila tidak ditanyakan.
+  final String bahasa;
+
+  /// True bila app meminta Inggris tetapi teks ini masih Indonesia.
+  bool get hanyaIndonesia => bahasa == 'id';
+
   const HaditsData({
     this.namaTabel = '',
     required this.noHdt,
     required this.isiArab,
     required this.isiIndonesia,
+    this.bahasa = '',
   });
 
   factory HaditsData.fromMap(Map<String, dynamic> map) {
@@ -62,9 +72,18 @@ class HaditsData {
       noHdt: map['NoHdt'] as int? ?? 0,
       isiArab: map['Isi_Arab'] as String? ?? '',
       isiIndonesia: map['Isi_Indonesia'] as String? ?? '',
+      bahasa: map['bahasa'] as String? ?? '',
     );
   }
 }
+
+/// Nama bab sesuai bahasa aktif (`hadits.bab_name.<kitab>.<urutan>`).
+String babNama(String namaTabel, HaditsBab bab) =>
+    tOr('hadits.bab_name.$namaTabel.${bab.urutan}', bab.nama);
+
+/// Nama tema sesuai bahasa aktif (`hadits.tema_name.<id>`); sub-tema dari
+/// server tanpa terjemahan tetap memakai nama aslinya.
+String temaNama(int id, String nama) => tOr('hadits.tema_name.$id', nama);
 
 /// Satu bab dalam kitab (dari GET /hadits/bab/:namaTabel)
 class HaditsBab {
