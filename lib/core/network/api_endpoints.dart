@@ -4,7 +4,7 @@ class ApiEndpoints {
   //   fvm flutter run --dart-define=API_BASE_URL=http://<ip-lokal>:8787/api/v1
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'https://marbot-api.bageur-inc.workers.dev/api/v1',
+    defaultValue: 'https://hud2.bageur-inc.workers.dev/api/v1',
   );
 
   static const String mediaBaseUrl = String.fromEnvironment(

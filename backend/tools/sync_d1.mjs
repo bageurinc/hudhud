@@ -45,7 +45,7 @@ function escapeSql(val) {
 
 function convertMediaUrl(str) {
   if (!str) return str;
-  return String(str).replace(/https:\/\/marbot\.nos\.wjv-1\.neo\.id/g, 'https://marbot-api.bageur-inc.workers.dev/media');
+  return String(str).replace(/https:\/\/marbot\.nos\.wjv-1\.neo\.id/g, 'https://hud2.bageur-inc.workers.dev/media');
 }
 
 // Ambil watermark terakhir dari D1 jika mode incremental

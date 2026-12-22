@@ -96,7 +96,7 @@ async function main() {
   // Update Database Lokal SQLite
   console.log('\n📝 Mengupdate link URL di database lokal SQLite...');
   const oldPrefix = 'https://marbot.nos.wjv-1.neo.id';
-  const newPrefix = 'https://marbot-api.bageur-inc.workers.dev/media';
+  const newPrefix = 'https://hud2.bageur-inc.workers.dev/media';
 
   runSql(`
     UPDATE artikel SET thumbnail = REPLACE(thumbnail, '${oldPrefix}', '${newPrefix}') WHERE thumbnail LIKE '%marbot.nos%';

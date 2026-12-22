@@ -159,7 +159,7 @@ void main() {
             initialPage: 294,
             images: const {
               294:
-                  'https://marbot-api.bageur-inc.workers.dev/media/mushaf/madinah/294.webp'
+                  'https://hud2.bageur-inc.workers.dev/media/mushaf/madinah/294.webp'
             },
             edition: MushafEdition.madinah,
             onEdition: (_) {}),

@@ -64,14 +64,14 @@ npm run dev
 ```bash
 npm run deploy
 ```
-Setelah deploy, Anda akan mendapatkan URL publik Worker (contoh: `https://marbot-api.<subdomain>.workers.dev`).
+Setelah deploy, Anda akan mendapatkan URL publik Worker (contoh: `https://hud2.<subdomain>.workers.dev`).
 
 ---
 
 ## 📱 Menghubungkan ke Aplikasi Flutter
 Saat menjalankan aplikasi Flutter atau membuild APK:
 ```bash
-fvm flutter run --dart-define=API_BASE_URL="https://marbot-api.<subdomain>.workers.dev/api/v1" --dart-define=MEDIA_BASE_URL="https://cdn.masjidannimah.id"
+fvm flutter run --dart-define=API_BASE_URL="https://hud2.<subdomain>.workers.dev/api/v1" --dart-define=MEDIA_BASE_URL="https://cdn.masjidannimah.id"
 ```
 Atau ubah nilai default di file `lib/core/network/api_endpoints.dart`.
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Smoke test Worker yang sudah ter-deploy.
-# Pemakaian: bash tools/smoke_test.sh https://marbot-api.<subdomain>.workers.dev
+# Pemakaian: bash tools/smoke_test.sh https://hud2.<subdomain>.workers.dev
 # Tambahkan endpoint baru ke daftar CHECKS saat endpoint itu dibuat.
 set -uo pipefail
 
