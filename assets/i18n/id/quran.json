@@ -291,5 +291,13 @@
   "pref_saved": "Pengaturan Tersimpan!",
   "pages_today": "{read}/{target} halaman hari ini",
   "terbuka": "{done}/{total} Terbuka",
-  "terkunci": "Terkunci"
+  "terkunci": "Terkunci",
+  "fokus": "Fokus",
+  "mode_fokus_aktif": "Mode fokus aktif • Ketuk 1x tampilkan menu, 2x layar mendatar",
+  "selesai_membaca_halaman": "Selesai membaca halaman ini?",
+  "rekomendasi_akhir": "Direkomendasikan di akhir bacaan",
+  "tandai_selesai_btn": "Tandai Selesai",
+  "juz_hal_total": "Juz {juz} • Hal. {page}/{total}",
+  "halaman_hari_ini": "{read}/{target} halaman",
+  "hal_hari_ini": "{read}/{target} hal."
 }

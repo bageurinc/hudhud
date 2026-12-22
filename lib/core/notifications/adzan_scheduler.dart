@@ -48,9 +48,8 @@ class AdzanScheduler {
 
   /// Channel lama (bunyi bawaan): dipakai untuk mode Bunyi dan pengingat.
   static const String _channelId = 'adzan_daily_channel';
-  static const String _channelName = 'Pengingat Sholat';
-  static const String _channelDesc =
-      'Pengingat sebelum waktu sholat, dzikir, tilawah, dan mode Bunyi';
+  static String get _channelName => i18n('amalan.channel_name');
+  static String get _channelDesc => i18n('amalan.channel_desc');
 
   static const String _adzanChannelId = 'adzan_voice_v1';
   static const String _subuhChannelId = 'adzan_subuh_voice_v1';
@@ -97,7 +96,7 @@ class AdzanScheduler {
               category: AndroidNotificationCategory.alarm,
               fullScreenIntent: true,
             )
-          : const AndroidNotificationDetails(
+          : AndroidNotificationDetails(
               _channelId,
               _channelName,
               channelDescription: _channelDesc,
@@ -137,7 +136,7 @@ class AdzanScheduler {
     final android = _plugin.resolvePlatformSpecificImplementation<
         AndroidFlutterLocalNotificationsPlugin>();
     await android?.createNotificationChannel(
-      const AndroidNotificationChannel(
+      AndroidNotificationChannel(
         _channelId,
         _channelName,
         description: _channelDesc,
@@ -374,7 +373,7 @@ class AdzanScheduler {
       i18n('amalan.notifikasi_adzan_akan_muncul_setiap'),
       sound
           ? _details(AdzanTone.adzan)
-          : const NotificationDetails(
+          : NotificationDetails(
               android: AndroidNotificationDetails(
                 _channelId,
                 _channelName,

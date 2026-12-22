@@ -1408,22 +1408,22 @@ class _HudhudPullToRefreshState extends State<HudhudPullToRefresh>
       bg = BerandaColors.secondaryFixed.withValues(alpha: .6);
       border = BerandaColors.secondary;
       fg = BerandaColors.secondary;
-      label = 'Sudah diperbarui!';
+      label = i18n('beranda.refresh_done');
     } else if (_refreshing) {
       bg = BerandaColors.primaryFixed.withValues(alpha: .6);
       border = BerandaColors.primary;
       fg = BerandaColors.primary;
-      label = 'Memperbarui jadwal & misi...';
+      label = i18n('beranda.refresh_loading');
     } else if (armed) {
       bg = BerandaColors.primaryFixed.withValues(alpha: .6);
       border = BerandaColors.primary;
       fg = BerandaColors.primary;
-      label = 'Lepas untuk segarkan!';
+      label = i18n('beranda.refresh_release');
     } else {
       bg = HudhudPlay.surface;
       border = HudhudPlay.outline;
       fg = HudhudPlay.inkMuted;
-      label = 'Tarik untuk segarkan...';
+      label = i18n('beranda.refresh_pull');
     }
 
     return Column(

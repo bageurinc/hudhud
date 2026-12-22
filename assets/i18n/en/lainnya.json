@@ -121,5 +121,13 @@
     "tilawah7": "7-Day Recitation",
     "juz30": "Juz 30 Complete",
     "hafalMulk": "Memorized Al-Mulk"
-  }
+  },
+  "err_network": "Can't connect to the internet. Check your connection.",
+  "err_server": "A server error occurred. Please try again later.",
+  "err_session": "Your session has expired. Please sign in again.",
+  "err_not_found": "Data not found.",
+  "maps_gagal": "Can't open Google Maps",
+  "doa_gagal": "Failed to load prayers: {error}",
+  "izin_lokasi_hint": "Please enable location permission",
+  "amalan_per_hari": "{n} deeds/day"
 }

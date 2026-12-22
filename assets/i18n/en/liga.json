@@ -123,5 +123,11 @@
       "title": "Morning Dhikr 7 Days",
       "description": "Complete the morning dhikr every day this week"
     }
-  }
+  },
+  "terkumpul": "{earned}/{total} Collected",
+  "malam_count": "{count}/{target} Nights",
+  "badge_hari": "{title} {n} days",
+  "sem_earned": "earned",
+  "sem_locked": "locked",
+  "sem_progress": "{value} of {target}"
 }

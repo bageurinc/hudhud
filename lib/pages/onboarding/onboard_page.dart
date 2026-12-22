@@ -311,7 +311,7 @@ class _TargetOption extends StatelessWidget {
                               weight: FontWeight.w700,
                               color: fg,
                               height: 1.35)),
-                      Text('${option.perDay} amalan/hari',
+                      Text(i18n('lainnya.amalan_per_hari', args: {'n': '${option.perDay}'}),
                           style: HudhudPlay.text(13, color: sub, height: 1.4)),
                     ],
                   ),

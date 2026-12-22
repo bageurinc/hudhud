@@ -254,5 +254,8 @@
   "cat_rumah": "Rumah",
   "cat_masjid": "Masjid",
   "cat_perjalanan": "Perjalanan",
-  "cat_keluarga": "Keluarga"
+  "cat_keluarga": "Keluarga",
+  "channel_name": "Pengingat Sholat",
+  "channel_desc": "Pengingat sebelum waktu sholat, dzikir, tilawah, dan mode Bunyi",
+  "menit_singkat": "{n} mnt"
 }

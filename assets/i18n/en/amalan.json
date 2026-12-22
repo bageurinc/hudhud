@@ -254,5 +254,8 @@
   "cat_rumah": "Home",
   "cat_masjid": "Mosque",
   "cat_perjalanan": "Travel",
-  "cat_keluarga": "Family"
+  "cat_keluarga": "Family",
+  "channel_name": "Prayer Reminders",
+  "channel_desc": "Reminders before prayer times, dzikir, tilawah, and Sound mode",
+  "menit_singkat": "{n} min"
 }

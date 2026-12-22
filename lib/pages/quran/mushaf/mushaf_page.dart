@@ -184,9 +184,7 @@ class _MushafPageState extends ConsumerState<MushafPage> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(HudhudSnackBar(
-        content: const Text(
-          'Mode fokus aktif • Ketuk 1x tampilkan menu, 2x layar mendatar',
-        ),
+        content: Text(i18n('quran.mode_fokus_aktif')),
       ));
   }
 
@@ -312,7 +310,7 @@ class _MushafPageState extends ConsumerState<MushafPage> {
                   _MushafHeader(
                     title: title,
                     subtitle:
-                        'Juz ${Mushaf.juzOf(target.$1, target.$2)} • Hal. $_page/${Mushaf.totalPages}',
+                        i18n('quran.juz_hal_total', args: {'juz': '${Mushaf.juzOf(target.$1, target.$2)}', 'page': '$_page', 'total': '${Mushaf.totalPages}'}),
                     focusMode: _focusMode,
                     bookmarked: bookmarked,
                     onBack: () => context.pop(),
@@ -851,7 +849,7 @@ class _MushafHeader extends StatelessWidget {
             Semantics(
               button: true,
               selected: focusMode,
-              label: 'Fokus',
+              label: i18n('quran.fokus'),
               child: GestureDetector(
                 onTap: onFocus,
                 child: Container(
@@ -872,7 +870,7 @@ class _MushafHeader extends StatelessWidget {
                               ? BerandaColors.onSecondaryFixedVariant
                               : BerandaColors.secondary),
                       const SizedBox(width: 4),
-                      Text('Fokus',
+                      Text(i18n('quran.fokus'),
                           style: quranLabel(
                               12,
                               focusMode
@@ -928,7 +926,7 @@ class _MushafProgressStrip extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Text('${tilawah.pagesReadToday}/${tilawah.target} hal.',
+            Text(i18n('quran.hal_hari_ini', args: {'read': '${tilawah.pagesReadToday}', 'target': '${tilawah.target}'}),
                 style: quranLabel(11, HudhudPlay.ink)),
             const SizedBox(width: 10),
             Expanded(

@@ -593,7 +593,7 @@ class _CariMasjidPageState extends ConsumerState<CariMasjidPage> {
             ),
             const SizedBox(width: 8),
             HPill(
-              text: '${(m.distanceInMeters / 75).ceil()} mnt',
+              text: i18n('amalan.menit_singkat', args: {'n': '${(m.distanceInMeters / 75).ceil()}'}),
               icon: Icons.directions_walk,
               bg: HC.tertiaryFixed,
               fg: HC.onTertiaryFixed,

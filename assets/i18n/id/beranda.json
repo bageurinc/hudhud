@@ -67,5 +67,9 @@
     "collect": "Kumpulkan XP untuk masuk Liga pekan ini",
     "rank": "Peringkat #{rank} di Liga {tier} · {xp} XP pekan ini",
     "open": "Lihat"
-  }
+  },
+  "refresh_done": "Sudah diperbarui!",
+  "refresh_loading": "Memperbarui jadwal & misi...",
+  "refresh_release": "Lepas untuk segarkan!",
+  "refresh_pull": "Tarik untuk segarkan..."
 }

@@ -121,5 +121,13 @@
     "tilawah7": "7 Hari Tilawah",
     "juz30": "Juz 30 Selesai",
     "hafalMulk": "Hafal Al-Mulk"
-  }
+  },
+  "err_network": "Tidak dapat terhubung ke internet. Periksa koneksi Anda.",
+  "err_server": "Terjadi kesalahan pada server. Silakan coba lagi nanti.",
+  "err_session": "Sesi Anda telah berakhir. Silakan login kembali.",
+  "err_not_found": "Data tidak ditemukan.",
+  "maps_gagal": "Tidak dapat membuka Google Maps",
+  "doa_gagal": "Gagal memuat doa: {error}",
+  "izin_lokasi_hint": "Silakan aktifkan izin lokasi",
+  "amalan_per_hari": "{n} amalan/hari"
 }

@@ -665,7 +665,7 @@ class _BadgeSection extends StatelessWidget {
             ),
             GestureDetector(
               onTap: open,
-              child: Text('$earned/${badges.length} Terkumpul',
+              child: Text(i18n('liga.terkumpul', args: {'earned': '$earned', 'total': '${badges.length}'}),
                   style: ligaLabel(12, BerandaColors.primary)),
             ),
           ],
@@ -752,7 +752,7 @@ class _WeeklyChallengeCard extends ConsumerWidget {
                 child: Text(i18n('liga.progres'),
                     style: ligaLabel(12, HudhudPlay.inkMuted)),
               ),
-              Text('${progress.count}/${def.target} Malam',
+              Text(i18n('liga.malam_count', args: {'count': '${progress.count}', 'target': '${def.target}'}),
                   style: ligaLabel(12, BerandaColors.secondary)),
             ],
           ),

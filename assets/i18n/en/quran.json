@@ -291,5 +291,13 @@
   "pref_saved": "Settings Saved!",
   "pages_today": "{read}/{target} pages today",
   "terbuka": "{done}/{total} Unlocked",
-  "terkunci": "Locked"
+  "terkunci": "Locked",
+  "fokus": "Focus",
+  "mode_fokus_aktif": "Focus mode on • Tap once to show the menu, twice for landscape",
+  "selesai_membaca_halaman": "Finished reading this page?",
+  "rekomendasi_akhir": "Recommended at the end of your reading",
+  "tandai_selesai_btn": "Mark Done",
+  "juz_hal_total": "Juz {juz} • Page {page}/{total}",
+  "halaman_hari_ini": "{read}/{target} pages",
+  "hal_hari_ini": "{read}/{target} pg."
 }

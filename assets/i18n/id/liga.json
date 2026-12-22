@@ -123,5 +123,11 @@
       "title": "Dzikir Pagi 7 Hari",
       "description": "Selesaikan dzikir pagi setiap hari pekan ini"
     }
-  }
+  },
+  "terkumpul": "{earned}/{total} Terkumpul",
+  "malam_count": "{count}/{target} Malam",
+  "badge_hari": "{title} {n} hari",
+  "sem_earned": "diraih",
+  "sem_locked": "terkunci",
+  "sem_progress": "{value} dari {target}"
 }

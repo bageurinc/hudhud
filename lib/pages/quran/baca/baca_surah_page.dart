@@ -339,9 +339,7 @@ class _BacaSurahPageState extends ConsumerState<BacaSurahPage> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(HudhudSnackBar(
-        content: const Text(
-          'Mode fokus aktif • Ketuk 1x tampilkan menu, 2x layar mendatar',
-        ),
+        content: Text(i18n('quran.mode_fokus_aktif')),
       ));
   }
 
@@ -598,7 +596,7 @@ class _ReaderHeader extends StatelessWidget {
           Semantics(
             button: true,
             selected: focusMode,
-            label: 'Fokus',
+            label: i18n('quran.fokus'),
             child: GestureDetector(
               onTap: onFocus,
               child: Container(
@@ -617,7 +615,7 @@ class _ReaderHeader extends StatelessWidget {
                           ? BerandaColors.onSecondaryFixedVariant
                           : BerandaColors.secondary),
                   const SizedBox(width: 5),
-                  Text('Fokus',
+                  Text(i18n('quran.fokus'),
                       style: quranLabel(
                           12,
                           focusMode
@@ -663,7 +661,7 @@ class _PagesStrip extends StatelessWidget {
           border: Border.all(color: HudhudPlay.outline, width: 2),
         ),
         child: Row(children: [
-          Text('${tilawah.pagesReadToday}/${tilawah.target} halaman',
+          Text(i18n('quran.halaman_hari_ini', args: {'read': '${tilawah.pagesReadToday}', 'target': '${tilawah.target}'}),
               style: quranLabel(12, HudhudPlay.inkMuted)),
           const SizedBox(width: 8),
           Expanded(
@@ -967,7 +965,7 @@ class AyatCard extends StatelessWidget {
                         Icon(Icons.menu_book_outlined,
                             size: 16, color: HudhudPlay.inkMuted),
                         const SizedBox(width: 6),
-                        Text('Tafsir',
+                        Text(i18n('quran.tafsir'),
                             style: quranLabel(12, HudhudPlay.inkMuted)),
                       ]),
                     ),
@@ -1153,9 +1151,9 @@ class _BottomDock extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Selesai membaca halaman ini?',
+                  Text(i18n('quran.selesai_membaca_halaman'),
                       style: quranLabel(12, HudhudPlay.inkMuted)),
-                  Text('Direkomendasikan di akhir bacaan',
+                  Text(i18n('quran.rekomendasi_akhir'),
                       style: HudhudPlay.text(11,
                           color: HudhudPlay.inkMuted.withValues(alpha: .8))),
                 ],
@@ -1180,7 +1178,7 @@ class _BottomDock extends StatelessWidget {
                       bottom: BorderSide(color: HudhudPlay.outline, width: 4),
                     ),
                   ),
-                  child: Text('Tandai Selesai',
+                  child: Text(i18n('quran.tandai_selesai_btn'),
                       style: quranLabel(12, HudhudPlay.inkMuted)),
                 ),
               ),

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 import 'package:html/parser.dart';
 import 'package:masjid_app/core/network/api_endpoints.dart';
 import 'package:masjid_app/models/doa_data.dart';
@@ -121,7 +122,7 @@ class DoaInfiniteNotifier extends StateNotifier<PaginationState<DoaItemModel>> {
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        errorMessage: 'Gagal memuat doa: ${e.toString()}',
+        errorMessage: i18n('lainnya.doa_gagal', args: {'error': e.toString()}),
       );
     }
   }

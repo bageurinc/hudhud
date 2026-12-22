@@ -1,4 +1,5 @@
 import 'package:masjid_app/core/storage/preferences_service.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 import 'package:masjid_app/models/lokasi_saya_data.dart';
 
 class LokasiStorage {
@@ -13,7 +14,7 @@ class LokasiStorage {
     final keterangan = PreferencesService.getString('keteranganLokasi');
     if (keterangan == null) {
       return LokasiSayaData(
-        keteranganLokasi: 'Silahkan mengaktifkan izin lokasi',
+        keteranganLokasi: i18n('lainnya.izin_lokasi_hint'),
         lat: 0.0,
         long: 0.0,
         gpsizin: false,

@@ -67,5 +67,9 @@
     "collect": "Collect XP to join this week's League",
     "rank": "Rank #{rank} in the {tier} League · {xp} XP this week",
     "open": "View"
-  }
+  },
+  "refresh_done": "Updated!",
+  "refresh_loading": "Updating schedule & missions...",
+  "refresh_release": "Release to refresh!",
+  "refresh_pull": "Pull to refresh..."
 }

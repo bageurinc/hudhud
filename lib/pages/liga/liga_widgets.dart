@@ -183,7 +183,7 @@ class LigaBadgeTile extends StatelessWidget {
     final c = badgeColors(badge.def.tone);
     final locked = !badge.earned && !badge.started;
     final label = badge.def.id == Badges.sholat.id
-        ? '${badge.def.title} ${badge.shownTarget} hari'
+        ? i18n('liga.badge_hari', args: {'title': badge.def.title, 'n': '${badge.shownTarget}'})
         : badge.def.title;
     Widget circle;
     if (badge.earned) {
@@ -218,7 +218,7 @@ class LigaBadgeTile extends StatelessWidget {
     return Semantics(
       button: onTap != null,
       label:
-          '$label, ${badge.earned ? 'diraih' : locked ? 'terkunci' : '${badge.value} dari ${badge.target}'}',
+          '$label, ${badge.earned ? i18n('liga.sem_earned') : locked ? i18n('liga.sem_locked') : i18n('liga.sem_progress', args: {'value': '${badge.value}', 'target': '${badge.target}'})}',
       excludeSemantics: true,
       child: GestureDetector(
         onTap: onTap,

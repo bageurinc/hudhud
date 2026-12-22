@@ -1,4 +1,5 @@
 import 'package:masjid_app/components/hudhud_toast.dart';
+import 'package:masjid_app/core/i18n/i18n.dart';
 import 'dart:io';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -34,7 +35,7 @@ class MapLauncherHelper {
       // Fallback untuk browser biasa
       await launchUrl(googleMapsUrl, mode: LaunchMode.platformDefault);
     } catch (e) {
-      HudhudToast.showToast(msg: 'Tidak dapat membuka Google Maps');
+      HudhudToast.showToast(msg: i18n('lainnya.maps_gagal'));
     }
   }
 }
