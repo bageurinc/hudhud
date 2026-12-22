@@ -58,17 +58,24 @@ hadits.get('/bab/:id', async (c) => {
 // ponytail: LIKE scan; kalau p95 > 300ms baru pertimbangkan FTS5
 // (D1 mendukung FTS5, tapi tanpa tokenizer Indonesia ia hanya menambah kecepatan).
 // ============================================================
-// ?lang=en: terjemahan Inggris dari hadits_en bila ada, kalau tidak Indonesia. Nama kolom tetap Isi_Indonesia agar app tidak berubah.
-const konten = (c: { req: { query: (k: string) => string | undefined } }) =>
-  c.req.query('lang') === 'en'
-    ? `(SELECT k.id, k.namaTabel, k.NoHdt, k.Isi_Arab, COALESCE(e.Isi_Inggris, k.Isi_Indonesia) AS Isi_Indonesia,
-          CASE WHEN e.Isi_Inggris IS NULL THEN 'id' ELSE 'en' END AS bahasa
-          FROM hadits_konten k LEFT JOIN hadits_en e ON e.namaTabel = k.namaTabel AND e.NoHdt = k.NoHdt)`
+// ?lang=xx (en, zh, ja, ...): terjemahan dari hadits_terjemahan bila ada, kalau tidak Indonesia.
+// Nama kolom tetap Isi_Indonesia agar app tidak berubah. `bahasa` memberi tahu bahasa yang benar-benar dikirim:
+// kode yang diminta, atau 'id' bila belum diterjemahkan (supaya app bisa memberi label). Kolom ini hanya ada bila ?lang diminta.
+type Q = { req: { query: (k: string) => string | undefined } };
+function langOf(c: Q): string | null {
+  const l = (c.req.query('lang') || '').toLowerCase();
+  return /^[a-z]{2,3}(-[a-z0-9]{2,8})?$/.test(l) && l !== 'id' ? l : null; // sudah divalidasi: aman disisipkan ke SQL
+}
+const konten = (c: Q) => {
+  const l = langOf(c);
+  return l
+    ? `(SELECT k.id, k.namaTabel, k.NoHdt, k.Isi_Arab, COALESCE(t.isi, k.Isi_Indonesia) AS Isi_Indonesia,
+          CASE WHEN t.isi IS NULL THEN 'id' ELSE '${l}' END AS bahasa
+          FROM hadits_konten k LEFT JOIN hadits_terjemahan t
+            ON t.namaTabel = k.namaTabel AND t.NoHdt = k.NoHdt AND t.lang = '${l}')`
     : 'hadits_konten';
-
-// Kolom `bahasa` ('en' | 'id') hanya ada pada ?lang=en: 'id' berarti terjemahan Inggris belum ada dan baris ini jatuh ke Indonesia, supaya app bisa memberi label.
-const bahasaCol = (c: { req: { query: (k: string) => string | undefined } }) =>
-  c.req.query('lang') === 'en' ? ', bahasa' : '';
+};
+const bahasaCol = (c: Q) => (langOf(c) ? ', bahasa' : '');
 
 hadits.get('/search', async (c) => {
   const raw = (c.req.query('q') || '').trim();

@@ -169,5 +169,11 @@ describe('terjemahan Inggris (?lang=en)', () => {
     const s = await body('/quran/search?q=Lord%20of%20the%20worlds&lang=en');
     expect(s.data.some((r: any) => r.surat === 1 && r.ayat === 2)).toBe(true);
     expect((await body('/quran/search?q=Lord%20of%20the%20worlds')).data).toHaveLength(0);
+
+    // bahasa baru cukup INSERT baris di ayat_terjemahan
+    await env.DB.prepare(`INSERT INTO ayat_terjemahan (surah_id, nomor_ayat, lang, terjemahan) VALUES (1, 2, 'zh', '赞颂全世界的主')`).run();
+    const zh = await body('/quran/surah/1?lang=zh');
+    expect(zh.data.verses[1].translation.zh).toBe('赞颂全世界的主');
+    expect(zh.data.verses[0].translation.zh).toBe('arti 1');
   });
 });

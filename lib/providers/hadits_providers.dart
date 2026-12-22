@@ -74,7 +74,7 @@ final haditsListProvider =
     final response = await apiClient.get<List<dynamic>>(
       '${ApiEndpoints.haditsDetail}/${params.namaTabel}',
       queryParameters: {
-        ...quranLangParam(lang),
+        ...haditsLangParam(lang),
         'page': params.page,
         'limit': params.limit,
         if (params.mulai != null) 'mulai': params.mulai,
@@ -170,7 +170,7 @@ final haditsSearchProvider =
     final response = await apiClient.get<List<dynamic>>(
       ApiEndpoints.haditsSearch,
       queryParameters: {
-        ...quranLangParam(lang),
+        ...haditsLangParam(lang),
         'q': params.q,
         'page': params.page,
         'limit': params.limit,
@@ -288,3 +288,8 @@ final haditsBookmarkProvider =
     StateNotifierProvider<HaditsBookmarkNotifier, List<HaditsBookmarkData>>((ref) {
   return HaditsBookmarkNotifier();
 });
+
+/// Hadits menerima kode bahasa apa pun (tabel `hadits_terjemahan`); yang belum
+/// diterjemahkan jatuh ke Indonesia dan ditandai `bahasa: 'id'`.
+Map<String, dynamic> haditsLangParam(String code) =>
+    code == 'id' ? const {} : {'lang': code};

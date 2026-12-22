@@ -233,7 +233,7 @@ class HaditsTemaPage extends ConsumerWidget {
           WorshipScriptureBlock(
             arabic: item.arab,
             translation: item.indo,
-            translationNote: AppLanguages.currentCode == 'en'
+            translationNote: AppLanguages.currentCode != 'id'
                 ? i18n('hadits.hanya_indonesia')
                 : null,
             arabicFontSize: 22,

@@ -99,12 +99,19 @@ quran.get('/surah', async (c) => {
   }
 });
 
-// ?lang=en memakai terjemahan Inggris (tabel ayat_en, Saheeh International); ayat tanpa baris Inggris jatuh ke Indonesia.
-const ayatTable = (c: { req: { query: (k: string) => string | undefined } }) =>
-  c.req.query('lang') === 'en'
+// ?lang=xx (en, zh, ja, ...) memakai tabel ayat_terjemahan; ayat tanpa baris bahasa itu jatuh ke Indonesia.
+type Q = { req: { query: (k: string) => string | undefined } };
+const langOf = (c: Q): string | null => {
+  const l = (c.req.query('lang') || '').toLowerCase();
+  return /^[a-z]{2,3}(-[a-z0-9]{2,8})?$/.test(l) && l !== 'id' ? l : null; // tervalidasi: aman disisipkan ke SQL
+};
+const ayatTable = (c: Q) => {
+  const l = langOf(c);
+  return l
     ? `(SELECT a.id, a.surah_id, a.nomor_ayat, a.teks_arab, a.teks_latin, COALESCE(e.terjemahan, a.terjemahan) AS terjemahan, a.audio_url
-          FROM ayat a LEFT JOIN ayat_en e ON e.surah_id = a.surah_id AND e.nomor_ayat = a.nomor_ayat)`
+          FROM ayat a LEFT JOIN ayat_terjemahan e ON e.surah_id = a.surah_id AND e.nomor_ayat = a.nomor_ayat AND e.lang = '${l}')`
     : 'ayat';
+};
 
 type AyatRow = { ayat: number; arab: string; latin: string | null; terjemahan: string; audio_url: string | null };
 
@@ -140,7 +147,7 @@ quran.get('/surah/:id', async (c) => {
         audio: { 'ar.alafasy': audio, primary: audio },
         number: { inSurah: a.ayat, inQuran: base + a.ayat - 1 },
         text: { arab: a.arab, transliteration: { en: latin, id: latin } },
-        translation: { [c.req.query('lang') === 'en' ? 'en' : 'id']: a.terjemahan },
+        translation: { [langOf(c) ?? 'id']: a.terjemahan },
       };
     });
 

@@ -11,8 +11,8 @@ import 'package:masjid_app/providers/api_providers.dart';
 /// terjemahan menontonnya supaya memuat ulang saat bahasa berubah.
 final quranLangProvider = StateProvider<String>((ref) => AppLanguages.currentCode);
 
-/// Server hanya punya terjemahan Indonesia dan Inggris; bahasa lain memakai Indonesia.
-Map<String, dynamic> quranLangParam(String code) => code == 'en' ? {'lang': 'en'} : const {};
+/// Kode bahasa apa pun dikirim; server (tabel ayat_terjemahan) jatuh ke Indonesia bila belum ada.
+Map<String, dynamic> quranLangParam(String code) => code == 'id' ? const {} : {'lang': code};
 
 // Surah list provider with search query parameter
 final surahListProvider = FutureProvider.family<List<SurahModel>, String>((ref, search) async {
