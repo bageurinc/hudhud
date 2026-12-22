@@ -24,6 +24,17 @@ class MainActivity : FlutterActivity() {
                 }
             }
 
+        // Data widget layar utama (jadwal sholat, tema, bahasa) dari Flutter.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "hudhud/widget")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "update" && call.arguments is String) {
+                    HudhudWidget.save(applicationContext, call.arguments as String)
+                    result.success(true)
+                } else {
+                    result.notImplemented()
+                }
+            }
+
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
             .setMethodCallHandler { call, result ->
                 val intent = when (call.method) {

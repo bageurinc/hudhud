@@ -67,5 +67,9 @@
     "collect": "Kumpulkan XP untuk masuk Liga pekan ini",
     "rank": "Peringkat #{rank} di Liga {tier} · {xp} XP pekan ini",
     "open": "Lihat"
+  },
+  "widget": {
+    "next": "Sholat berikutnya",
+    "open": "Buka Hudhud"
   }
 }

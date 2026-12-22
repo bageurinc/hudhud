@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:masjid_app/core/widget/home_widget_sync.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -89,6 +90,8 @@ class MyApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
     AppLanguages.currentCode = context.locale.languageCode;
+    // Widget layar utama Android ikut jadwal, lokasi, tema, dan bahasa.
+    ref.watch(homeWidgetSyncProvider(context.locale.languageCode));
 
     // Pasang ulang jadwal notifikasi adzan setiap app dibuka, dan setiap kali
     // jadwal sholat dari server berubah.

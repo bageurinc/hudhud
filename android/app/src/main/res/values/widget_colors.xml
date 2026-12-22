@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Warna widget layar utama; padanan token HudhudPlay (terang) -->
+<resources>
+    <color name="w_bg">#FFF8F6</color>
+    <color name="w_stroke">#DDC0B9</color>
+    <color name="w_ink">#201A18</color>
+    <color name="w_muted">#8A726B</color>
+    <color name="w_primary">#BD5537</color>
+    <color name="w_hl">#FFDBD1</color>
+</resources>

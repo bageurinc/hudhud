@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_next_label">Hudhud · Sholat berikutnya</string>
+    <string name="widget_schedule_label">Hudhud · Jadwal sholat</string>
+    <string name="widget_empty">Buka Hudhud</string>
+</resources>
