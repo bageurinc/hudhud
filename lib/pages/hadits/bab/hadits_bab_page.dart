@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:masjid_app/components/worship/worship_reader_scaffold.dart';
 import 'package:masjid_app/components/worship/worship_state_views.dart';
 import 'package:masjid_app/core/router/app_router.dart';
-import 'package:masjid_app/core/theme/hudhud_theme.dart';
+import 'package:masjid_app/pages/hadits/component/hadits_tactile.dart';
+import 'package:masjid_app/pages/hadits/hadits_hari_ini.dart';
 import 'package:masjid_app/models/hadist_data.dart';
 import 'package:masjid_app/providers/hadits_providers.dart';
 import 'package:skeletonizer/skeletonizer.dart';
@@ -34,9 +34,21 @@ class HaditsBabPage extends ConsumerWidget {
             args: {'namaTabel': '${namaTabel.toUpperCase()}'});
 
     return WorshipReaderScaffold(
-      title: longNama,
-      subtitle:
-          i18n('hadits.hadits_2', args: {'hadits': '${book?.hadits ?? 0}'}),
+      title: kitabNama(namaTabel, longNama),
+      subtitle: i18n('hadits.list_bab_subtitle', args: {
+        'hadits': formatRibuan(book?.hadits ?? 0),
+        'bab': asyncBab.valueOrNull?.length.toString() ??
+            '${book?.babCount ?? 0}'
+      }),
+      actions: [
+        HaditsTactile(
+          size: 40,
+          radius: 12,
+          tooltip: i18n('hadits.list_cari_bab'),
+          onTap: () => context.push(AppRoutes.haditsSearch),
+          child: Icon(Icons.search, size: 20, color: HudhudPlay.ink),
+        ),
+      ],
       body: asyncBab.when(
         data: (babs) => _buildBody(
           context,
@@ -80,21 +92,18 @@ class HaditsBabPage extends ConsumerWidget {
     int totalHadits, {
     required bool isLoading,
   }) {
-    final t = context.hudhud;
-
     return Skeletonizer(
       enabled: isLoading,
       child: ListView.separated(
-        padding:
-            EdgeInsets.fromLTRB(t.spaceLg, t.spaceSm, t.spaceLg, t.spaceXl),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         itemCount: babs.length + 1,
-        separatorBuilder: (_, __) => const SizedBox(height: 8),
+        separatorBuilder: (_, __) => const SizedBox(height: 12),
         itemBuilder: (ctx, i) {
           if (i == 0) {
             return _buildAllHaditsTile(
                 context, namaTabel, longNama, totalHadits);
           }
-          return _buildBabTile(context, babs[i - 1], namaTabel, longNama);
+          return _buildBabTile(context, babs[i - 1], i - 1, namaTabel);
         },
       ),
     );
@@ -106,68 +115,62 @@ class HaditsBabPage extends ConsumerWidget {
     String longNama,
     int totalHadits,
   ) {
-    final t = context.hudhud;
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(t.radiusMd),
-        onTap: () => context.push(
-          AppRoutes.haditsListRoute.replaceFirst(':id', namaTabel),
+    final edge = BorderSide(color: const Color(0xFF80290E), width: 2);
+    return GestureDetector(
+      onTap: () => context.push(
+        AppRoutes.haditsListRoute.replaceFirst(':id', namaTabel),
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: HudhudPlay.dark ? HudhudPlay.primary : const Color(0xFF9D3E21),
+          borderRadius: BorderRadius.circular(16),
+          border: Border(
+              top: edge,
+              left: edge,
+              right: edge,
+              bottom: const BorderSide(color: Color(0xFF80290E), width: 4)),
         ),
-        child: Container(
-          constraints: BoxConstraints(minHeight: t.controlHeight),
-          padding: EdgeInsets.all(t.spaceMd),
-          decoration: BoxDecoration(
-            color: t.terracotta,
-            borderRadius: BorderRadius.circular(t.radiusMd),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: HudhudPlay.surface.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(t.radiusSm),
-                ),
-                child: const Center(
-                  child:
-                      Icon(LucideIcons.bookOpen, size: 18, color: Colors.white),
-                ),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.25), width: 1),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      i18n('hadits.semua_hadits'),
-                      style: TextStyle(
-                        fontFamily: 'Roboto',
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
-                    Text(
+              child: const Icon(Icons.menu_book, size: 24, color: Colors.white),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(i18n('hadits.semua_hadits'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: HudhudPlay.text(20,
+                          weight: FontWeight.w800,
+                          color: Colors.white,
+                          height: 1.25)),
+                  Text(
                       totalHadits > 0
                           ? i18n('hadits.hadits_lengkap',
-                              args: {'totalHadits': '$totalHadits'})
+                              args: {'totalHadits': formatRibuan(totalHadits)})
                           : i18n('hadits.seluruh_kitab'),
-                      style: const TextStyle(
-                        fontFamily: 'Roboto',
-                        fontSize: 12,
-                        color: Colors.white70,
-                      ),
-                    ),
-                  ],
-                ),
+                      style: HudhudPlay.text(12,
+                          weight: FontWeight.w600,
+                          color: Colors.white.withValues(alpha: 0.85),
+                          height: 16 / 12)),
+                ],
               ),
-              const Icon(LucideIcons.chevronRight,
-                  size: 18, color: Colors.white),
-            ],
-          ),
+            ),
+            Icon(Icons.chevron_right,
+                size: 22, color: Colors.white.withValues(alpha: 0.9)),
+          ],
         ),
       ),
     );
@@ -176,63 +179,71 @@ class HaditsBabPage extends ConsumerWidget {
   Widget _buildBabTile(
     BuildContext context,
     HaditsBab bab,
+    int index,
     String namaTabel,
-    String longNama,
   ) {
-    final t = context.hudhud;
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(t.radiusMd),
-        onTap: () => context.push(
-          '${AppRoutes.haditsListRoute.replaceFirst(':id', namaTabel)}?bab=${bab.id}',
+    // Warna lencana bergilir: emas, terakota, teal (seperti Stitch).
+    final dark = HudhudPlay.dark;
+    final (Color bg, Color fg, Color border) = switch (index % 3) {
+      0 => (
+          HudhudPlay.goldSoft,
+          dark ? HudhudPlay.goldInk : const Color(0xFF5D4200),
+          const Color(0xFF7B5800)
         ),
-        child: Container(
-          constraints: BoxConstraints(minHeight: t.controlHeight),
-          padding: EdgeInsets.all(t.spaceMd),
-          decoration: BoxDecoration(
-            color: t.surface,
-            borderRadius: BorderRadius.circular(t.radiusMd),
-            border: Border.all(color: t.outline),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: t.sand,
-                  borderRadius: BorderRadius.circular(t.radiusSm),
-                ),
-                child: Center(
-                  child: Text(
-                    '${bab.urutan}',
-                    style: TextStyle(
-                      fontFamily: 'Roboto',
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: t.terracotta,
-                    ),
-                  ),
-                ),
+      1 => (
+          HudhudPlay.primaryFixed,
+          dark ? const Color(0xFFFFDBD1) : const Color(0xFF80290E),
+          HudhudPlay.primary
+        ),
+      _ => (
+          dark ? HudhudPlay.tealSoft : const Color(0xFF90F4E1),
+          dark ? HudhudPlay.teal : const Color(0xFF005046),
+          const Color(0xFF00685B)
+        ),
+    };
+    final edge = BorderSide(color: HudhudPlay.outline, width: 2);
+    return GestureDetector(
+      onTap: () => context.push(
+        '${AppRoutes.haditsListRoute.replaceFirst(':id', namaTabel)}?bab=${bab.id}',
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: HudhudPlay.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border(
+              top: edge,
+              left: edge,
+              right: edge,
+              bottom: BorderSide(color: HudhudPlay.outline, width: 4)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: bg,
+                borderRadius: BorderRadius.circular(12),
+                border:
+                    Border.all(color: border.withValues(alpha: 0.3), width: 2),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      bab.nama,
-                      style: TextStyle(
-                        fontFamily: 'Roboto',
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: t.charcoal,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
+              child: Text('${bab.urutan}',
+                  style: HudhudPlay.text(14,
+                      weight: FontWeight.w800, color: fg, height: 20 / 14)),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(bab.nama,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: HudhudPlay.text(16,
+                          weight: FontWeight.w800, height: 1.375)),
+                  Text(
                       bab.noAwal == bab.noAkhir
                           ? i18n('hadits.hadits_3',
                               args: {'noAwal': '${bab.noAwal}'})
@@ -240,18 +251,15 @@ class HaditsBabPage extends ConsumerWidget {
                               'noAwal': '${bab.noAwal}',
                               'noAkhir': '${bab.noAkhir}'
                             }),
-                      style: TextStyle(
-                        fontFamily: 'Roboto',
-                        fontSize: 11,
-                        color: t.muted,
-                      ),
-                    ),
-                  ],
-                ),
+                      style: HudhudPlay.text(12,
+                          weight: FontWeight.w600,
+                          color: HudhudPlay.inkMuted,
+                          height: 16 / 12)),
+                ],
               ),
-              Icon(LucideIcons.chevronRight, size: 18, color: t.muted),
-            ],
-          ),
+            ),
+            Icon(Icons.chevron_right, size: 20, color: HudhudPlay.inkMuted),
+          ],
         ),
       ),
     );

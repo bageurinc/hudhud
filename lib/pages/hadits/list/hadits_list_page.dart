@@ -12,6 +12,7 @@ import 'package:masjid_app/components/worship/worship_state_views.dart';
 import 'package:masjid_app/core/router/app_router.dart';
 import 'package:masjid_app/models/hadist_data.dart';
 import 'package:masjid_app/pages/hadits/component/hadits_font_size_modal.dart';
+import 'package:masjid_app/pages/hadits/component/hadits_tactile.dart';
 import 'package:masjid_app/pages/hadits/component/hadits_jump_sheet.dart';
 import 'package:masjid_app/providers/hadits_providers.dart';
 import 'package:masjid_app/providers/hadits_ui_settings_provider.dart';
@@ -200,7 +201,7 @@ class _HaditsListPageState extends ConsumerState<HaditsListPage> {
       title: kitabNama(_namaTabel, longNama),
       subtitle: subtitle,
       actions: [
-        _Tactile(
+        HaditsTactile(
           size: 40,
           radius: 12,
           tooltip: i18n('hadits.list_daftar_bab'),
@@ -215,7 +216,7 @@ class _HaditsListPageState extends ConsumerState<HaditsListPage> {
           ),
           child: Icon(Icons.toc, size: 20, color: HudhudPlay.ink),
         ),
-        _Tactile(
+        HaditsTactile(
           size: 40,
           radius: 12,
           tooltip: i18n('hadits.pengaturan_teks'),
@@ -466,7 +467,7 @@ class _HaditsListPageState extends ConsumerState<HaditsListPage> {
                 ),
               ],
               const Spacer(),
-              _Tactile(
+              HaditsTactile(
                 size: 36,
                 radius: 12,
                 active: isBookmarked,
@@ -479,7 +480,7 @@ class _HaditsListPageState extends ConsumerState<HaditsListPage> {
                         isBookmarked ? HudhudPlay.primary : HudhudPlay.inkMuted),
               ),
               const SizedBox(width: 6),
-              _Tactile(
+              HaditsTactile(
                 size: 36,
                 radius: 12,
                 tooltip: i18n('hadits.salin_hadits'),
@@ -492,7 +493,7 @@ class _HaditsListPageState extends ConsumerState<HaditsListPage> {
                     size: 18, color: HudhudPlay.inkMuted),
               ),
               const SizedBox(width: 6),
-              _Tactile(
+              HaditsTactile(
                 size: 36,
                 radius: 12,
                 tooltip: i18n('hadits.bagikan_hadits_2'),
@@ -581,7 +582,7 @@ class _HaditsListPageState extends ConsumerState<HaditsListPage> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          _Tactile(
+          HaditsTactile(
             size: 40,
             radius: 12,
             tooltip: i18n('hadits.list_hal_sebelumnya'),
@@ -606,7 +607,7 @@ class _HaditsListPageState extends ConsumerState<HaditsListPage> {
             ),
           ),
           const SizedBox(width: 16),
-          _Tactile(
+          HaditsTactile(
             size: 40,
             radius: 12,
             tooltip: i18n('hadits.list_hal_berikutnya'),
@@ -614,62 +615,6 @@ class _HaditsListPageState extends ConsumerState<HaditsListPage> {
             child: Icon(Icons.chevron_right, size: 20, color: HudhudPlay.ink),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Tombol kotak 3D Stitch: bingkai 2px, sisi bawah 4px.
-class _Tactile extends StatelessWidget {
-  const _Tactile({
-    required this.size,
-    required this.radius,
-    required this.child,
-    required this.onTap,
-    this.active = false,
-    this.tooltip,
-  });
-
-  final double size;
-  final double radius;
-  final Widget child;
-  final VoidCallback? onTap;
-  final bool active;
-  final String? tooltip;
-
-  @override
-  Widget build(BuildContext context) {
-    final edge = active ? HudhudPlay.primary : HudhudPlay.outline;
-    final side = BorderSide(color: edge, width: 2);
-    final box = Opacity(
-      opacity: onTap == null ? 0.4 : 1,
-      child: Container(
-        width: size,
-        height: size,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: active
-              ? HudhudPlay.primaryFixed.withValues(alpha: 0.5)
-              : (size == 36
-                  ? _HaditsListPageState._soft
-                  : HudhudPlay.surface),
-          borderRadius: BorderRadius.circular(radius),
-          border: Border(
-              top: side,
-              left: side,
-              right: side,
-              bottom: BorderSide(color: edge, width: 4)),
-        ),
-        child: child,
-      ),
-    );
-    return Semantics(
-      button: true,
-      label: tooltip,
-      child: GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: box,
       ),
     );
   }

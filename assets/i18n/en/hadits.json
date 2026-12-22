@@ -143,5 +143,7 @@
   "list_ukuran_teks": "Text size",
   "list_hal_sebelumnya": "Previous page",
   "list_hal_berikutnya": "Next page",
-  "list_daftar_bab": "Hadith chapters"
+  "list_daftar_bab": "Hadith chapters",
+  "list_bab_subtitle": "{hadits} Hadith • {bab} Chapters",
+  "list_cari_bab": "Search chapters or hadith"
 }

@@ -143,5 +143,7 @@
   "list_ukuran_teks": "Ukuran Teks",
   "list_hal_sebelumnya": "Halaman sebelumnya",
   "list_hal_berikutnya": "Halaman berikutnya",
-  "list_daftar_bab": "Daftar bab hadits"
+  "list_daftar_bab": "Daftar bab hadits",
+  "list_bab_subtitle": "{hadits} Hadits • {bab} Bab",
+  "list_cari_bab": "Cari bab atau hadits"
 }
