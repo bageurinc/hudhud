@@ -279,7 +279,10 @@ class LocationNotifier extends StateNotifier<SavedLocation> {
 
   Future<List<Placemark>> _reverseGeocode(double lat, double lng) async {
     try {
-      return await Geocoding().placemarkFromCoordinates(lat, lng);
+      // Tanpa batas waktu, geocoder yang macet menahan tombol GPS terus berputar.
+      return await Geocoding()
+          .placemarkFromCoordinates(lat, lng)
+          .timeout(const Duration(seconds: 6));
     } catch (e) {
       if (kDebugMode) debugPrint('Reverse geocode gagal: $e');
       return const [];

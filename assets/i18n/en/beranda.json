@@ -9,6 +9,13 @@
   "alhamdulillah": " Alhamdulillah!",
   "location_hint": "{message}. Choose a location for accurate prayer times.",
   "use_device_location": "Use device location",
+  "location": {
+    "title": "Choose Prayer Location",
+    "subtitle": "Adhan times & Qibla adjust automatically",
+    "gps_subtitle": "Auto-detect via GPS",
+    "detecting": "Finding your location…",
+    "popular": "Choose a popular city"
+  },
   "prayer": {
     "next": "Next Prayer",
     "to_adzan": "Adhan in {time}",

@@ -9,6 +9,13 @@
   "alhamdulillah": " Alhamdulillah!",
   "location_hint": "{message}. Pilih lokasi untuk waktu salat yang akurat.",
   "use_device_location": "Gunakan lokasi perangkat",
+  "location": {
+    "title": "Pilih Lokasi Sholat",
+    "subtitle": "Jadwal adzan & arah kiblat otomatis menyesuaikan",
+    "gps_subtitle": "Deteksi otomatis via GPS",
+    "detecting": "Mencari lokasi…",
+    "popular": "Pilih kota populer"
+  },
   "prayer": {
     "next": "Sholat Berikutnya",
     "to_adzan": "Menuju Adzan {time}",

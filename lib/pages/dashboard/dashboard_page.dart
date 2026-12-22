@@ -13,6 +13,7 @@ import 'package:masjid_app/providers/auth_provider.dart';
 import 'package:masjid_app/providers/daily_progress_provider.dart';
 import 'package:masjid_app/providers/home_nav_provider.dart';
 import 'package:masjid_app/providers/jadwal_shalat_provider.dart';
+import 'package:masjid_app/components/location_sheet.dart';
 import 'package:masjid_app/providers/location_provider.dart';
 import 'package:masjid_app/providers/notifikasi_provider.dart';
 import 'package:masjid_app/storage/quran_storage.dart';
@@ -107,46 +108,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage>
     await _showLocationOptions();
   }
 
-  Future<void> _showLocationOptions() async {
-    final choice = await showModalBottomSheet<_LocationChoice>(
-      context: context,
-      isScrollControlled: true,
-      builder: (context) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.my_location),
-              title: Text(context.t('beranda.use_device_location')),
-              onTap: () => Navigator.pop(context, _LocationChoice.device),
-            ),
-            for (final city in _indonesianCities)
-              ListTile(
-                leading: const Icon(Icons.location_city),
-                title: Text(city.name),
-                subtitle: Text(city.zoneLabel),
-                onTap: () => Navigator.pop(context, city),
-              ),
-          ],
-        ),
-      ),
-    );
-    if (!mounted || choice == null) return;
-    if (choice == _LocationChoice.device) {
-      final message = await ref.read(locationProvider.notifier).detect();
-      if (mounted && message != null) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(HudhudSnackBar(content: Text(message)));
-      }
-      return;
-    }
-    await ref.read(locationProvider.notifier).setManualLocation(
-          name: choice.name,
-          latitude: choice.latitude,
-          longitude: choice.longitude,
-          timeZoneId: choice.timeZoneId,
-        );
-  }
+  Future<void> _showLocationOptions() => showLocationSheet(context);
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
@@ -414,54 +376,3 @@ class _PrayerSkeleton extends StatelessWidget {
         ),
       );
 }
-
-class _LocationChoice {
-  const _LocationChoice({
-    required this.name,
-    required this.latitude,
-    required this.longitude,
-    required this.timeZoneId,
-    required this.zoneLabel,
-  });
-
-  static const device = _LocationChoice(
-    name: '',
-    latitude: 0,
-    longitude: 0,
-    timeZoneId: '',
-    zoneLabel: '',
-  );
-
-  final String name;
-  final double latitude;
-  final double longitude;
-  final String timeZoneId;
-  final String zoneLabel;
-}
-
-const _indonesianCities = <_LocationChoice>[
-  _LocationChoice(
-      name: 'Jakarta',
-      latitude: -6.2088,
-      longitude: 106.8456,
-      timeZoneId: 'Asia/Jakarta',
-      zoneLabel: 'WIB'),
-  _LocationChoice(
-      name: 'Makassar',
-      latitude: -5.1477,
-      longitude: 119.4327,
-      timeZoneId: 'Asia/Makassar',
-      zoneLabel: 'WITA'),
-  _LocationChoice(
-      name: 'Kupang',
-      latitude: -10.1772,
-      longitude: 123.6070,
-      timeZoneId: 'Asia/Makassar',
-      zoneLabel: 'WITA'),
-  _LocationChoice(
-      name: 'Jayapura',
-      latitude: -2.5916,
-      longitude: 140.6690,
-      timeZoneId: 'Asia/Jayapura',
-      zoneLabel: 'WIT'),
-];
