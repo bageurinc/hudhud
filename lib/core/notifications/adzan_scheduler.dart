@@ -64,6 +64,14 @@ class AdzanScheduler {
 
   static bool _ready = false;
 
+  /// Zona waktu terakhir yang dipakai menjadwalkan. Pemanggil tanpa zona
+  /// (mis. notifikasi uji coba) tidak boleh mengembalikannya ke Jakarta,
+  /// sebab jam sholat dihitung di zona lokasi pengguna.
+  static String _zoneId = 'Asia/Jakarta';
+
+  /// Antrean supaya dua `sync` tidak saling menimpa jadwal.
+  static Future<void> _queue = Future.value();
+
   /// Detail notifikasi untuk satu suara. Suara adzan memakai audio alarm
   /// supaya tetap terdengar walau volume notifikasi kecil.
   static NotificationDetails _details(AdzanTone tone) {
@@ -103,7 +111,7 @@ class AdzanScheduler {
     );
   }
 
-  static Future<void> init({String timeZoneId = 'Asia/Jakarta'}) async {
+  static Future<void> init({String? timeZoneId}) async {
     if (kIsWeb) return;
     if (!_ready) {
       tzdata.initializeTimeZones();
@@ -115,10 +123,12 @@ class AdzanScheduler {
       );
       _ready = true;
     }
+    if (timeZoneId != null) _zoneId = timeZoneId;
     try {
-      tz.setLocalLocation(tz.getLocation(timeZoneId));
+      tz.setLocalLocation(tz.getLocation(_zoneId));
     } on tz.LocationNotFoundException {
-      tz.setLocalLocation(tz.getLocation('Asia/Jakarta'));
+      _zoneId = 'Asia/Jakarta';
+      tz.setLocalLocation(tz.getLocation(_zoneId));
     }
 
     final android = _plugin.resolvePlatformSpecificImplementation<
@@ -155,9 +165,16 @@ class AdzanScheduler {
   static Future<void> sync({
     required JadwalShalatModel jadwal,
     required AppSettings settings,
-    String timeZoneId = 'Asia/Jakarta',
-  }) async {
-    if (kIsWeb) return;
+    String? timeZoneId,
+  }) {
+    if (kIsWeb) return Future.value();
+    final run = _queue.then((_) => _sync(jadwal, settings, timeZoneId));
+    _queue = run.catchError((_) {});
+    return run;
+  }
+
+  static Future<void> _sync(JadwalShalatModel jadwal, AppSettings settings,
+      String? timeZoneId) async {
     await init(timeZoneId: timeZoneId);
     await cancelAll();
 

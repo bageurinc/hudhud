@@ -1,3 +1,4 @@
+import 'package:masjid_app/providers/location_provider.dart';
 import 'package:masjid_app/components/hudhud_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -47,6 +48,7 @@ class _PengaturanUmumPageState extends ConsumerState<PengaturanUmumPage> {
     await AdzanScheduler.sync(
       jadwal: jadwal,
       settings: ref.read(appSettingsProvider),
+      timeZoneId: ref.read(locationProvider).timeZoneId ?? kDefaultTimeZoneId,
     );
   }
 
