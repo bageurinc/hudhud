@@ -19,7 +19,6 @@ migrations_dir = "migrations"
 [[r2_buckets]]
 binding = "MEDIA_BUCKET"
 bucket_name = "masjid-media"
-preview_bucket_name = "masjid-media-preview"
 
 # CORS & Routing
 [observability]
