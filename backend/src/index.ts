@@ -17,6 +17,7 @@ import leagueRouter from './routes/league';
 import extraRouter from './routes/extra';
 import cmsDoaRouter from './routes/cms/doa';
 import cmsArtikelRouter from './routes/cms/artikel';
+import masjidRouter from './routes/masjid';
 import kisahRouter from './routes/kisah';
 import cmsKisahRouter from './routes/cms/kisah';
 
@@ -54,6 +55,7 @@ api.route('/doa', doaRouter);
 api.route('/hadits', haditsRouter);
 api.route('/artikel', artikelRouter);
 api.route('/kisah', kisahRouter);
+api.route('/masjid', masjidRouter);
 api.route('/profile', profileRouter);
 api.route('/auth', authRouter);
 api.route('/progress', progressRouter);
