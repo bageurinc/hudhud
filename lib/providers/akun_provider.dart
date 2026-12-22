@@ -96,7 +96,7 @@ class AkunRepository {
         email: data['email'] as String? ?? currentUser?.email ?? '',
         photo: data['photo'] as String? ??
             currentUser?.photo ??
-            'https://nos.wjv-1.neo.id/marbot/assets/app_icon.png',
+            'https://hud2.bageur-inc.workers.dev/media/assets/app_icon.png',
       );
 
       PreferencesService.userJson = jsonEncode(updatedUser.toJson());

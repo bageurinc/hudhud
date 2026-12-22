@@ -6,7 +6,7 @@ class UserData {
     required this.id,
     required this.nama,
     required this.email,
-    this.photo = "https://nos.wjv-1.neo.id/marbot/assets/app_icon.png",
+    this.photo = "https://hud2.bageur-inc.workers.dev/media/assets/app_icon.png",
     this.phone,
   });
 }
