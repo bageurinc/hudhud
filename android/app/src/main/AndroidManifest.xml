@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- Notifikasi adzan harian: butuh izin notifikasi, alarm presisi (Android 12+),
          dan boot receiver agar jadwalnya tetap jalan setelah perangkat restart. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
@@ -13,6 +14,13 @@
          cukup untuk hitung jadwal; FINE dipakai kalau user mengizinkannya. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <!-- Izin media dibawa plugin (permission_handler_android) lewat manifest merge,
+         padahal app tidak membaca galeri langsung: foto profil lewat pemilih foto
+         sistem (image_picker) yang tidak butuh izin. Google Play menolak izin ini
+         tanpa deklarasi, jadi dibuang. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" tools:node="remove"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" tools:node="remove"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" tools:node="remove"/>
     <application
         android:label="Hudhud"
         android:name="${applicationName}"
