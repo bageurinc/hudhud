@@ -22,7 +22,7 @@ import { execFileSync } from 'child_process';
 
 const COMMIT = process.env.HADITH_API_COMMIT || 'df57907be35291c91ad6a6691180e22ca9920784';
 const RAW = `https://raw.githubusercontent.com/fawazahmed0/hadith-api/${COMMIT}/editions`;
-const API = (process.env.WORKER_URL || 'https://marbot-api.ginteknologi.workers.dev') + '/api/v1/hadits/detail';
+const API = (process.env.WORKER_URL || 'https://marbot-api.bageur-inc.workers.dev') + '/api/v1/hadits/detail';
 const BOOKS = {
   bukhari: ['bukhari', 'bukhari'], muslim: ['muslim', 'muslim'], abudaud: ['abudawud', 'abudawud'],
   tirmidzi: ['tirmidhi', 'tirmidhi'], nasai: ['nasai', 'nasai'], ibnumajah: ['ibnmajah', 'ibnmajah'], malik: ['malik', 'malik'],

@@ -1,4 +1,4 @@
-export const DEFAULT_API = 'https://marbot-api.ginteknologi.workers.dev/api/v1';
+export const DEFAULT_API = 'https://marbot-api.bageur-inc.workers.dev/api/v1';
 
 export type Session = { api: string; token: string };
 

@@ -58,7 +58,7 @@ fvm flutter run --dart-define=API_BASE_URL=http://<host>:8787/api/v1
 
 ### Network (`lib/core/network/`)
 - `ApiClient` — Dio wrapper (`get`/`post`, optional `queryParameters` and `fromJson`), bearer token from `PreferencesService.token`. Returns `ApiResponse<T>`; throws the `AppException` hierarchy.
-- `ApiEndpoints` — every path as a `static const String`; `baseUrl` is `String.fromEnvironment('API_BASE_URL', defaultValue: 'https://marbot-api.ginteknologi.workers.dev/api/v1')`.
+- `ApiEndpoints` — every path as a `static const String`; `baseUrl` is `String.fromEnvironment('API_BASE_URL', defaultValue: 'https://marbot-api.bageur-inc.workers.dev/api/v1')`.
 
 ### Backend (`backend/`, Cloudflare Worker + D1 + R2, Hono)
 - Routes under `/api/v1` (`backend/src/index.ts`): `/waktusolat`, `/quran` (surah list with spelling-tolerant `search`, `surah/:id`, `surah/:id/:ayah`, `search?q=` verse search in terjemahan/latin or `2:255`, `juz` + `juz/:id` with start/end, `random-surah`, `tafsir/:surah/:ayah`; GETs cached a day at the edge, D1 errors answer 500 instead of empty data), `/mushaf` (`/:mode/pages`; a relative `image_url` such as `/media/mushaf/madinah/001.webp` is answered with the Worker origin), `/doa` (category, list, detail, dzikir), `/hadits`, `/artikel`, `/kisah`, `/profile` (PUT `/:id` and POST `/photo` need the owner's JWT; POST `/` = Google login), `/auth` (login/register/google, JWT), `/progress` (GET/PUT, JWT), `/league`, `/event`, `/notif` (broadcasts with `user_id` NULL plus the JWT owner's own), `/fcm`, plus `/cms/*` for doa, artikel, kisah and mushaf (all behind `dashboardAdminAuth`, never the user JWT); `/media/*` streams from R2 (avatars under `avatar/`).

@@ -1,6 +1,7 @@
 name = "marbot-api"
 main = "src/index.ts"
 compatibility_date = "2024-04-05"
+account_id = "ff330732819431e32765aab9ac8fa060"
 
 [vars]
 ENVIRONMENT = "production"
@@ -11,7 +12,7 @@ DASHBOARD_ADMIN_PROFILE_URL = "https://api.bablast.id/admin/auth/myprofile"
 [[d1_databases]]
 binding = "DB"
 database_name = "masjid-db"
-database_id = "9fb2b051-2093-46af-b63a-b50580a28e2d"
+database_id = "f790f936-41ec-4228-a3e2-0fff51eb6e2e"
 migrations_dir = "migrations"
 
 # Cloudflare R2 Storage binding
