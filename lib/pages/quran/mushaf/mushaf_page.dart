@@ -15,6 +15,7 @@ import 'package:masjid_app/core/storage/preferences_service.dart';
 import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
 import 'package:masjid_app/pages/liga/liga_widgets.dart';
 import 'package:masjid_app/pages/quran/baca/baca_surah_page.dart';
+import 'package:masjid_app/pages/quran/mushaf/ayat_sheet.dart';
 import 'package:masjid_app/pages/quran/new_quran/quran_play_widgets.dart';
 import 'package:masjid_app/pages/quran/tafsir/tafsir_page.dart';
 import 'package:masjid_app/providers/quran_page_providers.dart';
@@ -96,14 +97,19 @@ class _MushafStandarPageState extends ConsumerState<MushafStandarPage> {
     // Daftar berisi 620 entri; beberapa halaman akhir terulang. Ambil satu
     // gambar per nomor halaman.
     final images = <int, String>{};
+    final sequences = <int, int>{};
     for (final p in pages) {
       final hal = int.tryParse('${p['hal']}');
       final file = '${p['file'] ?? ''}';
-      if (hal != null && file.isNotEmpty) images.putIfAbsent(hal, () => file);
+      if (hal != null && file.isNotEmpty) {
+        images.putIfAbsent(hal, () => file);
+        sequences.putIfAbsent(hal, () => int.tryParse('${p['id']}') ?? hal);
+      }
     }
     return MushafPage(
       initialPage: _initialPage,
       images: images,
+      sequences: sequences,
       edition: _edition,
       // Halaman terakhir tersimpan di kMushafLastPage, jadi ganti mushaf
       // melanjutkan halaman yang sama.
@@ -123,6 +129,7 @@ class MushafPage extends ConsumerStatefulWidget {
     super.key,
     this.initialPage,
     this.images,
+    this.sequences,
     this.edition,
     this.onEdition,
   });
@@ -131,6 +138,9 @@ class MushafPage extends ConsumerStatefulWidget {
 
   /// Nomor halaman -> URL gambar halaman.
   final Map<int, String>? images;
+
+  /// Nomor halaman -> urutan halaman di D1 (kunci koordinat ayat).
+  final Map<int, int>? sequences;
 
   /// Mushaf yang tampil; dengan [onEdition] panel bawah menampilkan pilihan
   /// Madinah / Indonesia seperti desain Stitch.
@@ -216,6 +226,11 @@ class _MushafPageState extends ConsumerState<MushafPage> {
   void _select(int surah, int ayat) {
     HapticFeedback.selectionClick();
     setState(() => _selected = (surah, ayat));
+  }
+
+  void _openAyat(int surah, int ayat) {
+    _select(surah, ayat);
+    showMushafAyatSheet(context, surah, ayat);
   }
 
   // ------------------------------------------------------------- audio
@@ -335,7 +350,13 @@ class _MushafPageState extends ConsumerState<MushafPage> {
                       itemCount: Mushaf.totalPages,
                       onPageChanged: _onPageChanged,
                       itemBuilder: (_, i) => widget.images != null
-                          ? _ImageSheet(url: widget.images![i + 1])
+                          ? _ImageSheet(
+                              url: widget.images![i + 1],
+                              mode: widget.edition?.name,
+                              sequence: widget.sequences?[i + 1],
+                              selected: _selected,
+                              onAyat: _openAyat,
+                            )
                           : _MushafSheet(
                               page: i + 1,
                               selected: _selected,
@@ -378,13 +399,76 @@ ImageProvider Function(String url) mushafImageProvider =
 
 /// Satu gambar halaman mushaf dalam bingkai putih (tetap putih di mode gelap
 /// agar PNG mushaf tetap terbaca jelas), bisa diperbesar.
-class _ImageSheet extends StatelessWidget {
-  const _ImageSheet({required this.url});
+class _ImageSheet extends ConsumerWidget {
+  const _ImageSheet({
+    required this.url,
+    this.mode,
+    this.sequence,
+    this.selected,
+    this.onAyat,
+  });
 
   final String? url;
+  final String? mode;
+  final int? sequence;
+  final (int, int)? selected;
+  final void Function(int surah, int ayat)? onAyat;
 
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ayahs = (mode != null && sequence != null)
+        ? ref
+                .watch(quranPageAyahsProvider((mode!, sequence!)))
+                .valueOrNull ??
+            const <Map<String, dynamic>>[]
+        : const <Map<String, dynamic>>[];
+    return _sheet(ayahs);
+  }
+
+  /// Kotak `[atas, kiri, bawah, kanan]` per seribu -> Rect piksel.
+  static Rect? _rect(dynamic box, Size size) {
+    if (box is! List || box.length != 4) return null;
+    final v = [for (final n in box) (n as num).toDouble()];
+    return Rect.fromLTRB(v[1] / 1000 * size.width, v[0] / 1000 * size.height,
+        v[3] / 1000 * size.width, v[2] / 1000 * size.height);
+  }
+
+  Widget _overlay(List<Map<String, dynamic>> ayahs) => Positioned.fill(
+        child: LayoutBuilder(builder: (context, c) {
+          final size = Size(c.maxWidth, c.maxHeight);
+          final hits = <(Rect, int, int)>[];
+          final marks = <Rect>[];
+          for (final a in ayahs) {
+            final s = (a['surah'] as num?)?.toInt();
+            final n = (a['ayah'] as num?)?.toInt();
+            final boxes = a['highlight_boxes'];
+            if (s == null || n == null || boxes is! List) continue;
+            for (final b in boxes) {
+              final r = _rect(b, size);
+              if (r == null) continue;
+              hits.add((r, s, n));
+              if (selected == (s, n)) marks.add(r);
+            }
+          }
+          return GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onTapUp: (d) {
+              for (final h in hits.reversed) {
+                if (h.$1.contains(d.localPosition)) {
+                  onAyat?.call(h.$2, h.$3);
+                  return;
+                }
+              }
+            },
+            child: CustomPaint(
+              size: size,
+              painter: _AyatMarkPainter(marks),
+            ),
+          );
+        }),
+      );
+
+  Widget _sheet(List<Map<String, dynamic>> ayahs) => SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 150),
         child: Container(
           padding: const EdgeInsets.all(6),
@@ -406,7 +490,8 @@ class _ImageSheet extends StatelessWidget {
                 : InteractiveViewer(
                     minScale: 1,
                     maxScale: 3,
-                    child: Image(
+                    child: Stack(children: [
+                    Image(
                       image: mushafImageProvider(url!),
                       fit: BoxFit.fitWidth,
                       width: double.infinity,
@@ -419,10 +504,30 @@ class _ImageSheet extends StatelessWidget {
                       errorBuilder: (_, __, ___) => _ImageMessage(
                           i18n('quran.gambar_halaman_gagal_dimuat_periksa')),
                     ),
+                    if (ayahs.isNotEmpty) _overlay(ayahs),
+                    ]),
                   ),
           ),
         ),
       );
+}
+
+class _AyatMarkPainter extends CustomPainter {
+  _AyatMarkPainter(this.rects);
+  final List<Rect> rects;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = const Color(0x55BD5537);
+    for (final r in rects) {
+      canvas.drawRRect(
+          RRect.fromRectAndRadius(r.inflate(1), const Radius.circular(3)),
+          paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_AyatMarkPainter old) => old.rects != rects;
 }
 
 class _ImageMessage extends StatelessWidget {
