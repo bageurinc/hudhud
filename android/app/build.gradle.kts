@@ -8,14 +8,12 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Release signing: android/key.properties (local) or env vars (CI). No secrets in the repo.
+// Release signing: android/key.properties (local). No secrets in the repo.
 val keyProps = Properties().apply {
     val f = rootProject.file("key.properties")
     if (f.exists()) f.inputStream().use { load(it) }
 }
-fun signingValue(prop: String, env: String): String? =
-    keyProps.getProperty(prop) ?: System.getenv(env)
-val releaseStoreFile = signingValue("storeFile", "ANDROID_KEYSTORE_PATH")
+val releaseStoreFile: String? = keyProps.getProperty("storeFile")
 
 android {
     namespace = "com.gintekno.hudhud"
@@ -47,9 +45,9 @@ android {
         if (releaseStoreFile != null) {
             create("release") {
                 storeFile = file(releaseStoreFile)
-                storePassword = signingValue("storePassword", "ANDROID_KEYSTORE_PASSWORD")
-                keyAlias = signingValue("keyAlias", "ANDROID_KEY_ALIAS")
-                keyPassword = signingValue("keyPassword", "ANDROID_KEY_PASSWORD")
+                storePassword = keyProps.getProperty("storePassword")
+                keyAlias = keyProps.getProperty("keyAlias")
+                keyPassword = keyProps.getProperty("keyPassword")
             }
         }
     }
