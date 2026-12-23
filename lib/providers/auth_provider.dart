@@ -64,10 +64,23 @@ class AuthNotifier extends StateNotifier<AsyncValue<UserModel?>> {
             message: i18n('lainnya.google_tidak_memberikan_token_silakan'));
       }
       await _backendAuth(ApiEndpoints.authFirebase, {'id_token': firebaseToken});
+    } on GoogleSignInException catch (e, stack) {
+      if (e.code == GoogleSignInExceptionCode.canceled) {
+        state = const AsyncValue.data(null); // dibatalkan pengguna, bukan error
+      } else {
+        state = AsyncValue.error(_withCode('google', e.code.name), stack);
+      }
+    } on FirebaseAuthException catch (e, stack) {
+      state = AsyncValue.error(_withCode('firebase', e.code), stack);
     } catch (e, stack) {
-      state = AsyncValue.error(e, stack);
+      state = AsyncValue.error(e is AppException ? e : _withCode('app', e.runtimeType.toString()), stack);
     }
   }
+
+  /// Pesan umum + kode singkat, supaya laporan "belum berhasil" bisa didiagnosis.
+  ServerException _withCode(String source, String code) => ServerException(
+      message:
+          '${i18n('lainnya.belum_berhasil_periksa_koneksi_lalu')} ($source: $code)');
 
   Future<void> _backendAuth(String path, Map<String, dynamic> body) async {
     state = const AsyncValue.loading();
