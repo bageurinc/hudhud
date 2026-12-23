@@ -6,6 +6,7 @@ account_id = "ff330732819431e32765aab9ac8fa060"
 [vars]
 ENVIRONMENT = "production"
 GOOGLE_CLIENT_IDS = "62219716035-0bo97vji7iftq1hp0a6b0sohhpivchrn.apps.googleusercontent.com"
+FIREBASE_PROJECT_ID = "ginteck-12513"
 DASHBOARD_ADMIN_PROFILE_URL = "https://api.bablast.id/admin/auth/myprofile"
 
 # CMS (cms/, Vite) disajikan Worker ini di /fe/cms/. `npm run cms:build` mengisi ./cms-assets dulu (CI melakukannya sebelum deploy).
