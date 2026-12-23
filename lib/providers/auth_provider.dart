@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:masjid_app/core/network/api_endpoints.dart';
 import 'package:masjid_app/core/network/app_exception.dart';
@@ -31,14 +32,14 @@ class AuthNotifier extends StateNotifier<AsyncValue<UserModel?>> {
   }
 
   /// OAuth client ID tipe "Web application" di Google Cloud, dipakai sebagai
-  /// `aud` ID token dan harus ada di `GOOGLE_CLIENT_IDS` Worker.
+  /// untuk Google Sign-In (Firebase memeriksanya, Worker memeriksa token Firebase).
   /// Isi lewat `--dart-define=GOOGLE_SERVER_CLIENT_ID=...`.
   static const String googleServerClientId = String.fromEnvironment(
     'GOOGLE_SERVER_CLIENT_ID',
     defaultValue: '62219716035-0bo97vji7iftq1hp0a6b0sohhpivchrn.apps.googleusercontent.com',
   );
 
-  /// Masuk dengan Google: ID token diverifikasi backend (POST /auth/google),
+  /// Masuk dengan Google lewat Firebase Auth: Firebase ID token diverifikasi backend (POST /auth/firebase),
   /// yang membalas `{ user, token }` seperti login email.
   Future<void> loginGoogle() async {
     state = const AsyncValue.loading();
@@ -55,32 +56,20 @@ class AuthNotifier extends StateNotifier<AsyncValue<UserModel?>> {
         throw ServerException(
             message: i18n('lainnya.google_tidak_memberikan_token_silakan'));
       }
-      await _emailAuth(ApiEndpoints.authGoogle, {'id_token': idToken});
+      final cred = await FirebaseAuth.instance.signInWithCredential(
+          GoogleAuthProvider.credential(idToken: idToken));
+      final firebaseToken = await cred.user?.getIdToken();
+      if (firebaseToken == null) {
+        throw ServerException(
+            message: i18n('lainnya.google_tidak_memberikan_token_silakan'));
+      }
+      await _backendAuth(ApiEndpoints.authFirebase, {'id_token': firebaseToken});
     } catch (e, stack) {
       state = AsyncValue.error(e, stack);
     }
   }
 
-  /// Masuk dengan email + kata sandi (POST /auth/login).
-  Future<void> loginEmail({required String email, required String password}) =>
-      _emailAuth(ApiEndpoints.authLogin, {
-        'email': email.trim(),
-        'password': password,
-      });
-
-  /// Daftar akun baru dengan email + kata sandi (POST /auth/register).
-  Future<void> registerEmail({
-    required String name,
-    required String email,
-    required String password,
-  }) =>
-      _emailAuth(ApiEndpoints.authRegister, {
-        'name': name.trim(),
-        'email': email.trim(),
-        'password': password,
-      });
-
-  Future<void> _emailAuth(String path, Map<String, dynamic> body) async {
+  Future<void> _backendAuth(String path, Map<String, dynamic> body) async {
     state = const AsyncValue.loading();
     try {
       final response =
@@ -128,6 +117,7 @@ class AuthNotifier extends StateNotifier<AsyncValue<UserModel?>> {
     await PreferencesService.clearAuth();
     try {
       await GoogleSignIn.instance.signOut();
+      await FirebaseAuth.instance.signOut();
     } catch (_) {}
     state = const AsyncValue.data(null);
   }

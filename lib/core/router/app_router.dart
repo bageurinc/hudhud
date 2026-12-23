@@ -151,11 +151,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.auth,
-        builder: (context, state) => AuthPage(
-          initialMode: state.uri.queryParameters['mode'] == 'daftar'
-              ? AuthMode.daftar
-              : AuthMode.masuk,
-        ),
+        builder: (context, state) => const AuthPage(),
       ),
       GoRoute(
         path: AppRoutes.home,

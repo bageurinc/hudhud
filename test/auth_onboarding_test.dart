@@ -50,26 +50,15 @@ void main() {
     expect(visited.single, '/auth?mode=daftar');
   });
 
-  testWidgets('form daftar memvalidasi nama, email, dan kata sandi',
+  testWidgets('layar masuk hanya Google dan tamu, tanpa form email',
       (tester) async {
     tester.view.physicalSize = const Size(390, 1000) * 2;
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(_app(const AuthPage()));
 
-    // Masuk -> Daftar menampilkan kolom Nama.
-    expect(find.text('Nama'), findsNothing);
-    await tester.tap(find.text('Daftar'));
-    await tester.pump();
-    expect(find.text('Nama'), findsOneWidget);
-
-    await tester.enterText(find.byType(TextFormField).at(1), 'bukan-email');
-    await tester.enterText(find.byType(TextFormField).at(2), 'pendek');
-    await tester.tap(find.text('DAFTAR'));
-    await tester.pump();
-
-    expect(find.text('Nama wajib diisi'), findsOneWidget);
-    expect(find.text('Format email belum benar'), findsOneWidget);
-    expect(find.text('Kata sandi minimal 8 karakter'), findsOneWidget);
+    expect(find.text('Masuk dengan Google'), findsOneWidget);
+    expect(find.text('LANJUT SEBAGAI TAMU'), findsOneWidget);
+    expect(find.byType(TextFormField), findsNothing);
   });
 }

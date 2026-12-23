@@ -138,8 +138,11 @@ class SetupFirebase {
   static Future initFirebase() async {
     if (Firebase.apps.isEmpty) {
       try {
+        // Android memakai google-services.json (project ginteck-12513).
         await Firebase.initializeApp(
-            options: DefaultFirebaseOptions.currentPlatform);
+            options: (!kIsWeb && defaultTargetPlatform == TargetPlatform.android)
+                ? null
+                : DefaultFirebaseOptions.currentPlatform);
       } catch (e) {
         if (kDebugMode) {
           debugPrint("Firebase already initialized: $e");

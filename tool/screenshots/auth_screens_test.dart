@@ -94,9 +94,4 @@ void main() {
   testWidgets('masuk', (t) async {
     await _shot(t, const AuthPage(), const Size(390, 884), 'masuk');
   });
-
-  testWidgets('daftar', (t) async {
-    await _shot(t, const AuthPage(initialMode: AuthMode.daftar),
-        const Size(390, 960), 'daftar');
-  });
 }
