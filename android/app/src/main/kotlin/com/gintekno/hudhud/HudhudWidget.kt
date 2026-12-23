@@ -9,6 +9,7 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.os.Build
 import android.os.SystemClock
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import org.json.JSONObject
@@ -92,7 +93,7 @@ object HudhudWidget {
     private class Palette(val dark: Boolean) {
         val sfx = if (dark) "dark" else "light"
         val ink = if (dark) 0xFFF1DFDA.toInt() else 0xFF201A18.toInt()
-        val muted = if (dark) 0xFFA08C87.toInt() else 0xFF8A726B.toInt()
+        val muted = if (dark) 0xFFA08C87.toInt() else 0xFF56423D.toInt()
         val accent = if (dark) 0xFFFF8A65.toInt() else 0xFF9D3E21.toInt()
         val primary = if (dark) 0xFFFF8A65.toInt() else 0xFFBD5537.toInt()
     }
@@ -171,22 +172,33 @@ object HudhudWidget {
                 views.setTextViewText(resId(context, "w_n$i"), item.getString("n"))
                 views.setTextViewText(resId(context, "w_t$i"), hm.format(Date(item.getLong("t"))))
                 val n = resId(context, "w_n$i")
+                val t = resId(context, "w_t$i")
+                val tertiary = if (pal.dark) 0xFF74D8C5.toInt() else 0xFF00685B.toInt()
+                val dot = if (pal.dark) 0xFF53433F.toInt() else 0xFFDDC0B9.toInt()
                 when {
                     pos < idx -> { // sudah lewat: lingkaran teal bercentang
-                        views.setInt(circle, "setBackgroundResource", R.drawable.widget_done)
+                        views.setInt(circle, "setBackgroundResource", drawable(context, "sched_done_${pal.sfx}"))
                         views.setTextViewText(circle, "✓")
+                        views.setTextViewTextSize(circle, TypedValue.COMPLEX_UNIT_SP, 18f)
                         views.setTextColor(circle, 0xFFFFFFFF.toInt())
-                        views.setTextColor(n, if (pal.dark) 0xFF74D8C5.toInt() else 0xFF006B5E.toInt())
+                        views.setTextColor(n, tertiary)
+                        views.setTextColor(t, pal.muted)
                     }
                     pos == idx -> { // berikutnya: lingkaran terracotta
-                        views.setInt(circle, "setBackgroundResource", drawable(context, "widget_next_${pal.sfx}"))
+                        views.setInt(circle, "setBackgroundResource", drawable(context, "sched_next_${pal.sfx}"))
                         views.setTextViewText(circle, "●")
-                        views.setTextColor(circle, pal.primary)
+                        views.setTextViewTextSize(circle, TypedValue.COMPLEX_UNIT_SP, 12f)
+                        views.setTextColor(circle, pal.accent)
                         views.setTextColor(n, pal.accent)
+                        views.setTextColor(t, pal.accent)
                     }
                     else -> {
-                        views.setInt(circle, "setBackgroundResource", drawable(context, "widget_idle_${pal.sfx}"))
-                        views.setTextViewText(circle, "")
+                        views.setInt(circle, "setBackgroundResource", drawable(context, "sched_idle_${pal.sfx}"))
+                        views.setTextViewText(circle, "●")
+                        views.setTextViewTextSize(circle, TypedValue.COMPLEX_UNIT_SP, 9f)
+                        views.setTextColor(circle, dot)
+                        views.setTextColor(n, pal.muted)
+                        views.setTextColor(t, pal.muted)
                     }
                 }
             }
@@ -207,19 +219,15 @@ object HudhudWidget {
 
     /** Warna sesuai tema (terang/gelap/ikuti sistem), padanan token HudhudPlay. */
     private fun applyTheme(context: Context, views: RemoteViews, pal: Palette, schedule: Boolean) {
-        views.setInt(R.id.w_root, "setBackgroundResource", drawable(context, "widget_card_${pal.sfx}"))
-        views.setInt(R.id.w_pill, "setBackgroundResource", drawable(context, "widget_pill_${pal.sfx}"))
-        views.setInt(R.id.w_tile, "setBackgroundResource", drawable(context, "widget_tile_${pal.sfx}"))
-        views.setTextColor(R.id.w_pill, pal.accent)
-        views.setTextColor(R.id.w_count, pal.accent)
+        val p = if (schedule) "sched" else "widget"
+        views.setInt(R.id.w_root, "setBackgroundResource", drawable(context, "${p}_card_${pal.sfx}"))
+        views.setInt(R.id.w_pill, "setBackgroundResource", drawable(context, "${p}_pill_${pal.sfx}"))
+        views.setInt(R.id.w_tile, "setBackgroundResource", drawable(context, "${p}_tile_${pal.sfx}"))
+        if (schedule) views.setInt(R.id.w_mascot, "setBackgroundResource", drawable(context, "sched_gold_${pal.sfx}"))
+        views.setTextColor(R.id.w_pill, if (schedule && !pal.dark) 0xFF80290E.toInt() else pal.accent)
+        views.setTextColor(R.id.w_count, if (schedule && !pal.dark) 0xFF9D3E21.toInt() else pal.accent)
         views.setTextColor(R.id.w_until, pal.muted)
         views.setTextColor(R.id.w_name, pal.ink)
-        views.setTextColor(R.id.w_time, if (schedule) pal.primary else pal.muted)
-        if (schedule) {
-            for (c in 1..PER_DAY) {
-                views.setTextColor(resId(context, "w_n$c"), pal.muted)
-                views.setTextColor(resId(context, "w_t$c"), pal.ink)
-            }
-        }
+        views.setTextColor(R.id.w_time, if (!schedule) pal.muted else if (pal.dark) pal.primary else 0xFF9D3E21.toInt())
     }
 }
