@@ -219,15 +219,15 @@ object HudhudWidget {
 
     /** Warna sesuai tema (terang/gelap/ikuti sistem), padanan token HudhudPlay. */
     private fun applyTheme(context: Context, views: RemoteViews, pal: Palette, schedule: Boolean) {
-        val p = if (schedule) "sched" else "widget"
+        val p = "sched"
         views.setInt(R.id.w_root, "setBackgroundResource", drawable(context, "${p}_card_${pal.sfx}"))
         views.setInt(R.id.w_pill, "setBackgroundResource", drawable(context, "${p}_pill_${pal.sfx}"))
         views.setInt(R.id.w_tile, "setBackgroundResource", drawable(context, "${p}_tile_${pal.sfx}"))
-        if (schedule) views.setInt(R.id.w_mascot, "setBackgroundResource", drawable(context, "sched_gold_${pal.sfx}"))
-        views.setTextColor(R.id.w_pill, if (schedule && !pal.dark) 0xFF80290E.toInt() else pal.accent)
-        views.setTextColor(R.id.w_count, if (schedule && !pal.dark) 0xFF9D3E21.toInt() else pal.accent)
+        views.setInt(R.id.w_mascot, "setBackgroundResource", drawable(context, "sched_gold_${pal.sfx}"))
+        views.setTextColor(R.id.w_pill, if (!pal.dark) 0xFF80290E.toInt() else pal.accent)
+        views.setTextColor(R.id.w_count, if (!pal.dark) 0xFF9D3E21.toInt() else pal.accent)
         views.setTextColor(R.id.w_until, pal.muted)
         views.setTextColor(R.id.w_name, pal.ink)
-        views.setTextColor(R.id.w_time, if (!schedule) pal.muted else if (pal.dark) pal.primary else 0xFF9D3E21.toInt())
+        views.setTextColor(R.id.w_time, if (pal.dark) pal.primary else 0xFF9D3E21.toInt())
     }
 }

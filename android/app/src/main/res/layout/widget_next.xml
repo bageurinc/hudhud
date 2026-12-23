@@ -1,27 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:padding="12dp" android:background="@drawable/widget_card_light">
-    <TextView android:id="@+id/w_pill" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:background="@drawable/widget_pill_light" android:paddingStart="8dp" android:paddingEnd="8dp" android:paddingTop="3dp" android:paddingBottom="3dp"
-        android:text="●  Sholat Berikutnya" android:textColor="#9D3E21" android:textSize="9sp" android:fontFamily="@font/nunito_sans_extrabold" android:includeFontPadding="false" android:maxLines="1"/>
-
-    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
-        android:orientation="horizontal" android:gravity="center_vertical">
+    android:orientation="vertical" android:gravity="center_vertical" android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="8dp" android:paddingBottom="11dp" android:background="@drawable/sched_card_light">
+    <TextView android:id="@+id/w_pill" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/sched_pill_light"
+        android:paddingStart="8dp" android:paddingEnd="8dp" android:paddingTop="3dp" android:paddingBottom="3dp"
+        android:text="●  Sholat Berikutnya" android:textColor="#80290E" android:textSize="9sp" android:fontFamily="@font/nunito_sans_extrabold" android:includeFontPadding="false" android:maxLines="1"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:orientation="horizontal" android:gravity="center_vertical">
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-        <TextView android:id="@+id/w_name" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:text="Ashar" android:textColor="#201A18" android:textSize="24sp" android:fontFamily="@font/nunito_sans_extrabold" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end"/>
-        <TextView android:id="@+id/w_time" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:text="15:12" android:textColor="#8A726B" android:textSize="14sp" android:fontFamily="@font/nunito_sans_bold" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end"/>
+            <TextView android:id="@+id/w_name" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Ashar" android:textColor="#1C1C19" android:textSize="20sp" android:fontFamily="@font/nunito_sans_extrabold" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end"/>
+            <TextView android:id="@+id/w_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="15:12" android:textColor="#9D3E21" android:textSize="15sp" android:fontFamily="@font/nunito_sans_extrabold" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end"/>
         </LinearLayout>
-        <ImageView android:id="@+id/w_mascot" android:layout_width="44dp" android:layout_height="44dp" android:scaleType="fitCenter" android:src="@drawable/widget_mascot_midday"/>
+        <ImageView android:id="@+id/w_mascot" android:layout_width="38dp" android:layout_height="38dp" android:layout_marginStart="6dp" android:padding="3dp" android:paddingBottom="6dp"
+            android:background="@drawable/sched_gold_light" android:scaleType="fitCenter" android:src="@drawable/widget_mascot_midday"/>
     </LinearLayout>
-    <LinearLayout android:id="@+id/w_tile" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="vertical" android:gravity="center_horizontal" android:paddingTop="4dp" android:paddingBottom="4dp"
-        android:background="@drawable/widget_tile_light">
-        <TextView android:id="@+id/w_until" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:text="Menuju Adzan" android:textColor="#8A726B" android:textSize="8sp" android:fontFamily="@font/nunito_sans_bold" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end"/>
-        <Chronometer android:id="@+id/w_count" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:textColor="#9D3E21" android:textSize="17sp" android:fontFamily="@font/nunito_sans_extrabold" android:includeFontPadding="false"/>
+    <LinearLayout android:id="@+id/w_tile" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp"
+        android:orientation="vertical" android:gravity="center_horizontal" android:paddingTop="4dp" android:paddingBottom="7dp" android:background="@drawable/sched_tile_light">
+        <TextView android:id="@+id/w_until" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Menuju Adzan" android:textColor="#56423D" android:textSize="9sp" android:fontFamily="@font/nunito_sans_bold" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end"/>
+        <Chronometer android:id="@+id/w_count" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:textColor="#9D3E21" android:textSize="15sp" android:fontFamily="@font/nunito_sans_extrabold" android:includeFontPadding="false" android:maxLines="1"/>
     </LinearLayout>
 </LinearLayout>
