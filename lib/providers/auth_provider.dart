@@ -48,16 +48,24 @@ class AuthNotifier extends StateNotifier<AsyncValue<UserModel?>> {
         throw ServerException(
             message: i18n('lainnya.masuk_dengan_google_belum_tersedia'));
       }
-      final google = GoogleSignIn.instance;
-      await google.initialize(serverClientId: googleServerClientId);
-      final account = await google.authenticate();
-      final idToken = account.authentication.idToken;
-      if (idToken == null || idToken.isEmpty) {
-        throw ServerException(
-            message: i18n('lainnya.google_tidak_memberikan_token_silakan'));
+      UserCredential cred;
+      try {
+        final google = GoogleSignIn.instance;
+        await google.initialize(serverClientId: googleServerClientId);
+        final account = await google.authenticate();
+        final idToken = account.authentication.idToken;
+        if (idToken == null || idToken.isEmpty) {
+          throw ServerException(
+              message: i18n('lainnya.google_tidak_memberikan_token_silakan'));
+        }
+        cred = await FirebaseAuth.instance.signInWithCredential(
+            GoogleAuthProvider.credential(idToken: idToken));
+      } on GoogleSignInException {
+        // Credential Manager menolak (mis. "[16] Account reauth failed" pada build Play): masuk lewat
+        // alur browser Firebase, yang tidak bergantung pada SHA-1/OAuth client Android.
+        cred = await FirebaseAuth.instance
+            .signInWithProvider(GoogleAuthProvider());
       }
-      final cred = await FirebaseAuth.instance.signInWithCredential(
-          GoogleAuthProvider.credential(idToken: idToken));
       final firebaseToken = await cred.user?.getIdToken();
       if (firebaseToken == null) {
         throw ServerException(
