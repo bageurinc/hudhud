@@ -37,7 +37,7 @@ Play API hanya bisa mengunggah ke aplikasi yang sudah punya rilis pertama. Buat 
 | `ANDROID_KEY_ALIAS` | alias (mis. `upload`) |
 | `ANDROID_KEY_PASSWORD` | password kunci |
 | `PLAY_SERVICE_ACCOUNT_JSON` | isi file JSON service account |
-| `GOOGLE_SERVER_CLIENT_ID` | web client ID untuk login Google |
+| `GOOGLE_SERVER_CLIENT_ID` | (tidak dipakai lagi; web client ada di kode) |
 | `GOOGLE_SERVICES_JSON` | isi `google-services.json` (opsional, lihat di bawah) |
 
 ### 5. Login Google untuk paket baru

@@ -31,12 +31,12 @@ class AuthNotifier extends StateNotifier<AsyncValue<UserModel?>> {
     }
   }
 
-  /// OAuth client ID tipe "Web application" di Google Cloud, dipakai sebagai
-  /// untuk Google Sign-In (Firebase memeriksanya, Worker memeriksa token Firebase).
+  /// OAuth client ID tipe "Web application" yang dipakai Firebase Auth (client type 3 di google-services.json),
+  /// dipakai sebagai serverClientId Google Sign-In (Firebase memeriksanya, Worker memeriksa token Firebase).
   /// Isi lewat `--dart-define=GOOGLE_SERVER_CLIENT_ID=...`.
   static const String googleServerClientId = String.fromEnvironment(
     'GOOGLE_SERVER_CLIENT_ID',
-    defaultValue: '62219716035-0bo97vji7iftq1hp0a6b0sohhpivchrn.apps.googleusercontent.com',
+    defaultValue: '62219716035-t4cm1smfh8usdbtbm2vliupp0jcgplsf.apps.googleusercontent.com',
   );
 
   /// Masuk dengan Google lewat Firebase Auth: Firebase ID token diverifikasi backend (POST /auth/firebase),
