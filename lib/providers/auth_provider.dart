@@ -65,11 +65,12 @@ class AuthNotifier extends StateNotifier<AsyncValue<UserModel?>> {
       }
       await _backendAuth(ApiEndpoints.authFirebase, {'id_token': firebaseToken});
     } on GoogleSignInException catch (e, stack) {
-      if (e.code == GoogleSignInExceptionCode.canceled) {
-        state = const AsyncValue.data(null); // dibatalkan pengguna, bukan error
-      } else {
-        state = AsyncValue.error(_withCode('google', e.code.name), stack);
-      }
+      // Android juga melapor "canceled" saat Google menolak konfigurasi (SHA-1/client), jadi selalu tampilkan pesan.
+      state = AsyncValue.error(
+          ServerException(
+              message:
+                  '${i18n('lainnya.login_google_dibatalkan')} (google: ${e.code.name}${e.description == null ? '' : ' - ${e.description}'})'),
+          stack);
     } on FirebaseAuthException catch (e, stack) {
       state = AsyncValue.error(_withCode('firebase', e.code), stack);
     } catch (e, stack) {

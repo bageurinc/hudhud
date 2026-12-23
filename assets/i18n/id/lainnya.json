@@ -115,6 +115,7 @@
   "gagal_memuat_artikel_2": "Gagal memuat artikel: {e}",
   "dibagikan_dari_aplikasi_hudhud": "{judul}\n\n{isi}\n\nDibagikan dari aplikasi\n\nHudhud",
   "masuk_dengan_google_belum_tersedia": "Masuk dengan Google belum tersedia. Coba lagi nanti atau lanjut sebagai tamu.",
+  "login_google_dibatalkan": "Masuk dengan Google dibatalkan atau ditolak. Coba lagi.",
   "masuk_dengan_google": "Masuk dengan Google",
   "google_tidak_memberikan_token_silakan": "Google tidak memberikan token. Silakan coba lagi.",
   "belum_berhasil_silakan_coba_lagi": "Belum berhasil. Silakan coba lagi.",

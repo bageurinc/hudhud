@@ -115,6 +115,7 @@
   "gagal_memuat_artikel_2": "Couldn't load article: {e}",
   "dibagikan_dari_aplikasi_hudhud": "{judul}\n\n{isi}\n\nShared from the app\n\nHudhud",
   "masuk_dengan_google_belum_tersedia": "Google sign-in isn't available yet. Try again later or continue as a guest.",
+  "login_google_dibatalkan": "Google sign-in was cancelled or rejected. Try again.",
   "masuk_dengan_google": "Continue with Google",
   "google_tidak_memberikan_token_silakan": "Google didn't return a token. Please try again.",
   "belum_berhasil_silakan_coba_lagi": "That didn't work. Please try again.",
