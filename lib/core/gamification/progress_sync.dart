@@ -238,7 +238,7 @@ final progressSyncProvider = Provider<ProgressSync>((ref) {
   return sync;
 });
 
-/// Liga pekan ini. `null` bila belum masuk dengan akun email.
+/// Liga pekan ini. `null` bila belum masuk dengan akun.
 /// Saat offline memakai hasil terakhir yang tersimpan.
 final leagueProvider = FutureProvider<LeagueInfo?>((ref) async {
   ref.watch(authNotifierProvider.select((a) => a.valueOrNull?.id));
