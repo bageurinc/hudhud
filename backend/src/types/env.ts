@@ -11,4 +11,6 @@ export type Env = {
   CMS_ADMIN_TOKEN?: string;
   /** OAuth client ID Google yang boleh jadi `aud` ID token, dipisah koma. */
   GOOGLE_CLIENT_IDS?: string;
+  /** ID project Firebase (aud token Firebase Auth). */
+  FIREBASE_PROJECT_ID?: string;
 };

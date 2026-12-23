@@ -3,7 +3,7 @@ import { sign } from 'hono/jwt';
 import { Env } from '../types/env';
 import { apiResponse } from '../helpers/response';
 import { hashPassword, verifyPassword } from '../helpers/password';
-import { GoogleTokenError, verifyGoogleIdToken, JwksFetcher, fetchGoogleJwks } from '../helpers/google';
+import { GoogleTokenError, verifyGoogleIdToken, verifyFirebaseIdToken, JwksFetcher, fetchGoogleJwks, fetchFirebaseJwks } from '../helpers/google';
 
 const auth = new Hono<{ Bindings: Env }>();
 
@@ -89,28 +89,12 @@ auth.post('/login', async (c) => {
 
 /** Bisa diganti di tes. */
 export const googleKeys: { fetch: JwksFetcher } = { fetch: fetchGoogleJwks };
+export const firebaseKeys: { fetch: JwksFetcher } = { fetch: fetchFirebaseJwks };
 
-/**
- * Masuk dengan Google: body { id_token }. Token diverifikasi ke kunci publik Google
- * dan aud harus salah satu GOOGLE_CLIENT_IDS. Membalas { user, token } seperti /login.
- */
-export const googleLogin = async (c: Context<{ Bindings: Env }>) => {
-  const audiences = (c.env.GOOGLE_CLIENT_IDS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
-  if (audiences.length === 0) return apiResponse(c, 503, false, 'Masuk dengan Google belum dikonfigurasi', null);
+type Identity = { sub: string; email: string; name: string; picture: string };
 
-  const body = await c.req.json().catch(() => ({}));
-  const idToken = String(body?.id_token ?? body?.idToken ?? '');
-  if (!idToken) return apiResponse(c, 401, false, 'Token Google diperlukan', null);
-
-  let g;
-  try {
-    g = await verifyGoogleIdToken(idToken, audiences, googleKeys.fetch);
-  } catch (e) {
-    if (e instanceof GoogleTokenError) return apiResponse(c, 401, false, 'Token Google tidak valid', null);
-    console.error('auth/google jwks failed', e);
-    return apiResponse(c, 503, false, 'Layanan Google tidak tersedia, coba lagi', null);
-  }
-
+/** Cari/buat pengguna dari identitas Google terverifikasi (sub = users.google_id), lalu balas { user, token }. */
+const loginWithGoogleIdentity = async (c: Context<{ Bindings: Env }>, g: Identity) => {
   try {
     const db = c.env.DB;
     const cols = 'SELECT id, name as nama, email, photo, google_id FROM users';
@@ -141,7 +125,53 @@ export const googleLogin = async (c: Context<{ Bindings: Env }>) => {
   }
 };
 
+const verifyFailure = (c: Context<{ Bindings: Env }>, e: unknown) => {
+  if (e instanceof GoogleTokenError) return apiResponse(c, 401, false, 'Token Google tidak valid', null);
+  console.error('auth token jwks failed', e);
+  return apiResponse(c, 503, false, 'Layanan Google tidak tersedia, coba lagi', null);
+};
+
+/**
+ * Masuk dengan Google: body { id_token }. Token diverifikasi ke kunci publik Google
+ * dan aud harus salah satu GOOGLE_CLIENT_IDS. Membalas { user, token } seperti /login.
+ */
+export const googleLogin = async (c: Context<{ Bindings: Env }>) => {
+  const audiences = (c.env.GOOGLE_CLIENT_IDS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+  if (audiences.length === 0) return apiResponse(c, 503, false, 'Masuk dengan Google belum dikonfigurasi', null);
+
+  const body = await c.req.json().catch(() => ({}));
+  const idToken = String(body?.id_token ?? body?.idToken ?? '');
+  if (!idToken) return apiResponse(c, 401, false, 'Token Google diperlukan', null);
+
+  try {
+    return await loginWithGoogleIdentity(c, await verifyGoogleIdToken(idToken, audiences, googleKeys.fetch));
+  } catch (e) {
+    return verifyFailure(c, e);
+  }
+};
+
+/** Masuk lewat Firebase Auth (Google): body { id_token } = Firebase ID token; aud = FIREBASE_PROJECT_ID. */
+export const firebaseLogin = async (c: Context<{ Bindings: Env }>) => {
+  const projectId = (c.env.FIREBASE_PROJECT_ID ?? '').trim();
+  if (!projectId) return apiResponse(c, 503, false, 'Masuk dengan Google belum dikonfigurasi', null);
+
+  const body = await c.req.json().catch(() => ({}));
+  const idToken = String(body?.id_token ?? body?.idToken ?? '');
+  if (!idToken) return apiResponse(c, 401, false, 'Token Google diperlukan', null);
+
+  try {
+    const f = await verifyFirebaseIdToken(idToken, projectId, firebaseKeys.fetch);
+    // google_id tetap ID Google asli, jadi pengguna lama dikenali tanpa migrasi.
+    return await loginWithGoogleIdentity(c, { ...f, sub: f.googleSub });
+  } catch (e) {
+    return verifyFailure(c, e);
+  }
+};
+
 // POST /api/v1/auth/google  { id_token }
 auth.post('/google', googleLogin);
+
+// POST /api/v1/auth/firebase  { id_token }
+auth.post('/firebase', firebaseLogin);
 
 export default auth;

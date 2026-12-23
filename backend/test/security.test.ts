@@ -1,7 +1,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sign } from 'hono/jwt';
 import app from '../src/index';
-import { googleKeys } from '../src/routes/auth';
+import { googleKeys, firebaseKeys } from '../src/routes/auth';
 import { GoogleJwk } from '../src/helpers/google';
 import { createD1 } from './d1';
 
@@ -51,8 +51,9 @@ const json = (method: string, data: unknown, token?: string): RequestInit => ({
 });
 
 beforeEach(() => {
-  env = { DB: createD1(), JWT_SECRET: SECRET, GOOGLE_CLIENT_IDS: CLIENT_ID, DASHBOARD_ADMIN_PROFILE_URL: 'https://admin.test/me' };
+  env = { DB: createD1(), JWT_SECRET: SECRET, GOOGLE_CLIENT_IDS: CLIENT_ID, FIREBASE_PROJECT_ID: 'hudhud-test', DASHBOARD_ADMIN_PROFILE_URL: 'https://admin.test/me' };
   googleKeys.fetch = async () => [jwk];
+  firebaseKeys.fetch = async () => [jwk];
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -130,6 +131,51 @@ describe('auth/google', () => {
   it('503 bila GOOGLE_CLIENT_IDS belum diisi', async () => {
     env.GOOGLE_CLIENT_IDS = '';
     const res = await req('/auth/google', json('POST', { id_token: await googleToken() }));
+    expect(res.status).toBe(503);
+  });
+});
+
+describe('auth/firebase', () => {
+  const fbToken = (claims: Record<string, unknown> = {}, signer = keyPair.privateKey) =>
+    googleToken(
+      {
+        iss: 'https://securetoken.google.com/hudhud-test',
+        aud: 'hudhud-test',
+        sub: 'fb-uid-1',
+        firebase: { sign_in_provider: 'google.com', identities: { 'google.com': ['g-123'] } },
+        ...claims,
+      },
+      signer
+    );
+
+  it('masuk dengan token Firebase dan mengenali pengguna lama lewat ID Google', async () => {
+    await env.DB.prepare("INSERT INTO users (google_id, name, email, photo) VALUES ('g-123', 'Lama', 'aisyah@example.com', '')").run();
+    const res = await req('/auth/firebase', json('POST', { id_token: await fbToken() }));
+    expect(res.status).toBe(200);
+    const body: any = await res.json();
+    expect(body.data.user).toMatchObject({ nama: 'Lama', email: 'aisyah@example.com' });
+    expect(await env.DB.prepare('SELECT COUNT(*) AS n FROM users').first('n')).toBe(1);
+  });
+
+  it('membuat akun baru', async () => {
+    const res = await req('/auth/firebase', json('POST', { id_token: await fbToken() }));
+    expect(res.status).toBe(200);
+    expect(await env.DB.prepare('SELECT google_id FROM users').first('google_id')).toBe('g-123');
+  });
+
+  it.each([
+    ['project lain', { aud: 'lain', iss: 'https://securetoken.google.com/lain' }],
+    ['iss Google biasa', { iss: 'https://accounts.google.com' }],
+    ['bukan provider Google', { firebase: { sign_in_provider: 'password', identities: {} } }],
+    ['kedaluwarsa', { exp: 1000 }],
+  ])('menolak token: %s', async (_n, claims) => {
+    const res = await req('/auth/firebase', json('POST', { id_token: await fbToken(claims) }));
+    expect(res.status).toBe(401);
+  });
+
+  it('503 bila FIREBASE_PROJECT_ID belum diisi', async () => {
+    env.FIREBASE_PROJECT_ID = '';
+    const res = await req('/auth/firebase', json('POST', { id_token: await fbToken() }));
     expect(res.status).toBe(503);
   });
 });
