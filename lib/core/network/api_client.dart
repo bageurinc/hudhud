@@ -38,7 +38,7 @@ class ApiClient {
   }
 
   /// Konten server yang punya terjemahan (`?lang=<kode>`); Indonesia = tanpa parameter.
-  static const _translatable = ['/doa', '/artikel', '/kisah', '/hadits', '/quran'];
+  static const _translatable = ['/doa', '/artikel', '/kisah', '/hadits', '/quran', '/kuis'];
 
   Map<String, dynamic>? _withLang(String path, Map<String, dynamic>? q) {
     final code = AppLanguages.currentCode;

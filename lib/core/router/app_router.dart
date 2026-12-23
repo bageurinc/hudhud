@@ -15,6 +15,7 @@ import 'package:masjid_app/pages/pengaturan/pengaturan_umum_page.dart';
 import 'package:masjid_app/pages/dzikir/dzikir_sesi_page.dart';
 import 'package:masjid_app/pages/doa/doa_harian_page.dart';
 import 'package:masjid_app/pages/tasbih/tasbih_page.dart';
+import 'package:masjid_app/pages/kuis/kuis_page.dart';
 import 'package:masjid_app/pages/liga/lencana_page.dart';
 import 'package:masjid_app/pages/quran/tafsir/tafsir_page.dart';
 import 'package:masjid_app/pages/quran/tersimpan/tersimpan_page.dart';
@@ -83,6 +84,7 @@ class AppRoutes {
   static const String pengaturanUmum = '/pengaturan/umum';
   static const String pengaturanAdzan = '/pengaturan/adzan';
   static const String tasbih = '/tasbih';
+  static const String kuis = '/kuis';
   static const String doaKategori = '/doa/kategori';
   static const String lencana = '/liga/lencana';
   static const String tantangan = '/liga/tantangan';
@@ -206,6 +208,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.tasbih,
         builder: (context, state) => const TasbihPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.kuis,
+        builder: (context, state) => const KuisPage(),
       ),
       GoRoute(
         path: AppRoutes.pengaturanAdzan,

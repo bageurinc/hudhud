@@ -14,6 +14,7 @@ import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
 import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
 import 'package:masjid_app/pages/kiblat/kiblat_math.dart';
 import 'package:masjid_app/pages/tasbih/tasbih_store.dart';
+import 'package:masjid_app/core/quiz/quiz.dart';
 import 'package:masjid_app/providers/app_settings_provider.dart';
 import 'package:masjid_app/providers/daily_progress_provider.dart';
 import 'package:masjid_app/providers/home_nav_provider.dart';
@@ -791,6 +792,32 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
                 border: HC.secondaryFixedDim,
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        TactileCard(
+          onTap: () async {
+            await context.push(AppRoutes.kuis);
+            if (mounted) setState(() {});
+          },
+          semanticLabel: context.t('kuis.card_title'),
+          child: Row(
+            children: [
+              _circleIcon(Icons.quiz_outlined, HC.secondaryFixed,
+                  HC.secondaryFixedDim, HC.secondary),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _titleSub(
+                    context.t('kuis.card_title'),
+                    QuizStore.resultOn(_now) == null
+                        ? context.t('kuis.card_sub')
+                        : context.t('kuis.card_done', args: {
+                            'correct': '${QuizStore.resultOn(_now)!.$1}',
+                            'total': '${QuizStore.resultOn(_now)!.$2}'
+                          })),
+              ),
+              Icon(Icons.chevron_right, color: HudhudPlay.inkMuted),
             ],
           ),
         ),

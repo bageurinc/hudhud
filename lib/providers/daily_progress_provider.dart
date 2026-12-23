@@ -18,6 +18,8 @@ class DailyMission {
     DailyMission('doa_makan', 'Doa sebelum makan', 5),
     DailyMission('hadits', 'Baca 1 hadits', 10),
     DailyMission('dzikir_petang', 'Dzikir petang', 10),
+    DailyMission('duha', 'Sholat Dhuha', 10),
+    DailyMission('kuis', 'Kuis harian', 15),
   ];
 }
 

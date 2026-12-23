@@ -41,7 +41,9 @@
     "dzikir_pagi": "Morning dhikr",
     "doa_makan": "Dua before eating",
     "hadits": "Read 1 hadith",
-    "dzikir_petang": "Evening dhikr"
+    "dzikir_petang": "Evening dhikr",
+    "duha": "Dhuha prayer",
+    "kuis": "Daily quiz"
   },
   "journey": {
     "title": "Qur'an Journey",
