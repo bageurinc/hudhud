@@ -3,9 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:masjid_app/components/hudhud_play.dart';
 import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:masjid_app/core/quran/tajwid.dart';
+import 'package:masjid_app/pages/quran/component/tajwid_legend.dart';
 import 'package:masjid_app/core/theme/hudhud_theme.dart';
 import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
 import 'package:masjid_app/providers/quran_settings_providers.dart';
+import 'package:masjid_app/providers/tajwid_providers.dart';
 import 'package:masjid_app/providers/quran_ui_settings_provider.dart';
 
 /// Preferensi Al-Qur'an, mengikuti layar Stitch "Preferensi Al-Qur'an - Hudhud".
@@ -101,6 +104,7 @@ class _AlquranPengaturanPageState extends ConsumerState<AlquranPengaturanPage> {
   @override
   Widget build(BuildContext context) {
     final ui = ref.watch(quranUiSettingsProvider);
+    if (ui.showTajwid) ref.watch(tajwidHukumProvider);
     final notifier = ref.read(quranUiSettingsProvider.notifier);
     final qoriName = _qoriList.firstWhere(
       (q) => q['id'] == ui.selectedQori,
@@ -312,6 +316,8 @@ class _AlquranPengaturanPageState extends ConsumerState<AlquranPengaturanPage> {
         if (trailing != null) ...[const SizedBox(width: 8), trailing],
       ]);
 
+  static const _previewAyat = 'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ';
+
   Widget _typographyCard(QuranUiSettings ui, QuranUiSettingsNotifier n) {
     return PlayCard(
       padding: const EdgeInsets.all(16),
@@ -360,8 +366,11 @@ class _AlquranPengaturanPageState extends ConsumerState<AlquranPengaturanPage> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                Text(
-                  'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+                Text.rich(
+                  TextSpan(
+                      children: ui.showTajwid
+                          ? Tajwid.spans(_previewAyat, dark: HudhudPlay.dark)
+                          : [const TextSpan(text: _previewAyat)]),
                   textAlign: TextAlign.right,
                   textDirection: TextDirection.rtl,
                   style: TextStyle(
@@ -427,6 +436,22 @@ class _AlquranPengaturanPageState extends ConsumerState<AlquranPengaturanPage> {
           const SizedBox(height: 16),
           _toggleRow(i18n('quran.tampilkan_terjemahan_2'), ui.showTranslation,
               n.toggleTranslation),
+          const SizedBox(height: 16),
+          _toggleRow(context.t('quran.tajwid_berwarna'), ui.showTajwid,
+              n.toggleTajwid),
+          if (ui.showTajwid)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                style: TextButton.styleFrom(
+                    foregroundColor: HC.primaryStrong,
+                    padding: const EdgeInsets.only(top: 8)),
+                onPressed: () => showTajwidLegendSheet(context),
+                icon: const Icon(Icons.palette_outlined, size: 18),
+                label: Text(context.t('quran.tajwid_lihat_legenda'),
+                    style: HudhudPlay.text(14, weight: FontWeight.w800)),
+              ),
+            ),
         ],
       ),
     );

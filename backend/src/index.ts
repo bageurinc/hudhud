@@ -19,9 +19,11 @@ import cmsDoaRouter from './routes/cms/doa';
 import cmsArtikelRouter from './routes/cms/artikel';
 import masjidRouter from './routes/masjid';
 import kisahRouter from './routes/kisah';
+import kuisRouter from './routes/kuis';
 import cmsKisahRouter from './routes/cms/kisah';
 import cmsTerjemahanRouter from './routes/cms/terjemahan';
 import cmsDataRouter from './routes/cms/data';
+import cmsTajwidRouter from './routes/cms/tajwid';
 import { bumpCacheEpoch } from './helpers/cache';
 
 const app = new Hono<{ Bindings: Env }>();
@@ -58,6 +60,7 @@ api.route('/doa', doaRouter);
 api.route('/hadits', haditsRouter);
 api.route('/artikel', artikelRouter);
 api.route('/kisah', kisahRouter);
+api.route('/kuis', kuisRouter);
 api.route('/masjid', masjidRouter);
 api.route('/profile', profileRouter);
 api.route('/auth', authRouter);
@@ -75,6 +78,7 @@ api.route('/cms/kisah', cmsKisahRouter);
 api.route('/cms/mushaf', cmsMushafRouter);
 api.route('/cms/terjemahan', cmsTerjemahanRouter);
 api.route('/cms/data', cmsDataRouter);
+api.route('/cms/tajwid', cmsTajwidRouter);
 
 // CMS (SPA): berkas statis dilayani langsung oleh Workers Static Assets; path lain di bawah /fe/cms jatuh ke index.html.
 app.get('/fe/cms/*', async (c) => {

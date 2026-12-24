@@ -1,0 +1,31 @@
+{
+  "title": "Kuis Harian",
+  "subtitle": "5 soal seputar Islam setiap hari",
+  "check": "Periksa",
+  "next": "Lanjut",
+  "finish": "Selesai",
+  "correct": "Benar!",
+  "wrong": "Kurang tepat",
+  "answer_is": "Jawaban: {answer}",
+  "result_done": "Kuis hari ini selesai!",
+  "result_perfect": "Sempurna! Barakallah",
+  "score": "{correct}/{total}",
+  "xp_earned": "+{xp} XP",
+  "streak_days": "{days} hari beruntun",
+  "come_back": "Kuis baru tersedia besok. Kembali lagi ya!",
+  "practice": "Ulangi latihan (tanpa XP)",
+  "close": "Tutup",
+  "unavailable": "Kuis hari ini belum bisa dimuat. Periksa koneksi lalu coba lagi.",
+  "retry": "Coba lagi",
+  "card_title": "Kuis Harian",
+  "card_sub": "5 soal baru setiap hari",
+  "card_done": "{correct}/{total} benar",
+  "cat": {
+    "rukun": "Rukun Islam & Iman",
+    "sholat": "Sholat",
+    "quran": "Al-Qur'an",
+    "nabi": "Kisah Nabi",
+    "sejarah": "Sejarah Islam",
+    "akhlak": "Akhlak & Adab"
+  }
+}

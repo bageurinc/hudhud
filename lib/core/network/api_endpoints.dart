@@ -43,6 +43,7 @@ class ApiEndpoints {
   static const String artikel = '/artikel';
   static const String artikelTerbaru = '/artikel/terbaru';
   static const String kisah = '/kisah';
+  static const String kuisHarian = '/kuis/harian';
 
   // Notif & Events
   static const String notif = '/notif';

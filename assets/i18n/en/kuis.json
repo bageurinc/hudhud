@@ -1,0 +1,31 @@
+{
+  "title": "Daily Quiz",
+  "subtitle": "5 questions about Islam every day",
+  "check": "Check",
+  "next": "Continue",
+  "finish": "Finish",
+  "correct": "Correct!",
+  "wrong": "Not quite",
+  "answer_is": "Answer: {answer}",
+  "result_done": "Today's quiz is done!",
+  "result_perfect": "Perfect! Barakallah",
+  "score": "{correct}/{total}",
+  "xp_earned": "+{xp} XP",
+  "streak_days": "{days}-day streak",
+  "come_back": "A new quiz is ready tomorrow. See you then!",
+  "practice": "Practice again (no XP)",
+  "close": "Close",
+  "unavailable": "Today's quiz couldn't be loaded. Check your connection and try again.",
+  "retry": "Try again",
+  "card_title": "Daily Quiz",
+  "card_sub": "5 new questions every day",
+  "card_done": "{correct}/{total} correct",
+  "cat": {
+    "rukun": "Pillars of Islam & Faith",
+    "sholat": "Prayer",
+    "quran": "The Qur'an",
+    "nabi": "Stories of the Prophets",
+    "sejarah": "Islamic History",
+    "akhlak": "Character & Manners"
+  }
+}

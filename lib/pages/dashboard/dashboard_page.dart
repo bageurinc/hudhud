@@ -310,9 +310,11 @@ class _DashboardPageState extends ConsumerState<DashboardPage>
                     const SizedBox(height: 16),
                     DailyTargetCard(
                       progress: progress,
-                      onToggle: (m) => ref
-                          .read(dailyProgressProvider.notifier)
-                          .toggleMission(m),
+                      onToggle: (m) => m.id == 'kuis'
+                          ? context.push(AppRoutes.kuis)
+                          : ref
+                              .read(dailyProgressProvider.notifier)
+                              .toggleMission(m),
                     ),
                     const SizedBox(height: 16),
                     QuranJourneyCard(
