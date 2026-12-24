@@ -21,7 +21,11 @@ enum TajwidRule {
 
   /// Warna di tema terang / gelap. Dipilih agar tiap hukum mudah dibedakan
   /// dan tetap terbaca di atas latar kartu kedua tema.
-  Color color(bool dark) => dark ? _dark[index] : _light[index];
+  Color color(bool dark) {
+    final h = Tajwid._hukum[this];
+    if (h != null) return dark ? h.dark : h.light;
+    return dark ? _dark[index] : _light[index];
+  }
 
   String get key => switch (this) {
         ghunnah => 'ghunnah',
@@ -38,8 +42,9 @@ enum TajwidRule {
         lamSyamsiyah => 'lam_syamsiyah',
       };
 
-  String get title => i18n('quran.tajwid_$key');
-  String get desc => i18n('quran.tajwid_${key}_desc');
+  String get title => Tajwid._hukum[this]?.judul ?? i18n('quran.tajwid_$key');
+  String get desc =>
+      Tajwid._hukum[this]?.deskripsi ?? i18n('quran.tajwid_${key}_desc');
 
   static const _light = <Color>[
     Color(0xFF1E8E3E), // ghunnah
@@ -83,6 +88,76 @@ class TajwidSpan {
   String toString() => '$rule[$start,$end)';
 }
 
+/// Satu hukum dari server (`GET /quran/tajwid/hukum`): warna dan teks legenda yang diedit di CMS.
+class TajwidHukum {
+  const TajwidHukum({
+    required this.kode,
+    required this.urut,
+    required this.light,
+    required this.dark,
+    required this.judul,
+    required this.deskripsi,
+  });
+
+  final String kode;
+  final int urut;
+  final Color light;
+  final Color dark;
+  final String judul;
+  final String deskripsi;
+
+  static Color? _hex(Object? v) {
+    final m = RegExp(r'^#([0-9a-fA-F]{6})$').firstMatch('$v');
+    return m == null ? null : Color(0xFF000000 | int.parse(m.group(1)!, radix: 16));
+  }
+
+  static TajwidHukum? fromJson(Object? j) {
+    if (j is! Map) return null;
+    final l = _hex(j['warna_terang']);
+    final d = _hex(j['warna_gelap']);
+    final urut = j['urut'];
+    if (l == null || d == null || urut is! int) return null;
+    return TajwidHukum(
+      kode: '${j['kode']}',
+      urut: urut,
+      light: l,
+      dark: d,
+      judul: '${j['judul'] ?? ''}',
+      deskripsi: '${j['deskripsi'] ?? ''}',
+    );
+  }
+}
+
+/// Anotasi satu ayat dari server (hasil verifikasi di CMS). Dipakai hanya bila
+/// [panjang] sama dengan panjang teks ayat di perangkat; kalau tidak, mesin lokal.
+class TajwidAyat {
+  const TajwidAyat(this.panjang, this.spans);
+  final int panjang;
+  final List<TajwidSpan> spans;
+
+  /// `anotasi` = "mulai,akhir,urut;..."; potongan yang rusak membatalkan seluruh ayat.
+  static TajwidAyat? parse(Object? panjang, Object? anotasi) {
+    if (panjang is! int || anotasi is! String) return null;
+    final out = <TajwidSpan>[];
+    var last = 0;
+    if (anotasi.isNotEmpty) {
+      for (final part in anotasi.split(';')) {
+        final f = part.split(',');
+        if (f.length != 3) return null;
+        final s = int.tryParse(f[0]);
+        final e = int.tryParse(f[1]);
+        final u = int.tryParse(f[2]);
+        if (s == null || e == null || u == null) return null;
+        if (s < last || e <= s || e > panjang) return null;
+        final rule = Tajwid.ruleForUrut(u);
+        last = e;
+        if (rule != null) out.add(TajwidSpan(s, e, rule));
+      }
+    }
+    return TajwidAyat(panjang, out);
+  }
+}
+
 class _Cl {
   _Cl(this.start, this.end, this.base, this.marks, this.word);
   final int start;
@@ -119,6 +194,51 @@ class Tajwid {
   Tajwid._();
 
   static final Map<String, List<TajwidSpan>> _cache = {};
+
+  // Hukum dari server (warna/legenda/aktif). Kosong = bawaan di kode.
+  static Map<TajwidRule, TajwidHukum> _hukum = {};
+  static Map<int, TajwidRule> _byUrut = {};
+
+  /// Terapkan daftar hukum aktif dari server. Kode yang tidak dikenal diabaikan;
+  /// hukum yang tidak ada di daftar (nonaktif) tidak diwarnai dan hilang dari legenda.
+  static void configure(List<TajwidHukum> list) {
+    final byKey = {for (final r in TajwidRule.values) r.key: r};
+    final h = <TajwidRule, TajwidHukum>{};
+    final u = <int, TajwidRule>{};
+    for (final x in list) {
+      final r = byKey[x.kode];
+      if (r != null) {
+        h[r] = x;
+        u[x.urut] = r;
+      }
+    }
+    if (h.isEmpty) return;
+    _hukum = h;
+    _byUrut = u;
+  }
+
+  /// Kembali ke bawaan (untuk tes).
+  static void resetConfig() {
+    _hukum = {};
+    _byUrut = {};
+  }
+
+  static bool isActive(TajwidRule r) => _hukum.isEmpty || _hukum.containsKey(r);
+
+  /// Hukum yang tampil di legenda, urut menurut server.
+  static List<TajwidRule> get visibleRules => _hukum.isEmpty
+      ? TajwidRule.values
+      : (_hukum.entries.toList()..sort((a, b) => a.value.urut.compareTo(b.value.urut)))
+          .map((e) => e.key)
+          .toList();
+
+  /// `urut` di anotasi server -> hukum. Tanpa konfigurasi: urutan enum + 1 (sama dengan seed).
+  static TajwidRule? ruleForUrut(int urut) {
+    if (_byUrut.isNotEmpty) return _byUrut[urut];
+    return urut >= 1 && urut <= TajwidRule.values.length
+        ? TajwidRule.values[urut - 1]
+        : null;
+  }
 
   static bool _isLetter(int c) =>
       (c >= 0x621 && c <= 0x64A) || c == 0x671 || c == 0x6D5;
@@ -332,6 +452,7 @@ class Tajwid {
     required bool dark,
     GestureRecognizer? recognizer,
     Color? background,
+    TajwidAyat? remote,
   }) {
     final out = <InlineSpan>[];
     var pos = 0;
@@ -347,7 +468,11 @@ class Tajwid {
       }
     }
 
-    for (final s in analyze(text)) {
+    final source = remote != null && remote.panjang == text.length
+        ? remote.spans
+        : analyze(text);
+    for (final s in source) {
+      if (!isActive(s.rule)) continue;
       plain(s.start);
       out.add(TextSpan(
           text: text.substring(s.start, s.end),

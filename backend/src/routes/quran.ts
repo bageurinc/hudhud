@@ -81,6 +81,43 @@ const fail = (c: Context, where: string, e: unknown) => {
   return apiResponse(c, 500, false, "Gagal memuat data Al-Qur'an", null);
 };
 
+// GET /api/v1/quran/tajwid/hukum?lang= — hukum tajwid aktif: warna terang/gelap + judul/deskripsi (bahasa; id bila tak ada).
+// Diedit lewat CMS (/cms/tajwid), jadi warna dan legenda berubah tanpa update aplikasi.
+quran.get('/tajwid/hukum', async (c) => {
+  try {
+    const en = (c.req.query('lang') ?? '').toLowerCase().startsWith('en');
+    const { results } = await c.env.DB.prepare('SELECT * FROM tajwid_hukum WHERE aktif = 1 ORDER BY urut').all<any>();
+    const data = (results ?? []).map((h) => ({
+      kode: h.kode,
+      urut: h.urut,
+      warna_terang: h.warna_terang,
+      warna_gelap: h.warna_gelap,
+      judul: en ? h.judul_en : h.judul_id,
+      deskripsi: en ? h.deskripsi_en : h.deskripsi_id,
+    }));
+    c.header('Cache-Control', CACHE_CONTROL);
+    return apiResponse(c, 200, true, 'Success', data);
+  } catch (e) {
+    return fail(c, 'tajwid/hukum', e);
+  }
+});
+
+// GET /api/v1/quran/tajwid/surah/:id — anotasi tajwid per ayat: "mulai,akhir,urut;..." (indeks UTF-16 pada teks_arab;
+// `panjang` dipakai app untuk memastikan teks yang sama). Ayat tanpa baris = app memakai mesin lokal.
+quran.get('/tajwid/surah/:id', async (c) => {
+  try {
+    const id = intIn(c.req.param('id'), 1, 114);
+    if (!id) return apiResponse(c, 400, false, 'Surah tidak valid');
+    const { results } = await c.env.DB.prepare(
+      'SELECT nomor_ayat AS ayah, panjang, anotasi FROM tajwid_ayat WHERE surah_id = ? ORDER BY nomor_ayat'
+    ).bind(id).all();
+    c.header('Cache-Control', CACHE_CONTROL);
+    return apiResponse(c, 200, true, 'Success', { surah: id, ayat: results ?? [] });
+  } catch (e) {
+    return fail(c, 'tajwid/surah', e);
+  }
+});
+
 // GET /api/v1/quran/surah?search= — daftar surah; cari nama latin (toleran ejaan:
 // "al baqarah", "yaa siin") atau arti ("sapi").
 quran.get('/surah', async (c) => {

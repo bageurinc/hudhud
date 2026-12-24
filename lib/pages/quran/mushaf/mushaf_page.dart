@@ -13,6 +13,7 @@ import 'package:masjid_app/core/quran/mushaf.dart';
 import 'package:masjid_app/core/quran/tajwid.dart';
 import 'package:masjid_app/pages/quran/component/tajwid_legend.dart';
 import 'package:masjid_app/providers/quran_ui_settings_provider.dart';
+import 'package:masjid_app/providers/tajwid_providers.dart';
 import 'package:masjid_app/core/router/app_router.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
 import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
@@ -587,6 +588,7 @@ class _MushafSheetState extends ConsumerState<_MushafSheet> {
     final failed = readings.any((r) => r.hasError);
     final ready = readings.every((r) => r.valueOrNull != null);
     final tajwid = ref.watch(quranUiSettingsProvider).showTajwid;
+    if (tajwid) ref.watch(tajwidHukumProvider);
 
     final children = <Widget>[];
     if (tajwid) {
@@ -654,6 +656,9 @@ class _MushafSheetState extends ConsumerState<_MushafSheet> {
             ));
           }
         }
+        final remote = tajwid
+            ? ref.watch(tajwidSurahProvider(seg.surah)).valueOrNull
+            : null;
         final spans = <InlineSpan>[];
         for (var a = seg.from; a <= seg.to && a <= d.verses.length; a++) {
           final v = d.verses[a - 1];
@@ -663,8 +668,13 @@ class _MushafSheetState extends ConsumerState<_MushafSheet> {
           _recognizers.add(r);
           final bg = on ? BerandaColors.tertiaryFixed : null;
           if (tajwid) {
+            // Anotasi server dibuat atas teks utuh; dipakai bila panjangnya sama,
+            // kalau tidak (teks di-trim) mesin lokal.
             spans.addAll(Tajwid.spans(v.arab.trim(),
-                dark: HudhudPlay.dark, recognizer: r, background: bg));
+                dark: HudhudPlay.dark,
+                recognizer: r,
+                background: bg,
+                remote: remote?[a]));
             spans.add(TextSpan(
                 text: ' ', recognizer: r, style: TextStyle(backgroundColor: bg)));
           } else {

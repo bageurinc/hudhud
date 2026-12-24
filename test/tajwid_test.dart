@@ -1,3 +1,6 @@
+import 'dart:ui' show Color;
+
+import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:masjid_app/core/quran/tajwid.dart';
 
@@ -73,5 +76,56 @@ void main() {
   test('lam syamsiyah', () {
     expect(rulesAt('الصَّمَدُ', 'ل'), {TajwidRule.lamSyamsiyah});
     expect(rulesAt('الْحَمْدُ', 'لْ'), isEmpty);
+  });
+
+  group('data dari server (CMS)', () {
+    tearDown(Tajwid.resetConfig);
+    const t = 'قُلْ هُوَ اللّٰهُ اَحَدٌۚ';
+
+    String joined(List<InlineSpan> l) =>
+        l.map((s) => (s as TextSpan).text).join();
+    Color? colorOf(List<InlineSpan> l, int i) => (l[i] as TextSpan).style?.color;
+
+    test('TajwidAyat.parse: format benar, rusak membatalkan ayat', () {
+      final a = TajwidAyat.parse(10, '0,3,7;4,6,1')!;
+      expect(a.spans.map((s) => '${s.start},${s.end},${s.rule.key}'),
+          ['0,3,qalqalah', '4,6,ghunnah']);
+      expect(TajwidAyat.parse(10, ''), isNotNull);
+      for (final bad in ['0,3', '5,3,1', '0,99,1', '4,6,1;0,3,7', 'a,b,c']) {
+        expect(TajwidAyat.parse(10, bad), isNull, reason: bad);
+      }
+      expect(TajwidAyat.parse(10, '0,3,99')!.spans, isEmpty); // hukum tak dikenal dilewati
+    });
+
+    test('anotasi server dipakai bila panjang sama, mesin lokal bila beda', () {
+      final remote = TajwidAyat.parse(t.length, '0,2,1')!;
+      final withRemote = Tajwid.spans(t, dark: false, remote: remote);
+      expect(joined(withRemote), t);
+      expect(colorOf(withRemote, 0), TajwidRule.ghunnah.color(false));
+      expect(withRemote.length, 2); // [0,2) berwarna + sisanya polos
+
+      final stale = TajwidAyat.parse(t.length + 1, '0,2,1')!;
+      final local = Tajwid.spans(t, dark: false, remote: stale);
+      expect(local.length, Tajwid.spans(t, dark: false).length);
+    });
+
+    test('warna dan hukum nonaktif dari server', () {
+      Tajwid.configure([
+        const TajwidHukum(
+            kode: 'qalqalah',
+            urut: 7,
+            light: Color(0xFF112233),
+            dark: Color(0xFF445566),
+            judul: 'Pantulan',
+            deskripsi: 'x'),
+      ]);
+      expect(TajwidRule.qalqalah.color(false), const Color(0xFF112233));
+      expect(TajwidRule.qalqalah.color(true), const Color(0xFF445566));
+      expect(TajwidRule.qalqalah.title, 'Pantulan');
+      expect(Tajwid.visibleRules, [TajwidRule.qalqalah]);
+      // hukum lain nonaktif: tidak diwarnai
+      final l = Tajwid.spans('مِنْ شَرِّ', dark: false);
+      expect(l.length, 1);
+    });
   });
 }

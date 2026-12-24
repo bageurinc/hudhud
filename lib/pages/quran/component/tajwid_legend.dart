@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:masjid_app/components/hudhud_play.dart';
 import 'package:masjid_app/core/i18n/i18n.dart';
 import 'package:masjid_app/core/quran/tajwid.dart';
 import 'package:masjid_app/pages/quran/new_quran/quran_play_widgets.dart';
+import 'package:masjid_app/providers/tajwid_providers.dart';
 
 /// Lembar legenda warna tajwid: satu baris per hukum dengan contoh hurufnya.
 Future<void> showTajwidLegendSheet(BuildContext context) =>
@@ -17,11 +19,12 @@ Future<void> showTajwidLegendSheet(BuildContext context) =>
       builder: (_) => const TajwidLegendSheet(),
     );
 
-class TajwidLegendSheet extends StatelessWidget {
+class TajwidLegendSheet extends ConsumerWidget {
   const TajwidLegendSheet({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(tajwidHukumProvider); // warna dan teks legenda dari CMS
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
@@ -40,7 +43,7 @@ class TajwidLegendSheet extends StatelessWidget {
               child: ListView(
                 shrinkWrap: true,
                 children: [
-                  for (final r in TajwidRule.values) TajwidLegendRow(rule: r),
+                  for (final r in Tajwid.visibleRules) TajwidLegendRow(rule: r),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(0, 8, 0, 12),
                     child: Text(context.t('quran.tajwid_catatan'),

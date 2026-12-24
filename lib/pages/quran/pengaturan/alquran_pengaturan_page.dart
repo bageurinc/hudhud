@@ -8,6 +8,7 @@ import 'package:masjid_app/pages/quran/component/tajwid_legend.dart';
 import 'package:masjid_app/core/theme/hudhud_theme.dart';
 import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
 import 'package:masjid_app/providers/quran_settings_providers.dart';
+import 'package:masjid_app/providers/tajwid_providers.dart';
 import 'package:masjid_app/providers/quran_ui_settings_provider.dart';
 
 /// Preferensi Al-Qur'an, mengikuti layar Stitch "Preferensi Al-Qur'an - Hudhud".
@@ -103,6 +104,7 @@ class _AlquranPengaturanPageState extends ConsumerState<AlquranPengaturanPage> {
   @override
   Widget build(BuildContext context) {
     final ui = ref.watch(quranUiSettingsProvider);
+    if (ui.showTajwid) ref.watch(tajwidHukumProvider);
     final notifier = ref.read(quranUiSettingsProvider.notifier);
     final qoriName = _qoriList.firstWhere(
       (q) => q['id'] == ui.selectedQori,

@@ -70,3 +70,15 @@ table.grid { border-collapse:collapse; width:100%; font-size:13px; }
 .fields { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
 .fields .wide { grid-column:1 / -1; }
 @media (max-width:900px) { .data { grid-template-columns:1fr; } .data aside { position:static; max-height:240px; } .fields { grid-template-columns:1fr; } }
+.tj { display:grid; gap:8px; margin-bottom:10px; }
+.tj.dirty { border-color:var(--gold); }
+.tj .arab { user-select:text; font-size:28px; padding:6px 8px; background:#faf3f0; border-radius:8px; }
+.spans { display:flex; flex-wrap:wrap; gap:6px; }
+.span { display:inline-flex; gap:6px; align-items:center; border:1.5px solid var(--line); border-radius:999px; padding:2px 8px; }
+.span i { width:10px; height:10px; border-radius:50%; display:inline-block; }
+.span select { width:auto; padding:1px 4px; }
+.arab-s { font-family:"Amiri","Traditional Arabic",serif; font-size:18px; direction:rtl; }
+label.chk { display:flex; flex-direction:row; align-items:center; gap:6px; flex:0 0 auto; }
+label.chk input { width:auto; }
+.hk { display:grid; grid-template-columns:90px 90px 1fr 1fr 2fr 2fr auto auto; gap:8px; align-items:end; margin:10px 0; }
+.hk .w2 { grid-column:auto; } .hk input[type=color] { padding:0; height:32px; }

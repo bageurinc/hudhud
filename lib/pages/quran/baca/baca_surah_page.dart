@@ -20,6 +20,7 @@ import 'package:masjid_app/pages/quran/new_quran/alquran_page.dart';
 import 'package:masjid_app/pages/quran/new_quran/quran_play_widgets.dart';
 import 'package:masjid_app/providers/quran_ayat_providers.dart';
 import 'package:masjid_app/providers/quran_ui_settings_provider.dart';
+import 'package:masjid_app/providers/tajwid_providers.dart';
 import 'package:masjid_app/pages/quran/tafsir/tafsir_page.dart';
 import 'package:masjid_app/pages/quran/tersimpan/tersimpan_page.dart';
 import 'package:masjid_app/providers/tilawah_provider.dart';
@@ -367,6 +368,11 @@ class _BacaSurahPageState extends ConsumerState<BacaSurahPage> {
     final async = ref.watch(surahReadingProvider(widget.surah));
     final tilawah = ref.watch(tilawahProvider);
     final settings = ref.watch(quranUiSettingsProvider);
+    // Tajwid dari server (hasil verifikasi CMS); gagal/offline = mesin lokal.
+    final tajwidSurah = settings.showTajwid
+        ? ref.watch(tajwidSurahProvider(widget.surah)).valueOrNull
+        : null;
+    if (settings.showTajwid) ref.watch(tajwidHukumProvider);
     final data = async.valueOrNull;
     if (data != null && _data == null) {
       _data = data;
@@ -434,6 +440,7 @@ class _BacaSurahPageState extends ConsumerState<BacaSurahPage> {
                             final active = _playingAyat == a.ayat;
                             return AyatCard(
                               ayat: a,
+                              tajwid: tajwidSurah?[a.ayat],
                               active: active,
                               playing: active && _playing,
                               bookmarked: tilawah.isBookmarked(d.id, a.ayat),
@@ -780,9 +787,13 @@ class AyatCard extends StatelessWidget {
     this.focusMode = false,
     this.onTafsir,
     this.onLongPress,
+    this.tajwid,
   });
 
   final AyatModel ayat;
+
+  /// Anotasi tajwid dari server (CMS) untuk ayat ini; null = mesin lokal.
+  final TajwidAyat? tajwid;
   final bool focusMode;
   final VoidCallback? onTafsir;
 
@@ -887,7 +898,8 @@ class AyatCard extends StatelessWidget {
           if (settings.showTajwid)
             Text.rich(
                 TextSpan(
-                    children: Tajwid.spans(ayat.arab, dark: HudhudPlay.dark)),
+                    children: Tajwid.spans(ayat.arab,
+                        dark: HudhudPlay.dark, remote: tajwid)),
                 textDirection: TextDirection.rtl,
                 textAlign: TextAlign.right,
                 style: arabicStyle(arabicSize,
