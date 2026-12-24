@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
+import 'package:hudhud/components/hudhud_play.dart';
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   const CustomAppBar(

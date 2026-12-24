@@ -1,5 +1,5 @@
-import 'package:masjid_app/core/quran/mushaf_data.dart';
-import 'package:masjid_app/models/quran_models.dart';
+import 'package:hudhud/core/quran/mushaf_data.dart';
+import 'package:hudhud/models/quran_models.dart';
 
 /// Rentang ayat satu surah di satu halaman mushaf.
 class PageSegment {

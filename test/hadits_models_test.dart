@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:masjid_app/providers/hadits_ui_settings_provider.dart';
-import 'package:masjid_app/storage/hadits_bookmark_storage.dart';
+import 'package:hudhud/providers/hadits_ui_settings_provider.dart';
+import 'package:hudhud/storage/hadits_bookmark_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/components/hudhud_play.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 
 /// Header halaman dalam (bukan tab): tombol kembali 3D, judul + subjudul,
 /// aksi opsional di kanan. Sama dengan header Pengaturan Umum.

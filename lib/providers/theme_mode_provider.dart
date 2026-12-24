@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
 
 /// Pilihan tema user (Akun → Tema): Terang, Gelap, atau Ikuti sistem.
 class ThemeModeNotifier extends StateNotifier<ThemeMode> {

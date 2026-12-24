@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:masjid_app/models/jadwal_imsakiah_item.dart';
-import 'package:masjid_app/providers/jadwal_shalat_provider.dart';
-import 'package:masjid_app/providers/location_provider.dart';
+import 'package:hudhud/models/jadwal_imsakiah_item.dart';
+import 'package:hudhud/providers/jadwal_shalat_provider.dart';
+import 'package:hudhud/providers/location_provider.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 

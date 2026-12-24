@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:masjid_app/components/hudhud_play.dart';
+import 'package:hudhud/components/hudhud_play.dart';
 
 import '../../test/i18n_test_helper.dart';
 

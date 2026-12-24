@@ -3,12 +3,12 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
-import 'package:masjid_app/models/dzikir_data.dart';
-import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
-import 'package:masjid_app/providers/daily_progress_provider.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
-import 'package:masjid_app/providers/content_providers.dart';
+import 'package:hudhud/components/hudhud_play.dart';
+import 'package:hudhud/models/dzikir_data.dart';
+import 'package:hudhud/pages/ibadah/component/ibadah_ui.dart';
+import 'package:hudhud/providers/daily_progress_provider.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
+import 'package:hudhud/providers/content_providers.dart';
 
 /// Teks Arab memakai Amiri yang dibundel (bisa dibaca tanpa internet).
 TextStyle arabicStyle(double size, {Color? color, double height = 1.9}) =>

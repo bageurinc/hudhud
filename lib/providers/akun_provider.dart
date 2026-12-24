@@ -4,10 +4,10 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
-import 'package:masjid_app/core/network/api_endpoints.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
-import 'package:masjid_app/models/user_model.dart';
-import 'package:masjid_app/providers/auth_provider.dart';
+import 'package:hudhud/core/network/api_endpoints.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
+import 'package:hudhud/models/user_model.dart';
+import 'package:hudhud/providers/auth_provider.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 /// Info versi aplikasi

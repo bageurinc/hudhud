@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
 
 class AppAudioService {
   static AudioPlayer? _bismillahPlayer;

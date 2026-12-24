@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
-import 'package:masjid_app/components/tab_header.dart';
-import 'package:masjid_app/core/gamification/badges.dart';
-import 'package:masjid_app/core/gamification/challenges.dart';
-import 'package:masjid_app/core/gamification/league_models.dart';
-import 'package:masjid_app/core/gamification/progress_sync.dart';
-import 'package:masjid_app/core/router/app_router.dart';
-import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
-import 'package:masjid_app/pages/liga/liga_widgets.dart';
-import 'package:masjid_app/providers/auth_provider.dart';
-import 'package:masjid_app/providers/gamification_provider.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/components/hudhud_play.dart';
+import 'package:hudhud/components/tab_header.dart';
+import 'package:hudhud/core/gamification/badges.dart';
+import 'package:hudhud/core/gamification/challenges.dart';
+import 'package:hudhud/core/gamification/league_models.dart';
+import 'package:hudhud/core/gamification/progress_sync.dart';
+import 'package:hudhud/core/router/app_router.dart';
+import 'package:hudhud/pages/dashboard/component/beranda_widgets.dart';
+import 'package:hudhud/pages/liga/liga_widgets.dart';
+import 'package:hudhud/providers/auth_provider.dart';
+import 'package:hudhud/providers/gamification_provider.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 
 /// Tab Liga (Stitch "Hudhud - Liga"): tingkat liga, papan peringkat pekanan,
 /// lencana, dan tantangan pekan ini.

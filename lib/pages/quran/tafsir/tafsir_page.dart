@@ -1,22 +1,22 @@
-import 'package:masjid_app/components/hudhud_toast.dart';
+import 'package:hudhud/components/hudhud_toast.dart';
 import 'package:flutter/material.dart';
-import 'package:masjid_app/components/sub_header.dart';
+import 'package:hudhud/components/sub_header.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
-import 'package:masjid_app/components/worship/worship_share_helper.dart';
-import 'package:masjid_app/core/quran/mushaf.dart';
-import 'package:masjid_app/core/router/app_router.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
-import 'package:masjid_app/models/quran_models.dart';
-import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
-import 'package:masjid_app/pages/liga/liga_widgets.dart';
-import 'package:masjid_app/pages/quran/baca/baca_surah_page.dart';
-import 'package:masjid_app/pages/quran/new_quran/quran_play_widgets.dart';
-import 'package:masjid_app/providers/daily_progress_provider.dart';
-import 'package:masjid_app/providers/tafsir_provider.dart';
-import 'package:masjid_app/providers/tilawah_provider.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/components/hudhud_play.dart';
+import 'package:hudhud/components/worship/worship_share_helper.dart';
+import 'package:hudhud/core/quran/mushaf.dart';
+import 'package:hudhud/core/router/app_router.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
+import 'package:hudhud/models/quran_models.dart';
+import 'package:hudhud/pages/dashboard/component/beranda_widgets.dart';
+import 'package:hudhud/pages/liga/liga_widgets.dart';
+import 'package:hudhud/pages/quran/baca/baca_surah_page.dart';
+import 'package:hudhud/pages/quran/new_quran/quran_play_widgets.dart';
+import 'package:hudhud/providers/daily_progress_provider.dart';
+import 'package:hudhud/providers/tafsir_provider.dart';
+import 'package:hudhud/providers/tilawah_provider.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 
 /// XP sekali per ayat saat tafsirnya ditandai sudah dipelajari.
 const int kTafsirXp = 5;

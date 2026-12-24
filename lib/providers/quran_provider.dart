@@ -1,11 +1,11 @@
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
-import 'package:masjid_app/core/network/api_endpoints.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
-import 'package:masjid_app/models/quran_models.dart';
-import 'package:masjid_app/providers/api_providers.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
+import 'package:hudhud/core/network/api_endpoints.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
+import 'package:hudhud/models/quran_models.dart';
+import 'package:hudhud/providers/api_providers.dart';
 
 /// Bahasa terjemahan ayat (`id`/`en`). Diganti oleh `changeLanguage`; provider
 /// terjemahan menontonnya supaya memuat ulang saat bahasa berubah.

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:masjid_app/models/quran_models.dart';
+import 'package:hudhud/models/quran_models.dart';
 
 void main() {
   group('Quran Models & Juz List Tests', () {

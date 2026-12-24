@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 
 class LocationErrorWidget extends StatelessWidget {
   final String? error;

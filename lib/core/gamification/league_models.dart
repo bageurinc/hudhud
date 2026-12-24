@@ -1,4 +1,4 @@
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 
 /// Model Liga pekanan dari `GET /league` (lihat backend/src/helpers/league.ts).
 class LeagueTier {

@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:masjid_app/models/nearby_masjid_model.dart';
-import 'package:masjid_app/providers/location_provider.dart';
-import 'package:masjid_app/services/nearby_masjid_service.dart';
+import 'package:hudhud/models/nearby_masjid_model.dart';
+import 'package:hudhud/providers/location_provider.dart';
+import 'package:hudhud/services/nearby_masjid_service.dart';
 
 final nearbyMasjidServiceProvider = Provider<NearbyMasjidService>((ref) {
   return NearbyMasjidService();

@@ -4,11 +4,11 @@ import 'dart:io';
 import 'package:easy_localization/easy_localization.dart' as ez;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
-import 'package:masjid_app/components/language_sheet.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
-import 'package:masjid_app/pages/home/home_page.dart';
-import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
+import 'package:hudhud/components/hudhud_play.dart';
+import 'package:hudhud/components/language_sheet.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
+import 'package:hudhud/pages/home/home_page.dart';
+import 'package:hudhud/pages/ibadah/component/ibadah_ui.dart';
 
 import 'i18n_test_helper.dart';
 

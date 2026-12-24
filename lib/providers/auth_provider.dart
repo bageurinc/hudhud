@@ -2,12 +2,12 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:masjid_app/core/network/api_endpoints.dart';
-import 'package:masjid_app/core/network/app_exception.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
-import 'package:masjid_app/models/user_model.dart';
-import 'package:masjid_app/providers/api_providers.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/core/network/api_endpoints.dart';
+import 'package:hudhud/core/network/app_exception.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
+import 'package:hudhud/models/user_model.dart';
+import 'package:hudhud/providers/api_providers.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 
 class AuthNotifier extends StateNotifier<AsyncValue<UserModel?>> {
   final Ref ref;

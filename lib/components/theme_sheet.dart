@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
-import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
-import 'package:masjid_app/providers/theme_mode_provider.dart';
+import 'package:hudhud/components/hudhud_play.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
+import 'package:hudhud/pages/ibadah/component/ibadah_ui.dart';
+import 'package:hudhud/providers/theme_mode_provider.dart';
 
 /// Nama pilihan tema untuk nilai baris "Tema".
 String themeModeLabel(BuildContext context, ThemeMode mode) => switch (mode) {

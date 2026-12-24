@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
-import 'package:masjid_app/core/notifications/adzan_sync.dart';
-import 'package:masjid_app/core/notifications/notification_permissions.dart';
-import 'package:masjid_app/models/jadwal_shalat_model.dart';
-import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
-import 'package:masjid_app/providers/app_settings_provider.dart';
-import 'package:masjid_app/providers/jadwal_shalat_provider.dart';
-import 'package:masjid_app/providers/location_provider.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/components/hudhud_play.dart';
+import 'package:hudhud/core/notifications/adzan_sync.dart';
+import 'package:hudhud/core/notifications/notification_permissions.dart';
+import 'package:hudhud/models/jadwal_shalat_model.dart';
+import 'package:hudhud/pages/ibadah/component/ibadah_ui.dart';
+import 'package:hudhud/providers/app_settings_provider.dart';
+import 'package:hudhud/providers/jadwal_shalat_provider.dart';
+import 'package:hudhud/providers/location_provider.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 
 /// Adzan & Notifikasi (Stitch "Hudhud - Pengaturan Adzan").
 class PengaturanAdzanPage extends ConsumerStatefulWidget {

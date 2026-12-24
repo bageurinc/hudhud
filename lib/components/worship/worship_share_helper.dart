@@ -1,8 +1,8 @@
-import 'package:masjid_app/components/hudhud_toast.dart';
+import 'package:hudhud/components/hudhud_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 
 class WorshipShareHelper {
   static String formatWorshipText({

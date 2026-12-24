@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:html/parser.dart';
-import 'package:masjid_app/core/network/api_endpoints.dart';
-import 'package:masjid_app/models/doa_data.dart';
-import 'package:masjid_app/models/doa_models.dart';
-import 'package:masjid_app/models/pagination_state.dart';
-import 'package:masjid_app/providers/api_providers.dart';
+import 'package:hudhud/core/network/api_endpoints.dart';
+import 'package:hudhud/models/doa_data.dart';
+import 'package:hudhud/models/doa_models.dart';
+import 'package:hudhud/models/pagination_state.dart';
+import 'package:hudhud/providers/api_providers.dart';
 
 // Provider untuk kategori doa
 final doaCategoriesProvider = FutureProvider<List<DoaCategoryModel>>((ref) async {

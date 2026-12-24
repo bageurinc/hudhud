@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:masjid_app/components/hudhud_ui.dart';
-import 'package:masjid_app/core/theme/hudhud_theme.dart';
+import 'package:hudhud/components/hudhud_ui.dart';
+import 'package:hudhud/core/theme/hudhud_theme.dart';
 
 void main() {
   test('design tokens keep cards within the 8dp radius contract', () {

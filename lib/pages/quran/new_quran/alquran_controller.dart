@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:masjid_app/models/bookmark_data.dart';
-import 'package:masjid_app/core/storage/bookmark_storage.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/models/bookmark_data.dart';
+import 'package:hudhud/core/storage/bookmark_storage.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 
 /// State bookmark per jenis tilawah ("ayat", "indonesia", "madinah", "tajwid").
 /// Pengganti AlquranController (GetX) — UI-nya kini di alquran_page.dart.

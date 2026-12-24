@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:masjid_app/core/notifications/adzan_sync.dart';
-import 'package:masjid_app/providers/location_provider.dart';
+import 'package:hudhud/core/notifications/adzan_sync.dart';
+import 'package:hudhud/providers/location_provider.dart';
 
 void main() {
   test('prayerTimesFor menghitung jam per tanggal di zona lokasi', () {

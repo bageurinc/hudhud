@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
-import 'package:masjid_app/models/doa_harian_data.dart';
-import 'package:masjid_app/pages/dzikir/dzikir_sesi_page.dart';
-import 'package:masjid_app/pages/ibadah/ibadah_page.dart';
-import 'package:masjid_app/pages/tasbih/tasbih_store.dart';
-import 'package:masjid_app/providers/app_settings_provider.dart';
-import 'package:masjid_app/providers/daily_progress_provider.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
+import 'package:hudhud/models/doa_harian_data.dart';
+import 'package:hudhud/pages/dzikir/dzikir_sesi_page.dart';
+import 'package:hudhud/pages/ibadah/ibadah_page.dart';
+import 'package:hudhud/pages/tasbih/tasbih_store.dart';
+import 'package:hudhud/providers/app_settings_provider.dart';
+import 'package:hudhud/providers/daily_progress_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

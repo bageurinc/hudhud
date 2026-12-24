@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:masjid_app/providers/api_providers.dart';
+import 'package:hudhud/providers/api_providers.dart';
 
 /// Satu sumber tafsir untuk satu ayat (`GET /quran/tafsir/:surah/:ayah`).
 class TafsirEntry {

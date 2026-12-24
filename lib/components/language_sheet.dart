@@ -1,11 +1,11 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
-import 'package:masjid_app/providers/quran_provider.dart';
-import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
+import 'package:hudhud/components/hudhud_play.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
+import 'package:hudhud/providers/quran_provider.dart';
+import 'package:hudhud/pages/ibadah/component/ibadah_ui.dart';
 
 /// Nama bahasa aktif, untuk nilai baris "Bahasa" di Akun dan Pengaturan.
 String currentLanguageName(BuildContext context) =>

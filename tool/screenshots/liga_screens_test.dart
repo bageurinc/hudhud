@@ -14,16 +14,16 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'shot_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:masjid_app/core/gamification/league_models.dart';
-import 'package:masjid_app/core/gamification/progress_sync.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
-import 'package:masjid_app/pages/home/home_page.dart';
-import 'package:masjid_app/pages/liga/lencana_page.dart';
-import 'package:masjid_app/pages/liga/liga_page.dart';
-import 'package:masjid_app/pages/liga/tantangan_page.dart';
-import 'package:masjid_app/providers/daily_progress_provider.dart';
-import 'package:masjid_app/providers/gamification_provider.dart';
-import 'package:masjid_app/providers/tilawah_provider.dart';
+import 'package:hudhud/core/gamification/league_models.dart';
+import 'package:hudhud/core/gamification/progress_sync.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
+import 'package:hudhud/pages/home/home_page.dart';
+import 'package:hudhud/pages/liga/lencana_page.dart';
+import 'package:hudhud/pages/liga/liga_page.dart';
+import 'package:hudhud/pages/liga/tantangan_page.dart';
+import 'package:hudhud/providers/daily_progress_provider.dart';
+import 'package:hudhud/providers/gamification_provider.dart';
+import 'package:hudhud/providers/tilawah_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> _loadFonts() async {

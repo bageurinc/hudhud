@@ -13,14 +13,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'shot_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
-import 'package:masjid_app/core/theme/hudhud_theme.dart';
-import 'package:masjid_app/pages/quran/baca/baca_surah_page.dart';
-import 'package:masjid_app/pages/quran/component/tajwid_legend.dart';
-import 'package:masjid_app/pages/quran/pengaturan/alquran_pengaturan_page.dart';
-import 'package:masjid_app/providers/daily_progress_provider.dart';
-import 'package:masjid_app/providers/quran_ayat_providers.dart';
+import 'package:hudhud/components/hudhud_play.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
+import 'package:hudhud/core/theme/hudhud_theme.dart';
+import 'package:hudhud/pages/quran/baca/baca_surah_page.dart';
+import 'package:hudhud/pages/quran/component/tajwid_legend.dart';
+import 'package:hudhud/pages/quran/pengaturan/alquran_pengaturan_page.dart';
+import 'package:hudhud/providers/daily_progress_provider.dart';
+import 'package:hudhud/providers/quran_ayat_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> _loadFonts() async {

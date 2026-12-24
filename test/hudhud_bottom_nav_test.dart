@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
-import 'package:masjid_app/pages/home/home_page.dart';
-import 'package:masjid_app/pages/home/nav_icons.dart';
+import 'package:hudhud/components/hudhud_play.dart';
+import 'package:hudhud/pages/home/home_page.dart';
+import 'package:hudhud/pages/home/nav_icons.dart';
 
 import 'i18n_test_helper.dart';
 

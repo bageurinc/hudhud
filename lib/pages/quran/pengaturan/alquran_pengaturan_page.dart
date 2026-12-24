@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
-import 'package:masjid_app/core/quran/tajwid.dart';
-import 'package:masjid_app/pages/quran/component/tajwid_legend.dart';
-import 'package:masjid_app/core/theme/hudhud_theme.dart';
-import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
-import 'package:masjid_app/providers/quran_settings_providers.dart';
-import 'package:masjid_app/providers/tajwid_providers.dart';
-import 'package:masjid_app/providers/quran_ui_settings_provider.dart';
+import 'package:hudhud/components/hudhud_play.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
+import 'package:hudhud/core/quran/tajwid.dart';
+import 'package:hudhud/pages/quran/component/tajwid_legend.dart';
+import 'package:hudhud/core/theme/hudhud_theme.dart';
+import 'package:hudhud/pages/ibadah/component/ibadah_ui.dart';
+import 'package:hudhud/providers/quran_settings_providers.dart';
+import 'package:hudhud/providers/tajwid_providers.dart';
+import 'package:hudhud/providers/quran_ui_settings_provider.dart';
 
 /// Preferensi Al-Qur'an, mengikuti layar Stitch "Preferensi Al-Qur'an - Hudhud".
 class AlquranPengaturanPage extends ConsumerStatefulWidget {

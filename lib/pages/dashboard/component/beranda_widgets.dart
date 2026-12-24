@@ -3,10 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
-import 'package:masjid_app/models/jadwal_shalat_model.dart';
-import 'package:masjid_app/providers/daily_progress_provider.dart';
+import 'package:hudhud/components/hudhud_play.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
+import 'package:hudhud/models/jadwal_shalat_model.dart';
+import 'package:hudhud/providers/daily_progress_provider.dart';
 
 /// Warna tambahan dari design system Stitch "Hudhud" (Beranda).
 class BerandaColors {

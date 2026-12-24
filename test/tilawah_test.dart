@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:masjid_app/core/quran/mushaf.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
-import 'package:masjid_app/providers/tilawah_provider.dart';
+import 'package:hudhud/core/quran/mushaf.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
+import 'package:hudhud/providers/tilawah_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
-import 'package:masjid_app/components/sub_header.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
-import 'package:masjid_app/core/quiz/quiz.dart';
-import 'package:masjid_app/core/review/review_prompt.dart';
-import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
-import 'package:masjid_app/providers/daily_progress_provider.dart';
-import 'package:masjid_app/providers/kuis_provider.dart';
+import 'package:hudhud/components/hudhud_play.dart';
+import 'package:hudhud/components/sub_header.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
+import 'package:hudhud/core/quiz/quiz.dart';
+import 'package:hudhud/core/review/review_prompt.dart';
+import 'package:hudhud/pages/ibadah/component/ibadah_ui.dart';
+import 'package:hudhud/providers/daily_progress_provider.dart';
+import 'package:hudhud/providers/kuis_provider.dart';
 
 /// Kuis Islam harian ala Duolingo: 5 soal pilihan ganda per hari, periksa
 /// jawaban satu per satu dengan umpan balik, lalu XP, streak kuis, dan

@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:adhan/adhan.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:masjid_app/models/jadwal_shalat_model.dart';
-import 'package:masjid_app/providers/location_provider.dart';
+import 'package:hudhud/models/jadwal_shalat_model.dart';
+import 'package:hudhud/providers/location_provider.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 
 const double fallbackLatitude = -6.2088;
 const double fallbackLongitude = 106.8456;

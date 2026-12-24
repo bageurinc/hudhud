@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
-import 'package:masjid_app/core/audio/app_audio_service.dart';
-import 'package:masjid_app/core/router/app_router.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/components/hudhud_play.dart';
+import 'package:hudhud/core/audio/app_audio_service.dart';
+import 'package:hudhud/core/router/app_router.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 
 /// Splash Hudhud bertema Stitch (gamified).
 ///

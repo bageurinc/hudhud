@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
-import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/components/hudhud_play.dart';
+import 'package:hudhud/pages/dashboard/component/beranda_widgets.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 
 /// Komponen bersama tab Al-Qur'an, Baca Surah, dan Tilawah Selesai
 /// (Stitch "Hudhud - Tab Al-Qur'an" / "Baca Surah" / "Tilawah Selesai").

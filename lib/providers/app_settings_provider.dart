@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 
 /// Nama shalat yang bisa di-toggle notifikasi adzannya.
 class AdzanPrayer {

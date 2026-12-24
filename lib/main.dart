@@ -1,30 +1,30 @@
 import 'dart:ui' show PlatformDispatcher;
-import 'package:masjid_app/components/hudhud_toast.dart';
+import 'package:hudhud/components/hudhud_toast.dart';
 import 'dart:io';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:masjid_app/core/widget/home_widget_sync.dart';
+import 'package:hudhud/core/widget/home_widget_sync.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:in_app_update/in_app_update.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:masjid_app/configs/firebase_message_setup.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
-import 'package:masjid_app/core/notifications/adzan_keeper.dart';
-import 'package:masjid_app/core/notifications/adzan_scheduler.dart';
-import 'package:masjid_app/core/notifications/adzan_sync.dart';
-import 'package:masjid_app/core/review/review_prompt.dart';
-import 'package:masjid_app/core/router/app_router.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
-import 'package:masjid_app/core/theme/hudhud_theme_scope.dart';
-import 'package:masjid_app/providers/app_settings_provider.dart';
-import 'package:masjid_app/providers/jadwal_shalat_provider.dart';
-import 'package:masjid_app/providers/location_provider.dart';
-import 'package:masjid_app/providers/theme_mode_provider.dart';
-import 'package:masjid_app/theme.dart';
+import 'package:hudhud/configs/firebase_message_setup.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
+import 'package:hudhud/core/notifications/adzan_keeper.dart';
+import 'package:hudhud/core/notifications/adzan_scheduler.dart';
+import 'package:hudhud/core/notifications/adzan_sync.dart';
+import 'package:hudhud/core/review/review_prompt.dart';
+import 'package:hudhud/core/router/app_router.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
+import 'package:hudhud/core/theme/hudhud_theme_scope.dart';
+import 'package:hudhud/providers/app_settings_provider.dart';
+import 'package:hudhud/providers/jadwal_shalat_provider.dart';
+import 'package:hudhud/providers/location_provider.dart';
+import 'package:hudhud/providers/theme_mode_provider.dart';
+import 'package:hudhud/theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

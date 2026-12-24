@@ -12,10 +12,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
-import 'package:masjid_app/models/quran_models.dart';
-import 'package:masjid_app/pages/quran/new_quran/quran_verse_search_sheet.dart';
-import 'package:masjid_app/providers/quran_provider.dart';
+import 'package:hudhud/components/hudhud_play.dart';
+import 'package:hudhud/models/quran_models.dart';
+import 'package:hudhud/pages/quran/new_quran/quran_verse_search_sheet.dart';
+import 'package:hudhud/providers/quran_provider.dart';
 
 Future<void> _loadFonts() async {
   Future<void> family(String name, List<String> assets) async {

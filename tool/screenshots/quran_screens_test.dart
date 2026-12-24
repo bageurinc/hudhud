@@ -13,17 +13,17 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'shot_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
-import 'package:masjid_app/core/theme/hudhud_theme.dart';
-import 'package:masjid_app/models/quran_models.dart';
-import 'package:masjid_app/pages/home/home_page.dart';
-import 'package:masjid_app/pages/quran/baca/baca_surah_page.dart';
-import 'package:masjid_app/pages/quran/baca/tilawah_selesai_page.dart';
-import 'package:masjid_app/pages/quran/new_quran/alquran_page.dart';
-import 'package:masjid_app/providers/daily_progress_provider.dart';
-import 'package:masjid_app/providers/quran_ayat_providers.dart';
-import 'package:masjid_app/providers/quran_provider.dart';
-import 'package:masjid_app/providers/tilawah_provider.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
+import 'package:hudhud/core/theme/hudhud_theme.dart';
+import 'package:hudhud/models/quran_models.dart';
+import 'package:hudhud/pages/home/home_page.dart';
+import 'package:hudhud/pages/quran/baca/baca_surah_page.dart';
+import 'package:hudhud/pages/quran/baca/tilawah_selesai_page.dart';
+import 'package:hudhud/pages/quran/new_quran/alquran_page.dart';
+import 'package:hudhud/providers/daily_progress_provider.dart';
+import 'package:hudhud/providers/quran_ayat_providers.dart';
+import 'package:hudhud/providers/quran_provider.dart';
+import 'package:hudhud/providers/tilawah_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> _loadFonts() async {

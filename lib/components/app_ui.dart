@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:masjid_app/components/button/buttonvariant.dart';
-import 'package:masjid_app/theme.dart';
-import 'package:masjid_app/fonts.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/components/button/buttonvariant.dart';
+import 'package:hudhud/theme.dart';
+import 'package:hudhud/fonts.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 
 class AppUi {
   static SizedBox loading({

@@ -1,5 +1,5 @@
-import 'package:masjid_app/core/storage/preferences_service.dart';
-import 'package:masjid_app/models/bookmark_data.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
+import 'package:hudhud/models/bookmark_data.dart';
 
 class QuranStorage {
   void saveBookmark(BookmarkData bookmark, [String type = 'ayat']) {

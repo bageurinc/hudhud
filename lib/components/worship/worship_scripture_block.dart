@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:masjid_app/core/theme/hudhud_theme.dart';
+import 'package:hudhud/core/theme/hudhud_theme.dart';
 
 class WorshipScriptureBlock extends StatelessWidget {
   const WorshipScriptureBlock({

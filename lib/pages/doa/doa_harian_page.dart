@@ -2,16 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
-import 'package:masjid_app/core/router/app_router.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
-import 'package:masjid_app/models/doa_harian_data.dart';
-import 'package:masjid_app/pages/dzikir/dzikir_sesi_page.dart';
-import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
-import 'package:masjid_app/providers/daily_progress_provider.dart';
+import 'package:hudhud/components/hudhud_play.dart';
+import 'package:hudhud/core/router/app_router.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
+import 'package:hudhud/models/doa_harian_data.dart';
+import 'package:hudhud/pages/dzikir/dzikir_sesi_page.dart';
+import 'package:hudhud/pages/ibadah/component/ibadah_ui.dart';
+import 'package:hudhud/providers/daily_progress_provider.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
-import 'package:masjid_app/providers/content_providers.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
+import 'package:hudhud/providers/content_providers.dart';
 
 const _bookmarkKey = 'hh_doa_bookmark';
 

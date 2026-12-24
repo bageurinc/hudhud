@@ -1,5 +1,5 @@
-import 'package:masjid_app/components/hudhud_toast.dart';
-import 'package:masjid_app/core/review/review_prompt.dart';
+import 'package:hudhud/components/hudhud_toast.dart';
+import 'package:hudhud/core/review/review_prompt.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -7,27 +7,27 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
-import 'package:masjid_app/components/worship/worship_share_helper.dart';
-import 'package:masjid_app/core/quran/mushaf.dart';
-import 'package:masjid_app/core/quran/tajwid.dart';
-import 'package:masjid_app/pages/quran/component/tajwid_legend.dart';
-import 'package:masjid_app/core/router/app_router.dart';
-import 'package:masjid_app/core/storage/quran_reading_progress_storage.dart';
-import 'package:masjid_app/models/quran_models.dart';
-import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
-import 'package:masjid_app/pages/quran/baca/tilawah_selesai_page.dart';
-import 'package:masjid_app/pages/quran/new_quran/alquran_page.dart';
-import 'package:masjid_app/pages/quran/new_quran/quran_play_widgets.dart';
-import 'package:masjid_app/providers/quran_ayat_providers.dart';
-import 'package:masjid_app/providers/quran_ui_settings_provider.dart';
-import 'package:masjid_app/providers/tajwid_providers.dart';
-import 'package:masjid_app/pages/quran/tafsir/tafsir_page.dart';
-import 'package:masjid_app/pages/quran/tersimpan/tersimpan_page.dart';
-import 'package:masjid_app/providers/tilawah_provider.dart';
-import 'package:masjid_app/storage/quran_storage.dart';
+import 'package:hudhud/components/hudhud_play.dart';
+import 'package:hudhud/components/worship/worship_share_helper.dart';
+import 'package:hudhud/core/quran/mushaf.dart';
+import 'package:hudhud/core/quran/tajwid.dart';
+import 'package:hudhud/pages/quran/component/tajwid_legend.dart';
+import 'package:hudhud/core/router/app_router.dart';
+import 'package:hudhud/core/storage/quran_reading_progress_storage.dart';
+import 'package:hudhud/models/quran_models.dart';
+import 'package:hudhud/pages/dashboard/component/beranda_widgets.dart';
+import 'package:hudhud/pages/quran/baca/tilawah_selesai_page.dart';
+import 'package:hudhud/pages/quran/new_quran/alquran_page.dart';
+import 'package:hudhud/pages/quran/new_quran/quran_play_widgets.dart';
+import 'package:hudhud/providers/quran_ayat_providers.dart';
+import 'package:hudhud/providers/quran_ui_settings_provider.dart';
+import 'package:hudhud/providers/tajwid_providers.dart';
+import 'package:hudhud/pages/quran/tafsir/tafsir_page.dart';
+import 'package:hudhud/pages/quran/tersimpan/tersimpan_page.dart';
+import 'package:hudhud/providers/tilawah_provider.dart';
+import 'package:hudhud/storage/quran_storage.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 
 /// Data surah untuk pembaca: meta + daftar ayat.
 class SurahReading {

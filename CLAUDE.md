@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-**Hudhud** (Dart package `masjid_app`) — gamified Islamic daily companion app (Al-Qur'an, waktu sholat & adzan, Hadits, Doa, Dzikir, Liga XP) with an international vision, rebranded from the legacy single-mosque app "Marbot". Riverpod + GoRouter + Firebase, backed by a Cloudflare Worker in `backend/`. Flutter managed via FVM (`.fvmrc`, channel `stable`) — **ALWAYS use FVM (`fvm flutter ...`, `fvm dart ...`)**; never invoke a global Flutter SDK directly here.
+**Hudhud** (Dart package `hudhud`) — gamified Islamic daily companion app (Al-Qur'an, waktu sholat & adzan, Hadits, Doa, Dzikir, Liga XP) with an international vision, rebranded from the legacy single-mosque app "Marbot". Riverpod + GoRouter + Firebase, backed by a Cloudflare Worker in `backend/`. Flutter managed via FVM (`.fvmrc`, channel `stable`) — **ALWAYS use FVM (`fvm flutter ...`, `fvm dart ...`)**; never invoke a global Flutter SDK directly here.
 
-The Flutter app lives at the repository root (there is no `marbot/` subfolder). Every import is `package:masjid_app/...`. Android `applicationId`/`namespace`: `com.gintekno.hudhud` (`android/app/build.gradle.kts`). There is no Xcode project in the repo yet (`ios/` holds only `Runner/` resources); generate it with `fvm flutter create --platforms=ios .` before an iOS build.
+The Flutter app lives at the repository root (there is no `marbot/` subfolder). Every import is `package:hudhud/...`. Android `applicationId`/`namespace`: `com.gintekno.hudhud` (`android/app/build.gradle.kts`). There is no Xcode project in the repo yet (`ios/` holds only `Runner/` resources); generate it with `fvm flutter create --platforms=ios .` before an iOS build.
 
 Design reference: Stitch project https://stitch.withgoogle.com/projects/3548704855569719006 (exports in the project files under `stitch/`, side-by-side comparisons under `screenshots/`).
 

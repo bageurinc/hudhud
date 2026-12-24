@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
-import 'package:masjid_app/core/router/app_router.dart';
-import 'package:masjid_app/models/hadist_data.dart';
-import 'package:masjid_app/pages/hadits/hadits_hari_ini.dart';
-import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
-import 'package:masjid_app/providers/daily_progress_provider.dart';
-import 'package:masjid_app/providers/hadits_providers.dart';
-import 'package:masjid_app/storage/hadits_bookmark_storage.dart';
+import 'package:hudhud/components/hudhud_play.dart';
+import 'package:hudhud/core/router/app_router.dart';
+import 'package:hudhud/models/hadist_data.dart';
+import 'package:hudhud/pages/hadits/hadits_hari_ini.dart';
+import 'package:hudhud/pages/ibadah/component/ibadah_ui.dart';
+import 'package:hudhud/providers/daily_progress_provider.dart';
+import 'package:hudhud/providers/hadits_providers.dart';
+import 'package:hudhud/storage/hadits_bookmark_storage.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 
 /// Halaman Hadits (Stitch "Hudhud - Hadits"): Hadits Hari Ini, lanjutkan
 /// baca, grid Kutubus Sittah, kartu Arbain Nawawi, dan tema populer.

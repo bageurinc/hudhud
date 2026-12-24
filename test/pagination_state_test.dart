@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:masjid_app/models/pagination_state.dart';
+import 'package:hudhud/models/pagination_state.dart';
 
 void main() {
   group('PaginationState Unit Tests', () {

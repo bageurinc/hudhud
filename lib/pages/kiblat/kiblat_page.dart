@@ -12,12 +12,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
-import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
-import 'package:masjid_app/pages/kiblat/kiblat_compass.dart';
-import 'package:masjid_app/pages/kiblat/kiblat_math.dart';
-import 'package:masjid_app/providers/location_provider.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/components/hudhud_play.dart';
+import 'package:hudhud/pages/ibadah/component/ibadah_ui.dart';
+import 'package:hudhud/pages/kiblat/kiblat_compass.dart';
+import 'package:hudhud/pages/kiblat/kiblat_math.dart';
+import 'package:hudhud/providers/location_provider.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 
 /// Arah Kiblat (Stitch "Hudhud - Kiblat"): kompas dengan maskot di tengah,
 /// jarum ke Ka'bah, info jarak, dan mode peta.

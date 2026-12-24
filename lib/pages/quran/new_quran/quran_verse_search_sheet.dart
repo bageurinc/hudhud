@@ -3,11 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
-import 'package:masjid_app/components/hudhud_ui.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
-import 'package:masjid_app/models/quran_models.dart';
-import 'package:masjid_app/providers/quran_provider.dart';
+import 'package:hudhud/components/hudhud_play.dart';
+import 'package:hudhud/components/hudhud_ui.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
+import 'package:hudhud/models/quran_models.dart';
+import 'package:hudhud/providers/quran_provider.dart';
 
 typedef QuranVerseSelection = ({int surah, int ayat});
 

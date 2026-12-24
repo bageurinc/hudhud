@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
-import 'package:masjid_app/core/theme/hudhud_theme.dart';
-import 'package:masjid_app/models/hadist_data.dart';
-import 'package:masjid_app/pages/hadits/component/hadits_font_size_modal.dart';
-import 'package:masjid_app/pages/hadits/component/hadits_jump_sheet.dart';
-import 'package:masjid_app/pages/hadits/component/hadits_last_read_card.dart';
-import 'package:masjid_app/storage/hadits_bookmark_storage.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
+import 'package:hudhud/core/theme/hudhud_theme.dart';
+import 'package:hudhud/models/hadist_data.dart';
+import 'package:hudhud/pages/hadits/component/hadits_font_size_modal.dart';
+import 'package:hudhud/pages/hadits/component/hadits_jump_sheet.dart';
+import 'package:hudhud/pages/hadits/component/hadits_last_read_card.dart';
+import 'package:hudhud/storage/hadits_bookmark_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Widget testHarness(Widget child,

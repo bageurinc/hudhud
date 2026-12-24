@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:masjid_app/core/quran/tajwid.dart';
-import 'package:masjid_app/providers/api_providers.dart';
+import 'package:hudhud/core/quran/tajwid.dart';
+import 'package:hudhud/providers/api_providers.dart';
 
 /// Hukum tajwid dari server (`GET /quran/tajwid/hukum`): warna dan teks legenda yang
 /// diedit di CMS. Hasilnya langsung diterapkan ke [Tajwid]; kalau gagal (offline)

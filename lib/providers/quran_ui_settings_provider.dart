@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
 
 class QuranUiSettings {
   final double arabicFontSize;

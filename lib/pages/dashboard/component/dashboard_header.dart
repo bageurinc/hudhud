@@ -1,13 +1,13 @@
-import 'package:masjid_app/components/hudhud_toast.dart';
+import 'package:hudhud/components/hudhud_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:go_router/go_router.dart';
-import 'package:masjid_app/core/router/app_router.dart';
-import 'package:masjid_app/providers/auth_provider.dart';
-import 'package:masjid_app/providers/location_provider.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
+import 'package:hudhud/core/router/app_router.dart';
+import 'package:hudhud/providers/auth_provider.dart';
+import 'package:hudhud/providers/location_provider.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
+import 'package:hudhud/components/hudhud_play.dart';
 
 class DashboardHeader extends ConsumerWidget {
   const DashboardHeader({super.key});

@@ -2,17 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
-import 'package:masjid_app/core/gamification/progress_sync.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
-import 'package:masjid_app/pages/akun/akun_page.dart';
-import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
-import 'package:masjid_app/pages/dashboard/dashboard_page.dart';
-import 'package:masjid_app/pages/ibadah/ibadah_page.dart';
-import 'package:masjid_app/pages/home/nav_icons.dart';
-import 'package:masjid_app/pages/liga/liga_page.dart';
-import 'package:masjid_app/pages/quran/new_quran/alquran_page.dart';
-import 'package:masjid_app/providers/home_nav_provider.dart';
+import 'package:hudhud/components/hudhud_play.dart';
+import 'package:hudhud/core/gamification/progress_sync.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
+import 'package:hudhud/pages/akun/akun_page.dart';
+import 'package:hudhud/pages/dashboard/component/beranda_widgets.dart';
+import 'package:hudhud/pages/dashboard/dashboard_page.dart';
+import 'package:hudhud/pages/ibadah/ibadah_page.dart';
+import 'package:hudhud/pages/home/nav_icons.dart';
+import 'package:hudhud/pages/liga/liga_page.dart';
+import 'package:hudhud/pages/quran/new_quran/alquran_page.dart';
+import 'package:hudhud/providers/home_nav_provider.dart';
 
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});

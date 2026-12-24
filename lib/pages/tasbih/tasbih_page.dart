@@ -3,13 +3,13 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
-import 'package:masjid_app/pages/dzikir/dzikir_sesi_page.dart';
-import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
-import 'package:masjid_app/pages/tasbih/tasbih_store.dart';
-import 'package:masjid_app/providers/daily_progress_provider.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
-import 'package:masjid_app/providers/content_providers.dart';
+import 'package:hudhud/components/hudhud_play.dart';
+import 'package:hudhud/pages/dzikir/dzikir_sesi_page.dart';
+import 'package:hudhud/pages/ibadah/component/ibadah_ui.dart';
+import 'package:hudhud/pages/tasbih/tasbih_store.dart';
+import 'package:hudhud/providers/daily_progress_provider.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
+import 'package:hudhud/providers/content_providers.dart';
 
 /// Tasbih digital (Stitch "Hudhud - Tasbih"): ketuk di mana saja,
 /// 33 butir per putaran, target harian, dan riwayat.

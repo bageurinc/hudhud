@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
-import 'package:masjid_app/pages/auth/auth_page.dart';
-import 'package:masjid_app/pages/onboarding/onboard_page.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
+import 'package:hudhud/pages/auth/auth_page.dart';
+import 'package:hudhud/pages/onboarding/onboard_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Widget _app(Widget home, {List<String>? visited}) {

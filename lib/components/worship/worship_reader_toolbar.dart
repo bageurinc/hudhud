@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:masjid_app/core/theme/hudhud_theme.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/core/theme/hudhud_theme.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 
 class WorshipToolbarAction {
   final IconData icon;

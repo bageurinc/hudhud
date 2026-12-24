@@ -2,7 +2,7 @@ import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
+import 'package:hudhud/components/hudhud_play.dart';
 
 class ListAyatWidget extends StatefulWidget {
   const ListAyatWidget({

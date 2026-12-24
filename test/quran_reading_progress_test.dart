@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:masjid_app/core/storage/bookmark_storage.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
-import 'package:masjid_app/core/storage/quran_reading_progress_storage.dart';
-import 'package:masjid_app/models/bookmark_data.dart';
+import 'package:hudhud/core/storage/bookmark_storage.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
+import 'package:hudhud/core/storage/quran_reading_progress_storage.dart';
+import 'package:hudhud/models/bookmark_data.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

@@ -3,14 +3,14 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:masjid_app/core/router/app_router.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
-import 'package:masjid_app/models/user_model.dart';
-import 'package:masjid_app/pages/akun/akun_page.dart';
-import 'package:masjid_app/pages/akun/edit/edit_akun_page.dart';
-import 'package:masjid_app/pages/pengaturan/pengaturan_umum_page.dart';
-import 'package:masjid_app/providers/akun_provider.dart';
-import 'package:masjid_app/providers/auth_provider.dart';
+import 'package:hudhud/core/router/app_router.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
+import 'package:hudhud/models/user_model.dart';
+import 'package:hudhud/pages/akun/akun_page.dart';
+import 'package:hudhud/pages/akun/edit/edit_akun_page.dart';
+import 'package:hudhud/pages/pengaturan/pengaturan_umum_page.dart';
+import 'package:hudhud/providers/akun_provider.dart';
+import 'package:hudhud/providers/auth_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> _masuk(int id, String name) async {

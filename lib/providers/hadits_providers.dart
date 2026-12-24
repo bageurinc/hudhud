@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:masjid_app/core/network/api_endpoints.dart';
-import 'package:masjid_app/models/hadist_data.dart';
-import 'package:masjid_app/providers/api_providers.dart';
-import 'package:masjid_app/providers/quran_provider.dart';
-import 'package:masjid_app/storage/hadits_bookmark_storage.dart';
+import 'package:hudhud/core/network/api_endpoints.dart';
+import 'package:hudhud/models/hadist_data.dart';
+import 'package:hudhud/providers/api_providers.dart';
+import 'package:hudhud/providers/quran_provider.dart';
+import 'package:hudhud/storage/hadits_bookmark_storage.dart';
 
 // ============================================================
 // v3 Providers — Kitab → Bab → Hadits, plus tema & pencarian

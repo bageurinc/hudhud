@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:masjid_app/core/network/api_endpoints.dart';
-import 'package:masjid_app/providers/api_providers.dart';
-import 'package:masjid_app/providers/auth_provider.dart';
+import 'package:hudhud/core/network/api_endpoints.dart';
+import 'package:hudhud/providers/api_providers.dart';
+import 'package:hudhud/providers/auth_provider.dart';
 
 // Daftar notifikasi user: GET /notif/:id_user
 final notifikasiListProvider = FutureProvider<List<dynamic>>((ref) async {

@@ -1,4 +1,4 @@
-import 'package:masjid_app/components/hudhud_toast.dart';
+import 'package:hudhud/components/hudhud_toast.dart';
 import 'dart:io';
 import 'package:url_launcher/url_launcher.dart';
 

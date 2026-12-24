@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:masjid_app/core/notifications/adzan_scheduler.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
-import 'package:masjid_app/providers/app_settings_provider.dart';
+import 'package:hudhud/core/notifications/adzan_scheduler.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
+import 'package:hudhud/providers/app_settings_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:masjid_app/core/gamification/badges.dart';
-import 'package:masjid_app/core/gamification/challenges.dart';
-import 'package:masjid_app/providers/daily_progress_provider.dart';
-import 'package:masjid_app/providers/tilawah_provider.dart';
+import 'package:hudhud/core/gamification/badges.dart';
+import 'package:hudhud/core/gamification/challenges.dart';
+import 'package:hudhud/providers/daily_progress_provider.dart';
+import 'package:hudhud/providers/tilawah_provider.dart';
 
 /// Jam untuk layar gamifikasi (dapat diganti di tes/screenshot).
 final gamificationClockProvider =

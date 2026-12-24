@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
-import 'package:masjid_app/providers/akun_stats_provider.dart';
-import 'package:masjid_app/providers/daily_progress_provider.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
+import 'package:hudhud/providers/akun_stats_provider.dart';
+import 'package:hudhud/providers/daily_progress_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

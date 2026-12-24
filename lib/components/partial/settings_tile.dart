@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
+import 'package:hudhud/components/hudhud_play.dart';
 
 /// Palet & kartu bersama untuk halaman bergaya pengaturan (Hudhud, Profil,
 /// Pengaturan Umum) bernuansa Burung Hudhud.

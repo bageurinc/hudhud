@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
-import 'package:masjid_app/providers/jadwal_imsakiah_provider.dart';
-import 'package:masjid_app/providers/jadwal_shalat_provider.dart';
-import 'package:masjid_app/providers/location_provider.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
+import 'package:hudhud/providers/jadwal_imsakiah_provider.dart';
+import 'package:hudhud/providers/jadwal_shalat_provider.dart';
+import 'package:hudhud/providers/location_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

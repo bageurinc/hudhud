@@ -3,11 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:masjid_app/core/router/app_router.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
-import 'package:masjid_app/core/theme/hudhud_theme.dart';
-import 'package:masjid_app/providers/notifikasi_provider.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/core/router/app_router.dart';
+import 'package:hudhud/components/hudhud_play.dart';
+import 'package:hudhud/core/theme/hudhud_theme.dart';
+import 'package:hudhud/providers/notifikasi_provider.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 
 class NotifikasiPage extends ConsumerWidget {
   const NotifikasiPage({super.key});

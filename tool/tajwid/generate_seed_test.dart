@@ -11,7 +11,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:masjid_app/core/quran/tajwid.dart';
+import 'package:hudhud/core/quran/tajwid.dart';
 
 void main() {
   test('generate seed', () {

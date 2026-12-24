@@ -1,9 +1,9 @@
-import 'package:masjid_app/components/hudhud_toast.dart';
+import 'package:hudhud/components/hudhud_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:masjid_app/components/sub_header.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
-import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
+import 'package:hudhud/components/sub_header.dart';
+import 'package:hudhud/components/hudhud_play.dart';
+import 'package:hudhud/pages/dashboard/component/beranda_widgets.dart';
 
 /// Komponen bersama layar tab Ibadah (Stitch "Hudhud - Ibadah" dan
 /// turunannya): pil label, stat bar ringkas, kartu bertepi bawah 4px,

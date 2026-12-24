@@ -9,7 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'shot_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:masjid_app/pages/splashscreen/splashscreen_page.dart';
+import 'package:hudhud/pages/splashscreen/splashscreen_page.dart';
 
 Future<void> _loadFonts() async {
   final loader = FontLoader('NunitoSans');

@@ -3,13 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:masjid_app/core/theme/hudhud_theme.dart';
-import 'package:masjid_app/models/jadwal_imsakiah_item.dart';
-import 'package:masjid_app/providers/jadwal_imsakiah_provider.dart';
-import 'package:masjid_app/providers/location_provider.dart';
+import 'package:hudhud/core/theme/hudhud_theme.dart';
+import 'package:hudhud/models/jadwal_imsakiah_item.dart';
+import 'package:hudhud/providers/jadwal_imsakiah_provider.dart';
+import 'package:hudhud/providers/location_provider.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:masjid_app/components/sub_header.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/components/sub_header.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 
 class JadwalImsakiahPage extends ConsumerWidget {
   const JadwalImsakiahPage({super.key});

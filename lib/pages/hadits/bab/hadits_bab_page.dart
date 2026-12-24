@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:masjid_app/components/worship/worship_reader_scaffold.dart';
-import 'package:masjid_app/components/worship/worship_state_views.dart';
-import 'package:masjid_app/core/router/app_router.dart';
-import 'package:masjid_app/pages/hadits/component/hadits_tactile.dart';
-import 'package:masjid_app/pages/hadits/hadits_hari_ini.dart';
-import 'package:masjid_app/models/hadist_data.dart';
-import 'package:masjid_app/providers/hadits_providers.dart';
+import 'package:hudhud/components/worship/worship_reader_scaffold.dart';
+import 'package:hudhud/components/worship/worship_state_views.dart';
+import 'package:hudhud/core/router/app_router.dart';
+import 'package:hudhud/pages/hadits/component/hadits_tactile.dart';
+import 'package:hudhud/pages/hadits/hadits_hari_ini.dart';
+import 'package:hudhud/models/hadist_data.dart';
+import 'package:hudhud/providers/hadits_providers.dart';
 import 'package:skeletonizer/skeletonizer.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
+import 'package:hudhud/components/hudhud_play.dart';
 
 class HaditsBabPage extends ConsumerWidget {
   const HaditsBabPage({super.key});

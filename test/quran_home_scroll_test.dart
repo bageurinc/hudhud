@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
-import 'package:masjid_app/core/theme/hudhud_theme.dart';
-import 'package:masjid_app/models/quran_models.dart';
-import 'package:masjid_app/pages/quran/new_quran/alquran_page.dart';
-import 'package:masjid_app/providers/quran_provider.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
+import 'package:hudhud/core/theme/hudhud_theme.dart';
+import 'package:hudhud/models/quran_models.dart';
+import 'package:hudhud/pages/quran/new_quran/alquran_page.dart';
+import 'package:hudhud/providers/quran_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

@@ -14,14 +14,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'shot_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
-import 'package:masjid_app/models/artikel_data.dart';
-import 'package:masjid_app/models/pagination_state.dart';
-import 'package:masjid_app/pages/akun/edit/edit_akun_page.dart';
-import 'package:masjid_app/pages/artikel/artikel_page.dart';
-import 'package:masjid_app/pages/artikel/detail/detail_artikel_page.dart';
-import 'package:masjid_app/pages/pengaturan/pengaturan_umum_page.dart';
-import 'package:masjid_app/providers/artikel_provider.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
+import 'package:hudhud/models/artikel_data.dart';
+import 'package:hudhud/models/pagination_state.dart';
+import 'package:hudhud/pages/akun/edit/edit_akun_page.dart';
+import 'package:hudhud/pages/artikel/artikel_page.dart';
+import 'package:hudhud/pages/artikel/detail/detail_artikel_page.dart';
+import 'package:hudhud/pages/pengaturan/pengaturan_umum_page.dart';
+import 'package:hudhud/providers/artikel_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> _loadFonts() async {

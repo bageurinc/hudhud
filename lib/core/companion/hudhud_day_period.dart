@@ -1,5 +1,5 @@
-import 'package:masjid_app/models/jadwal_shalat_model.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/models/jadwal_shalat_model.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 
 enum HudhudDayPeriod { morning, midday, dusk, night }
 

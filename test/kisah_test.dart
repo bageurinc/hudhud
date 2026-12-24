@@ -2,15 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:masjid_app/core/network/api_client.dart';
-import 'package:masjid_app/core/network/app_exception.dart';
-import 'package:masjid_app/core/theme/hudhud_theme.dart';
-import 'package:masjid_app/models/kisah_model.dart';
-import 'package:masjid_app/models/menu_bottom_data.dart';
-import 'package:masjid_app/pages/kisah/kisah_detail_page.dart';
-import 'package:masjid_app/pages/kisah/kisah_page.dart';
-import 'package:masjid_app/providers/home_nav_provider.dart';
-import 'package:masjid_app/providers/kisah_provider.dart';
+import 'package:hudhud/core/network/api_client.dart';
+import 'package:hudhud/core/network/app_exception.dart';
+import 'package:hudhud/core/theme/hudhud_theme.dart';
+import 'package:hudhud/models/kisah_model.dart';
+import 'package:hudhud/models/menu_bottom_data.dart';
+import 'package:hudhud/pages/kisah/kisah_detail_page.dart';
+import 'package:hudhud/pages/kisah/kisah_page.dart';
+import 'package:hudhud/providers/home_nav_provider.dart';
+import 'package:hudhud/providers/kisah_provider.dart';
 
 class _FakeKisahRepository extends KisahRepository {
   _FakeKisahRepository() : super(ApiClient(baseUrl: 'http://localhost'));

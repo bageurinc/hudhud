@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:masjid_app/core/network/api_client.dart';
-import 'package:masjid_app/core/network/api_endpoints.dart';
-import 'package:masjid_app/models/kisah_model.dart';
-import 'package:masjid_app/providers/api_providers.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/core/network/api_client.dart';
+import 'package:hudhud/core/network/api_endpoints.dart';
+import 'package:hudhud/models/kisah_model.dart';
+import 'package:hudhud/providers/api_providers.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 
 class KisahRepository {
   const KisahRepository(this.api);

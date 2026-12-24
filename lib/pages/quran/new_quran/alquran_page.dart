@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
-import 'package:masjid_app/core/quran/mushaf.dart';
-import 'package:masjid_app/core/router/app_router.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
-import 'package:masjid_app/pages/quran/mushaf/mushaf_page.dart';
-import 'package:masjid_app/core/storage/quran_reading_progress_storage.dart';
-import 'package:masjid_app/models/quran_models.dart';
-import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
-import 'package:masjid_app/pages/quran/new_quran/quran_play_widgets.dart';
-import 'package:masjid_app/pages/quran/new_quran/quran_verse_search_sheet.dart';
-import 'package:masjid_app/providers/daily_progress_provider.dart';
-import 'package:masjid_app/providers/quran_provider.dart';
-import 'package:masjid_app/providers/tilawah_provider.dart';
-import 'package:masjid_app/storage/quran_storage.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/components/hudhud_play.dart';
+import 'package:hudhud/core/quran/mushaf.dart';
+import 'package:hudhud/core/router/app_router.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
+import 'package:hudhud/pages/quran/mushaf/mushaf_page.dart';
+import 'package:hudhud/core/storage/quran_reading_progress_storage.dart';
+import 'package:hudhud/models/quran_models.dart';
+import 'package:hudhud/pages/dashboard/component/beranda_widgets.dart';
+import 'package:hudhud/pages/quran/new_quran/quran_play_widgets.dart';
+import 'package:hudhud/pages/quran/new_quran/quran_verse_search_sheet.dart';
+import 'package:hudhud/providers/daily_progress_provider.dart';
+import 'package:hudhud/providers/quran_provider.dart';
+import 'package:hudhud/providers/tilawah_provider.dart';
+import 'package:hudhud/storage/quran_storage.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 
 /// Rute pembaca Baca Surah untuk [surah], opsional mulai dari [ayat].
 String bacaSurahRoute(int surah, {int? ayat}) {

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:masjid_app/components/worship/worship_counter_control.dart';
-import 'package:masjid_app/components/worship/worship_progress_indicator.dart';
-import 'package:masjid_app/core/theme/hudhud_theme.dart';
+import 'package:hudhud/components/worship/worship_counter_control.dart';
+import 'package:hudhud/components/worship/worship_progress_indicator.dart';
+import 'package:hudhud/core/theme/hudhud_theme.dart';
 
 Widget testHarness(Widget child,
     {double textScale = 1.0, bool disableAnimations = false}) {

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:masjid_app/core/widget/home_widget_sync.dart';
-import 'package:masjid_app/providers/jadwal_shalat_provider.dart';
+import 'package:hudhud/core/widget/home_widget_sync.dart';
+import 'package:hudhud/providers/jadwal_shalat_provider.dart';
 
 void main() {
   test('payload widget: 5 waktu per hari, urut, dengan nama dan teks', () {

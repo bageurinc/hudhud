@@ -3,16 +3,16 @@ import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
-import 'package:masjid_app/core/utils/map_launcher_helper.dart';
-import 'package:masjid_app/models/nearby_masjid_model.dart';
-import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
-import 'package:masjid_app/pages/ibadah/ibadah_page.dart' show shortRemaining;
-import 'package:masjid_app/providers/daily_progress_provider.dart';
-import 'package:masjid_app/providers/jadwal_shalat_provider.dart';
-import 'package:masjid_app/providers/location_provider.dart';
-import 'package:masjid_app/providers/nearby_masjid_provider.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/components/hudhud_play.dart';
+import 'package:hudhud/core/utils/map_launcher_helper.dart';
+import 'package:hudhud/models/nearby_masjid_model.dart';
+import 'package:hudhud/pages/ibadah/component/ibadah_ui.dart';
+import 'package:hudhud/pages/ibadah/ibadah_page.dart' show shortRemaining;
+import 'package:hudhud/providers/daily_progress_provider.dart';
+import 'package:hudhud/providers/jadwal_shalat_provider.dart';
+import 'package:hudhud/providers/location_provider.dart';
+import 'package:hudhud/providers/nearby_masjid_provider.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 
 /// Masjid Terdekat (Stitch "Hudhud - Masjid Terdekat"): peta dengan pin
 /// masjid, chip radius, lembar daftar dengan kartu masjid terpilih.

@@ -1,12 +1,12 @@
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
-import 'package:masjid_app/models/doa_harian_data.dart';
-import 'package:masjid_app/models/dzikir_data.dart';
-import 'package:masjid_app/pages/tasbih/tasbih_store.dart';
-import 'package:masjid_app/providers/api_providers.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
+import 'package:hudhud/models/doa_harian_data.dart';
+import 'package:hudhud/models/dzikir_data.dart';
+import 'package:hudhud/pages/tasbih/tasbih_store.dart';
+import 'package:hudhud/providers/api_providers.dart';
 
 /// Konten ibadah yang dulu terpasang di app (Doa Harian, Dzikir pagi/petang, Tasbih) kini
 /// dimuat dari backend (D1) dalam bahasa aktif. Respons terakhir yang berhasil disimpan per

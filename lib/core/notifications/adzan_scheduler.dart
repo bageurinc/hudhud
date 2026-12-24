@@ -1,11 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:masjid_app/models/jadwal_shalat_model.dart';
-import 'package:masjid_app/providers/app_settings_provider.dart';
+import 'package:hudhud/models/jadwal_shalat_model.dart';
+import 'package:hudhud/providers/app_settings_provider.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 
 /// Suara notifikasi yang dipakai satu waktu sholat.
 enum AdzanTone {

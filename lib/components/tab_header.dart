@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
-import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
+import 'package:hudhud/components/hudhud_play.dart';
+import 'package:hudhud/pages/dashboard/component/beranda_widgets.dart';
 
 /// Header tab utama (Al-Qur'an, Ibadah, Akun): ubin ikon 3D, judul + subjudul
 /// dan tombol aksi kotak 40 dp, sama dengan header Beranda.

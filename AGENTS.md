@@ -3,7 +3,7 @@
 ## Repository Guidelines & Instructions
 
 ### Project Identity & Vision
-- **App Name**: **Hudhud** (`masjid_app` in pubspec / namespace).
+- **App Name**: **Hudhud** (`hudhud` in pubspec / namespace).
 - **Concept**: Islamic daily companion app (Quran, Adzan, Hadits, Doa, Dzikir) with an international vision, moving away from localized single-mosque branding.
 - **Visual Identity**: Inspired by the Eurasian Hoopoe (Burung Hudhud) — Warm Terracotta / Cinnamon (`#D06A4C`), Crest Amber Gold (`#ECA843`), Warm Sand Off-White (`#FBF7F2`), and Deep Charcoal (`#2B2523`).
 

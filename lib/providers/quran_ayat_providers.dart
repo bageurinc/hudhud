@@ -1,10 +1,10 @@
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:masjid_app/core/network/api_endpoints.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
-import 'package:masjid_app/providers/api_providers.dart';
-import 'package:masjid_app/providers/quran_provider.dart';
+import 'package:hudhud/core/network/api_endpoints.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
+import 'package:hudhud/providers/api_providers.dart';
+import 'package:hudhud/providers/quran_provider.dart';
 
 /// Key storage lama (GetStorage) — nilainya JSON map, key-nya dipertahankan
 /// supaya instalasi lama tetap terbaca.

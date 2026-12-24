@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:masjid_app/core/review/review_prompt.dart';
+import 'package:hudhud/core/review/review_prompt.dart';
 
 void main() {
   final now = DateTime(2026, 12, 24, 10);

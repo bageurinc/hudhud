@@ -3,7 +3,7 @@ import 'dart:ui';
 
 import 'package:easy_localization/src/localization.dart';
 import 'package:easy_localization/src/translations.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 
 /// Baca semua modul satu bahasa langsung dari `assets/i18n/<kode>/`.
 Map<String, dynamic> readI18nFromDisk(String code) {

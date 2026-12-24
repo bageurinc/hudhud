@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:masjid_app/core/storage/preferences_service.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
 
 /// Satu entri tersimpan: hadits yang dibuka (riwayat) dan/atau di-bookmark.
 ///

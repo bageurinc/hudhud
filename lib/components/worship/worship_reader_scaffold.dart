@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:masjid_app/components/sub_header.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
+import 'package:hudhud/components/sub_header.dart';
+import 'package:hudhud/components/hudhud_play.dart';
 
 class WorshipReaderScaffold extends StatelessWidget {
   const WorshipReaderScaffold({

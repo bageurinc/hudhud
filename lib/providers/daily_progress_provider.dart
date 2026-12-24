@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:masjid_app/core/review/review_prompt.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
+import 'package:hudhud/core/review/review_prompt.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
 
 /// Misi harian di kartu "Target Harian" Beranda.
 class DailyMission {

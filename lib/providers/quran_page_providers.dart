@@ -2,9 +2,9 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:masjid_app/core/network/api_endpoints.dart';
-import 'package:masjid_app/models/quran_models.dart';
-import 'package:masjid_app/providers/api_providers.dart';
+import 'package:hudhud/core/network/api_endpoints.dart';
+import 'package:hudhud/models/quran_models.dart';
+import 'package:hudhud/providers/api_providers.dart';
 
 /// Daftar halaman mushaf dari D1 melalui API, dengan aset JSON sebagai cadangan.
 /// Key = path aset: `assets/img/quran/quran-page.json` (Indonesia),

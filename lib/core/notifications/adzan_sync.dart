@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:masjid_app/core/notifications/adzan_scheduler.dart';
-import 'package:masjid_app/models/jadwal_shalat_model.dart';
-import 'package:masjid_app/providers/app_settings_provider.dart';
-import 'package:masjid_app/providers/jadwal_shalat_provider.dart';
-import 'package:masjid_app/providers/location_provider.dart';
+import 'package:hudhud/core/notifications/adzan_scheduler.dart';
+import 'package:hudhud/models/jadwal_shalat_model.dart';
+import 'package:hudhud/providers/app_settings_provider.dart';
+import 'package:hudhud/providers/jadwal_shalat_provider.dart';
+import 'package:hudhud/providers/location_provider.dart';
 
 /// Penghitung jadwal sholat untuk tanggal mana pun di [location], dipakai
 /// penjadwal untuk memasang notifikasi beberapa hari ke depan.

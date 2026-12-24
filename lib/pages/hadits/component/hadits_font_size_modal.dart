@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:masjid_app/core/theme/hudhud_theme.dart';
-import 'package:masjid_app/providers/hadits_ui_settings_provider.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/core/theme/hudhud_theme.dart';
+import 'package:hudhud/providers/hadits_ui_settings_provider.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 
 class HaditsFontSizeModal extends ConsumerWidget {
   const HaditsFontSizeModal({super.key});

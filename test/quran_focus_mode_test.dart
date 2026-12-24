@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
-import 'package:masjid_app/models/quran_models.dart';
-import 'package:masjid_app/pages/quran/baca/baca_surah_page.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
+import 'package:hudhud/models/quran_models.dart';
+import 'package:hudhud/pages/quran/baca/baca_surah_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

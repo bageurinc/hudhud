@@ -4,7 +4,7 @@
 /// satu per hari, sehingga semua pengguna membaca hadits yang sama.
 library;
 
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 
 const int kArbainTotal = 42;
 const String kArbainTable = 'arbain';

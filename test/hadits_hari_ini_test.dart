@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:masjid_app/pages/hadits/hadits_hari_ini.dart';
+import 'package:hudhud/pages/hadits/hadits_hari_ini.dart';
 
 void main() {
   test('arbainNoForDay bergilir 1..42 menurut hari dalam tahun', () {

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:masjid_app/models/quran_models.dart';
-import 'package:masjid_app/providers/quran_ayat_providers.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
+import 'package:hudhud/models/quran_models.dart';
+import 'package:hudhud/providers/quran_ayat_providers.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
+import 'package:hudhud/components/hudhud_play.dart';
 
 enum MushafFilterTab { halaman, juz, surah }
 

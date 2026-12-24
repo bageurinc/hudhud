@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:masjid_app/components/sub_header.dart';
+import 'package:hudhud/components/sub_header.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:masjid_app/components/worship/worship_reader_scaffold.dart';
-import 'package:masjid_app/components/worship/worship_scripture_block.dart';
-import 'package:masjid_app/components/worship/worship_state_views.dart';
-import 'package:masjid_app/core/theme/hudhud_theme.dart';
+import 'package:hudhud/components/worship/worship_reader_scaffold.dart';
+import 'package:hudhud/components/worship/worship_scripture_block.dart';
+import 'package:hudhud/components/worship/worship_state_views.dart';
+import 'package:hudhud/core/theme/hudhud_theme.dart';
 
 Widget testHarness(Widget child, {double textScale = 1.0}) {
   return MaterialApp(

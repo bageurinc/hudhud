@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:masjid_app/components/worship/worship_reader_scaffold.dart';
-import 'package:masjid_app/components/worship/worship_state_views.dart';
-import 'package:masjid_app/core/router/app_router.dart';
-import 'package:masjid_app/core/theme/hudhud_theme.dart';
-import 'package:masjid_app/models/doa_models.dart';
-import 'package:masjid_app/providers/doa_providers.dart';
+import 'package:hudhud/components/worship/worship_reader_scaffold.dart';
+import 'package:hudhud/components/worship/worship_state_views.dart';
+import 'package:hudhud/core/router/app_router.dart';
+import 'package:hudhud/core/theme/hudhud_theme.dart';
+import 'package:hudhud/models/doa_models.dart';
+import 'package:hudhud/providers/doa_providers.dart';
 import 'package:skeletonizer/skeletonizer.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 
 class DoaPage extends ConsumerStatefulWidget {
   const DoaPage({super.key});

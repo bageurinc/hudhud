@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:masjid_app/components/sub_header.dart';
+import 'package:hudhud/components/sub_header.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:masjid_app/components/hudhud_ui.dart';
-import 'package:masjid_app/core/network/app_exception.dart';
-import 'package:masjid_app/core/theme/hudhud_theme.dart';
-import 'package:masjid_app/providers/kisah_provider.dart';
+import 'package:hudhud/components/hudhud_ui.dart';
+import 'package:hudhud/core/network/app_exception.dart';
+import 'package:hudhud/core/theme/hudhud_theme.dart';
+import 'package:hudhud/providers/kisah_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 
 class KisahDetailPage extends ConsumerWidget {
   const KisahDetailPage({super.key});

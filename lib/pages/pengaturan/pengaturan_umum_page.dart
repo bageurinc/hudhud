@@ -1,19 +1,19 @@
-import 'package:masjid_app/core/notifications/adzan_sync.dart';
-import 'package:masjid_app/components/hudhud_toast.dart';
+import 'package:hudhud/core/notifications/adzan_sync.dart';
+import 'package:hudhud/components/hudhud_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:go_router/go_router.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
-import 'package:masjid_app/components/language_sheet.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
-import 'package:masjid_app/core/notifications/adzan_scheduler.dart';
-import 'package:masjid_app/core/notifications/notification_permissions.dart';
-import 'package:masjid_app/core/router/app_router.dart';
-import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
-import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
-import 'package:masjid_app/providers/app_settings_provider.dart';
-import 'package:masjid_app/providers/jadwal_shalat_provider.dart';
+import 'package:hudhud/components/hudhud_play.dart';
+import 'package:hudhud/components/language_sheet.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
+import 'package:hudhud/core/notifications/adzan_scheduler.dart';
+import 'package:hudhud/core/notifications/notification_permissions.dart';
+import 'package:hudhud/core/router/app_router.dart';
+import 'package:hudhud/pages/dashboard/component/beranda_widgets.dart';
+import 'package:hudhud/pages/ibadah/component/ibadah_ui.dart';
+import 'package:hudhud/providers/app_settings_provider.dart';
+import 'package:hudhud/providers/jadwal_shalat_provider.dart';
 
 /// Halaman pengaturan umum: audio, notifikasi adzan, dan izin sistem yang
 /// dibutuhkan supaya alarm adzan benar-benar terjadwal. Mengikuti desain

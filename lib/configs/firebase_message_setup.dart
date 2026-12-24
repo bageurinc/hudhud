@@ -4,10 +4,10 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
-import 'package:masjid_app/firebase_options.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
+import 'package:hudhud/firebase_options.dart';
 import 'package:open_filex/open_filex.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 
 late FirebaseMessaging messaging;
 late AndroidNotificationChannel channel;

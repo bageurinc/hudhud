@@ -14,15 +14,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'shot_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
-import 'package:masjid_app/pages/quran/mushaf/mushaf_page.dart';
-import 'package:masjid_app/pages/quran/tafsir/tafsir_page.dart';
-import 'package:masjid_app/pages/quran/tersimpan/tersimpan_page.dart';
-import 'package:masjid_app/providers/daily_progress_provider.dart';
-import 'package:masjid_app/providers/quran_ayat_providers.dart';
-import 'package:masjid_app/providers/tafsir_provider.dart';
-import 'package:masjid_app/providers/tilawah_provider.dart';
-import 'package:masjid_app/pages/quran/pengaturan/alquran_pengaturan_page.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
+import 'package:hudhud/pages/quran/mushaf/mushaf_page.dart';
+import 'package:hudhud/pages/quran/tafsir/tafsir_page.dart';
+import 'package:hudhud/pages/quran/tersimpan/tersimpan_page.dart';
+import 'package:hudhud/providers/daily_progress_provider.dart';
+import 'package:hudhud/providers/quran_ayat_providers.dart';
+import 'package:hudhud/providers/tafsir_provider.dart';
+import 'package:hudhud/providers/tilawah_provider.dart';
+import 'package:hudhud/pages/quran/pengaturan/alquran_pengaturan_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> _loadFonts() async {

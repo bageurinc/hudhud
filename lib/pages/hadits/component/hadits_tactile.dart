@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
+import 'package:hudhud/components/hudhud_play.dart';
 
 /// Tombol kotak 3D Stitch: bingkai 2px, sisi bawah 4px.
 class HaditsTactile extends StatelessWidget {

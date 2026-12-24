@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:masjid_app/core/network/api_endpoints.dart';
-import 'package:masjid_app/models/nearby_masjid_model.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/core/network/api_endpoints.dart';
+import 'package:hudhud/models/nearby_masjid_model.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 
 class NearbyMasjidService {
   final Dio _dio;

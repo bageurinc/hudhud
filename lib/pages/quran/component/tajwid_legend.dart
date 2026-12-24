@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
-import 'package:masjid_app/core/quran/tajwid.dart';
-import 'package:masjid_app/pages/quran/new_quran/quran_play_widgets.dart';
-import 'package:masjid_app/providers/tajwid_providers.dart';
+import 'package:hudhud/components/hudhud_play.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
+import 'package:hudhud/core/quran/tajwid.dart';
+import 'package:hudhud/pages/quran/new_quran/quran_play_widgets.dart';
+import 'package:hudhud/providers/tajwid_providers.dart';
 
 /// Lembar legenda warna tajwid: satu baris per hukum dengan contoh hurufnya.
 Future<void> showTajwidLegendSheet(BuildContext context) =>

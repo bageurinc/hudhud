@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:masjid_app/components/worship/worship_reader_scaffold.dart';
-import 'package:masjid_app/components/worship/worship_scripture_block.dart';
-import 'package:masjid_app/components/worship/worship_state_views.dart';
-import 'package:masjid_app/core/theme/hudhud_theme.dart';
-import 'package:masjid_app/models/hadist_data.dart';
-import 'package:masjid_app/providers/hadits_providers.dart';
+import 'package:hudhud/components/worship/worship_reader_scaffold.dart';
+import 'package:hudhud/components/worship/worship_scripture_block.dart';
+import 'package:hudhud/components/worship/worship_state_views.dart';
+import 'package:hudhud/core/theme/hudhud_theme.dart';
+import 'package:hudhud/models/hadist_data.dart';
+import 'package:hudhud/providers/hadits_providers.dart';
 import 'package:skeletonizer/skeletonizer.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 
 class HaditsTemaPage extends ConsumerWidget {
   const HaditsTemaPage({super.key});

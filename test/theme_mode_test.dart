@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
-import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
-import 'package:masjid_app/providers/theme_mode_provider.dart';
-import 'package:masjid_app/theme.dart';
+import 'package:hudhud/components/hudhud_play.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
+import 'package:hudhud/pages/dashboard/component/beranda_widgets.dart';
+import 'package:hudhud/providers/theme_mode_provider.dart';
+import 'package:hudhud/theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

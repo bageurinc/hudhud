@@ -13,14 +13,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'shot_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
-import 'package:masjid_app/models/hadist_data.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
-import 'package:masjid_app/core/theme/hudhud_theme.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
+import 'package:hudhud/models/hadist_data.dart';
+import 'package:hudhud/components/hudhud_play.dart';
+import 'package:hudhud/core/theme/hudhud_theme.dart';
 import 'package:go_router/go_router.dart';
-import 'package:masjid_app/pages/hadits/bab/hadits_bab_page.dart';
-import 'package:masjid_app/providers/daily_progress_provider.dart';
-import 'package:masjid_app/providers/hadits_providers.dart';
+import 'package:hudhud/pages/hadits/bab/hadits_bab_page.dart';
+import 'package:hudhud/providers/daily_progress_provider.dart';
+import 'package:hudhud/providers/hadits_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> _loadFonts() async {

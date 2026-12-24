@@ -1,9 +1,9 @@
 import 'package:dio/dio.dart';
-import 'package:masjid_app/core/network/api_endpoints.dart';
-import 'package:masjid_app/core/network/api_response.dart';
-import 'package:masjid_app/core/network/app_exception.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/core/network/api_endpoints.dart';
+import 'package:hudhud/core/network/api_response.dart';
+import 'package:hudhud/core/network/app_exception.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 
 class ApiClient {
   late final Dio _dio;

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:masjid_app/core/companion/hudhud_day_period.dart';
-import 'package:masjid_app/models/jadwal_shalat_model.dart';
+import 'package:hudhud/core/companion/hudhud_day_period.dart';
+import 'package:hudhud/models/jadwal_shalat_model.dart';
 
 void main() {
   final schedule = JadwalShalatModel(

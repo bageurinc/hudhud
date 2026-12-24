@@ -1,10 +1,10 @@
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:masjid_app/core/quran/mushaf.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
-import 'package:masjid_app/providers/daily_progress_provider.dart';
+import 'package:hudhud/core/quran/mushaf.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
+import 'package:hudhud/providers/daily_progress_provider.dart';
 
 /// XP saat target halaman harian tercapai.
 const int kTilawahTargetXp = 20;

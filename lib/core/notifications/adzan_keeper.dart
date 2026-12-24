@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:masjid_app/core/notifications/adzan_sync.dart';
-import 'package:masjid_app/providers/jadwal_shalat_provider.dart';
-import 'package:masjid_app/providers/location_provider.dart';
+import 'package:hudhud/core/notifications/adzan_sync.dart';
+import 'package:hudhud/providers/jadwal_shalat_provider.dart';
+import 'package:hudhud/providers/location_provider.dart';
 
 /// Menjaga notifikasi adzan tetap benar: saat app kembali aktif, zona waktu dan
 /// lokasi GPS diperiksa ulang lalu jadwal beberapa hari ke depan dipasang lagi.

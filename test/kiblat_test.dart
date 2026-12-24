@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
-import 'package:masjid_app/pages/kiblat/kiblat_compass.dart';
-import 'package:masjid_app/pages/kiblat/kiblat_math.dart';
-import 'package:masjid_app/pages/kiblat/kiblat_page.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
+import 'package:hudhud/pages/kiblat/kiblat_compass.dart';
+import 'package:hudhud/pages/kiblat/kiblat_math.dart';
+import 'package:hudhud/pages/kiblat/kiblat_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

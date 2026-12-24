@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:masjid_app/core/gamification/badges.dart';
-import 'package:masjid_app/core/gamification/challenges.dart';
-import 'package:masjid_app/core/gamification/history.dart';
-import 'package:masjid_app/core/gamification/league_models.dart';
-import 'package:masjid_app/core/gamification/progress_sync.dart';
-import 'package:masjid_app/core/storage/preferences_service.dart';
-import 'package:masjid_app/providers/daily_progress_provider.dart';
-import 'package:masjid_app/providers/tilawah_provider.dart';
+import 'package:hudhud/core/gamification/badges.dart';
+import 'package:hudhud/core/gamification/challenges.dart';
+import 'package:hudhud/core/gamification/history.dart';
+import 'package:hudhud/core/gamification/league_models.dart';
+import 'package:hudhud/core/gamification/progress_sync.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
+import 'package:hudhud/providers/daily_progress_provider.dart';
+import 'package:hudhud/providers/tilawah_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

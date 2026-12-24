@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:html/parser.dart';
-import 'package:masjid_app/core/network/api_endpoints.dart';
-import 'package:masjid_app/models/artikel_data.dart';
-import 'package:masjid_app/models/artikel_model.dart';
-import 'package:masjid_app/models/pagination_state.dart';
-import 'package:masjid_app/providers/api_providers.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/core/network/api_endpoints.dart';
+import 'package:hudhud/models/artikel_data.dart';
+import 'package:hudhud/models/artikel_model.dart';
+import 'package:hudhud/models/pagination_state.dart';
+import 'package:hudhud/providers/api_providers.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 
 final artikelTerbaruProvider = FutureProvider<List<ArtikelModel>>((ref) async {
   final apiClient = ref.watch(apiClientProvider);

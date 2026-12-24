@@ -1,5 +1,5 @@
-import 'package:masjid_app/core/storage/preferences_service.dart';
-import 'package:masjid_app/models/lokasi_saya_data.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
+import 'package:hudhud/models/lokasi_saya_data.dart';
 
 class LokasiStorage {
   void saveLokasi(LokasiSayaData lokasi) {

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
+import 'package:hudhud/components/hudhud_play.dart';
 
 /// Menyamakan token warna statis ([HudhudPlay], `BerandaColors`) dengan
 /// kecerahan tema aktif. Dipasang di `MaterialApp.builder`, jadi semua

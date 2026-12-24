@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:masjid_app/core/storage/preferences_service.dart';
+import 'package:hudhud/core/storage/preferences_service.dart';
 
 class AppStorage {
   Map<String, dynamic> get(dynamic id) {

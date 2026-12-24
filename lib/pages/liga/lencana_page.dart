@@ -1,15 +1,15 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:masjid_app/components/sub_header.dart';
+import 'package:hudhud/components/sub_header.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
-import 'package:masjid_app/components/worship/worship_share_helper.dart';
-import 'package:masjid_app/core/gamification/badges.dart';
-import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
-import 'package:masjid_app/pages/liga/liga_widgets.dart';
-import 'package:masjid_app/providers/gamification_provider.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/components/hudhud_play.dart';
+import 'package:hudhud/components/worship/worship_share_helper.dart';
+import 'package:hudhud/core/gamification/badges.dart';
+import 'package:hudhud/pages/dashboard/component/beranda_widgets.dart';
+import 'package:hudhud/pages/liga/liga_widgets.dart';
+import 'package:hudhud/providers/gamification_provider.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 
 /// Koleksi lencana (Stitch "Hudhud - Lencana"): lencana pilihan di atas,
 /// filter kategori, dan kisi semua lencana.

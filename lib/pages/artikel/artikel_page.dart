@@ -2,16 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:masjid_app/components/hudhud_ui.dart';
-import 'package:masjid_app/core/router/app_router.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
-import 'package:masjid_app/models/artikel_data.dart';
-import 'package:masjid_app/models/pagination_state.dart';
-import 'package:masjid_app/pages/artikel/component/artikel_card.dart';
-import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
-import 'package:masjid_app/providers/artikel_provider.dart';
+import 'package:hudhud/components/hudhud_ui.dart';
+import 'package:hudhud/core/router/app_router.dart';
+import 'package:hudhud/components/hudhud_play.dart';
+import 'package:hudhud/models/artikel_data.dart';
+import 'package:hudhud/models/pagination_state.dart';
+import 'package:hudhud/pages/artikel/component/artikel_card.dart';
+import 'package:hudhud/pages/ibadah/component/ibadah_ui.dart';
+import 'package:hudhud/providers/artikel_provider.dart';
 import 'package:skeletonizer/skeletonizer.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 
 /// Daftar artikel dengan infinite loading.
 class ArtikelPage extends ConsumerStatefulWidget {

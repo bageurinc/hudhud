@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:masjid_app/components/sub_header.dart';
+import 'package:hudhud/components/sub_header.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
-import 'package:masjid_app/core/gamification/challenges.dart';
-import 'package:masjid_app/core/gamification/league_models.dart';
-import 'package:masjid_app/core/gamification/progress_sync.dart';
-import 'package:masjid_app/core/notifications/adzan_sync.dart';
-import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
-import 'package:masjid_app/pages/liga/liga_widgets.dart';
-import 'package:masjid_app/pages/quran/new_quran/alquran_page.dart';
-import 'package:masjid_app/providers/app_settings_provider.dart';
-import 'package:masjid_app/providers/daily_progress_provider.dart';
-import 'package:masjid_app/providers/gamification_provider.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/components/hudhud_play.dart';
+import 'package:hudhud/core/gamification/challenges.dart';
+import 'package:hudhud/core/gamification/league_models.dart';
+import 'package:hudhud/core/gamification/progress_sync.dart';
+import 'package:hudhud/core/notifications/adzan_sync.dart';
+import 'package:hudhud/pages/dashboard/component/beranda_widgets.dart';
+import 'package:hudhud/pages/liga/liga_widgets.dart';
+import 'package:hudhud/pages/quran/new_quran/alquran_page.dart';
+import 'package:hudhud/providers/app_settings_provider.dart';
+import 'package:hudhud/providers/daily_progress_provider.dart';
+import 'package:hudhud/providers/gamification_provider.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 
 /// Detail tantangan pekan ini (Stitch "Hudhud - Tantangan"): Al-Mulk 7 Malam
 /// dan daftar tantangan lainnya.

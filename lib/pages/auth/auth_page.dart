@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:masjid_app/components/hudhud_play.dart';
-import 'package:masjid_app/core/network/app_exception.dart';
-import 'package:masjid_app/core/router/app_router.dart';
-import 'package:masjid_app/providers/auth_provider.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/components/hudhud_play.dart';
+import 'package:hudhud/core/network/app_exception.dart';
+import 'package:hudhud/core/router/app_router.dart';
+import 'package:hudhud/providers/auth_provider.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 
 /// Masuk dengan Google (opsional) atau lanjut sebagai tamu (Stitch: "Hudhud - Masuk/Daftar").
 class AuthPage extends ConsumerStatefulWidget {

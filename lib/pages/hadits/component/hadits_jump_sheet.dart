@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:masjid_app/core/theme/hudhud_theme.dart';
-import 'package:masjid_app/models/hadist_data.dart';
-import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:hudhud/core/theme/hudhud_theme.dart';
+import 'package:hudhud/models/hadist_data.dart';
+import 'package:hudhud/core/i18n/i18n.dart';
 
 /// Bottom sheet dua tab: lompat ke nomor hadits, atau pindah kitab.
 Future<void> showHaditsJumpSheet({

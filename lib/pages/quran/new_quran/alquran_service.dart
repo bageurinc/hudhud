@@ -1,5 +1,5 @@
-import 'package:masjid_app/core/network/api_client.dart';
-import 'package:masjid_app/core/network/api_endpoints.dart';
+import 'package:hudhud/core/network/api_client.dart';
+import 'package:hudhud/core/network/api_endpoints.dart';
 
 /// Service Quran tanpa GetX. Jalur utama halaman sudah lewat
 /// lib/providers/quran_provider.dart; file ini dipertahankan untuk pemanggil lama.
