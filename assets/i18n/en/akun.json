@@ -42,6 +42,8 @@
     "theme_dark_desc": "A dark background that is easy on the eyes at night",
     "theme_system_desc": "Follows your phone's theme setting",
     "daily_target": "Daily Target",
+    "rate_app": "Rate the app",
+    "rate_app_desc": "Help Hudhud with a review on Google Play",
     "about": "About Hudhud",
     "version": "version {version}"
   },

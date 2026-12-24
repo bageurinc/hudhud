@@ -15,6 +15,7 @@ import 'package:masjid_app/core/i18n/i18n.dart';
 import 'package:masjid_app/core/notifications/adzan_keeper.dart';
 import 'package:masjid_app/core/notifications/adzan_scheduler.dart';
 import 'package:masjid_app/core/notifications/adzan_sync.dart';
+import 'package:masjid_app/core/review/review_prompt.dart';
 import 'package:masjid_app/core/router/app_router.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
 import 'package:masjid_app/core/theme/hudhud_theme_scope.dart';
@@ -28,6 +29,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   await PreferencesService.init();
+  ReviewPrompt.recordOpen();
   // Bahasa dikelola sendiri (PreferencesService.languageCode); kunci lama
   // easy_localization dibuang supaya tidak mengalahkan pilihan user.
   await PreferencesService.remove('locale');

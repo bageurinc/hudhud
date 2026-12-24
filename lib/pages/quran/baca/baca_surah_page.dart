@@ -1,4 +1,5 @@
 import 'package:masjid_app/components/hudhud_toast.dart';
+import 'package:masjid_app/core/review/review_prompt.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -276,6 +277,7 @@ class _BacaSurahPageState extends ConsumerState<BacaSurahPage> {
             pages: tilawah.pagesReadToday,
             newBadges: result.newBadges,
           ));
+      ReviewPrompt.maybePrompt(delay: const Duration(seconds: 3));
     }
     final segments = Mushaf.segments(page);
     final nextPage = (page + 1).clamp(1, Mushaf.totalPages);

@@ -42,6 +42,8 @@
     "theme_dark_desc": "Latar gelap yang nyaman untuk malam hari",
     "theme_system_desc": "Mengikuti pengaturan tema HP",
     "daily_target": "Target Harian",
+    "rate_app": "Beri nilai aplikasi",
+    "rate_app_desc": "Bantu Hudhud dengan ulasan di Google Play",
     "about": "Tentang Hudhud",
     "version": "versi {version}"
   },

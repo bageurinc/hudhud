@@ -8,6 +8,7 @@ import 'package:masjid_app/pages/dashboard/component/beranda_widgets.dart';
 import 'package:masjid_app/components/language_sheet.dart';
 import 'package:masjid_app/core/gamification/progress_sync.dart';
 import 'package:masjid_app/core/i18n/i18n.dart';
+import 'package:masjid_app/core/review/review_prompt.dart';
 import 'package:masjid_app/core/router/app_router.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
 import 'package:masjid_app/models/user_model.dart';
@@ -156,6 +157,13 @@ class AkunPage extends ConsumerWidget {
                     value: context.t('common.deeds',
                         args: {'count': '${progress.dailyTarget}'}),
                     onTap: () => _showTargetSheet(context, ref),
+                  ),
+                  _SettingRow(
+                    icon: Icons.star_outline_rounded,
+                    iconColor: HC.tertiary,
+                    title: context.t('akun.settings.rate_app'),
+                    subtitle: context.t('akun.settings.rate_app_desc'),
+                    onTap: ReviewPrompt.openStore,
                   ),
                   _SettingRow(
                     icon: Icons.info_outline,

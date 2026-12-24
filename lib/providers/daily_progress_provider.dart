@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:masjid_app/core/review/review_prompt.dart';
 import 'package:masjid_app/core/i18n/i18n.dart';
 import 'package:masjid_app/core/storage/preferences_service.dart';
 
@@ -156,6 +157,7 @@ class DailyProgressNotifier extends StateNotifier<DailyProgress> {
         streak = last == yesterday ? streak + 1 : 1;
         PreferencesService.setInt(_kStreak, streak);
         PreferencesService.setString(_kStreakDay, today);
+        if (streak == 7) ReviewPrompt.maybePrompt();
       }
     }
     state = state.copyWith(totalXp: xp, streak: streak);

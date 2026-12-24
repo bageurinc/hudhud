@@ -5,6 +5,7 @@ import 'package:masjid_app/components/hudhud_play.dart';
 import 'package:masjid_app/components/sub_header.dart';
 import 'package:masjid_app/core/i18n/i18n.dart';
 import 'package:masjid_app/core/quiz/quiz.dart';
+import 'package:masjid_app/core/review/review_prompt.dart';
 import 'package:masjid_app/pages/ibadah/component/ibadah_ui.dart';
 import 'package:masjid_app/providers/daily_progress_provider.dart';
 import 'package:masjid_app/providers/kuis_provider.dart';
@@ -70,6 +71,7 @@ class _KuisPageState extends ConsumerState<KuisPage> {
       notifier.completeMission('kuis');
       final amount = quizXp(_correct, total);
       if (amount > 0 && notifier.rewardOnce(_xpKey, amount)) xp = amount;
+      if (ReviewPrompt.isGoodQuiz(_correct, total)) ReviewPrompt.maybePrompt();
     }
     setState(() {
       _finished = (_correct, total);
