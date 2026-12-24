@@ -29,6 +29,7 @@
     "state_done": "done",
     "state_current": "next",
     "state_pending": "not yet",
+    "redo": "Mark again",
     "undo": "Undo",
     "marked": "Alhamdulillah, {prayer} prayer recorded. +{xp} XP",
     "next_info": "Next prayer: {prayer} at {time}.",

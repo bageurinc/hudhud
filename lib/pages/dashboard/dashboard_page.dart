@@ -247,6 +247,21 @@ class _DashboardPageState extends ConsumerState<DashboardPage>
                           textColor: const Color(0xFFFFDEA6),
                           onPressed: () => notifier.unmarkPrayer(target.id))));
               },
+              onUndo: (item) {
+                final notifier = ref.read(dailyProgressProvider.notifier);
+                notifier.unmarkPrayer(item.id);
+                ScaffoldMessenger.of(context)
+                  ..hideCurrentSnackBar()
+                  ..showSnackBar(HudhudSnackBar(
+                      content: Text(context.t('ibadah.unmarked', args: {
+                        'prayer': prayerName(item.label),
+                        'xp': '$kPrayerXp',
+                      })),
+                      action: SnackBarAction(
+                          label: context.t('beranda.prayer.redo'),
+                          textColor: const Color(0xFFFFDEA6),
+                          onPressed: () => notifier.markPrayer(item.id))));
+              },
               onInfo: () => ScaffoldMessenger.of(context)
                 ..hideCurrentSnackBar()
                 ..showSnackBar(HudhudSnackBar(

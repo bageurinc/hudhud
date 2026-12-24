@@ -473,6 +473,7 @@ class NextPrayerCard extends StatelessWidget {
     required this.states,
     required this.markTarget,
     required this.onMark,
+    this.onUndo,
     this.onInfo,
   });
 
@@ -484,6 +485,9 @@ class NextPrayerCard extends StatelessWidget {
   /// Sholat yang akan ditandai tombol; `null` bila semua sudah/ belum waktunya.
   final ShalatTimeItem? markTarget;
   final VoidCallback onMark;
+
+  /// Ketuk bubble sholat yang sudah ditandai untuk membatalkannya.
+  final void Function(ShalatTimeItem item)? onUndo;
 
   /// Ketukan tombol saat tidak ada sholat yang bisa ditandai.
   final VoidCallback? onInfo;
@@ -598,10 +602,17 @@ class NextPrayerCard extends StatelessWidget {
             children: [
               for (final item in items)
                 Expanded(
-                  child: _PrayerBubble(
-                    label: prayerName(item.label),
-                    icon: _icon(item.id),
-                    state: states[item.id] ?? PrayerBubbleState.pending,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: onUndo != null &&
+                            states[item.id] == PrayerBubbleState.done
+                        ? () => onUndo!(item)
+                        : null,
+                    child: _PrayerBubble(
+                      label: prayerName(item.label),
+                      icon: _icon(item.id),
+                      state: states[item.id] ?? PrayerBubbleState.pending,
+                    ),
                   ),
                 ),
             ],
