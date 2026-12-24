@@ -9,6 +9,8 @@ import 'package:just_audio/just_audio.dart';
 import 'package:masjid_app/components/hudhud_play.dart';
 import 'package:masjid_app/components/worship/worship_share_helper.dart';
 import 'package:masjid_app/core/quran/mushaf.dart';
+import 'package:masjid_app/core/quran/tajwid.dart';
+import 'package:masjid_app/pages/quran/component/tajwid_legend.dart';
 import 'package:masjid_app/core/router/app_router.dart';
 import 'package:masjid_app/core/storage/quran_reading_progress_storage.dart';
 import 'package:masjid_app/models/quran_models.dart';
@@ -882,11 +884,20 @@ class AyatCard extends StatelessWidget {
               ),
           ]),
           const SizedBox(height: 16),
-          Text(ayat.arab,
-              textDirection: TextDirection.rtl,
-              textAlign: TextAlign.right,
-              style: arabicStyle(arabicSize,
-                  height: 2.1, weight: FontWeight.w400)),
+          if (settings.showTajwid)
+            Text.rich(
+                TextSpan(
+                    children: Tajwid.spans(ayat.arab, dark: HudhudPlay.dark)),
+                textDirection: TextDirection.rtl,
+                textAlign: TextAlign.right,
+                style: arabicStyle(arabicSize,
+                    height: 2.1, weight: FontWeight.w400))
+          else
+            Text(ayat.arab,
+                textDirection: TextDirection.rtl,
+                textAlign: TextAlign.right,
+                style: arabicStyle(arabicSize,
+                    height: 2.1, weight: FontWeight.w400)),
           if (!focusMode && settings.showLatin && ayat.latin.isNotEmpty) ...[
             const SizedBox(height: 16),
             Text(ayat.latin,
@@ -1251,6 +1262,30 @@ class _TextSettingsSheet extends ConsumerWidget {
               value: s.showTranslation,
               onChanged: n.toggleTranslation,
             ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              activeThumbColor: BerandaColors.primaryContainer,
+              title: Text(context.t('quran.tajwid_berwarna'),
+                  style: HudhudPlay.text(16, weight: FontWeight.w700)),
+              subtitle: Text(context.t('quran.tajwid_berwarna_desc'),
+                  style: quranLabel(12, HudhudPlay.inkMuted,
+                      weight: FontWeight.w500)),
+              value: s.showTajwid,
+              onChanged: n.toggleTajwid,
+            ),
+            if (s.showTajwid)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  style: TextButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      foregroundColor: BerandaColors.primaryStrong),
+                  onPressed: () => showTajwidLegendSheet(context),
+                  icon: const Icon(Icons.palette_outlined, size: 18),
+                  label: Text(context.t('quran.tajwid_lihat_legenda'),
+                      style: HudhudPlay.text(14, weight: FontWeight.w800)),
+                ),
+              ),
           ],
         ),
       ),
