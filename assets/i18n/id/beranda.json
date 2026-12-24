@@ -29,6 +29,7 @@
     "state_done": "sudah",
     "state_current": "berikutnya",
     "state_pending": "belum",
+    "undo": "Batalkan",
     "marked": "Alhamdulillah, sholat {prayer} tercatat. +{xp} XP",
     "next_info": "Sholat berikutnya {prayer} pukul {time}.",
     "load_failed": "Jadwal sholat belum dapat dimuat",

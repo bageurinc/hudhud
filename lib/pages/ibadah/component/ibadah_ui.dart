@@ -301,10 +301,12 @@ class IbadahTopBar extends StatelessWidget {
       HudhudSubHeader(title: title, onBack: onBack, actions: actions);
 }
 
-void showIbadahToast(BuildContext context, String message) {
+void showIbadahToast(BuildContext context, String message,
+    {SnackBarAction? action}) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(HudhudSnackBar(
       content: Text(message),
+      action: action,
     ));
 }

@@ -29,6 +29,7 @@
     "state_done": "done",
     "state_current": "next",
     "state_pending": "not yet",
+    "undo": "Undo",
     "marked": "Alhamdulillah, {prayer} prayer recorded. +{xp} XP",
     "next_info": "Next prayer: {prayer} at {time}.",
     "load_failed": "Prayer times couldn't be loaded",

@@ -482,6 +482,10 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
           final notifier = ref.read(dailyProgressProvider.notifier);
           if (done) {
             notifier.unmarkPrayer(s.prayerId!);
+            showIbadahToast(
+                context,
+                context.t('ibadah.unmarked',
+                    args: {'prayer': s.name, 'xp': '$kPrayerXp'}));
             return;
           }
           if (!passed) {
@@ -496,7 +500,11 @@ class _IbadahPageState extends ConsumerState<IbadahPage> {
           showIbadahToast(
               context,
               context.t('ibadah.marked',
-                  args: {'prayer': s.name, 'xp': '$kPrayerXp'}));
+                  args: {'prayer': s.name, 'xp': '$kPrayerXp'}),
+              action: SnackBarAction(
+                  label: context.t('ibadah.undo'),
+                  textColor: const Color(0xFFFFDEA6),
+                  onPressed: () => notifier.unmarkPrayer(s.prayerId!)));
         },
         child: Container(
           width: 28,

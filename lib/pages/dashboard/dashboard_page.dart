@@ -233,14 +233,19 @@ class _DashboardPageState extends ConsumerState<DashboardPage>
               onMark: () {
                 final target = resolved.markTarget;
                 if (target == null) return;
-                ref.read(dailyProgressProvider.notifier).markPrayer(target.id);
+                final notifier = ref.read(dailyProgressProvider.notifier);
+                notifier.markPrayer(target.id);
                 ScaffoldMessenger.of(context)
                   ..hideCurrentSnackBar()
                   ..showSnackBar(HudhudSnackBar(
                       content: Text(context.t('beranda.prayer.marked', args: {
                     'prayer': prayerName(target.label),
                     'xp': '$kPrayerXp',
-                  }))));
+                  })),
+                      action: SnackBarAction(
+                          label: context.t('beranda.prayer.undo'),
+                          textColor: const Color(0xFFFFDEA6),
+                          onPressed: () => notifier.unmarkPrayer(target.id))));
               },
               onInfo: () => ScaffoldMessenger.of(context)
                 ..hideCurrentSnackBar()

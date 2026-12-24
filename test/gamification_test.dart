@@ -18,6 +18,27 @@ void main() {
     await PreferencesService.init();
   });
 
+  test('membatalkan check-in sholat mengembalikan XP dan streak', () {
+    final yesterday = DateTime(2026, 12, 17, 20);
+    final y = DailyProgressNotifier(clock: () => yesterday);
+    y.markPrayer(1);
+    expect(y.state.streak, 1);
+
+    final n = DailyProgressNotifier(clock: () => now);
+    final xpBefore = n.state.totalXp;
+    n.markPrayer(2);
+    expect(n.state.streak, 2);
+    n.unmarkPrayer(2);
+    expect(n.state.totalXp, xpBefore);
+    expect(n.state.streak, 1);
+    expect(n.state.prayersDone, isEmpty);
+    expect(PreferencesService.getString(DailyProgressNotifier.kStreakDay),
+        '2026-12-17');
+    // Tandai ulang tetap benar.
+    n.markPrayer(2);
+    expect(n.state.streak, 2);
+  });
+
   test('XP per hari dan aktivitas tercatat untuk sinkron', () {
     final n = DailyProgressNotifier(clock: () => now);
     n.markPrayer(1);
