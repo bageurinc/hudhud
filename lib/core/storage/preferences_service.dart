@@ -79,7 +79,7 @@ class PreferencesService {
   static set dailyTarget(int value) => _prefs.setInt(_keyDailyTarget, value);
 
   static bool get bismillahAudioEnabled =>
-      _prefs.getBool(_keyBismillahAudio) ?? true;
+      _prefs.getBool(_keyBismillahAudio) ?? false;
   static set bismillahAudioEnabled(bool value) =>
       _prefs.setBool(_keyBismillahAudio, value);
 

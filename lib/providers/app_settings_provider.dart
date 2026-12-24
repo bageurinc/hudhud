@@ -84,7 +84,7 @@ class AppSettings {
     this.adzanRemindMinutes = 0,
     this.adzanSound = true,
     this.adzanVibrate = true,
-    this.bismillahAudioEnabled = true,
+    this.bismillahAudioEnabled = false,
   });
 
   bool isPrayerOn(String key) => adzanPrayers[key] ?? false;

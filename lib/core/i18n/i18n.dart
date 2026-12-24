@@ -110,7 +110,18 @@ class AppLanguages {
 
   /// Bahasa awal: pilihan user bila ada dan masih tersedia, selain itu
   /// bahasa cadangan.
-  static Locale startLocale(String? savedCode) => byCode(savedCode).locale;
+  static Locale startLocale(String? savedCode, {String? deviceCode}) {
+    if (savedCode != null) return byCode(savedCode).locale;
+    // Belum pernah memilih: ikuti bahasa perangkat bila tersedia, kalau
+    // tidak Inggris, dan Indonesia bila Inggris pun tidak ada.
+    if (deviceCode == null) return byCode(null).locale;
+    var device = deviceCode.toLowerCase();
+    if (device == 'in') device = 'id'; // kode lama Android untuk Indonesia
+    bool has(String? c) => _all.any((l) => l.code == c);
+    if (has(device)) return byCode(device).locale;
+    if (has('en')) return byCode('en').locale;
+    return byCode(null).locale;
+  }
 }
 
 /// Gabungkan isi file modul menjadi satu peta terjemahan.

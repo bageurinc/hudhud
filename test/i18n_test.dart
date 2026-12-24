@@ -74,6 +74,13 @@ void main() {
     expect(AppLanguages.startLocale('en'), const Locale('en'));
     expect(AppLanguages.startLocale(null), const Locale('id'));
     expect(AppLanguages.startLocale('xx'), const Locale('id'));
+    // Belum memilih: ikuti perangkat, selain itu Inggris.
+    expect(AppLanguages.startLocale(null, deviceCode: 'id'), const Locale('id'));
+    expect(AppLanguages.startLocale(null, deviceCode: 'in'), const Locale('id'));
+    expect(AppLanguages.startLocale(null, deviceCode: 'en'), const Locale('en'));
+    expect(AppLanguages.startLocale(null, deviceCode: 'fr'), const Locale('en'));
+    // Pilihan sendiri tidak berubah oleh bahasa perangkat.
+    expect(AppLanguages.startLocale('id', deviceCode: 'en'), const Locale('id'));
   });
 
   test('tr membaca bahasa aktif dan argumen bernama', () {

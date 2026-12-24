@@ -1,3 +1,4 @@
+import 'dart:ui' show PlatformDispatcher;
 import 'package:masjid_app/components/hudhud_toast.dart';
 import 'dart:io';
 
@@ -74,7 +75,10 @@ Future<void> main() async {
         supportedLocales: AppLanguages.locales,
         path: i18nRoot,
         assetLoader: const ModularJsonAssetLoader(),
-        startLocale: AppLanguages.startLocale(PreferencesService.languageCode),
+        startLocale: AppLanguages.startLocale(
+          PreferencesService.languageCode,
+          deviceCode: PlatformDispatcher.instance.locale.languageCode,
+        ),
         fallbackLocale: AppLanguages.fallbackLocale,
         useFallbackTranslations: true,
         useOnlyLangCode: true,
