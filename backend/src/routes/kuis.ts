@@ -17,8 +17,23 @@ export function dayNumber(date: string): number | null {
   return Math.floor(t / 86400000);
 }
 
+/** Urutan putar bank: tersebar merata antar kategori, supaya 5 soal sehari bervariasi kategorinya. */
+export function urutanPutar<T extends { id: number; kategori: string }>(bank: T[]): T[] {
+  const groups = new Map<string, T[]>();
+  for (const r of [...bank].sort((a, b) => a.id - b.id)) {
+    if (!groups.has(r.kategori)) groups.set(r.kategori, []);
+    groups.get(r.kategori)!.push(r);
+  }
+  // proporsional: tiap kategori tersebar merata sepanjang putaran, jadi kategori yang lebih kecil tidak menumpuk di ujung
+  const keyed: { r: T; k: number; g: number }[] = [];
+  [...groups.values()].forEach((l, g) => l.forEach((r, i) => keyed.push({ r, k: (i + 0.5) / l.length, g })));
+  keyed.sort((x, y) => x.k - y.k || x.g - y.g);
+  const out = keyed.map((x) => x.r);
+  return out;
+}
+
 // GET /api/v1/kuis/harian?date=YYYY-MM-DD&lang= — 5 soal untuk tanggal itu (sama untuk semua pengguna).
-// Soal diputar berurutan dari bank, jadi tiap hari berbeda sampai bank habis lalu mengulang.
+// Soal diputar bergiliran antar kategori; selama bank >= 5 x 30 soal, 30 hari berturut-turut tidak ada soal yang sama.
 kuis.get('/harian', async (c) => {
   const date = c.req.query('date') || new Date().toISOString().slice(0, 10);
   const day = dayNumber(date);
@@ -27,7 +42,7 @@ kuis.get('/harian', async (c) => {
     const { results } = await c.env.DB.prepare(
       'SELECT id, kategori, pertanyaan, opsi, benar, penjelasan FROM kuis_soal ORDER BY id ASC'
     ).all<any>();
-    const bank = results || [];
+    const bank = urutanPutar(results || []);
     if (!bank.length) return apiResponse(c, 200, true, 'Success', []);
     const n = Math.min(SOAL_PER_HARI, bank.length);
     const start = (day * SOAL_PER_HARI) % bank.length;
