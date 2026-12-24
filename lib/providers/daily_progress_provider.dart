@@ -95,6 +95,8 @@ class DailyProgressNotifier extends StateNotifier<DailyProgress> {
   static const _kXp = 'hh_total_xp';
   static const _kStreak = 'hh_streak_count';
   static const _kStreakDay = 'hh_streak_day';
+  static const _kStreakPrev = 'hh_streak_prev';
+  static const _kStreakPrevDay = 'hh_streak_prev_day';
   static String _kMissions(String day) => 'hh_missions_$day';
   static String _kPrayers(String day) => 'hh_prayers_$day';
 
@@ -154,11 +156,24 @@ class DailyProgressNotifier extends StateNotifier<DailyProgress> {
       final last = PreferencesService.getString(_kStreakDay);
       if (last != today) {
         final yesterday = dayKey(now.subtract(const Duration(days: 1)));
+        // Simpan keadaan sebelumnya supaya streak bisa dikembalikan saat
+        // semua XP hari ini dibatalkan (mis. check-in sholat salah tekan).
+        PreferencesService.setInt(_kStreakPrev, state.streak);
+        PreferencesService.setString(_kStreakPrevDay, last ?? '');
         streak = last == yesterday ? streak + 1 : 1;
         PreferencesService.setInt(_kStreak, streak);
         PreferencesService.setString(_kStreakDay, today);
         if (streak == 7) ReviewPrompt.maybePrompt();
       }
+    }
+    if (delta < 0 &&
+        (PreferencesService.getInt(dayKeyXp) ?? 0) == 0 &&
+        PreferencesService.getString(_kStreakDay) == dayKey(_clock())) {
+      // Tidak ada lagi XP hari ini: streak kembali ke sebelum hari ini.
+      final prevDay = PreferencesService.getString(_kStreakPrevDay) ?? '';
+      streak = PreferencesService.getInt(_kStreakPrev) ?? 0;
+      PreferencesService.setInt(_kStreak, streak);
+      PreferencesService.setString(_kStreakDay, prevDay);
     }
     state = state.copyWith(totalXp: xp, streak: streak);
   }
